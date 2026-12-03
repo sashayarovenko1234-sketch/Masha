@@ -1,0 +1,17 @@
+:root {
+  --atlas-ink: #152421;
+  --atlas-paper: #f6f2e9;
+  --atlas-text-secondary: #52635c;
+  --atlas-rule: #c9cbc0;
+  --atlas-action: #a7432b;
+  --atlas-on-image: #fffdf7;
+  --atlas-map-accent: #f4bc72;
+  --atlas-heading: "PT Serif", Georgia, serif;
+  --atlas-body: Inter, Arial, sans-serif;
+  --atlas-gutter: clamp(36px, 3.75vw, 112px);
+  --atlas-reading-width: 65ch;
+  --atlas-transition: 320ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --atlas-transition: 0ms linear; }
+}
