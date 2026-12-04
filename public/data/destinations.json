@@ -1,0 +1,5267 @@
+[
+  {
+    "id": "japan",
+    "name": "Кавагутико",
+    "iso": "JP",
+    "country": "Япония",
+    "currency": "JPY",
+    "lat": 35.51,
+    "lon": 138.76,
+    "sights": [
+      "Оиси-парк",
+      "канатная дорога на Тэндзё",
+      "северная набережная"
+    ],
+    "description": "Озеро у северного склона Фудзи. Прогулку по открытым берегам лучше начинать утром, пока над вершиной меньше облаков.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Lake_Kawaguchi",
+    "image": "/media/Fuji.webp",
+    "credit": "Marion & Christoph Aistleitner",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Fuji_Kawaguchi_357.JPG",
+    "food": "В небольших закусочных ищите собу и сезонные наборы тэйсёку. В популярных раменных заказ часто оформляют у автомата у входа.",
+    "tip": "Перед входом в онсэн нужно вымыться. Проверьте правила конкретной купальни и условия посещения с татуировками.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Japan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-lake-kawaguchi.webp",
+        "credit": "BehBeh",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:KawaguchiKo.jpg",
+        "source": "https://en.wikipedia.org/wiki/Lake_Kawaguchi"
+      }
+    ]
+  },
+  {
+    "id": "italy",
+    "name": "Озеро Комо",
+    "iso": "IT",
+    "country": "Италия",
+    "currency": "EUR",
+    "lat": 46.0,
+    "lon": 9.26,
+    "sights": [
+      "Варенна",
+      "Белладжо",
+      "Менаджо"
+    ],
+    "description": "Паромы связывают три городка в центре озера. Выберите один берег для ночлега и проверьте расписание последнего обратного рейса до выхода из дома.",
+    "tags": [
+      "Природа",
+      "Культура"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Lake_Como",
+    "image": "/media/Lake_Como.webp",
+    "credit": "Luca Casartelli",
+    "license": "CC BY-SA 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Sentiero_del_Viandante_DSC_6340_%2814020554463%29.jpg",
+    "food": "Траттории часто меняют меню по сезону. Обратите внимание на coperto — отдельную плату за сервировку, если она указана в меню.",
+    "tip": "На региональном транспорте правила активации бумажного билета и электронного проездного различаются.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Italy",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-lake-como.webp",
+        "credit": "Mario Falcetti",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Monte_San_Primo_-_lago_di_Como.jpg",
+        "source": "https://en.wikipedia.org/wiki/Lake_Como"
+      }
+    ]
+  },
+  {
+    "id": "norway",
+    "name": "Гейрангер",
+    "iso": "NO",
+    "country": "Норвегия",
+    "currency": "NOK",
+    "lat": 62.1,
+    "lon": 7.2,
+    "sights": [
+      "Орлиная дорога",
+      "водопад Семь сестёр",
+      "Гейрангер-фьорд"
+    ],
+    "description": "Фьорд раскрывается с воды и сверху со смотровых площадок. Для автомобильного маршрута заранее уточните сезонную доступность горных дорог.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Geiranger",
+    "image": "/media/Geirangerfjord.webp",
+    "credit": "Andreas Trepte, www.avi-fauna.info",
+    "license": "CC BY-SA 2.5",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Geirangerfjord_.jpg",
+    "food": "В приморских районах попробуйте рыбный суп fiskesuppe. Для дневной прогулки удобно купить продукты до выхода на тропу.",
+    "tip": "Даже летом погода у фьордов быстро меняется. Проверьте прогноз и открытие горных дорог.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Norway",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-geiranger.webp",
+        "credit": "Ximonic (Simo Räsänen)",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:View_to_Geiranger_from_Flydalsjuvet%2C_2013_June.jpg",
+        "source": "https://en.wikipedia.org/wiki/Geiranger"
+      }
+    ]
+  },
+  {
+    "id": "tokyo",
+    "name": "Токио",
+    "iso": "JP",
+    "country": "Япония",
+    "currency": "JPY",
+    "lat": 35.68,
+    "lon": 139.69,
+    "sights": [
+      "Сэнсо-дзи",
+      "Сибуя",
+      "парк Уэно"
+    ],
+    "description": "Начните с храмовых улиц Асакусы, затем пересеките город по кольцевой линии Яманотэ к вечерним огням Сибуи.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Tokyo",
+    "image": "/media/destinations/tokyo.webp",
+    "credit": "Ray Tsang from Irvine, USA",
+    "license": "CC BY-SA 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Don_Quijote_in_Shinjuku_at_night.jpg",
+    "food": "В небольших закусочных ищите собу и сезонные наборы тэйсёку. В популярных раменных заказ часто оформляют у автомата у входа.",
+    "tip": "Перед входом в онсэн нужно вымыться. Проверьте правила конкретной купальни и условия посещения с татуировками.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Japan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-tokyo.webp",
+        "credit": "Morio",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Skyscrapers_of_Shinjuku_2009_January.jpg",
+        "source": "https://en.wikipedia.org/wiki/Tokyo"
+      }
+    ]
+  },
+  {
+    "id": "kyoto",
+    "name": "Киото",
+    "iso": "JP",
+    "country": "Япония",
+    "currency": "JPY",
+    "lat": 35.01,
+    "lon": 135.77,
+    "sights": [
+      "Фусими Инари",
+      "Хигасияма",
+      "Киёмидзу-дэра"
+    ],
+    "description": "Для длинного пешеходного маршрута соедините деревянные кварталы восточного Киото и террасы храмов. На Фусими Инари выделите отдельное утро.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Kyoto",
+    "image": "/media/destinations/kyoto.webp",
+    "credit": "Tmv",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Kiyomizu_Temple_in_Kyoto.jpg",
+    "food": "В небольших закусочных ищите собу и сезонные наборы тэйсёку. В популярных раменных заказ часто оформляют у автомата у входа.",
+    "tip": "Перед входом в онсэн нужно вымыться. Проверьте правила конкретной купальни и условия посещения с татуировками.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Japan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-kyoto.webp",
+        "credit": "Martin Falbisoner",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Kiyomizu-dera%2C_Kyoto%2C_November_2016_-02.jpg",
+        "source": "https://en.wikipedia.org/wiki/Kyoto"
+      }
+    ]
+  },
+  {
+    "id": "rome",
+    "name": "Рим",
+    "iso": "IT",
+    "country": "Италия",
+    "currency": "EUR",
+    "lat": 41.9,
+    "lon": 12.5,
+    "sights": [
+      "Колизей",
+      "Римский форум",
+      "Пантеон"
+    ],
+    "description": "Античный центр удобнее исследовать пешком от амфитеатра к Капитолию. На музеи Ватикана стоит отвести отдельный день.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Rome",
+    "image": "/media/destinations/rome.webp",
+    "credit": "J. Miers - User: (WT-shared) Jtesla16 at wts wikivoyage",
+    "license": "CC BY-SA 1.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Roman_Forum.JPG",
+    "food": "Траттории часто меняют меню по сезону. Обратите внимание на coperto — отдельную плату за сервировку, если она указана в меню.",
+    "tip": "На региональном транспорте правила активации бумажного билета и электронного проездного различаются.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Italy",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-rome.webp",
+        "credit": "Nicholas Hartmann",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Rome_skyline_panorama.jpg",
+        "source": "https://en.wikipedia.org/wiki/Rome"
+      }
+    ]
+  },
+  {
+    "id": "venice",
+    "name": "Венеция",
+    "iso": "IT",
+    "country": "Италия",
+    "currency": "EUR",
+    "lat": 45.44,
+    "lon": 12.33,
+    "sights": [
+      "Гранд-канал",
+      "Риальто",
+      "Дорсодуро"
+    ],
+    "description": "Пройдите от Риальто по малым мостам в Дорсодуро, а обратную дорогу устройте по воде на вапоретто.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Venice",
+    "image": "/media/destinations/venice.webp",
+    "credit": "Didier Descouens",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Lion_of_Venice%2C_Piazzetta_San_Marco.jpg",
+    "food": "Траттории часто меняют меню по сезону. Обратите внимание на coperto — отдельную плату за сервировку, если она указана в меню.",
+    "tip": "На региональном транспорте правила активации бумажного билета и электронного проездного различаются.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Italy",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-venice.webp",
+        "credit": "kallerna",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Venezia_aerial_view.jpg",
+        "source": "https://en.wikipedia.org/wiki/Venice"
+      }
+    ]
+  },
+  {
+    "id": "bergen",
+    "name": "Берген",
+    "iso": "NO",
+    "country": "Норвегия",
+    "currency": "NOK",
+    "lat": 60.39,
+    "lon": 5.32,
+    "sights": [
+      "Брюгген",
+      "Флёйен",
+      "рыбный рынок"
+    ],
+    "description": "Цветные набережные и старые ганзейские склады удобно соединить с подъёмом на Флёйен. На холмах пригодится непромокаемая одежда.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Bergen",
+    "image": "/media/destinations/bergen.webp",
+    "credit": "patano",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Bergen_in_N%C3%B8stet_-_panoramio.jpg",
+    "food": "В приморских районах попробуйте рыбный суп fiskesuppe. Для дневной прогулки удобно купить продукты до выхода на тропу.",
+    "tip": "Даже летом погода у фьордов быстро меняется. Проверьте прогноз и открытие горных дорог.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Norway",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-bergen.webp",
+        "credit": "TomasEE",
+        "license": "CC BY 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Bergen_panorama_at_night_-_panoramio_%281%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Bergen"
+      }
+    ]
+  },
+  {
+    "id": "troms",
+    "name": "Тромсё",
+    "iso": "NO",
+    "country": "Норвегия",
+    "currency": "NOK",
+    "lat": 69.65,
+    "lon": 18.96,
+    "sights": [
+      "Арктический собор",
+      "Фьельхейсен",
+      "Полярный музей"
+    ],
+    "description": "За полярным кругом продолжительность дня меняется особенно резко. Зимой планируйте вечер вне городской засветки, летом оставляйте время на пешие маршруты.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Troms%C3%B8",
+    "image": "/media/destinations/troms.webp",
+    "credit": "User: (WT-shared) Osopolar at wts wikivoyage",
+    "license": "Public domain",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:PalmeroenneWEB.jpg",
+    "food": "В приморских районах попробуйте рыбный суп fiskesuppe. Для дневной прогулки удобно купить продукты до выхода на тропу.",
+    "tip": "Даже летом погода у фьордов быстро меняется. Проверьте прогноз и открытие горных дорог.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Norway",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-troms.webp",
+        "credit": "The Municipality of Tromsø from Tromsø, Norway",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Troms%C3%B8_sentrum_%285835702754%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Troms%C3%B8"
+      }
+    ]
+  },
+  {
+    "id": "saint-petersburg",
+    "name": "Санкт-Петербург",
+    "iso": "RU",
+    "country": "Россия",
+    "currency": "RUB",
+    "lat": 59.93,
+    "lon": 30.32,
+    "sights": [
+      "Эрмитаж",
+      "Новая Голландия",
+      "Петропавловская крепость"
+    ],
+    "description": "Дворцовая набережная и острова дают два разных вида на Неву. В сезон навигации учитывайте время разводки мостов.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Saint_Petersburg",
+    "image": "/media/destinations/saint-petersburg.webp",
+    "credit": "Sankt_Petersburg.palatul_de_iarna.N.jpg : Alexandru Baboş Albabos derivative work: Jjtkk",
+    "license": "CC BY 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Sankt_Petersburg_banner_Palatul_de_iarna.jpg",
+    "food": "Региональная кухня сильно различается: в Казани попробуйте эчпочмак, в Калининграде — балтийскую рыбу.",
+    "tip": "Для поездок между удалёнными городами учитывайте местное время на билетах и стыковках.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Russia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-saint-petersburg.webp",
+        "credit": "Florstein ( Telegram: WikiPhoto.Space )",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Winter_Palace_Panorama_3.jpg",
+        "source": "https://en.wikipedia.org/wiki/Saint_Petersburg"
+      }
+    ]
+  },
+  {
+    "id": "sochi",
+    "name": "Сочи",
+    "iso": "RU",
+    "country": "Россия",
+    "currency": "RUB",
+    "lat": 43.59,
+    "lon": 39.72,
+    "sights": [
+      "Дендрарий",
+      "Приморская набережная",
+      "гора Ахун"
+    ],
+    "description": "Здесь морскую набережную можно сочетать с субтропическим парком. До горного Красной Поляны планируйте отдельную поездку.",
+    "tags": [
+      "Море",
+      "Природа"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Sochi",
+    "image": "/media/destinations/sochi.webp",
+    "credit": "Ojj! 600",
+    "license": "Public domain",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:View_on_Sotsji_from_black_sea.jpg",
+    "food": "Региональная кухня сильно различается: в Казани попробуйте эчпочмак, в Калининграде — балтийскую рыбу.",
+    "tip": "Для поездок между удалёнными городами учитывайте местное время на билетах и стыковках.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Russia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-sochi.webp",
+        "credit": "SKas",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Sochi_central.jpg",
+        "source": "https://en.wikipedia.org/wiki/Sochi"
+      }
+    ]
+  },
+  {
+    "id": "kazan",
+    "name": "Казань",
+    "iso": "RU",
+    "country": "Россия",
+    "currency": "RUB",
+    "lat": 55.8,
+    "lon": 49.11,
+    "sights": [
+      "Казанский кремль",
+      "Старо-Татарская слобода",
+      "озеро Кабан"
+    ],
+    "description": "Пройдите от кремлёвского холма к деревянным домам слободы и завершите день на пешеходной набережной Кабана.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Kazan",
+    "image": "/media/destinations/kazan.webp",
+    "credit": "TY-214",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Rachport.jpg",
+    "food": "Региональная кухня сильно различается: в Казани попробуйте эчпочмак, в Калининграде — балтийскую рыбу.",
+    "tip": "Для поездок между удалёнными городами учитывайте местное время на билетах и стыковках.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Russia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-kazan.webp",
+        "credit": "Русский: 1= Виталий Ильин Vitaly Ilyin",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%D0%B7%D0%B5%D0%BC%D0%BB%D0%B5%D0%B4%D0%B5%D0%BB%D1%8C%D1%86%D0%B5%D0%B22.jpg",
+        "source": "https://en.wikipedia.org/wiki/Kazan"
+      }
+    ]
+  },
+  {
+    "id": "irkutsk",
+    "name": "Иркутск",
+    "iso": "RU",
+    "country": "Россия",
+    "currency": "RUB",
+    "lat": 52.29,
+    "lon": 104.28,
+    "sights": [
+      "130-й квартал",
+      "набережная Ангары",
+      "Знаменский монастырь"
+    ],
+    "description": "Иркутск удобен как база для поездок к Байкалу. Перед выездом посвятите день деревянным усадьбам и набережным Ангары.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Irkutsk",
+    "image": "/media/destinations/irkutsk.webp",
+    "credit": "No machine-readable author provided. InvictaHOG~commonswiki assumed (based on copyright claims).",
+    "license": "Public domain",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Irkutsk_station.jpg",
+    "food": "Региональная кухня сильно различается: в Казани попробуйте эчпочмак, в Калининграде — балтийскую рыбу.",
+    "tip": "Для поездок между удалёнными городами учитывайте местное время на билетах и стыковках.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Russia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-irkutsk.webp",
+        "credit": "Marcin Konsek",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Teatr_Dramatyczny_w_Irkucku.JPG",
+        "source": "https://en.wikipedia.org/wiki/Irkutsk"
+      }
+    ]
+  },
+  {
+    "id": "vladivostok",
+    "name": "Владивосток",
+    "iso": "RU",
+    "country": "Россия",
+    "currency": "RUB",
+    "lat": 43.12,
+    "lon": 131.89,
+    "sights": [
+      "Токаревский маяк",
+      "Золотой мост",
+      "остров Русский"
+    ],
+    "description": "Город лучше изучать короткими участками между сопками и бухтами. Для прогулки к маяку уточните прилив и прогноз ветра.",
+    "tags": [
+      "Море",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Vladivostok",
+    "image": "/media/destinations/vladivostok.webp",
+    "credit": "Marc Heiden - User: (WT-shared) Gorilla Jones at wts wikivoyage",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Memorial_to_the_Fighters_for_the_Soviet_Power_in_the_Far_East_%28Vladivostok%2C_2004%29.jpg",
+    "food": "Региональная кухня сильно различается: в Казани попробуйте эчпочмак, в Калининграде — балтийскую рыбу.",
+    "tip": "Для поездок между удалёнными городами учитывайте местное время на билетах и стыковках.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Russia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-vladivostok.webp",
+        "credit": "Vyacheslav Bukharov",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Zolotoy_Bridge_%28October_2024%29-0_19.jpg",
+        "source": "https://en.wikipedia.org/wiki/Vladivostok"
+      }
+    ]
+  },
+  {
+    "id": "kaliningrad",
+    "name": "Калининград",
+    "iso": "RU",
+    "country": "Россия",
+    "currency": "RUB",
+    "lat": 54.71,
+    "lon": 20.51,
+    "sights": [
+      "остров Канта",
+      "Амалиенау",
+      "Музей Мирового океана"
+    ],
+    "description": "Сопоставьте островной центр с кварталами вилл Амалиенау. У пришвартованных исследовательских судов удобно завершить маршрут.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Kaliningrad",
+    "image": "/media/destinations/kaliningrad.webp",
+    "credit": "Old_cathedral_of_Kaliningrad_in_Russia.jpg : Gumerov Ildar derivative work: Jjtkk",
+    "license": "Public domain",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Kaliningrad_banner.jpg",
+    "food": "Региональная кухня сильно различается: в Казани попробуйте эчпочмак, в Калининграде — балтийскую рыбу.",
+    "tip": "Для поездок между удалёнными городами учитывайте местное время на билетах и стыковках.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Russia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-kaliningrad.webp",
+        "credit": "Unknown author Unknown author",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Preussen_1701_K%C3%B6nigsberg.jpg",
+        "source": "https://en.wikipedia.org/wiki/Kaliningrad"
+      }
+    ]
+  },
+  {
+    "id": "istanbul",
+    "name": "Стамбул",
+    "iso": "TR",
+    "country": "Турция",
+    "currency": "TRY",
+    "lat": 41.01,
+    "lon": 28.98,
+    "sights": [
+      "Айя-София",
+      "Галатская башня",
+      "Кадыкёй"
+    ],
+    "description": "Переправа через Босфор занимает в маршруте особое место. Соедините исторические площади Султанахмета с вечерними улицами азиатского берега.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Istanbul",
+    "image": "/media/destinations/istanbul.webp",
+    "credit": "Tsy1980",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Istanbul_Banner.jpg",
+    "food": "Локанта с готовыми горячими блюдами удобна для обеда. Рыбу в прибрежных ресторанах иногда продают по весу.",
+    "tip": "Для посещения действующих мечетей закройте плечи и колени и учитывайте время намаза.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Turkey",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-istanbul.webp",
+        "credit": "Hunanuk",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Historical_peninsula_and_modern_skyline_of_Istanbul.jpg",
+        "source": "https://en.wikipedia.org/wiki/Istanbul"
+      }
+    ]
+  },
+  {
+    "id": "antalya",
+    "name": "Анталья",
+    "iso": "TR",
+    "country": "Турция",
+    "currency": "TRY",
+    "lat": 36.89,
+    "lon": 30.71,
+    "sights": [
+      "Калеичи",
+      "пляж Коньяалты",
+      "ворота Адриана"
+    ],
+    "description": "Спуститесь по узким улицам Калеичи к старой гавани, а для купания выделите время на длинный галечный берег Коньяалты.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Antalya",
+    "image": "/media/destinations/antalya.webp",
+    "credit": "Турция,_Анталья,_панорама_порта.jpg : Островский Александр, Киев derivative work: Inkey",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Antalya_banner.jpg",
+    "food": "Локанта с готовыми горячими блюдами удобна для обеда. Рыбу в прибрежных ресторанах иногда продают по весу.",
+    "tip": "Для посещения действующих мечетей закройте плечи и колени и учитывайте время намаза.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Turkey",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-antalya.webp",
+        "credit": "Esginmurat",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Falezlerden_Antalya_Konyaalt%C4%B1_Plaj%C4%B1na_do%C4%9Fru_bir_g%C3%B6r%C3%BCn%C3%BCm.jpg",
+        "source": "https://en.wikipedia.org/wiki/Antalya"
+      }
+    ]
+  },
+  {
+    "id": "goreme",
+    "name": "Гёреме",
+    "iso": "TR",
+    "country": "Турция",
+    "currency": "TRY",
+    "lat": 38.64,
+    "lon": 34.83,
+    "sights": [
+      "музей под открытым небом",
+      "Долина любви",
+      "Розовая долина"
+    ],
+    "description": "Туфовые долины Каппадокии удобнее обходить утром. Подземные города и дальние точки требуют отдельного выезда.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/G%C3%B6reme",
+    "image": "/media/destinations/goreme.webp",
+    "credit": "Ceever",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Sunset_G%C3%B6reme_Panorama.jpg",
+    "food": "Локанта с готовыми горячими блюдами удобна для обеда. Рыбу в прибрежных ресторанах иногда продают по весу.",
+    "tip": "Для посещения действующих мечетей закройте плечи и колени и учитывайте время намаза.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Turkey",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-goreme.webp",
+        "credit": "MusikAnimal",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:G%C3%B6reme_town_and_valley_2015.JPG",
+        "source": "https://en.wikipedia.org/wiki/G%C3%B6reme"
+      }
+    ]
+  },
+  {
+    "id": "bangkok",
+    "name": "Бангкок",
+    "iso": "TH",
+    "country": "Таиланд",
+    "currency": "THB",
+    "lat": 13.75,
+    "lon": 100.5,
+    "sights": [
+      "Ват Пхо",
+      "Ват Арун",
+      "река Чаупхрая"
+    ],
+    "description": "Начните у королевских храмов, затем пересеките Чаупхраю на пароме. Вечером удобно перемещаться по надземному метро.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Bangkok",
+    "image": "/media/destinations/bangkok.webp",
+    "credit": "echiner1",
+    "license": "CC BY-SA 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Grand_Palace_in_Bangkok.jpg",
+    "food": "Попробуйте суп том-ям или рис с базиликом пад-крапао. Уровень остроты стоит обсудить при заказе.",
+    "tip": "Перед входом в храм снимите обувь, прикройте колени и плечи.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Thailand",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-bangkok.webp",
+        "credit": "Ninara from Helsinki, Finland",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:4Y1A1159_Bangkok_%2833536795515%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Bangkok"
+      }
+    ]
+  },
+  {
+    "id": "phuket",
+    "name": "Пхукет",
+    "iso": "TH",
+    "country": "Таиланд",
+    "currency": "THB",
+    "lat": 7.88,
+    "lon": 98.39,
+    "sights": [
+      "старый город",
+      "мыс Промтеп",
+      "пляж Ката"
+    ],
+    "description": "Шопхаусы старого города и пляжи западного побережья находятся в разных частях острова. Закладывайте время на дорогу.",
+    "tags": [
+      "Море",
+      "Природа"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Phuket",
+    "image": "/media/destinations/phuket.webp",
+    "credit": "Far8 Mulisha https://www.flickr.com/photos/far8mulisha/",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Kata_Beach_Phuket_panorama.jpg",
+    "food": "Попробуйте суп том-ям или рис с базиликом пад-крапао. Уровень остроты стоит обсудить при заказе.",
+    "tip": "Перед входом в храм снимите обувь, прикройте колени и плечи.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Thailand",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-phuket.webp",
+        "credit": "Bennypc",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Phuket_Aerial.jpg",
+        "source": "https://en.wikipedia.org/wiki/Phuket"
+      }
+    ]
+  },
+  {
+    "id": "chiang-mai",
+    "name": "Чиангмай",
+    "iso": "TH",
+    "country": "Таиланд",
+    "currency": "THB",
+    "lat": 18.79,
+    "lon": 98.99,
+    "sights": [
+      "Ват Чеди Луанг",
+      "Дойсутхеп",
+      "старый город"
+    ],
+    "description": "Внутри городского рва храмы удобно обходить пешком. На лесистый холм Дойсутхеп лучше ехать отдельно.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Chiang_Mai",
+    "image": "/media/destinations/chiang-mai.webp",
+    "credit": "Tevaprapas Makklay Derivative work by Globe-trotter",
+    "license": "CC BY 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Chiangmai_banner.jpg",
+    "food": "Попробуйте суп том-ям или рис с базиликом пад-крапао. Уровень остроты стоит обсудить при заказе.",
+    "tip": "Перед входом в храм снимите обувь, прикройте колени и плечи.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Thailand",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-chiang-mai.webp",
+        "credit": "Supanut Arunoprayote",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Panoramic_view_of_Chiang_Mai_City.jpg",
+        "source": "https://en.wikipedia.org/wiki/Chiang_Mai"
+      }
+    ]
+  },
+  {
+    "id": "hanoi",
+    "name": "Ханой",
+    "iso": "VN",
+    "country": "Вьетнам",
+    "currency": "VND",
+    "lat": 21.03,
+    "lon": 105.85,
+    "sights": [
+      "озеро Хоанкьем",
+      "старый квартал",
+      "Храм литературы"
+    ],
+    "description": "Вокруг озера проще начать прогулку ранним утром. Дальше маршрут уходит в ремесленные улицы и дворики старого квартала.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Hanoi",
+    "image": "/media/destinations/hanoi.webp",
+    "credit": "xiquinhosilva",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Hanoi_Opera_House%2C_24_December_2016.jpg",
+    "food": "В разных районах страны отличаются бульон фо, свежая зелень и соусы. Утром многие уличные кухни подают одно фирменное блюдо.",
+    "tip": "На оживлённых перекрёстках переходите дорогу предсказуемо и учитывайте поток скутеров.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Vietnam",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-hanoi.webp",
+        "credit": "Quangnlnhe182394",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Hanoi_skyline_with_Ba_Vi_Mountain.jpg",
+        "source": "https://en.wikipedia.org/wiki/Hanoi"
+      }
+    ]
+  },
+  {
+    "id": "hoi-an",
+    "name": "Хойан",
+    "iso": "VN",
+    "country": "Вьетнам",
+    "currency": "VND",
+    "lat": 15.88,
+    "lon": 108.33,
+    "sights": [
+      "Японский мост",
+      "река Тхубон",
+      "пляж Анбанг"
+    ],
+    "description": "Старый порт стоит увидеть при дневном свете и вечером, когда зажигаются фонари. До пляжа удобно добираться отдельным коротким выездом.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Hoi_An",
+    "image": "/media/destinations/hoi-an.webp",
+    "credit": "Waterfront_of_Hoi_An_on_the_Thu_Bon_River.jpg : Dennis Jarvis derivative work: Inkey",
+    "license": "CC BY-SA 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Hoi_An_banner.jpg",
+    "food": "В разных районах страны отличаются бульон фо, свежая зелень и соусы. Утром многие уличные кухни подают одно фирменное блюдо.",
+    "tip": "На оживлённых перекрёстках переходите дорогу предсказуемо и учитывайте поток скутеров.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Vietnam"
+  },
+  {
+    "id": "nha-trang",
+    "name": "Нячанг",
+    "iso": "VN",
+    "country": "Вьетнам",
+    "currency": "VND",
+    "lat": 12.24,
+    "lon": 109.19,
+    "sights": [
+      "башни По Нагар",
+      "городской пляж",
+      "пагода Лонгшон"
+    ],
+    "description": "Побережье и чамские башни легко объединить в один день. Для островной прогулки проверьте волнение в бухте.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Nha_Trang",
+    "image": "/media/destinations/nha-trang.webp",
+    "credit": "Nha_Trang_Rooftop_Panorama.jpg : Meteparozzi derivative work: Inkey",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Nha_Trang_banner2.jpg",
+    "food": "В разных районах страны отличаются бульон фо, свежая зелень и соусы. Утром многие уличные кухни подают одно фирменное блюдо.",
+    "tip": "На оживлённых перекрёстках переходите дорогу предсказуемо и учитывайте поток скутеров.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Vietnam",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-nha-trang.webp",
+        "credit": "Kaz Ish",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Nha_Trang_%2C_Vietnam_-_panoramio_%2835%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Nha_Trang"
+      }
+    ]
+  },
+  {
+    "id": "beijing",
+    "name": "Пекин",
+    "iso": "CN",
+    "country": "Китай",
+    "currency": "CNY",
+    "lat": 39.9,
+    "lon": 116.4,
+    "sights": [
+      "Запретный город",
+      "Храм Неба",
+      "парк Цзиншань"
+    ],
+    "description": "Императорскую ось хорошо видно с холма Цзиншань. Вход в крупные дворцовые комплексы планируйте заранее.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Beijing",
+    "image": "/media/destinations/beijing.webp",
+    "credit": "张瑜",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Beijing_banner_Tiananmen.jpg",
+    "food": "Выбирайте местные блюда: пекинскую утку в Пекине, сяолунбао в Шанхае, рисовую лапшу в Гуйлине.",
+    "tip": "Для ряда достопримечательностей нужен сеанс входа по паспорту. Изучите правила покупки до посещения.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/China",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-beijing.webp",
+        "credit": "N509FZ",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Skyline_of_Beijing_CBD_with_B-5906_approaching_%2820211016171955%29_%281%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Beijing"
+      }
+    ]
+  },
+  {
+    "id": "shanghai",
+    "name": "Шанхай",
+    "iso": "CN",
+    "country": "Китай",
+    "currency": "CNY",
+    "lat": 31.23,
+    "lon": 121.47,
+    "sights": [
+      "набережная Вайтань",
+      "сад Юйюань",
+      "Пудун"
+    ],
+    "description": "Сравните исторические фасады Вайтаня с башнями Пудуна, переправившись через Хуанпу. Сад Юйюань находится на западном берегу.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Shanghai",
+    "image": "/media/destinations/shanghai.webp",
+    "credit": "Shanghai Bund Panorama (6298202152).jpg andygee1 derivative work: ויקיג'אנקי",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Shanghai_Wikivoyage_banner.jpg",
+    "food": "Выбирайте местные блюда: пекинскую утку в Пекине, сяолунбао в Шанхае, рисовую лапшу в Гуйлине.",
+    "tip": "Для ряда достопримечательностей нужен сеанс входа по паспорту. Изучите правила покупки до посещения.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/China",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-shanghai.webp",
+        "credit": "xiquinhosilva",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Huangpu_Park_20124-Shanghai_%2832208802494%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Shanghai"
+      }
+    ]
+  },
+  {
+    "id": "guilin",
+    "name": "Гуйлинь",
+    "iso": "CN",
+    "country": "Китай",
+    "currency": "CNY",
+    "lat": 25.27,
+    "lon": 110.29,
+    "sights": [
+      "река Лицзян",
+      "гора Слоновий хобот",
+      "пещера Тростниковой флейты"
+    ],
+    "description": "Карстовые пики окружают город и тянутся вдоль Лицзяна. Для участка реки в сторону Яншо выделите отдельный день.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Guilin",
+    "image": "/media/destinations/guilin.webp",
+    "credit": "Chlukoe",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:WV_banner_Guilin_Muhonglu_Park.jpg",
+    "food": "Выбирайте местные блюда: пекинскую утку в Пекине, сяолунбао в Шанхае, рисовую лапшу в Гуйлине.",
+    "tip": "Для ряда достопримечательностей нужен сеанс входа по паспорту. Изучите правила покупки до посещения.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/China",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-guilin.webp",
+        "credit": "Shujianyang",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:View_of_Guilin_from_Elephant_Trunk_Hill_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Guilin"
+      }
+    ]
+  },
+  {
+    "id": "dubai",
+    "name": "Дубай",
+    "iso": "AE",
+    "country": "ОАЭ",
+    "currency": "AED",
+    "lat": 25.2,
+    "lon": 55.27,
+    "sights": [
+      "Дубай-Крик",
+      "Аль-Фахиди",
+      "Бурдж-Халифа"
+    ],
+    "description": "Утро у залива Крик показывает торговую историю города, а вечер у башни Бурдж-Халифа — его современную архитектуру.",
+    "tags": [
+      "Города",
+      "Море"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Dubai",
+    "image": "/media/destinations/dubai.webp",
+    "credit": "Dubai's_skyline_at_dawn.jpg : Jan Michael Pfeiffer derivative work: JamesA",
+    "license": "CC BY-SA 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Dubai_banner_2.jpg",
+    "food": "Ищите эмиратские блюда machboos с рисом и специями и десерт лукаймат.",
+    "tip": "В государственных учреждениях и религиозных местах действуют правила одежды. Для съёмки людей спросите разрешение.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/United_Arab_Emirates",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-dubai.webp",
+        "credit": "Tim Reckmann from Hamm, Deutschland",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Dubai_Skyline_mit_Burj_Khalifa_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Dubai"
+      }
+    ]
+  },
+  {
+    "id": "abu-dhabi",
+    "name": "Абу-Даби",
+    "iso": "AE",
+    "country": "ОАЭ",
+    "currency": "AED",
+    "lat": 24.45,
+    "lon": 54.38,
+    "sights": [
+      "мечеть шейха Зайда",
+      "Лувр Абу-Даби",
+      "Корниш"
+    ],
+    "description": "Мечеть, остров Саадият и набережная разнесены по городу. Планируйте посещения с учётом времени трансфера.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Abu_Dhabi",
+    "image": "/media/destinations/abu-dhabi.webp",
+    "credit": "User:Wadiia",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Abu_Dhabi_pg_banner.jpg",
+    "food": "Ищите эмиратские блюда machboos с рисом и специями и десерт лукаймат.",
+    "tip": "В государственных учреждениях и религиозных местах действуют правила одежды. Для съёмки людей спросите разрешение.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/United_Arab_Emirates",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-abu-dhabi.webp",
+        "credit": "Wadiia",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Abu_dhabi_skylines_2014.jpg",
+        "source": "https://en.wikipedia.org/wiki/Abu_Dhabi"
+      }
+    ]
+  },
+  {
+    "id": "sharjah",
+    "name": "Шарджа",
+    "iso": "AE",
+    "country": "ОАЭ",
+    "currency": "AED",
+    "lat": 25.35,
+    "lon": 55.42,
+    "sights": [
+      "Музей исламской цивилизации",
+      "Аль-Касба",
+      "Музей искусств"
+    ],
+    "description": "Прибрежные районы и музеи раскрывают более спокойную сторону эмирата. Уточните дни работы перед музейным маршрутом.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Sharjah",
+    "image": "/media/destinations/sharjah.webp",
+    "credit": "Challiyan",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Sharjah_Banner.jpg",
+    "food": "Ищите эмиратские блюда machboos с рисом и специями и десерт лукаймат.",
+    "tip": "В государственных учреждениях и религиозных местах действуют правила одежды. Для съёмки людей спросите разрешение.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/United_Arab_Emirates",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-sharjah.webp",
+        "credit": "Wurzelgnohm",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Al_Khan_Lagoon_by_Night.jpg",
+        "source": "https://en.wikipedia.org/wiki/Sharjah"
+      }
+    ]
+  },
+  {
+    "id": "ubud",
+    "name": "Убуд",
+    "iso": "ID",
+    "country": "Индонезия",
+    "currency": "IDR",
+    "lat": -8.51,
+    "lon": 115.26,
+    "sights": [
+      "тропа Кампухан",
+      "Лес обезьян",
+      "дворец Убуда"
+    ],
+    "description": "Тропа Кампухан особенно приятна в прохладные утренние часы. Галереи и внутренние дворики центра подходят для жаркой части дня.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Ubud",
+    "image": "/media/destinations/ubud.webp",
+    "credit": "Pixelated Pixels",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Ubud_banner.jpg",
+    "food": "Наси-горенг и сате распространены по всему архипелагу, а на Яве стоит попробовать гудег.",
+    "tip": "В балийских храмах может требоваться саронг. По островам закладывайте запас времени между паромом и самолётом.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Indonesia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-ubud.webp",
+        "credit": "Jorge Franganillo",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Ubud_%2849818456887%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Ubud"
+      }
+    ]
+  },
+  {
+    "id": "yogyakarta",
+    "name": "Джокьякарта",
+    "iso": "ID",
+    "country": "Индонезия",
+    "currency": "IDR",
+    "lat": -7.8,
+    "lon": 110.37,
+    "sights": [
+      "Кратон",
+      "Таман-Сари",
+      "Малиоборо"
+    ],
+    "description": "Дворцовый район удобно обойти пешком. Для Прамбанана и Боробудура закладывайте дорогу за пределы города.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Yogyakarta",
+    "image": "/media/destinations/yogyakarta.webp",
+    "credit": "Pixelated Pixels",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Yogyakarta_banner.jpg",
+    "food": "Наси-горенг и сате распространены по всему архипелагу, а на Яве стоит попробовать гудег.",
+    "tip": "В балийских храмах может требоваться саронг. По островам закладывайте запас времени между паромом и самолётом.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Indonesia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-yogyakarta.webp",
+        "credit": "Chainwit.",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Jogja_-_Tugu_Monument_%282025%29_-_img_06.jpg",
+        "source": "https://en.wikipedia.org/wiki/Yogyakarta"
+      }
+    ]
+  },
+  {
+    "id": "lombok",
+    "name": "Ломбок",
+    "iso": "ID",
+    "country": "Индонезия",
+    "currency": "IDR",
+    "lat": -8.58,
+    "lon": 116.35,
+    "sights": [
+      "Ринджани",
+      "пляж Танджунг-Аан",
+      "водопады Сенару"
+    ],
+    "description": "Южное побережье и вулканические тропы лежат в разных частях острова. На восхождение к Ринджани нужен отдельный план и проверка открытых маршрутов.",
+    "tags": [
+      "Море",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Lombok",
+    "image": "/media/destinations/lombok.webp",
+    "credit": "Thorsten Peters",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Rinjani_Caldera.jpg",
+    "food": "Наси-горенг и сате распространены по всему архипелагу, а на Яве стоит попробовать гудег.",
+    "tip": "В балийских храмах может требоваться саронг. По островам закладывайте запас времени между паромом и самолётом.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Indonesia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-lombok.webp",
+        "credit": "Pixelated Pixels",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:South_Lombok.jpg",
+        "source": "https://en.wikipedia.org/wiki/Lombok"
+      }
+    ]
+  },
+  {
+    "id": "male",
+    "name": "Мале",
+    "iso": "MV",
+    "country": "Мальдивы",
+    "currency": "MVR",
+    "lat": 4.18,
+    "lon": 73.51,
+    "sights": [
+      "Пятничная мечеть",
+      "рыбный рынок",
+      "Султанский парк"
+    ],
+    "description": "Плотно застроенную столицу можно обойти пешком перед трансфером на острова. На городских улицах учитывайте местные нормы одежды.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Mal%C3%A9",
+    "image": "/media/destinations/male.webp",
+    "credit": "Shahee Ilyas",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mal%C3%A9_banner.jpg",
+    "food": "На завтрак попробуйте мас-хуни из тунца и кокоса с лепёшкой роши.",
+    "tip": "На жилых островах пляжи для купания в бикини обозначают отдельно. Уточните расписание катера ещё до бронирования жилья.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Maldives",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-male.webp",
+        "credit": "Shahee Ilyas",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Mal%C3%A9.jpg",
+        "source": "https://en.wikipedia.org/wiki/Mal%C3%A9"
+      }
+    ]
+  },
+  {
+    "id": "maafushi",
+    "name": "Маафуши",
+    "iso": "MV",
+    "country": "Мальдивы",
+    "currency": "MVR",
+    "lat": 3.94,
+    "lon": 73.49,
+    "sights": [
+      "пляж Bikini Beach",
+      "гавань",
+      "лагуна атолла Каафу"
+    ],
+    "description": "Гостевые дома соседствуют с жилыми кварталами острова. Для купания выбирайте специально обозначенные участки пляжа.",
+    "tags": [
+      "Море",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Maafushi",
+    "image": "/media/destinations/maafushi.webp",
+    "credit": "Buiobuione",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Maafushi_banner.jpg",
+    "food": "На завтрак попробуйте мас-хуни из тунца и кокоса с лепёшкой роши.",
+    "tip": "На жилых островах пляжи для купания в бикини обозначают отдельно. Уточните расписание катера ещё до бронирования жилья.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Maldives"
+  },
+  {
+    "id": "addu",
+    "name": "Атолл Адду",
+    "iso": "MV",
+    "country": "Мальдивы",
+    "currency": "MVR",
+    "lat": -0.63,
+    "lon": 73.16,
+    "sights": [
+      "остров Ган",
+      "Хитхадху",
+      "лагуна Адду"
+    ],
+    "description": "На южном атолле часть островов соединена дамбами. Это позволяет дополнять плавание велосипедными прогулками по суше.",
+    "tags": [
+      "Море",
+      "Природа"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Addu",
+    "image": "/media/destinations/addu.webp",
+    "credit": "Missvain Original author: ╚ DD╔ from Male, Maldives",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Addu_WikiVoyage_Banner.jpg",
+    "food": "На завтрак попробуйте мас-хуни из тунца и кокоса с лепёшкой роши.",
+    "tip": "На жилых островах пляжи для купания в бикини обозначают отдельно. Уточните расписание катера ещё до бронирования жилья.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Maldives"
+  },
+  {
+    "id": "cairo",
+    "name": "Каир",
+    "iso": "EG",
+    "country": "Египет",
+    "currency": "EGP",
+    "lat": 30.04,
+    "lon": 31.24,
+    "sights": [
+      "Хан-эль-Халили",
+      "цитадель Саладина",
+      "улица Аль-Муизз"
+    ],
+    "description": "Для средневекового Каира выделите пешеходный день. На пирамиды в Гизе планируйте отдельный маршрут с учётом трафика.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Cairo",
+    "image": "/media/destinations/cairo.webp",
+    "credit": "User:Mario_modesto",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Cairo_panorama_banner.jpg",
+    "food": "Кошари объединяет рис, чечевицу, пасту и томатный соус. Фуль из бобов — распространённый завтрак.",
+    "tip": "Не собирайте кораллы и не касайтесь рифа. Правила съёмки внутри памятников уточняйте у входа.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Egypt",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-cairo.webp",
+        "credit": "Wael El Sisi",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Cairo_From_Tower_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Cairo"
+      }
+    ]
+  },
+  {
+    "id": "luxor",
+    "name": "Луксор",
+    "iso": "EG",
+    "country": "Египет",
+    "currency": "EGP",
+    "lat": 25.69,
+    "lon": 32.64,
+    "sights": [
+      "Карнак",
+      "Долина царей",
+      "Луксорский храм"
+    ],
+    "description": "Храмовые комплексы восточного берега и некрополи западного удобно распределить по разным дням.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Luxor",
+    "image": "/media/destinations/luxor.webp",
+    "credit": "Luxortemple.jpg : Blalonde derivative work: Inkey",
+    "license": "Public domain",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Luxor_banner.jpg",
+    "food": "Кошари объединяет рис, чечевицу, пасту и томатный соус. Фуль из бобов — распространённый завтрак.",
+    "tip": "Не собирайте кораллы и не касайтесь рифа. Правила съёмки внутри памятников уточняйте у входа.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Egypt",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-luxor.webp",
+        "credit": "Roland Unger",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:LuxorHotelsIbnWalidSt.jpg",
+        "source": "https://en.wikipedia.org/wiki/Luxor"
+      }
+    ]
+  },
+  {
+    "id": "hurghada",
+    "name": "Хургада",
+    "iso": "EG",
+    "country": "Египет",
+    "currency": "EGP",
+    "lat": 27.26,
+    "lon": 33.81,
+    "sights": [
+      "Красное море",
+      "марина",
+      "острова Гифтун"
+    ],
+    "description": "Песчаные пляжи сочетаются с поездками к рифам. При выборе морской экскурсии уточните условия ветра и место входа в воду.",
+    "tags": [
+      "Море",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Hurghada",
+    "image": "/media/destinations/hurghada.webp",
+    "credit": "Marc Ryckaert",
+    "license": "CC BY 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Hurghada_Hotels_R03.jpg",
+    "food": "Кошари объединяет рис, чечевицу, пасту и томатный соус. Фуль из бобов — распространённый завтрак.",
+    "tip": "Не собирайте кораллы и не касайтесь рифа. Правила съёмки внутри памятников уточняйте у входа.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Egypt",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-hurghada.webp",
+        "credit": "Sowr",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Hurghada_in_2012.jpg",
+        "source": "https://en.wikipedia.org/wiki/Hurghada"
+      }
+    ]
+  },
+  {
+    "id": "tbilisi",
+    "name": "Тбилиси",
+    "iso": "GE",
+    "country": "Грузия",
+    "currency": "GEL",
+    "lat": 41.72,
+    "lon": 44.79,
+    "sights": [
+      "Абанотубани",
+      "Нарикала",
+      "проспект Руставели"
+    ],
+    "description": "Пройдите от серных бань к обзорным точкам над Курой. На мощёных подъёмах старого города пригодится удобная обувь.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Tbilisi",
+    "image": "/media/destinations/tbilisi.webp",
+    "credit": "Alexey Komarov",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:View_of_Tbilisi_from_Tabori_Church_2023-10-08-2.jpg",
+    "food": "Хинкали, хачапури и овощные пхали различаются по регионам. В некоторых заведениях сервисный сбор указан отдельно.",
+    "tip": "В горных районах состояние дороги может меняться после снегопада или сильных дождей.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Georgia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-tbilisi.webp",
+        "credit": "LeontinaVarlamonva",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Freedom_Square%2C_Tbilisi%2C_Georgia.jpg",
+        "source": "https://en.wikipedia.org/wiki/Tbilisi"
+      }
+    ]
+  },
+  {
+    "id": "batumi",
+    "name": "Батуми",
+    "iso": "GE",
+    "country": "Грузия",
+    "currency": "GEL",
+    "lat": 41.65,
+    "lon": 41.64,
+    "sights": [
+      "Батумский бульвар",
+      "ботанический сад",
+      "площадь Пьяцца"
+    ],
+    "description": "Бульвар вдоль Чёрного моря подойдёт для длинной ровной прогулки. Ботанический сад расположен за центром и требует отдельного выезда.",
+    "tags": [
+      "Море",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Batumi",
+    "image": "/media/destinations/batumi.webp",
+    "credit": "Krzysztof Ziarnek, Kenraiz",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:View_of_Batumi_skyline_from_the_Botanical_Garden_%28cropped%29.jpg",
+    "food": "Хинкали, хачапури и овощные пхали различаются по регионам. В некоторых заведениях сервисный сбор указан отдельно.",
+    "tip": "В горных районах состояние дороги может меняться после снегопада или сильных дождей.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Georgia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-batumi.webp",
+        "credit": "Commander, U.S. Naval Forces Europe-Africa/U.S. 6th Fleet",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:USS_Oak_Hill%2C_26th_MEU_Marines_Visit_Batumi%2C_Georgia_%2840817303032%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Batumi"
+      }
+    ]
+  },
+  {
+    "id": "stepantsminda",
+    "name": "Степанцминда",
+    "iso": "GE",
+    "country": "Грузия",
+    "currency": "GEL",
+    "lat": 42.66,
+    "lon": 44.64,
+    "sights": [
+      "Гергетская церковь",
+      "долина Терека",
+      "вид на Казбек"
+    ],
+    "description": "Село лежит у подножия Казбека. Горную прогулку к Гергетской церкви планируйте по фактической погоде и видимости.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Stepantsminda",
+    "image": "/media/destinations/stepantsminda.webp",
+    "credit": "Peter Fitzgerald",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:View_climbing_up_to_Gergeti_Glacier%2C_flowers.JPG",
+    "food": "Хинкали, хачапури и овощные пхали различаются по регионам. В некоторых заведениях сервисный сбор указан отдельно.",
+    "tip": "В горных районах состояние дороги может меняться после снегопада или сильных дождей.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Georgia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-stepantsminda.webp",
+        "credit": "This Photo was taken by Supanut Arunoprayote .",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:View_of_Stepantsminda_09.23.jpg",
+        "source": "https://en.wikipedia.org/wiki/Stepantsminda"
+      }
+    ]
+  },
+  {
+    "id": "yerevan",
+    "name": "Ереван",
+    "iso": "AM",
+    "country": "Армения",
+    "currency": "AMD",
+    "lat": 40.18,
+    "lon": 44.51,
+    "sights": [
+      "Каскад",
+      "Матенадаран",
+      "площадь Республики"
+    ],
+    "description": "Поднимитесь по террасам Каскада ради вида на центр. В ясную погоду на горизонте виден Арарат.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Yerevan",
+    "image": "/media/destinations/yerevan.webp",
+    "credit": "Սէրուժ Ուրիշեան (Serouj Ourishian)",
+    "license": "CC BY 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mount_Ararat_and_the_Yerevan_skyline_%28June_2018%29.jpg",
+    "food": "Попробуйте хоровац на углях, лаваш и суп спас на кисломолочной основе.",
+    "tip": "Для визита в действующий монастырь подберите закрытую одежду и уточните доступность подъездной дороги.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Armenia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-yerevan.webp",
+        "credit": "Aleksey Chalabyan a.k.a Xelgen",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Karen_Demirchyan_Sports_and_Concerts_Complex_shot_from_air%2C_May_2019.jpg",
+        "source": "https://en.wikipedia.org/wiki/Yerevan"
+      }
+    ]
+  },
+  {
+    "id": "dilijan",
+    "name": "Дилижан",
+    "iso": "AM",
+    "country": "Армения",
+    "currency": "AMD",
+    "lat": 40.74,
+    "lon": 44.86,
+    "sights": [
+      "национальный парк Дилижан",
+      "Шарамбеяна",
+      "монастырь Агарцин"
+    ],
+    "description": "Лесные тропы вокруг курортного города соединяйте с отдельным выездом к Агарцину.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Dilijan",
+    "image": "/media/destinations/dilijan.webp",
+    "credit": "See above.",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Dilijan_mix_new.jpg",
+    "food": "Попробуйте хоровац на углях, лаваш и суп спас на кисломолочной основе.",
+    "tip": "Для визита в действующий монастырь подберите закрытую одежду и уточните доступность подъездной дороги.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Armenia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-dilijan.webp",
+        "credit": "Radosław Botev",
+        "license": "CC BY 3.0 pl",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Sharambeyan_Street_Dilijan_Armenia.jpg",
+        "source": "https://en.wikipedia.org/wiki/Dilijan"
+      }
+    ]
+  },
+  {
+    "id": "baku",
+    "name": "Баку",
+    "iso": "AZ",
+    "country": "Азербайджан",
+    "currency": "AZN",
+    "lat": 40.41,
+    "lon": 49.87,
+    "sights": [
+      "Ичери-шехер",
+      "Девичья башня",
+      "Приморский бульвар"
+    ],
+    "description": "Пешком выйдите из крепостных улочек старого города к открытому ветрам каспийскому берегу.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Baku",
+    "image": "/media/destinations/baku.webp",
+    "credit": "Presidential Press and Information Office",
+    "license": "CC BY 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Baku_city_at_night.jpg",
+    "food": "В Шеки ищите пити в глиняном горшке. В Баку распространены кутабы с зеленью.",
+    "tip": "Чай часто подают в стаканах армуды. Для поездок за пределы крупных городов заранее продумайте обратный транспорт.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Azerbaijan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-baku.webp",
+        "credit": "Urek Meniashvili",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:%C4%B0smailiyy%C9%99_palace_main_panoram.JPG",
+        "source": "https://en.wikipedia.org/wiki/Baku"
+      }
+    ]
+  },
+  {
+    "id": "sheki",
+    "name": "Шеки",
+    "iso": "AZ",
+    "country": "Азербайджан",
+    "currency": "AZN",
+    "lat": 41.19,
+    "lon": 47.17,
+    "sights": [
+      "Дворец шекинских ханов",
+      "караван-сарай",
+      "крепость Нуха"
+    ],
+    "description": "Шёлковый путь читается в старых торговых дворах. В ханском дворце особенно интересны витражи шебеке.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Shaki%2C_Azerbaijan",
+    "image": "/media/destinations/shaki-azerbaijan.webp",
+    "credit": "Sefer azeri",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:%C5%9E%C9%99ki_%C5%9F%C9%99h%C9%99ri_%C3%BCmumi_g%C3%B6r%C3%BCn%C3%BC%C5%9F._%C3%A7ayk%C9%99nar%C4%B1.jpg",
+    "food": "В Шеки ищите пити в глиняном горшке. В Баку распространены кутабы с зеленью.",
+    "tip": "Чай часто подают в стаканах армуды. Для поездок за пределы крупных городов заранее продумайте обратный транспорт.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Azerbaijan"
+  },
+  {
+    "id": "almaty",
+    "name": "Алматы",
+    "iso": "KZ",
+    "country": "Казахстан",
+    "currency": "KZT",
+    "lat": 43.24,
+    "lon": 76.94,
+    "sights": [
+      "Медеу",
+      "Кок-Тобе",
+      "Вознесенский собор"
+    ],
+    "description": "Вид на Заилийский Алатау сопровождает прогулку по городу. Поездку в ущелье Медеу планируйте отдельно от пешего центра.",
+    "tags": [
+      "Города",
+      "Горные лыжи"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Almaty",
+    "image": "/media/destinations/almaty.webp",
+    "credit": "Dauren Nabijan",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Almaty_K%C3%B6k_T%C3%B6be.jpg",
+    "food": "Бешбармак и баурсаки встречаются в разных регионах. Размер порции общего блюда лучше уточнить заранее.",
+    "tip": "Высота в горах у Алматы резко меняет условия прогулки. Для выхода на тропы проверяйте местную погоду.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Kazakhstan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-almaty.webp",
+        "credit": "Dauren Nabijan",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:The_Museum_of_Arts_in_Almaty.jpg",
+        "source": "https://en.wikipedia.org/wiki/Almaty"
+      }
+    ]
+  },
+  {
+    "id": "astana",
+    "name": "Астана",
+    "iso": "KZ",
+    "country": "Казахстан",
+    "currency": "KZT",
+    "lat": 51.17,
+    "lon": 71.43,
+    "sights": [
+      "Байтерек",
+      "Нуржол",
+      "Национальный музей"
+    ],
+    "description": "Сравните левобережную ось современных зданий с набережной Ишима. На открытых площадях часто ощущается сильный ветер.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Astana",
+    "image": "/media/destinations/astana.webp",
+    "credit": "Dauren Nabijan",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Astana_Esil_view.jpg",
+    "food": "Бешбармак и баурсаки встречаются в разных регионах. Размер порции общего блюда лучше уточнить заранее.",
+    "tip": "Высота в горах у Алматы резко меняет условия прогулки. Для выхода на тропы проверяйте местную погоду.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Kazakhstan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-astana.webp",
+        "credit": "Dauren Nabijan",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Ai_Alem_museum.jpg",
+        "source": "https://en.wikipedia.org/wiki/Astana"
+      }
+    ]
+  },
+  {
+    "id": "samarkand",
+    "name": "Самарканд",
+    "iso": "UZ",
+    "country": "Узбекистан",
+    "currency": "UZS",
+    "lat": 39.65,
+    "lon": 66.96,
+    "sights": [
+      "Регистан",
+      "Шахи-Зинда",
+      "Гур-Эмир"
+    ],
+    "description": "Мозаичные фасады особенно выразительны при боковом свете. Для некрополя Шахи-Зинда оставьте отдельную часть дня.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Samarkand",
+    "image": "/media/destinations/samarkand.webp",
+    "credit": "Registan_-_Gusjer.jpg : Gustavo Jeronimo from Aranjuez, Spain derivative work: MrPanyGoff",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:RegistanSquare_Samarkand.jpg",
+    "food": "Плов различается по городам. В ошхонах его часто готовят к обеду и продают до окончания казана.",
+    "tip": "Билеты на популярные междугородние поезда стоит искать заранее. В медресе и мечетях уместна закрытая одежда.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Uzbekistan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-samarkand.webp",
+        "credit": "Willard84",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:ShrineofAmirTimur.jpg",
+        "source": "https://en.wikipedia.org/wiki/Samarkand"
+      }
+    ]
+  },
+  {
+    "id": "bukhara",
+    "name": "Бухара",
+    "iso": "UZ",
+    "country": "Узбекистан",
+    "currency": "UZS",
+    "lat": 39.77,
+    "lon": 64.42,
+    "sights": [
+      "Ляби-Хауз",
+      "минарет Калян",
+      "Арк"
+    ],
+    "description": "От водоёма Ляби-Хауз дорога к крепости проходит через крытые торговые купола старого города.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Bukhara",
+    "image": "/media/destinations/bukhara.webp",
+    "credit": "Euyasik",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Kalon-Ensemble_Buchara.jpg",
+    "food": "Плов различается по городам. В ошхонах его часто готовят к обеду и продают до окончания казана.",
+    "tip": "Билеты на популярные междугородние поезда стоит искать заранее. В медресе и мечетях уместна закрытая одежда.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Uzbekistan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-bukhara.webp",
+        "credit": "Apfel51",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:UZ_Bukhara_Samanid-mausoleum.jpg",
+        "source": "https://en.wikipedia.org/wiki/Bukhara"
+      }
+    ]
+  },
+  {
+    "id": "tashkent",
+    "name": "Ташкент",
+    "iso": "UZ",
+    "country": "Узбекистан",
+    "currency": "UZS",
+    "lat": 41.31,
+    "lon": 69.28,
+    "sights": [
+      "рынок Чорсу",
+      "Хаст-Имам",
+      "Ташкентское метро"
+    ],
+    "description": "Начните с рынка под бирюзовым куполом и используйте метро для переезда от старого города к современным площадям.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Tashkent",
+    "image": "/media/destinations/tashkent.webp",
+    "credit": "LBM1948",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Tashkent%2C_Paque_Navoi_3.jpg",
+    "food": "Плов различается по городам. В ошхонах его часто готовят к обеду и продают до окончания казана.",
+    "tip": "Билеты на популярные междугородние поезда стоит искать заранее. В медресе и мечетях уместна закрытая одежда.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Uzbekistan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-tashkent.webp",
+        "credit": "Bobyrr",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Madrasah_Kukaldash_%28Tashkent%29_12-07.JPG",
+        "source": "https://en.wikipedia.org/wiki/Tashkent"
+      }
+    ]
+  },
+  {
+    "id": "kuala-lumpur",
+    "name": "Куала-Лумпур",
+    "iso": "MY",
+    "country": "Малайзия",
+    "currency": "MYR",
+    "lat": 3.14,
+    "lon": 101.69,
+    "sights": [
+      "башни Петронас",
+      "площадь Мердека",
+      "рынок Пасар-Сени"
+    ],
+    "description": "Контраст старого торгового центра и квартала небоскрёбов хорошо виден на маршруте через Пасар-Сени.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Kuala_Lumpur",
+    "image": "/media/destinations/kuala-lumpur.webp",
+    "credit": "Shahee Ilyas",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Kl-skyline-at-night-2022.jpg",
+    "food": "В Пенанге попробуйте асам-лаксу, а в Куала-Лумпуре — наси-лемак и роти-чанай.",
+    "tip": "Внутри храмов и мечетей правила одежды и съёмки отличаются. Осмотрите объявления у входа.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Malaysia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-kuala-lumpur.webp",
+        "credit": "Renek78",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Bukit_Bintang_junction_in_2024_2.jpg",
+        "source": "https://en.wikipedia.org/wiki/Kuala_Lumpur"
+      }
+    ]
+  },
+  {
+    "id": "george-town",
+    "name": "Джорджтаун",
+    "iso": "MY",
+    "country": "Малайзия",
+    "currency": "MYR",
+    "lat": 5.42,
+    "lon": 100.34,
+    "sights": [
+      "клановые причалы",
+      "улица Армениан",
+      "Кху-Конгси"
+    ],
+    "description": "Пешеходный маршрут по Пенангу соединяет китайские клановые дома, настенную живопись и деревянные причалы.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/George_Town%2C_Penang",
+    "image": "/media/destinations/george-town-penang.webp",
+    "credit": "HundenvonPenang",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Skyline_of_George_Town%2C_Penang_at_night_Nov2024-29-17.jpg",
+    "food": "В Пенанге попробуйте асам-лаксу, а в Куала-Лумпуре — наси-лемак и роти-чанай.",
+    "tip": "Внутри храмов и мечетей правила одежды и съёмки отличаются. Осмотрите объявления у входа.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Malaysia"
+  },
+  {
+    "id": "langkawi",
+    "name": "Лангкави",
+    "iso": "MY",
+    "country": "Малайзия",
+    "currency": "MYR",
+    "lat": 6.35,
+    "lon": 99.8,
+    "sights": [
+      "пляж Ченанг",
+      "Скай-Бридж",
+      "мангровые леса Килим"
+    ],
+    "description": "Горный мост, пляж и мангровые заросли находятся в разных районах архипелага. Оставьте день на северо-восточное побережье.",
+    "tags": [
+      "Море",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Langkawi",
+    "image": "/media/destinations/langkawi.webp",
+    "credit": "Ttt.Osakanman",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Eagle_square_at_Kuah_Langkawi.jpg",
+    "food": "В Пенанге попробуйте асам-лаксу, а в Куала-Лумпуре — наси-лемак и роти-чанай.",
+    "tip": "Внутри храмов и мечетей правила одежды и съёмки отличаются. Осмотрите объявления у входа.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Malaysia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-langkawi.webp",
+        "credit": "CEphoto, Uwe Aranas",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Langkawi_Malaysia_Dataran-Helang-05.jpg",
+        "source": "https://en.wikipedia.org/wiki/Langkawi"
+      }
+    ]
+  },
+  {
+    "id": "singapore",
+    "name": "Сингапур",
+    "iso": "SG",
+    "country": "Сингапур",
+    "currency": "SGD",
+    "lat": 1.29,
+    "lon": 103.85,
+    "sights": [
+      "Gardens by the Bay",
+      "ботанический сад",
+      "район Кампонг-Глам"
+    ],
+    "description": "Тропический ботанический сад комфортнее исследовать утром, а сады у залива интересны и после наступления темноты.",
+    "tags": [
+      "Города",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Singapore",
+    "image": "/media/destinations/singapore.webp",
+    "credit": "Vincent Brooks Lithograph",
+    "license": "Public domain",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Singapore_1865_SLNSW_FL15083916.jpg",
+    "food": "В hawker centres найдите курицу с рисом по-хайнаньски и лаксу. У разных прилавков бывает своя очередь.",
+    "tip": "После еды в фуд-центре отнесите поднос на обозначенную стойку.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Singapore",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-singapore.webp",
+        "credit": "Imperial War Museum Collections",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:HMS-Repulse-Battlecruiser-IWM-collections.jpg",
+        "source": "https://en.wikipedia.org/wiki/Singapore"
+      }
+    ]
+  },
+  {
+    "id": "seoul",
+    "name": "Сеул",
+    "iso": "KR",
+    "country": "Южная Корея",
+    "currency": "KRW",
+    "lat": 37.57,
+    "lon": 126.98,
+    "sights": [
+      "Кёнбоккун",
+      "ручей Чхонгечхон",
+      "Букчон"
+    ],
+    "description": "Дворцовый комплекс и кварталы ханоков удобно связать одной прогулкой. В жилых переулках Букчона сохраняйте тишину.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Seoul",
+    "image": "/media/destinations/seoul.webp",
+    "credit": "Malink_78 https://www.flickr.com/photos/malink_ks/",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Seoul_cityscape_banner.jpg",
+    "food": "Закажите пибимпап или суп с гарнирами панчхан. Для барбекю иногда действует минимальный заказ на стол.",
+    "tip": "В некоторых ресторанах снимают обувь перед залом с низкими столами.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/South_Korea",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-seoul.webp",
+        "credit": "Joon Kyu Park",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Seoul_%28175734251%29_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Seoul"
+      }
+    ]
+  },
+  {
+    "id": "busan",
+    "name": "Пусан",
+    "iso": "KR",
+    "country": "Южная Корея",
+    "currency": "KRW",
+    "lat": 35.18,
+    "lon": 129.08,
+    "sights": [
+      "рынок Чагальчхи",
+      "пляж Хэундэ",
+      "Камчхон"
+    ],
+    "description": "Рыбный рынок и разноцветные склоны Камчхона расположены ближе друг к другу, чем к пляжу Хэундэ.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Busan",
+    "image": "/media/destinations/busan.webp",
+    "credit": "Brit in Seoul",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Dongbaekseom_island%2C_Busan.jpg",
+    "food": "Закажите пибимпап или суп с гарнирами панчхан. Для барбекю иногда действует минимальный заказ на стол.",
+    "tip": "В некоторых ресторанах снимают обувь перед залом с низкими столами.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/South_Korea",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-busan.webp",
+        "credit": "399scout",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Busan_Cinema_Center_BIFF_2023.jpg",
+        "source": "https://en.wikipedia.org/wiki/Busan"
+      }
+    ]
+  },
+  {
+    "id": "jeju",
+    "name": "Чеджу",
+    "iso": "KR",
+    "country": "Южная Корея",
+    "currency": "KRW",
+    "lat": 33.49,
+    "lon": 126.53,
+    "sights": [
+      "Халласан",
+      "Сонсан-Ильчхульбон",
+      "тропы Олле"
+    ],
+    "description": "На вулканическом острове выберите один участок прибрежной тропы Олле. Подъём на Халласан требует отдельного дня.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Jeju_Island",
+    "image": "/media/destinations/jeju-island.webp",
+    "credit": "Robert Simmon, using Landsat data provided by the United States Geological Survey.",
+    "license": "Public domain",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Jeju_Island.jpg",
+    "food": "Закажите пибимпап или суп с гарнирами панчхан. Для барбекю иногда действует минимальный заказ на стол.",
+    "tip": "В некоторых ресторанах снимают обувь перед залом с низкими столами.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/South_Korea"
+  },
+  {
+    "id": "delhi",
+    "name": "Дели",
+    "iso": "IN",
+    "country": "Индия",
+    "currency": "INR",
+    "lat": 28.61,
+    "lon": 77.21,
+    "sights": [
+      "Красный форт",
+      "Чандни-Чоук",
+      "гробница Хумаюна"
+    ],
+    "description": "Плотные рыночные улицы Старого Дели удобнее проходить пешком. До гробницы Хумаюна потребуется переезд к югу.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Delhi",
+    "image": "/media/destinations/delhi.webp",
+    "credit": "Marcin Białek",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Jama_Masjid_2011.jpg",
+    "food": "Тхали позволяет попробовать несколько небольших блюд за один обед. В разных штатах состав сильно меняется.",
+    "tip": "Перед посещением религиозных объектов уточните требования к одежде, обуви и фотосъёмке.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/India",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-delhi.webp",
+        "credit": "Nikhilb239",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:India_Gate_2014-11-01.jpg",
+        "source": "https://en.wikipedia.org/wiki/Delhi"
+      }
+    ]
+  },
+  {
+    "id": "jaipur",
+    "name": "Джайпур",
+    "iso": "IN",
+    "country": "Индия",
+    "currency": "INR",
+    "lat": 26.91,
+    "lon": 75.79,
+    "sights": [
+      "Хава-Махал",
+      "Амбер",
+      "Джантар-Мантар"
+    ],
+    "description": "Обсерватория и фасад Дворца ветров находятся в городском ядре. К крепости Амбер выезжайте отдельно.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Jaipur",
+    "image": "/media/destinations/jaipur.webp",
+    "credit": "Chainwit.",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg",
+    "food": "Тхали позволяет попробовать несколько небольших блюд за один обед. В разных штатах состав сильно меняется.",
+    "tip": "Перед посещением религиозных объектов уточните требования к одежде, обуви и фотосъёмке.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/India",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-jaipur.webp",
+        "credit": "Chinmaykp25",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:UNESCO_WORLD_HERITAGE_CENTRE-JAIPUR_CITY-RAJASTHAN-01-.jpg",
+        "source": "https://en.wikipedia.org/wiki/Jaipur"
+      }
+    ]
+  },
+  {
+    "id": "goa",
+    "name": "Гоа",
+    "iso": "IN",
+    "country": "Индия",
+    "currency": "INR",
+    "lat": 15.49,
+    "lon": 73.83,
+    "sights": [
+      "Панаджи",
+      "Старый Гоа",
+      "Палолем"
+    ],
+    "description": "Португальские кварталы столицы и южные пляжи логичнее изучать из разных баз, учитывая протяжённость побережья.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Goa",
+    "image": "/media/destinations/goa.webp",
+    "credit": "Goaforholidays",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Church_of_St._Cajetan%2COld_Goa%2CIndia..jpg",
+    "food": "Тхали позволяет попробовать несколько небольших блюд за один обед. В разных штатах состав сильно меняется.",
+    "tip": "Перед посещением религиозных объектов уточните требования к одежде, обуви и фотосъёмке.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/India",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-goa.webp",
+        "credit": "Sam 8393",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:BeachFun.jpg",
+        "source": "https://en.wikipedia.org/wiki/Goa"
+      }
+    ]
+  },
+  {
+    "id": "kandy",
+    "name": "Канди",
+    "iso": "LK",
+    "country": "Шри-Ланка",
+    "currency": "LKR",
+    "lat": 7.29,
+    "lon": 80.64,
+    "sights": [
+      "храм Зуба Будды",
+      "озеро Канди",
+      "Перадения"
+    ],
+    "description": "Храмовый комплекс и прогулка у озера образуют компактный городской маршрут. Для ботанического сада предусмотрите переезд.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Kandy",
+    "image": "/media/destinations/kandy.webp",
+    "credit": "මියුරු සංකල්ප",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Front_view_of_Temple_of_the_Tooth%2C_Kandy.jpg",
+    "food": "Рис с карри обычно подают с несколькими овощными и кокосовыми дополнениями. Хопперы часто готовят к завтраку или ужину.",
+    "tip": "В буддийских храмах прикрывают плечи и колени и оставляют обувь у входа.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Sri_Lanka",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-kandy.webp",
+        "credit": "Nirvanatoday",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Bahirawakanda_buddha_statue.jpg",
+        "source": "https://en.wikipedia.org/wiki/Kandy"
+      }
+    ]
+  },
+  {
+    "id": "galle",
+    "name": "Галле",
+    "iso": "LK",
+    "country": "Шри-Ланка",
+    "currency": "LKR",
+    "lat": 6.03,
+    "lon": 80.22,
+    "sights": [
+      "форт Галле",
+      "маяк",
+      "морские бастионы"
+    ],
+    "description": "Пройдите крепостные стены к маяку перед закатом, когда с моря приходит прохлада.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Galle",
+    "image": "/media/destinations/galle.webp",
+    "credit": "Rovin Shanila",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Galle_Fort.jpg",
+    "food": "Рис с карри обычно подают с несколькими овощными и кокосовыми дополнениями. Хопперы часто готовят к завтраку или ужину.",
+    "tip": "В буддийских храмах прикрывают плечи и колени и оставляют обувь у входа.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Sri_Lanka",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-galle.webp",
+        "credit": "Shehanw",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Galle_International_Stadium.JPG",
+        "source": "https://en.wikipedia.org/wiki/Galle"
+      }
+    ]
+  },
+  {
+    "id": "ella",
+    "name": "Элла",
+    "iso": "LK",
+    "country": "Шри-Ланка",
+    "currency": "LKR",
+    "lat": 6.87,
+    "lon": 81.05,
+    "sights": [
+      "Девятиарочный мост",
+      "Малый пик Адама",
+      "Элла-Рок"
+    ],
+    "description": "Чайные склоны и виадук лучше исследовать рано утром. Железнодорожное полотно остаётся действующим.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Ella%2C_Sri_Lanka",
+    "image": "/media/destinations/ella-sri-lanka.webp",
+    "credit": "Dan arndt",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Ella_railway_station.jpg",
+    "food": "Рис с карри обычно подают с несколькими овощными и кокосовыми дополнениями. Хопперы часто готовят к завтраку или ужину.",
+    "tip": "В буддийских храмах прикрывают плечи и колени и оставляют обувь у входа.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Sri_Lanka"
+  },
+  {
+    "id": "kathmandu",
+    "name": "Катманду",
+    "iso": "NP",
+    "country": "Непал",
+    "currency": "NPR",
+    "lat": 27.72,
+    "lon": 85.32,
+    "sights": [
+      "площадь Дурбар",
+      "Сваямбунатх",
+      "Боднатх"
+    ],
+    "description": "Ступы в разных частях долины удобно посещать отдельными выездами между прогулками по площади Дурбар.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Kathmandu",
+    "image": "/media/destinations/kathmandu.webp",
+    "credit": "Gerd Eichmann",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Kathmandu-Durbar_Square-06-Mahavishnu-Kuh-Vishnu-Pratapamalla-Jagannath-2007-gje.jpg",
+    "food": "Дал-бат и момо подходят для знакомства с непальской кухней. Цена на тропах зависит от сложности доставки.",
+    "tip": "На высотных маршрутах планируйте дни акклиматизации и уточняйте действующие требования к разрешениям.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Nepal",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-kathmandu.webp",
+        "credit": "Suraj Belbase",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Narayanhiti_Palace_Museum%2C_crop.jpg",
+        "source": "https://en.wikipedia.org/wiki/Kathmandu"
+      }
+    ]
+  },
+  {
+    "id": "pokhara",
+    "name": "Покхара",
+    "iso": "NP",
+    "country": "Непал",
+    "currency": "NPR",
+    "lat": 28.21,
+    "lon": 83.99,
+    "sights": [
+      "озеро Пхева",
+      "Сарангкот",
+      "Пагода мира"
+    ],
+    "description": "Панорама Аннапурны зависит от облачности. Оставьте несколько утренних окон для видов над озером.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Pokhara",
+    "image": "/media/destinations/pokhara.webp",
+    "credit": "Utsab Raj Giri",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Pokhara_Valley.jpg",
+    "food": "Дал-бат и момо подходят для знакомства с непальской кухней. Цена на тропах зависит от сложности доставки.",
+    "tip": "На высотных маршрутах планируйте дни акклиматизации и уточняйте действующие требования к разрешениям.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Nepal",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-pokhara.webp",
+        "credit": "PageantUpdatess",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:View_of_Boats_in_Phewa_Lake.jpg",
+        "source": "https://en.wikipedia.org/wiki/Pokhara"
+      }
+    ]
+  },
+  {
+    "id": "siem-reap",
+    "name": "Сиемреап",
+    "iso": "KH",
+    "country": "Камбоджа",
+    "currency": "KHR",
+    "lat": 13.36,
+    "lon": 103.86,
+    "sights": [
+      "Ангкор-Ват",
+      "Байон",
+      "Та-Пром"
+    ],
+    "description": "Древний Ангкор занимает обширную территорию. Начинайте осмотр рано и чередуйте храмовые комплексы с перерывами в тени.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Siem_Reap",
+    "image": "/media/destinations/siem-reap.webp",
+    "credit": "Willuconquer",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Front_porch_of_Wat_Damnak.jpg",
+    "food": "Амок с рыбой готовят с кокосовым молоком. На рынках встречаются блюда с кампотским перцем.",
+    "tip": "На территории храмов Ангкора соблюдайте ограничения на подъём и правила одежды.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Cambodia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-siem-reap.webp",
+        "credit": "Uhooep",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Siem_Reap_River%2C_Siem_Reap.jpg",
+        "source": "https://en.wikipedia.org/wiki/Siem_Reap"
+      }
+    ]
+  },
+  {
+    "id": "phnom-penh",
+    "name": "Пномпень",
+    "iso": "KH",
+    "country": "Камбоджа",
+    "currency": "KHR",
+    "lat": 11.56,
+    "lon": 104.93,
+    "sights": [
+      "Королевский дворец",
+      "Национальный музей",
+      "набережная Сисоват"
+    ],
+    "description": "Набережная ведёт от дворцового района к слиянию рек. В действующих культовых зданиях требуется закрытая одежда.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Phnom_Penh",
+    "image": "/media/destinations/phnom-penh.webp",
+    "credit": "Jean-Pierre Dalbéra from Paris, France",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Le_Palais_Royal_%28Phnom_Penh%29_%286997773481%29.jpg",
+    "food": "Амок с рыбой готовят с кокосовым молоком. На рынках встречаются блюда с кампотским перцем.",
+    "tip": "На территории храмов Ангкора соблюдайте ограничения на подъём и правила одежды.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Cambodia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-phnom-penh.webp",
+        "credit": "Marcin Konsek",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:2016_Phnom_Penh%2C_Muzeum_Narodowe_Kambod%C5%BCy_%2815%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Phnom_Penh"
+      }
+    ]
+  },
+  {
+    "id": "manila",
+    "name": "Манила",
+    "iso": "PH",
+    "country": "Филиппины",
+    "currency": "PHP",
+    "lat": 14.6,
+    "lon": 120.98,
+    "sights": [
+      "Интрамурос",
+      "форт Сантьяго",
+      "парк Рисаля"
+    ],
+    "description": "Начните с укреплений Интрамуроса и пройдите к открытому пространству парка Рисаля у залива.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Manila",
+    "image": "/media/destinations/manila.webp",
+    "credit": "Bahnfrend",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Cityscape_of_Manila%2C_2025_%2801%29.jpg",
+    "food": "Адобо и синиганг встречаются во многих регионах, а на островах популярна рыба на гриле.",
+    "tip": "Морские переезды зависят от погоды. Не планируйте короткую стыковку между паромом и международным рейсом.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Philippines",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-manila.webp",
+        "credit": "Richard Kissling (1848–1919)",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Rizal_Monument.jpg",
+        "source": "https://en.wikipedia.org/wiki/Manila"
+      }
+    ]
+  },
+  {
+    "id": "el-nido",
+    "name": "Эль-Нидо",
+    "iso": "PH",
+    "country": "Филиппины",
+    "currency": "PHP",
+    "lat": 11.2,
+    "lon": 119.42,
+    "sights": [
+      "залив Бакуит",
+      "Большая лагуна",
+      "пляж Накпан"
+    ],
+    "description": "Известняковые острова исследуют с воды. Заранее уточните ограничения посещения лагун и состояние моря.",
+    "tags": [
+      "Море",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/El_Nido%2C_Palawan",
+    "image": "/media/destinations/el-nido-palawan.webp",
+    "credit": "Kalithecat00",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:El_Nido_Bay_December_2018.jpg",
+    "food": "Адобо и синиганг встречаются во многих регионах, а на островах популярна рыба на гриле.",
+    "tip": "Морские переезды зависят от погоды. Не планируйте короткую стыковку между паромом и международным рейсом.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Philippines"
+  },
+  {
+    "id": "doha",
+    "name": "Доха",
+    "iso": "QA",
+    "country": "Катар",
+    "currency": "QAR",
+    "lat": 25.29,
+    "lon": 51.53,
+    "sights": [
+      "Сук-Вакиф",
+      "Музей исламского искусства",
+      "Корниш"
+    ],
+    "description": "Между рынком и музеем пройдите по набережной Корниш, откуда видны силуэты небоскрёбов через залив.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Doha",
+    "image": "/media/destinations/doha.webp",
+    "credit": "Zairon",
+    "license": "CC BY 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Doha_Dhow_Harbour_Skyline_View_01.jpg",
+    "food": "Мачбус — рис со специями и мясом или рыбой. В кофейнях попробуйте арабский кофе с кардамоном.",
+    "tip": "В музеях и традиционных кварталах учитывайте требования к одежде и правила съёмки.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Qatar",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-doha.webp",
+        "credit": "Alex Sergeev (www.asergeev.com)",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:The_Pearl_Marina_in_Nov_2013.jpg",
+        "source": "https://en.wikipedia.org/wiki/Doha"
+      }
+    ]
+  },
+  {
+    "id": "muscat",
+    "name": "Маскат",
+    "iso": "OM",
+    "country": "Оман",
+    "currency": "OMR",
+    "lat": 23.59,
+    "lon": 58.41,
+    "sights": [
+      "набережная Матрах",
+      "Большая мечеть султана Кабуса",
+      "рынок Матрах"
+    ],
+    "description": "Рынок и порт Матраха объедините пешком. Для мечети в другой части агломерации проверьте часы гостевого посещения.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Muscat",
+    "image": "/media/destinations/muscat.webp",
+    "credit": "Ondřej Žváček",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:N%C3%A1b%C5%99e%C5%BE%C3%AD_Matry.jpg",
+    "food": "Оманскую халву подают с несладким кофе. В прибрежных городах распространена жареная рыба.",
+    "tip": "После дождей вади быстро наполняются водой. Проверяйте погодные предупреждения перед выездом.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Oman",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-muscat.webp",
+        "credit": "Tristan",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Al_Alam_Palace.jpg",
+        "source": "https://en.wikipedia.org/wiki/Muscat"
+      }
+    ]
+  },
+  {
+    "id": "nizwa",
+    "name": "Низва",
+    "iso": "OM",
+    "country": "Оман",
+    "currency": "OMR",
+    "lat": 22.93,
+    "lon": 57.53,
+    "sights": [
+      "форт Низвы",
+      "старый рынок",
+      "оазис"
+    ],
+    "description": "Утро подойдёт для рынка, после которого можно подняться на круглую башню форта с видом на пальмы.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Nizwa",
+    "image": "/media/destinations/nizwa.webp",
+    "credit": "Andries Oudshoorn",
+    "license": "CC BY-SA 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Nizwa_%287%29.jpg",
+    "food": "Оманскую халву подают с несладким кофе. В прибрежных городах распространена жареная рыба.",
+    "tip": "После дождей вади быстро наполняются водой. Проверяйте погодные предупреждения перед выездом.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Oman",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-nizwa.webp",
+        "credit": "DEMIS Mapserver, पाटलिपुत्र",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:West_Asia_non_political_with_water_system.jpg",
+        "source": "https://en.wikipedia.org/wiki/Nizwa"
+      }
+    ]
+  },
+  {
+    "id": "petra",
+    "name": "Петра",
+    "iso": "JO",
+    "country": "Иордания",
+    "currency": "JOD",
+    "lat": 30.33,
+    "lon": 35.44,
+    "sights": [
+      "ущелье Сик",
+      "Эль-Хазне",
+      "Ад-Дэйр"
+    ],
+    "description": "От входа до фасадов Петры предстоит длинная прогулка. Рассчитывайте силы и запас воды для обратного пути.",
+    "tags": [
+      "Культура",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Petra",
+    "image": "/media/destinations/petra.webp",
+    "credit": "Azurfrog",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Al_Deir_Petra.JPG",
+    "food": "Мансаф готовят с рисом и соусом из джамида. В поездку по пустыне запасите питьевую воду.",
+    "tip": "В Вади-Рам согласуйте трансфер и точку встречи с лагерем до выезда.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Jordan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-petra.webp",
+        "credit": "Douglas Perkins",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Petra_-_286630893.jpg",
+        "source": "https://en.wikipedia.org/wiki/Petra"
+      }
+    ]
+  },
+  {
+    "id": "wadi-rum",
+    "name": "Вади-Рам",
+    "iso": "JO",
+    "country": "Иордания",
+    "currency": "JOD",
+    "lat": 29.58,
+    "lon": 35.42,
+    "sights": [
+      "скальные арки",
+      "ущелье Хазали",
+      "пустыня Вади-Рам"
+    ],
+    "description": "Песчаные долины и скальные проходы требуют продуманного перемещения. Согласуйте с гидом маршрут и место ночлега.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Wadi_Rum",
+    "image": "/media/destinations/wadi-rum.webp",
+    "credit": "Daniel Case",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mountain_in_Wadi_Rum%2C_Jordan.jpg",
+    "food": "Мансаф готовят с рисом и соусом из джамида. В поездку по пустыне запасите питьевую воду.",
+    "tip": "В Вади-Рам согласуйте трансфер и точку встречи с лагерем до выезда.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Jordan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-wadi-rum.webp",
+        "credit": "Tom Corser",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_13.jpg",
+        "source": "https://en.wikipedia.org/wiki/Wadi_Rum"
+      }
+    ]
+  },
+  {
+    "id": "marrakesh",
+    "name": "Марракеш",
+    "iso": "MA",
+    "country": "Марокко",
+    "currency": "MAD",
+    "lat": 31.63,
+    "lon": -7.98,
+    "sights": [
+      "Джемаа-эль-Фна",
+      "дворец Бахия",
+      "сад Мажорель"
+    ],
+    "description": "В переходах медины полезна офлайн-карта. Сад Мажорель расположен за пределами её стен.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Marrakesh",
+    "image": "/media/destinations/marrakesh.webp",
+    "credit": "Boris Macek",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Djemaa_el_Fna_in_the_evening.jpg",
+    "food": "Тажин и кускус отличаются по регионам. На побережье спросите, как рассчитывается цена за рыбу.",
+    "tip": "В мединах части маршрута доступны только пешком. Уточните ориентир для встречи с хозяином жилья.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Morocco",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-marrakesh.webp",
+        "credit": "YoTuT from United States",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Marrakech%2C_Morocco_%285421595453%29_%285%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Marrakesh"
+      }
+    ]
+  },
+  {
+    "id": "fez",
+    "name": "Фес",
+    "iso": "MA",
+    "country": "Марокко",
+    "currency": "MAD",
+    "lat": 34.03,
+    "lon": -5.0,
+    "sights": [
+      "Фес-эль-Бали",
+      "ворота Баб-Бу-Джелуд",
+      "кожевни Шуара"
+    ],
+    "description": "Старый город представляет собой сеть узких пешеходных улиц. Выберите несколько ориентиров и оставьте время на обратный путь.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Fez%2C_Morocco",
+    "image": "/media/destinations/fez-morocco.webp",
+    "credit": "Holger Uwe Schmitt",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:%22Der_%C3%A4lteste_ummauerte_Teil_von_Fes%22._04.jpg",
+    "food": "Тажин и кускус отличаются по регионам. На побережье спросите, как рассчитывается цена за рыбу.",
+    "tip": "В мединах части маршрута доступны только пешком. Уточните ориентир для встречи с хозяином жилья.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Morocco"
+  },
+  {
+    "id": "essaouira",
+    "name": "Эс-Сувейра",
+    "iso": "MA",
+    "country": "Марокко",
+    "currency": "MAD",
+    "lat": 31.51,
+    "lon": -9.77,
+    "sights": [
+      "рыбный порт",
+      "Скала-де-ла-Виль",
+      "атлантический пляж"
+    ],
+    "description": "Океанские ветры хорошо ощущаются на крепостных стенах. Порт и медина находятся в шаговой доступности друг от друга.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Essaouira",
+    "image": "/media/destinations/essaouira.webp",
+    "credit": "Holger Uwe Schmitt",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:%22Ein_Schmelztiegel_der_Kulturen%22._16.jpg",
+    "food": "Тажин и кускус отличаются по регионам. На побережье спросите, как рассчитывается цена за рыбу.",
+    "tip": "В мединах части маршрута доступны только пешком. Уточните ориентир для встречи с хозяином жилья.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Morocco",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-essaouira.webp",
+        "credit": "Holger Uwe Schmitt",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:%22Ein_bemerkenswertes_historisches_Denkmal%22._16.jpg",
+        "source": "https://en.wikipedia.org/wiki/Essaouira"
+      }
+    ]
+  },
+  {
+    "id": "tunis",
+    "name": "Тунис",
+    "iso": "TN",
+    "country": "Тунис",
+    "currency": "TND",
+    "lat": 36.81,
+    "lon": 10.18,
+    "sights": [
+      "медина Туниса",
+      "проспект Бургибы",
+      "музей Бардо"
+    ],
+    "description": "Арки старого города выходят к современному проспекту Бургибы. Посещение Бардо потребует отдельного переезда.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Tunis",
+    "image": "/media/destinations/tunis.webp",
+    "credit": "Dacoslett",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:TunisAveHabibBourguiba.jpg",
+    "food": "Брик — тонкое хрустящее тесто с начинкой. Хариссу часто подают отдельно от основного блюда.",
+    "tip": "На традиционном рынке уточняйте цену до заказа и спрашивайте разрешение на портретную съёмку.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Tunisia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-tunis.webp",
+        "credit": "Leandro Neumann Ciuffo",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Place_7_novembre.jpg",
+        "source": "https://en.wikipedia.org/wiki/Tunis"
+      }
+    ]
+  },
+  {
+    "id": "sousse",
+    "name": "Сус",
+    "iso": "TN",
+    "country": "Тунис",
+    "currency": "TND",
+    "lat": 35.83,
+    "lon": 10.64,
+    "sights": [
+      "рибат Суса",
+      "медина",
+      "Археологический музей"
+    ],
+    "description": "Поднимитесь к укреплениям над мединой и продолжите день у Средиземного моря.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Sousse",
+    "image": "/media/destinations/sousse.webp",
+    "credit": "Mietek Ł",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Tunezja%2C_Sousse_-_panoramio_%283%29.jpg",
+    "food": "Брик — тонкое хрустящее тесто с начинкой. Хариссу часто подают отдельно от основного блюда.",
+    "tip": "На традиционном рынке уточняйте цену до заказа и спрашивайте разрешение на портретную съёмку.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Tunisia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-sousse.webp",
+        "credit": "Ben guedria houcine",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Grande_Mosqu%C3%A9e_sousah.jpg",
+        "source": "https://en.wikipedia.org/wiki/Sousse"
+      }
+    ]
+  },
+  {
+    "id": "cape-town",
+    "name": "Кейптаун",
+    "iso": "ZA",
+    "country": "ЮАР",
+    "currency": "ZAR",
+    "lat": -33.93,
+    "lon": 18.42,
+    "sights": [
+      "Столовая гора",
+      "мыс Доброй Надежды",
+      "Бо-Каап"
+    ],
+    "description": "Погода на Столовой горе меняется быстро. Сохраните запасной день для подъёма, а полуострову посвятите отдельный маршрут.",
+    "tags": [
+      "Природа",
+      "Море"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Cape_Town",
+    "image": "/media/destinations/cape-town.webp",
+    "credit": "Ranjithsiji",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Cape_Town_City_DSC_3621_%28cropped%29.jpg",
+    "food": "Браай — приготовление на углях, а боботи запекают с пряным фаршем и яичной заливкой.",
+    "tip": "Для вечерних перемещений и пеших прогулок уточняйте рекомендуемый маршрут у жилья или местных гидов.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/South_Africa",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-cape-town.webp",
+        "credit": "Der Berzerker from Washington, DC, USA",
+        "license": "CC BY-SA 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Camps_bay_%2853460319478%29_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Cape_Town"
+      }
+    ]
+  },
+  {
+    "id": "johannesburg",
+    "name": "Йоханнесбург",
+    "iso": "ZA",
+    "country": "ЮАР",
+    "currency": "ZAR",
+    "lat": -26.2,
+    "lon": 28.05,
+    "sights": [
+      "музей апартеида",
+      "Конституционный холм",
+      "Соуэто"
+    ],
+    "description": "Для исторических районов заранее спланируйте транспорт и время посещения музеев.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Johannesburg",
+    "image": "/media/destinations/johannesburg.webp",
+    "credit": "Mark Hillary",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Johannesburg_skyline_2017.jpg",
+    "food": "Браай — приготовление на углях, а боботи запекают с пряным фаршем и яичной заливкой.",
+    "tip": "Для вечерних перемещений и пеших прогулок уточняйте рекомендуемый маршрут у жилья или местных гидов.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/South_Africa",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-johannesburg.webp",
+        "credit": "Janek Szymanowski",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:9_2_228_0069-Art_Gallery2-Johannesburg-s.jpg",
+        "source": "https://en.wikipedia.org/wiki/Johannesburg"
+      }
+    ]
+  },
+  {
+    "id": "nairobi",
+    "name": "Найроби",
+    "iso": "KE",
+    "country": "Кения",
+    "currency": "KES",
+    "lat": -1.29,
+    "lon": 36.82,
+    "sights": [
+      "Национальный парк Найроби",
+      "Национальный музей",
+      "лес Карура"
+    ],
+    "description": "На окраине столицы находится национальный парк. Посещение саванны лучше запланировать отдельно от музеев и лесных дорожек.",
+    "tags": [
+      "Природа",
+      "Города"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Nairobi",
+    "image": "/media/destinations/nairobi.webp",
+    "credit": "Nairobi_Skyline2.jpg : Nite Owl derivative work: Jjtkk",
+    "license": "CC BY 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Nairobi_banner.jpg",
+    "food": "Ньяма-чома — мясо на углях, которое часто подают с угали и овощами.",
+    "tip": "В национальных парках выход из машины разрешён только в специально отведённых местах.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Kenya",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-nairobi.webp",
+        "credit": "Daniel Case",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg",
+        "source": "https://en.wikipedia.org/wiki/Nairobi"
+      }
+    ]
+  },
+  {
+    "id": "mombasa",
+    "name": "Момбаса",
+    "iso": "KE",
+    "country": "Кения",
+    "currency": "KES",
+    "lat": -4.05,
+    "lon": 39.67,
+    "sights": [
+      "форт Иисус",
+      "старый город",
+      "пляж Ньяли"
+    ],
+    "description": "Береговой форт и улицы суахили лежат на острове Момбаса. Для пляжа Ньяли нужен переезд на материк.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Mombasa",
+    "image": "/media/destinations/mombasa.webp",
+    "credit": "Leo Hempstone",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mombasa_Island.jpg",
+    "food": "Ньяма-чома — мясо на углях, которое часто подают с угали и овощами.",
+    "tip": "В национальных парках выход из машины разрешён только в специально отведённых местах.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Kenya",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-mombasa.webp",
+        "credit": "Bahnfrend",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Sir_Mbarak_Hinawy_Road%2C_2025_%2801%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Mombasa"
+      }
+    ]
+  },
+  {
+    "id": "stone-town",
+    "name": "Стоун-Таун",
+    "iso": "TZ",
+    "country": "Танзания",
+    "currency": "TZS",
+    "lat": -6.16,
+    "lon": 39.19,
+    "sights": [
+      "сады Фородани",
+      "старый форт",
+      "рынок Дараджани"
+    ],
+    "description": "Каменные переулки старого Занзибара ведут к набережной. С наступлением вечера жизнь перемещается в сады Фородани.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Stone_Town",
+    "image": "/media/destinations/stone-town.webp",
+    "credit": "No machine-readable author provided. Mbz1 assumed (based on copyright claims).",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Zanzibar_sultan_palace.jpg",
+    "food": "На Занзибаре попробуйте плов пилау и блюда с кокосовым молоком. Состав и цену морепродуктов уточните при заказе.",
+    "tip": "В Стоун-Тауне за пределами пляжа уместна более закрытая одежда.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Tanzania",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-stone-town.webp",
+        "credit": "missy from Cardiff, UK",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:People%27s_Bank_of_Zanzibar.jpg",
+        "source": "https://en.wikipedia.org/wiki/Stone_Town"
+      }
+    ]
+  },
+  {
+    "id": "arusha",
+    "name": "Аруша",
+    "iso": "TZ",
+    "country": "Танзания",
+    "currency": "TZS",
+    "lat": -3.37,
+    "lon": 36.69,
+    "sights": [
+      "гора Меру",
+      "Национальный парк Аруша",
+      "Часовая башня"
+    ],
+    "description": "У подножия Меру удобно подготовиться к сафари северного маршрута. Национальный парк расположен за городом.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Arusha",
+    "image": "/media/destinations/arusha.webp",
+    "credit": "Halidtz",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Arusha_City_view.jpg",
+    "food": "На Занзибаре попробуйте плов пилау и блюда с кокосовым молоком. Состав и цену морепродуктов уточните при заказе.",
+    "tip": "В Стоун-Тауне за пределами пляжа уместна более закрытая одежда.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Tanzania",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-arusha.webp",
+        "credit": "Tomsudani at en.wikipedia",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Clock_tower_May_1953.jpg",
+        "source": "https://en.wikipedia.org/wiki/Arusha"
+      }
+    ]
+  },
+  {
+    "id": "mahe",
+    "name": "Маэ",
+    "iso": "SC",
+    "country": "Сейшелы",
+    "currency": "SCR",
+    "lat": -4.66,
+    "lon": 55.47,
+    "sights": [
+      "Бо-Валлон",
+      "Виктория",
+      "Морн-Сейшелуа"
+    ],
+    "description": "Горный хребет разделяет берега главного острова. Пляжный день сочетайте с прогулкой по рынку Виктории.",
+    "tags": [
+      "Море",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Mah%C3%A9",
+    "image": "/media/destinations/mahe.webp",
+    "credit": "Hansueli Krapf ( User:Simisa )",
+    "license": "CC BY-SA 2.5",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Seychelles_003.JPG",
+    "food": "Креольская кухня сочетает рыбу на гриле, карри и пряные фруктовые чатни.",
+    "tip": "На разных берегах острова условия купания отличаются. Ориентируйтесь на флаги и местные предупреждения о течениях.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Seychelles"
+  },
+  {
+    "id": "praslin",
+    "name": "Праслин",
+    "iso": "SC",
+    "country": "Сейшелы",
+    "currency": "SCR",
+    "lat": -4.33,
+    "lon": 55.75,
+    "sights": [
+      "Валле-де-Мэ",
+      "Анс-Лацио",
+      "Кот-д’Ор"
+    ],
+    "description": "В центре острова растут эндемичные пальмы коко-де-мер. После лесной тропы можно отправиться к бухтам северного берега.",
+    "tags": [
+      "Море",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Praslin",
+    "image": "/media/destinations/praslin.webp",
+    "credit": "dronepicr",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Insel_Praslin%2C_Seychellen_%2838908943104%29.jpg",
+    "food": "Креольская кухня сочетает рыбу на гриле, карри и пряные фруктовые чатни.",
+    "tip": "На разных берегах острова условия купания отличаются. Ориентируйтесь на флаги и местные предупреждения о течениях.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Seychelles",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-praslin.webp",
+        "credit": "dronepicr",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Traumstrand_Anse_Georgette%2C_Praslin_Seychellen_%2827839767139%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Praslin"
+      }
+    ]
+  },
+  {
+    "id": "port-louis",
+    "name": "Порт-Луи",
+    "iso": "MU",
+    "country": "Маврикий",
+    "currency": "MUR",
+    "lat": -20.16,
+    "lon": 57.5,
+    "sights": [
+      "центральный рынок",
+      "Ааправаси-Гхат",
+      "набережная Кодан"
+    ],
+    "description": "Рынок и историческая зона порта образуют компактный маршрут по столице Маврикия.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Port_Louis",
+    "image": "/media/destinations/port-louis.webp",
+    "credit": "2011-06-27_13-16-05_Mauritius_Port_Louis_Port_Louis_20hl.JPG : Hansueli Krapf This file was uploaded with Commonist .",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Port_Louis_banner.jpg",
+    "food": "Дхолл-пури — лепёшка с начинкой, которую подают с соусами и карри.",
+    "tip": "В походах по тропам и у водопадов следует учитывать скользкие участки после тропического дождя.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Mauritius",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-port-louis.webp",
+        "credit": "Thierry",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Port_Louis_Skyline.JPG",
+        "source": "https://en.wikipedia.org/wiki/Port_Louis"
+      }
+    ]
+  },
+  {
+    "id": "paris",
+    "name": "Париж",
+    "iso": "FR",
+    "country": "Франция",
+    "currency": "EUR",
+    "lat": 48.86,
+    "lon": 2.35,
+    "sights": [
+      "Лувр",
+      "остров Сите",
+      "Монмартр"
+    ],
+    "description": "Набережные Сены связывают музеи и острова центра. Холм Монмартр удобнее оставить на отдельную прогулку.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Paris",
+    "image": "/media/destinations/paris.webp",
+    "credit": "Yann Caradec from Paris, France",
+    "license": "CC BY-SA 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg",
+    "food": "В Лионе традиционные блюда ищут в бушонах, в Ницце — сокку из нутовой муки.",
+    "tip": "В небольших городах у ресторанов бывают короткие часы обеда и перерыв до ужина.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/France",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-paris.webp",
+        "credit": "P e z i",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris_2013-07-24.jpg",
+        "source": "https://en.wikipedia.org/wiki/Paris"
+      }
+    ]
+  },
+  {
+    "id": "nice",
+    "name": "Ницца",
+    "iso": "FR",
+    "country": "Франция",
+    "currency": "EUR",
+    "lat": 43.7,
+    "lon": 7.27,
+    "sights": [
+      "Английская набережная",
+      "Замковая гора",
+      "рынок Кур-Салея"
+    ],
+    "description": "От утреннего рынка легко подняться к виду на бухту Ангелов, затем спуститься к галечному пляжу.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Nice",
+    "image": "/media/destinations/nice.webp",
+    "credit": "Spike",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Nice_from_Castle_Hill_01.jpg",
+    "food": "В Лионе традиционные блюда ищут в бушонах, в Ницце — сокку из нутовой муки.",
+    "tip": "В небольших городах у ресторанов бывают короткие часы обеда и перерыв до ужина.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/France",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-nice.webp",
+        "credit": "Alexander Migl",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Promenade_des_Anglais_Nice_IMG_1255.jpg",
+        "source": "https://en.wikipedia.org/wiki/Nice"
+      }
+    ]
+  },
+  {
+    "id": "chamonix",
+    "name": "Шамони",
+    "iso": "FR",
+    "country": "Франция",
+    "currency": "EUR",
+    "lat": 45.92,
+    "lon": 6.87,
+    "sights": [
+      "Эгюий-дю-Миди",
+      "Монтанвер",
+      "долина Шамони"
+    ],
+    "description": "Горные подъёмники зависят от ветра и видимости. Высоту набирают быстро, поэтому оставьте время на адаптацию.",
+    "tags": [
+      "Горные лыжи",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Chamonix",
+    "image": "/media/destinations/chamonix.webp",
+    "credit": "Ximonic , Simo Räsänen",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Chamonix_valley_from_la_Fl%C3%A9g%C3%A8re%2C2010_07.JPG",
+    "food": "В Лионе традиционные блюда ищут в бушонах, в Ницце — сокку из нутовой муки.",
+    "tip": "В небольших городах у ресторанов бывают короткие часы обеда и перерыв до ужина.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/France",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-chamonix.webp",
+        "credit": "Detroit Publishing Company",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:The_Saussure_monument%2C_Chamonix.jpg",
+        "source": "https://en.wikipedia.org/wiki/Chamonix"
+      }
+    ]
+  },
+  {
+    "id": "barcelona",
+    "name": "Барселона",
+    "iso": "ES",
+    "country": "Испания",
+    "currency": "EUR",
+    "lat": 41.39,
+    "lon": 2.17,
+    "sights": [
+      "Саграда-Фамилия",
+      "Готический квартал",
+      "Монжуик"
+    ],
+    "description": "Для архитектуры Эшампле и прогулки по старому городу подберите разные маршруты. Время посещения базилики лучше выбрать заранее.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Barcelona",
+    "image": "/media/destinations/barcelona.webp",
+    "credit": "M McBey",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Evening_light_over_Barcelona.jpg",
+    "food": "В Андалусии попробуйте гаспачо или сальморехо. Проверьте размер заказа: тапа и расьон отличаются.",
+    "tip": "В популярных дворцах и музеях билеты часто привязаны к конкретному времени.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Spain",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-barcelona.webp",
+        "credit": "ほっきー",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:View_of_Sagrada_Familia_2026_corrected.jpg",
+        "source": "https://en.wikipedia.org/wiki/Barcelona"
+      }
+    ]
+  },
+  {
+    "id": "madrid",
+    "name": "Мадрид",
+    "iso": "ES",
+    "country": "Испания",
+    "currency": "EUR",
+    "lat": 40.42,
+    "lon": -3.7,
+    "sights": [
+      "Прадо",
+      "парк Ретиро",
+      "площадь Майор"
+    ],
+    "description": "После залов Прадо удобно перейти к тенистым аллеям Ретиро. Площадь Майор находится западнее музейной оси.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Madrid",
+    "image": "/media/destinations/madrid.webp",
+    "credit": "Zarateman",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Madrid_-_Sky_Bar_360%C2%BA_%28Hotel_Riu_Plaza_Espa%C3%B1a%29%2C_vistas_19.jpg",
+    "food": "В Андалусии попробуйте гаспачо или сальморехо. Проверьте размер заказа: тапа и расьон отличаются.",
+    "tip": "В популярных дворцах и музеях билеты часто привязаны к конкретному времени.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Spain",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-madrid.webp",
+        "credit": "Francisco Anzola",
+        "license": "CC BY 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Plaza_Mayor_De_Madrid_%28215862629%29_edited.jpeg",
+        "source": "https://en.wikipedia.org/wiki/Madrid"
+      }
+    ]
+  },
+  {
+    "id": "granada",
+    "name": "Гранада",
+    "iso": "ES",
+    "country": "Испания",
+    "currency": "EUR",
+    "lat": 37.18,
+    "lon": -3.6,
+    "sights": [
+      "Альгамбра",
+      "Альбайсин",
+      "Хенералифе"
+    ],
+    "description": "Между дворцовым холмом и старым мавританским кварталом лежит долина Дарро. Готовьтесь к подъёмам по брусчатке.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Granada",
+    "image": "/media/destinations/granada.webp",
+    "credit": "Slaunger",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Alhambra_evening_panorama_Mirador_San_Nicolas_sRGB-1_%28cropped%29.jpg",
+    "food": "В Андалусии попробуйте гаспачо или сальморехо. Проверьте размер заказа: тапа и расьон отличаются.",
+    "tip": "В популярных дворцах и музеях билеты часто привязаны к конкретному времени.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Spain",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-granada.webp",
+        "credit": "Brett Hodnett",
+        "license": "CC BY-SA 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Granada_%2825987961022%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Granada"
+      }
+    ]
+  },
+  {
+    "id": "lisbon",
+    "name": "Лиссабон",
+    "iso": "PT",
+    "country": "Португалия",
+    "currency": "EUR",
+    "lat": 38.72,
+    "lon": -9.14,
+    "sights": [
+      "Алфама",
+      "Белем",
+      "площадь Коммерции"
+    ],
+    "description": "Холмы Алфамы обойдите пешком, а набережной Белема выделите отдельную часть дня у устья Тежу.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Lisbon",
+    "image": "/media/destinations/lisbon.webp",
+    "credit": "Deensel",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Lisbon_%2836831596786%29_%28cropped%29.jpg",
+    "food": "Бакальяу готовят десятками способов. В пекарнях ищите паштел-де-ната.",
+    "tip": "Крутые мощёные улицы могут быть скользкими после дождя. Для подъёмов удобна обувь с хорошим сцеплением.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Portugal",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-lisbon.webp",
+        "credit": "Shadowgate from Novara, ITALY",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Belem_Tower_%2833641421694%29_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Lisbon"
+      }
+    ]
+  },
+  {
+    "id": "porto",
+    "name": "Порту",
+    "iso": "PT",
+    "country": "Португалия",
+    "currency": "EUR",
+    "lat": 41.16,
+    "lon": -8.63,
+    "sights": [
+      "Рибейра",
+      "мост Луиша I",
+      "вокзал Сан-Бенту"
+    ],
+    "description": "Пешеходный переход по мосту открывает вид на каскад домов Рибейры и набережную Вила-Нова-ди-Гая.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Porto",
+    "image": "/media/destinations/porto.webp",
+    "credit": "Kent Wang",
+    "license": "CC BY 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:General_views_of_Casa_da_M%C3%BAsica_64.jpg",
+    "food": "Бакальяу готовят десятками способов. В пекарнях ищите паштел-де-ната.",
+    "tip": "Крутые мощёные улицы могут быть скользкими после дождя. Для подъёмов удобна обувь с хорошим сцеплением.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Portugal",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-porto.webp",
+        "credit": "Kent Wang",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Main_facade_of_the_Igreja_de_Santo_Ildefonso_47.jpg",
+        "source": "https://en.wikipedia.org/wiki/Porto"
+      }
+    ]
+  },
+  {
+    "id": "funchal",
+    "name": "Фуншал",
+    "iso": "PT",
+    "country": "Португалия",
+    "currency": "EUR",
+    "lat": 32.65,
+    "lon": -16.91,
+    "sights": [
+      "Монтё",
+      "рынок Лаврадореш",
+      "старый город"
+    ],
+    "description": "С побережья Мадейры поднимитесь в сады Монтё. Для маршрутов по левадам за пределами города нужен отдельный выезд.",
+    "tags": [
+      "Море",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Funchal",
+    "image": "/media/destinations/funchal.webp",
+    "credit": "Dr. Thomas Liptak",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Funchal%2C_Jardins_da_Quinta_Vigia_%28lookout%29.jpg",
+    "food": "Бакальяу готовят десятками способов. В пекарнях ищите паштел-де-ната.",
+    "tip": "Крутые мощёные улицы могут быть скользкими после дождя. Для подъёмов удобна обувь с хорошим сцеплением.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Portugal",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-funchal.webp",
+        "credit": "Luis Miguel Bugallo Sánchez (Lmbuga)",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:2016_Palacio_de_San_Lourenzo_Funchal._Madeira._Portugal-99.jpg",
+        "source": "https://en.wikipedia.org/wiki/Funchal"
+      }
+    ]
+  },
+  {
+    "id": "berlin",
+    "name": "Берлин",
+    "iso": "DE",
+    "country": "Германия",
+    "currency": "EUR",
+    "lat": 52.52,
+    "lon": 13.41,
+    "sights": [
+      "Остров музеев",
+      "Бранденбургские ворота",
+      "Истсайдская галерея"
+    ],
+    "description": "Путь через исторический центр дополните поездкой к сохранившемуся участку стены вдоль Шпрее.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Berlin",
+    "image": "/media/destinations/berlin.webp",
+    "credit": "File:Museumsinsel Berlin Juli 2021 1 (cropped).jpg : Kasa Fue derivative work: Georgfotoart",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Museumsinsel_Berlin_Juli_2021_1_%28cropped%29_b.jpg",
+    "food": "Кухня различается между регионами: в Мюнхене встречаются белые колбаски, в Дрездене — местная выпечка.",
+    "tip": "Для части поездов региональный билет действует только на определённом типе маршрутов.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Germany",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-berlin.webp",
+        "credit": "Pedelecs",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Berlin_-_Schloss_Charlottenburg_Reiterstandbild_%26_Schlossturm.jpg",
+        "source": "https://en.wikipedia.org/wiki/Berlin"
+      }
+    ]
+  },
+  {
+    "id": "munich",
+    "name": "Мюнхен",
+    "iso": "DE",
+    "country": "Германия",
+    "currency": "EUR",
+    "lat": 48.14,
+    "lon": 11.58,
+    "sights": [
+      "Мариенплац",
+      "Английский сад",
+      "Нимфенбург"
+    ],
+    "description": "От старого города можно пройти в Английский сад. Дворец Нимфенбург расположен западнее, у собственного большого парка.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Munich",
+    "image": "/media/destinations/munich.webp",
+    "credit": "Martin Falbisoner",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Frauenkirche_and_Neues_Rathaus_Munich_March_2013.JPG",
+    "food": "Кухня различается между регионами: в Мюнхене встречаются белые колбаски, в Дрездене — местная выпечка.",
+    "tip": "Для части поездов региональный билет действует только на определённом типе маршрутов.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Germany",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-munich.webp",
+        "credit": "Guido Radig",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Maximilianeum_%28Bayerischer_Landtag%29.JPG",
+        "source": "https://en.wikipedia.org/wiki/Munich"
+      }
+    ]
+  },
+  {
+    "id": "dresden",
+    "name": "Дрезден",
+    "iso": "DE",
+    "country": "Германия",
+    "currency": "EUR",
+    "lat": 51.05,
+    "lon": 13.74,
+    "sights": [
+      "Цвингер",
+      "Фрауэнкирхе",
+      "терраса Брюля"
+    ],
+    "description": "Вдоль Эльбы исторические здания складываются в единую панораму, особенно заметную с противоположного берега.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Dresden",
+    "image": "/media/destinations/dresden.webp",
+    "credit": "User:Kolossos",
+    "license": "CC BY 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Elberadweg-pano-DSC06346_Dresden_Altstadt_bei_Nacht.jpg",
+    "food": "Кухня различается между регионами: в Мюнхене встречаются белые колбаски, в Дрездене — местная выпечка.",
+    "tip": "Для части поездов региональный билет действует только на определённом типе маршрутов.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Germany",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-dresden.webp",
+        "credit": "Netopyr",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:100130_150006_Dresden_Frauenkirche_winter_blue_sky-2.jpg",
+        "source": "https://en.wikipedia.org/wiki/Dresden"
+      }
+    ]
+  },
+  {
+    "id": "zermatt",
+    "name": "Церматт",
+    "iso": "CH",
+    "country": "Швейцария",
+    "currency": "CHF",
+    "lat": 46.02,
+    "lon": 7.75,
+    "sights": [
+      "Горнерграт",
+      "Маттерхорн",
+      "озеро Риффель"
+    ],
+    "description": "В деревню обычно прибывают поездом. Зубчатая дорога поднимает к обзорным площадкам над долиной.",
+    "tags": [
+      "Горные лыжи",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Zermatt",
+    "image": "/media/destinations/zermatt.webp",
+    "credit": "Chensiyuan",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:1_zermatt_evening_2022.jpg",
+    "food": "Фондю и раклет особенно характерны для альпийских районов. Рёшти часто подают как гарнир.",
+    "tip": "Горные подъёмники закрываются раньше городского транспорта. Проверьте время последнего спуска.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Switzerland",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-zermatt.webp",
+        "credit": "chensiyuan",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:1_matterhorn_panorama_2012.jpg",
+        "source": "https://en.wikipedia.org/wiki/Zermatt"
+      }
+    ]
+  },
+  {
+    "id": "lucerne",
+    "name": "Люцерн",
+    "iso": "CH",
+    "country": "Швейцария",
+    "currency": "CHF",
+    "lat": 47.05,
+    "lon": 8.31,
+    "sights": [
+      "Капельбрюкке",
+      "Фирвальдштетское озеро",
+      "стена Музегг"
+    ],
+    "description": "Начните у деревянного моста через Ройс и продолжите прогулку у причалов озёрных теплоходов.",
+    "tags": [
+      "Природа",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Lucerne",
+    "image": "/media/destinations/lucerne.webp",
+    "credit": "Ermell",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Luzern_Kapellbr%C3%BCcke_1180623.jpg",
+    "food": "Фондю и раклет особенно характерны для альпийских районов. Рёшти часто подают как гарнир.",
+    "tip": "Горные подъёмники закрываются раньше городского транспорта. Проверьте время последнего спуска.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Switzerland",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-lucerne.webp",
+        "credit": "Валерий Дед",
+        "license": "CC BY 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:L%C3%B6wendenkmal_-_panoramio.jpg",
+        "source": "https://en.wikipedia.org/wiki/Lucerne"
+      }
+    ]
+  },
+  {
+    "id": "interlaken",
+    "name": "Интерлакен",
+    "iso": "CH",
+    "country": "Швейцария",
+    "currency": "CHF",
+    "lat": 46.69,
+    "lon": 7.86,
+    "sights": [
+      "Хардер-Кульм",
+      "озеро Тун",
+      "Бриенцское озеро"
+    ],
+    "description": "Город находится между двумя озёрами и удобен для поездок по Бернскому нагорью. Выбирайте горную цель по облачности.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Interlaken",
+    "image": "/media/destinations/interlaken.webp",
+    "credit": "Rectilinium",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Goldswil-Viadukt_Panorama_mit_Interlaken_im_Hintergrund_2.jpg",
+    "food": "Фондю и раклет особенно характерны для альпийских районов. Рёшти часто подают как гарнир.",
+    "tip": "Горные подъёмники закрываются раньше городского транспорта. Проверьте время последнего спуска.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Switzerland",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-interlaken.webp",
+        "credit": "illegible",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:View_of_Interlaken_1821.jpg",
+        "source": "https://en.wikipedia.org/wiki/Interlaken"
+      }
+    ]
+  },
+  {
+    "id": "vienna",
+    "name": "Вена",
+    "iso": "AT",
+    "country": "Австрия",
+    "currency": "EUR",
+    "lat": 48.21,
+    "lon": 16.37,
+    "sights": [
+      "Шёнбрунн",
+      "Бельведер",
+      "собор Святого Стефана"
+    ],
+    "description": "Историческое кольцо удобно осматривать на трамвае и пешком. На дворец и парк Шёнбрунн выделите полдня.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Vienna",
+    "image": "/media/destinations/vienna.webp",
+    "credit": "Kasa Fue",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Palais_Schwarzenberg_Wien_Sept_2020_1.jpg",
+    "food": "В Вене попробуйте тафельшпиц или яблочный штрудель. В Тироле распространены кнедли.",
+    "tip": "На прогулках по горам проверяйте статус троп и учитывайте время последнего подъёмника.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Austria",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-vienna.webp",
+        "credit": "Thomas Wolf , www.foto-tw.de",
+        "license": "CC BY-SA 3.0 de",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Schloss_Sch%C3%B6nbrunn_Wien_2014_%28Zuschnitt_2%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Vienna"
+      }
+    ]
+  },
+  {
+    "id": "innsbruck",
+    "name": "Инсбрук",
+    "iso": "AT",
+    "country": "Австрия",
+    "currency": "EUR",
+    "lat": 47.27,
+    "lon": 11.39,
+    "sights": [
+      "Нордкетте",
+      "Золотая крыша",
+      "набережная Инна"
+    ],
+    "description": "Старый центр компактно расположен у реки. Перед подъёмом на Нордкетте проверьте состояние трасс или горных троп.",
+    "tags": [
+      "Горные лыжи",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Innsbruck",
+    "image": "/media/destinations/innsbruck.webp",
+    "credit": "Simon Legner ( User:simon04 )",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:B%C3%BCrgerstra%C3%9Fe_26%2B24_%28BT0A2830%29.jpg",
+    "food": "В Вене попробуйте тафельшпиц или яблочный штрудель. В Тироле распространены кнедли.",
+    "tip": "На прогулках по горам проверяйте статус троп и учитывайте время последнего подъёмника.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Austria",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-innsbruck.webp",
+        "credit": "Simon Legner ( User:simon04 )",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Conradstra%C3%9Fe_12_%28IMG_0688%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Innsbruck"
+      }
+    ]
+  },
+  {
+    "id": "athens",
+    "name": "Афины",
+    "iso": "GR",
+    "country": "Греция",
+    "currency": "EUR",
+    "lat": 37.98,
+    "lon": 23.73,
+    "sights": [
+      "Акрополь",
+      "Агора",
+      "Плака"
+    ],
+    "description": "Археологическую зону лучше обходить в прохладное время дня, а затем спуститься в тень улиц Плаки.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Athens",
+    "image": "/media/destinations/athens.webp",
+    "credit": "Andrew Parlette",
+    "license": "CC BY 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Athens_Acropolis_at_Daybreak.jpg",
+    "food": "В тавернах мезе удобно делить на компанию. Цену свежей рыбы часто указывают за килограмм.",
+    "tip": "Паромы между островами зависят от ветра. Заложите запас перед рейсом из Афин.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Greece",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-athens.webp",
+        "credit": "George E. Koronaios",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Zappeion_Megaron_on_February_3%2C_2021.jpg",
+        "source": "https://en.wikipedia.org/wiki/Athens"
+      }
+    ]
+  },
+  {
+    "id": "santorini",
+    "name": "Санторини",
+    "iso": "GR",
+    "country": "Греция",
+    "currency": "EUR",
+    "lat": 36.39,
+    "lon": 25.46,
+    "sights": [
+      "Ия",
+      "Фира",
+      "Акротири"
+    ],
+    "description": "Посёлки над кальдерой и вулканические пляжи находятся на разных сторонах острова. На пешей тропе вдоль обрыва мало тени.",
+    "tags": [
+      "Море",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Santorini",
+    "image": "/media/destinations/santorini.webp",
+    "credit": "Gleb Simonov",
+    "license": "Public domain",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Akrotiri_Spring_Fresco_room.jpg",
+    "food": "В тавернах мезе удобно делить на компанию. Цену свежей рыбы часто указывают за килограмм.",
+    "tip": "Паромы между островами зависят от ветра. Заложите запас перед рейсом из Афин.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Greece",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-santorini.webp",
+        "credit": "anonymous",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Saffron_gatherersSantorini-3.jpg",
+        "source": "https://en.wikipedia.org/wiki/Santorini"
+      }
+    ]
+  },
+  {
+    "id": "chania",
+    "name": "Ханья",
+    "iso": "GR",
+    "country": "Греция",
+    "currency": "EUR",
+    "lat": 35.51,
+    "lon": 24.02,
+    "sights": [
+      "Венецианская гавань",
+      "старый город",
+      "маяк Ханьи"
+    ],
+    "description": "Прогулка по молу открывает обратный вид на фасады старой гавани Крита. Подберите спокойный день без сильного ветра.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Chania",
+    "image": "/media/destinations/chania.webp",
+    "credit": "Tango7174 , NNeilAlieNN",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Chania_banner.jpg",
+    "food": "В тавернах мезе удобно делить на компанию. Цену свежей рыбы часто указывают за килограмм.",
+    "tip": "Паромы между островами зависят от ветра. Заложите запас перед рейсом из Афин.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Greece",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-chania.webp",
+        "credit": "dronepicr",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Old_Venetian_Harbour_in_Chania%2C_Greece.jpg",
+        "source": "https://en.wikipedia.org/wiki/Chania"
+      }
+    ]
+  },
+  {
+    "id": "prague",
+    "name": "Прага",
+    "iso": "CZ",
+    "country": "Чехия",
+    "currency": "CZK",
+    "lat": 50.08,
+    "lon": 14.44,
+    "sights": [
+      "Карлов мост",
+      "Пражский град",
+      "Вышеград"
+    ],
+    "description": "Перейдите Влтаву по Карлову мосту рано утром, затем поднимитесь через Малую Страну к Граду.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Prague",
+    "image": "/media/destinations/prague.webp",
+    "credit": "Moyan Brenn from Italy",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Prague_%286365119737%29.jpg",
+    "food": "Свичкова — говядина со сливочным соусом и кнедликами. Супы нередко составляют отдельную часть обеденного меню.",
+    "tip": "Перед поездкой проверьте, где требуется компостировать бумажный билет в транспортной сети города.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Czech_Republic",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-prague.webp",
+        "credit": "VitVit",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:N%C3%A1rodn%C3%AD_divadlo_z_ostrova_1.jpg",
+        "source": "https://en.wikipedia.org/wiki/Prague"
+      }
+    ]
+  },
+  {
+    "id": "cesky-krumlov",
+    "name": "Чески-Крумлов",
+    "iso": "CZ",
+    "country": "Чехия",
+    "currency": "CZK",
+    "lat": 48.81,
+    "lon": 14.32,
+    "sights": [
+      "Крумловский замок",
+      "излучина Влтавы",
+      "Латран"
+    ],
+    "description": "Исторический центр лежит внутри речной петли. Лучшие обзорные точки находятся на замковых переходах выше крыш.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/%C4%8Cesk%C3%BD_Krumlov",
+    "image": "/media/destinations/cesky-krumlov.webp",
+    "credit": "DominikCK1999",
+    "license": "CC BY 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Blick_auf_das_Stadtzentrum_von_Krumau_%282026%29.jpg",
+    "food": "Свичкова — говядина со сливочным соусом и кнедликами. Супы нередко составляют отдельную часть обеденного меню.",
+    "tip": "Перед поездкой проверьте, где требуется компостировать бумажный билет в транспортной сети города.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Czech_Republic",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-cesky-krumlov.webp",
+        "credit": "Danijel Mihajlovic",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Panorama-of-cesky-krumlov-tower-castle-old-town-and-latran.jpg",
+        "source": "https://en.wikipedia.org/wiki/%C4%8Cesk%C3%BD_Krumlov"
+      }
+    ]
+  },
+  {
+    "id": "budapest",
+    "name": "Будапешт",
+    "iso": "HU",
+    "country": "Венгрия",
+    "currency": "HUF",
+    "lat": 47.5,
+    "lon": 19.04,
+    "sights": [
+      "Будайский замок",
+      "купальня Сечени",
+      "Дунай"
+    ],
+    "description": "Посвятите холмам Буды и равнинному Пешту отдельные прогулки, связав их переходом через Дунай.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Budapest",
+    "image": "/media/destinations/budapest.webp",
+    "credit": "Visions of Domino",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:View_from_Gell%C3%A9rt_Hill_to_the_Danube%2C_Hungary_-_Budapest_%2828493220635%29.jpg",
+    "food": "Гуляш по-венгерски обычно подают как суп. Паприкаш и лепёшка лангош — другие распространённые блюда.",
+    "tip": "Для термальных купален уточните часы, правила отдельных бассейнов и необходимость шапочки.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Hungary",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-budapest.webp",
+        "credit": "Jakub Hałun",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:20190503_Hungarian_Parliament_Building_1814_2263_DxO.jpg",
+        "source": "https://en.wikipedia.org/wiki/Budapest"
+      }
+    ]
+  },
+  {
+    "id": "amsterdam",
+    "name": "Амстердам",
+    "iso": "NL",
+    "country": "Нидерланды",
+    "currency": "EUR",
+    "lat": 52.37,
+    "lon": 4.9,
+    "sights": [
+      "каналы Йордана",
+      "Рейксмюсеум",
+      "Вонделпарк"
+    ],
+    "description": "Вдоль каналов выбирайте пешеходную часть набережной. Музейный район и Вонделпарк хорошо объединяются в один день.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Amsterdam",
+    "image": "/media/destinations/amsterdam.webp",
+    "credit": "calflier001",
+    "license": "CC BY-SA 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:AMSTERDAM_HOLLAND_APRIL_2013_%288711705082%29.jpg",
+    "food": "На рынках встречаются рыбные закуски киббелинг и стропвафли со сладким сиропом.",
+    "tip": "Велодорожки отделены от тротуаров. Перед переходом посмотрите в обе стороны.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Netherlands",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-amsterdam.webp",
+        "credit": "C messier",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Amsterdam_Royal_Palace_1699.jpg",
+        "source": "https://en.wikipedia.org/wiki/Amsterdam"
+      }
+    ]
+  },
+  {
+    "id": "rotterdam",
+    "name": "Роттердам",
+    "iso": "NL",
+    "country": "Нидерланды",
+    "currency": "EUR",
+    "lat": 51.92,
+    "lon": 4.48,
+    "sights": [
+      "мост Эразма",
+      "кубические дома",
+      "Марктхал"
+    ],
+    "description": "Старые гавани соседствуют с экспериментальной послевоенной архитектурой. Прогулка к мосту Эразма выводит к Новому Маасу.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Rotterdam",
+    "image": "/media/destinations/rotterdam.webp",
+    "credit": "Rob Oo",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:A_view_of_Rotterdam%2C_taken_from_the_roof_of_the_Maassilo%2C_Rotterdam%2C_The_Netherlands.jpg",
+    "food": "На рынках встречаются рыбные закуски киббелинг и стропвафли со сладким сиропом.",
+    "tip": "Велодорожки отделены от тротуаров. Перед переходом посмотрите в обе стороны.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Netherlands",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-rotterdam.webp",
+        "credit": "Paul van de Velde from Netherlands",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Laurenskerk%2C_Rotterdam.jpg",
+        "source": "https://en.wikipedia.org/wiki/Rotterdam"
+      }
+    ]
+  },
+  {
+    "id": "reykjavik",
+    "name": "Рейкьявик",
+    "iso": "IS",
+    "country": "Исландия",
+    "currency": "ISK",
+    "lat": 64.15,
+    "lon": -21.94,
+    "sights": [
+      "Хадльгримскиркья",
+      "Харпа",
+      "старый порт"
+    ],
+    "description": "Начните с церкви на холме и спуститесь по городским улицам к стеклянному концертному залу у бухты.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Reykjav%C3%ADk",
+    "image": "/media/destinations/reykjavik.webp",
+    "credit": "Olga Ernst",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Reykjav%C3%ADk%2C_view_from_Hallgr%C3%ADmskirkja_%282%29.jpg",
+    "food": "В поездке попробуйте скир и рыбный суп. В малонаселённых районах магазины могут закрываться рано.",
+    "tip": "Не подходите к прибою на открытых чёрных пляжах и сверяйтесь с дорожными предупреждениями.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Iceland",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-reykjavik.webp",
+        "credit": "Rob Young from United Kingdom",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:H%C3%B6f%C3%B0i_House%2C_Reykjavik.jpg",
+        "source": "https://en.wikipedia.org/wiki/Reykjav%C3%ADk"
+      }
+    ]
+  },
+  {
+    "id": "vik",
+    "name": "Вик",
+    "iso": "IS",
+    "country": "Исландия",
+    "currency": "ISK",
+    "lat": 63.42,
+    "lon": -19.01,
+    "sights": [
+      "Рейнисфьяра",
+      "Дирхолаэй",
+      "Рейнисдрангар"
+    ],
+    "description": "Базальтовые скалы южного берега лучше наблюдать с безопасного расстояния от внезапных океанских волн.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/V%C3%ADk",
+    "image": "/media/destinations/vik.webp",
+    "credit": "Andrea Schaffer",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:V%C3%ADk_%C3%AD_M%C3%BDrdal%2C_Iceland.jpg",
+    "food": "В поездке попробуйте скир и рыбный суп. В малонаселённых районах магазины могут закрываться рано.",
+    "tip": "Не подходите к прибою на открытых чёрных пляжах и сверяйтесь с дорожными предупреждениями.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Iceland",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-vik.webp",
+        "credit": "Anjali Kiggal",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Vik_Cliffs.jpg",
+        "source": "https://en.wikipedia.org/wiki/V%C3%ADk"
+      }
+    ]
+  },
+  {
+    "id": "london",
+    "name": "Лондон",
+    "iso": "GB",
+    "country": "Великобритания",
+    "currency": "GBP",
+    "lat": 51.51,
+    "lon": -0.13,
+    "sights": [
+      "Вестминстер",
+      "Тауэрский мост",
+      "Британский музей"
+    ],
+    "description": "Южная набережная связывает виды на центр и Тауэрский мост. Посещение больших музеев удобно разбить по районам.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/London",
+    "image": "/media/destinations/london.webp",
+    "credit": "Ilya Grigorik",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:London_Skyline_%28125508655%29.jpeg",
+    "food": "На побережье распространены fish and chips, а в Шотландии — блюда из местной рыбы и овса.",
+    "tip": "В Великобритании левостороннее движение. При переходе улицы следите за направлением потока.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/United_Kingdom",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-london.webp",
+        "credit": "Bob Collowan",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:London_Eye_at_sunset_2013-07-19.jpg",
+        "source": "https://en.wikipedia.org/wiki/London"
+      }
+    ]
+  },
+  {
+    "id": "edinburgh",
+    "name": "Эдинбург",
+    "iso": "GB",
+    "country": "Великобритания",
+    "currency": "GBP",
+    "lat": 55.95,
+    "lon": -3.19,
+    "sights": [
+      "Эдинбургский замок",
+      "Королевская миля",
+      "Артурс-Сит"
+    ],
+    "description": "От замковой скалы Королевская миля спускается к Холируду, откуда начинаются тропы к Артурс-Сит.",
+    "tags": [
+      "Культура",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Edinburgh",
+    "image": "/media/destinations/edinburgh.webp",
+    "credit": "Andrew Colin",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Skyline_of_Edinburgh.jpg",
+    "food": "На побережье распространены fish and chips, а в Шотландии — блюда из местной рыбы и овса.",
+    "tip": "В Великобритании левостороннее движение. При переходе улицы следите за направлением потока.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/United_Kingdom",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-edinburgh.webp",
+        "credit": "No machine-readable author provided. Schatir assumed (based on copyright claims).",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Schottland-Edinburgh-Sir_Walter_Scott_Monument.JPG",
+        "source": "https://en.wikipedia.org/wiki/Edinburgh"
+      }
+    ]
+  },
+  {
+    "id": "stockholm",
+    "name": "Стокгольм",
+    "iso": "SE",
+    "country": "Швеция",
+    "currency": "SEK",
+    "lat": 59.33,
+    "lon": 18.07,
+    "sights": [
+      "Гамла-Стан",
+      "музей Ваза",
+      "Юргорден"
+    ],
+    "description": "Островной центр удобно исследовать пешком и на паромах. Музей Ваза находится на зелёном Юргордене.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Stockholm",
+    "image": "/media/destinations/stockholm.webp",
+    "credit": "Holger.Ellgaard",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Skeppsbron_20-48%2C_2006.jpg",
+    "food": "Fika — перерыв на кофе, часто с булочкой с корицей. В обед ищите предложение dagens rätt.",
+    "tip": "При поездках на острова архипелага проверьте сезонный график и нужный причал.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Sweden",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-stockholm.webp",
+        "credit": "OleNeitzel",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Munkbroleden_with_Kornhamstorg_at_Gamla_Stan%2C_Stockholm%2C_Sweden_01.jpg",
+        "source": "https://en.wikipedia.org/wiki/Stockholm"
+      }
+    ]
+  },
+  {
+    "id": "copenhagen",
+    "name": "Копенгаген",
+    "iso": "DK",
+    "country": "Дания",
+    "currency": "DKK",
+    "lat": 55.68,
+    "lon": 12.57,
+    "sights": [
+      "Нюхавн",
+      "Розенборг",
+      "Тиволи"
+    ],
+    "description": "Каналы Нюхавна и королевские сады хорошо сочетаются в дневной прогулке. Тиволи особенно выразителен вечером.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Copenhagen",
+    "image": "/media/destinations/copenhagen.webp",
+    "credit": "Pudelek",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Copenhagen_-_view_from_Christiansborg_castle_%282%29.JPG",
+    "food": "Смёрребрёд — открытый бутерброд на ржаном хлебе. В рыбных вариантах часто используют сельдь.",
+    "tip": "Велосипедный поток в Копенгагене плотный. Избегайте остановок на велодорожке.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Denmark",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-copenhagen.webp",
+        "credit": "Moahim",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:2018_-_Christiansborg_from_the_Marble_Bridge.jpg",
+        "source": "https://en.wikipedia.org/wiki/Copenhagen"
+      }
+    ]
+  },
+  {
+    "id": "new-york-city",
+    "name": "Нью-Йорк",
+    "iso": "US",
+    "country": "США",
+    "currency": "USD",
+    "lat": 40.71,
+    "lon": -74.01,
+    "sights": [
+      "Центральный парк",
+      "Бруклинский мост",
+      "Хай-Лайн"
+    ],
+    "description": "Разделите Манхэттен по районам. Переход по Бруклинскому мосту лучше сочетать с набережной Дамбо.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/New_York_City",
+    "image": "/media/destinations/new-york-city.webp",
+    "credit": "Dllu",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_%28cropped%29.jpg",
+    "food": "В Нью-Йорке распространены бейглы и пицца по кускам, в Сан-Франциско — хлеб на закваске.",
+    "tip": "Налог с продаж может добавляться на кассе. Уточняйте сервисный сбор и чаевые по счёту.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/United_States",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-new-york-city.webp",
+        "credit": "Cancillería Ecuador",
+        "license": "CC BY-SA 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:67%C2%BA_Per%C3%ADodo_de_Sesiones_de_la_Asamblea_General_de_Naciones_Unidas_%288020913157%29_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/New_York_City"
+      }
+    ]
+  },
+  {
+    "id": "san-francisco",
+    "name": "Сан-Франциско",
+    "iso": "US",
+    "country": "США",
+    "currency": "USD",
+    "lat": 37.77,
+    "lon": -122.42,
+    "sights": [
+      "Золотые Ворота",
+      "Фишерманс-Уорф",
+      "парк Голден-Гейт"
+    ],
+    "description": "Температура у моста и в солнечных кварталах может отличаться. Возьмите тёплый слой для прогулки у пролива.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikipedia.org/wiki/San_Francisco",
+    "image": "/media/destinations/san-francisco.webp",
+    "credit": "Podstawko",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:San_Francisco_centered_around_Market_St.jpg",
+    "food": "В Нью-Йорке распространены бейглы и пицца по кускам, в Сан-Франциско — хлеб на закваске.",
+    "tip": "Налог с продаж может добавляться на кассе. Уточняйте сервисный сбор и чаевые по счёту.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/United_States",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-san-francisco.webp",
+        "credit": "Craig Howell from San Carlos, CA, USA",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Zeppelin-ride-020100925-195_%285029394846%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/San_Francisco"
+      }
+    ]
+  },
+  {
+    "id": "honolulu",
+    "name": "Гонолулу",
+    "iso": "US",
+    "country": "США",
+    "currency": "USD",
+    "lat": 21.31,
+    "lon": -157.86,
+    "sights": [
+      "Вайкики",
+      "Даймонд-Хед",
+      "дворец Иолани"
+    ],
+    "description": "Пляжная часть Оаху соседствует с вулканическим кратером. Проверьте правила записи на маршрут Даймонд-Хед.",
+    "tags": [
+      "Море",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Honolulu",
+    "image": "/media/destinations/honolulu.webp",
+    "credit": "Farragutful",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:2022_Views_from_Diamond_Head_02.jpg",
+    "food": "В Нью-Йорке распространены бейглы и пицца по кускам, в Сан-Франциско — хлеб на закваске.",
+    "tip": "Налог с продаж может добавляться на кассе. Уточняйте сервисный сбор и чаевые по счёту.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/United_States",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-honolulu.webp",
+        "credit": "Daniel Ramirez from Honolulu, USA",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Iolani_Palace_dressed_up_%2823715379385%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Honolulu"
+      }
+    ]
+  },
+  {
+    "id": "vancouver",
+    "name": "Ванкувер",
+    "iso": "CA",
+    "country": "Канада",
+    "currency": "CAD",
+    "lat": 49.28,
+    "lon": -123.12,
+    "sights": [
+      "Стэнли-парк",
+      "Гранвилл-Айленд",
+      "Гастаун"
+    ],
+    "description": "Береговая дорожка у Стэнли-парка позволяет увидеть горы и порт. На рынке Гранвилл-Айленд удобно сделать остановку на обед.",
+    "tags": [
+      "Природа",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Vancouver",
+    "image": "/media/destinations/vancouver.webp",
+    "credit": "Quintin Soloviev",
+    "license": "CC BY 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Skyline_of_Vancouver%2C_Canada.jpg",
+    "food": "В Квебеке встречаются путин с сыром и соусом и сэндвичи с копчёным мясом.",
+    "tip": "Для части национальных парков нужны пропуска. Доступ к популярным тропам может регулироваться шаттлами.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Canada",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-vancouver.webp",
+        "credit": "InSapphoWeTrust from Los Angeles, California, USA",
+        "license": "CC BY-SA 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Stanley_Park%2C_Vancouver_%287889964786%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Vancouver"
+      }
+    ]
+  },
+  {
+    "id": "montreal",
+    "name": "Монреаль",
+    "iso": "CA",
+    "country": "Канада",
+    "currency": "CAD",
+    "lat": 45.5,
+    "lon": -73.57,
+    "sights": [
+      "Мон-Руаяль",
+      "старый порт",
+      "базилика Нотр-Дам"
+    ],
+    "description": "С обзорной площадки Мон-Руаяля хорошо виден центр. От базилики спуститесь пешком к реке Святого Лаврентия.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Montreal",
+    "image": "/media/destinations/montreal.webp",
+    "credit": "Quintin Soloviev",
+    "license": "CC BY 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Montreal%2C_Quebec_skyline.jpg",
+    "food": "В Квебеке встречаются путин с сыром и соусом и сэндвичи с копчёным мясом.",
+    "tip": "Для части национальных парков нужны пропуска. Доступ к популярным тропам может регулироваться шаттлами.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Canada",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-montreal.webp",
+        "credit": "Krish Dulal",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Old_Montreal_2017.jpg",
+        "source": "https://en.wikipedia.org/wiki/Montreal"
+      }
+    ]
+  },
+  {
+    "id": "banff",
+    "name": "Банф",
+    "iso": "CA",
+    "country": "Канада",
+    "currency": "CAD",
+    "lat": 51.18,
+    "lon": -115.57,
+    "sights": [
+      "река Боу",
+      "гора Салфер",
+      "Боу-Фолс"
+    ],
+    "description": "Курорт лежит среди Канадских Скалистых гор. Уточняйте ограничения на тропах и держитесь на расстоянии от диких животных.",
+    "tags": [
+      "Природа",
+      "Горные лыжи"
+    ],
+    "source": "https://en.wikivoyage.org/wiki/Banff",
+    "image": "/media/destinations/banff.webp",
+    "credit": "Audree , Inkey",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Banff_banner.jpg",
+    "food": "В Квебеке встречаются путин с сыром и соусом и сэндвичи с копчёным мясом.",
+    "tip": "Для части национальных парков нужны пропуска. Доступ к популярным тропам может регулироваться шаттлами.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Canada"
+  },
+  {
+    "id": "mexico-city",
+    "name": "Мехико",
+    "iso": "MX",
+    "country": "Мексика",
+    "currency": "MXN",
+    "lat": 19.43,
+    "lon": -99.13,
+    "sights": [
+      "Сокало",
+      "Чапультепек",
+      "Национальный музей антропологии"
+    ],
+    "description": "Чапультепек и музей антропологии объединяются в отдельный день. На высоте города первые прогулки лучше делать короче.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Mexico_City",
+    "image": "/media/destinations/mexico-city.webp",
+    "credit": "Gobierno CDMX",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Sobrevuelos_CDMX_HJ2A4913_%2825514321687%29_%28cropped%29.jpg",
+    "food": "В Оахаке попробуйте моле и тлайуду. Уточняйте остроту отдельно поданных сальс.",
+    "tip": "В археологических зонах придерживайтесь открытых маршрутов: подъём на ряд сооружений закрыт.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Mexico",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-mexico-city.webp",
+        "credit": "Intersofia",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Angel-de-la-Independencia--Mexico-D.F.jpg",
+        "source": "https://en.wikipedia.org/wiki/Mexico_City"
+      }
+    ]
+  },
+  {
+    "id": "oaxaca-city",
+    "name": "Оахака",
+    "iso": "MX",
+    "country": "Мексика",
+    "currency": "MXN",
+    "lat": 17.07,
+    "lon": -96.72,
+    "sights": [
+      "Санто-Доминго",
+      "рынок Бенито Хуарес",
+      "Монте-Альбан"
+    ],
+    "description": "Рынки и храм Санто-Доминго находятся в центре. К древнему городу Монте-Альбан нужен выезд на горное плато.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Oaxaca_%28city%29",
+    "image": "/media/destinations/oaxaca-city.webp",
+    "credit": "No machine-readable author provided. João Sousa assumed (based on copyright claims).",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:MonteAlbanWest.jpg",
+    "food": "В Оахаке попробуйте моле и тлайуду. Уточняйте остроту отдельно поданных сальс.",
+    "tip": "В археологических зонах придерживайтесь открытых маршрутов: подъём на ряд сооружений закрыт.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Mexico",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-oaxaca-city.webp",
+        "credit": "Nsaum75",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:El_teatro_Macedonio_Alcal%C3%A1_Oaxaca_Mexico.jpg",
+        "source": "https://en.wikipedia.org/wiki/Oaxaca_%28city%29"
+      }
+    ]
+  },
+  {
+    "id": "tulum",
+    "name": "Тулум",
+    "iso": "MX",
+    "country": "Мексика",
+    "currency": "MXN",
+    "lat": 20.21,
+    "lon": -87.43,
+    "sights": [
+      "прибрежные руины майя",
+      "Гран-Сеноте",
+      "Карибское побережье"
+    ],
+    "description": "Археологический комплекс расположен над морем. Возьмите воду и проверьте режим доступа к пляжам и сенотам.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Tulum",
+    "image": "/media/destinations/tulum.webp",
+    "credit": "Popo le Chien",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Tulum_2.jpg",
+    "food": "В Оахаке попробуйте моле и тлайуду. Уточняйте остроту отдельно поданных сальс.",
+    "tip": "В археологических зонах придерживайтесь открытых маршрутов: подъём на ряд сооружений закрыт.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Mexico",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-tulum.webp",
+        "credit": "Dronepicr",
+        "license": "CC BY 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Tulum_Maya-13.jpg",
+        "source": "https://en.wikipedia.org/wiki/Tulum"
+      }
+    ]
+  },
+  {
+    "id": "havana",
+    "name": "Гавана",
+    "iso": "CU",
+    "country": "Куба",
+    "currency": "CUP",
+    "lat": 23.14,
+    "lon": -82.36,
+    "sights": [
+      "Малекон",
+      "Старая Гавана",
+      "Пласа-Вьеха"
+    ],
+    "description": "После прогулки по колониальным площадям выйдите на длинную набережную Малекон перед закатом.",
+    "tags": [
+      "Море",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Havana",
+    "image": "/media/destinations/havana.webp",
+    "credit": "RenaatPeeters",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:DJI_0197_crp_wiki.jpg",
+    "food": "Ропа-вьеха и рис с фасолью встречаются в домашних ресторанах паладарес.",
+    "tip": "Цену и валюту расчёта полезно согласовать до поездки на такси или заказа экскурсии.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Cuba",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-havana.webp",
+        "credit": "Nigel Pacquette",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:El_Capitolio_Havana_Cuba.jpg",
+        "source": "https://en.wikipedia.org/wiki/Havana"
+      }
+    ]
+  },
+  {
+    "id": "trinidad-cuba",
+    "name": "Тринидад",
+    "iso": "CU",
+    "country": "Куба",
+    "currency": "CUP",
+    "lat": 21.8,
+    "lon": -79.98,
+    "sights": [
+      "Пласа-Майор",
+      "долина сахарных заводов",
+      "Плая-Анкон"
+    ],
+    "description": "Мощёные улицы старого Тринидада дополняет поездка к плантациям в долине или к пляжу Анкон.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Trinidad_%28Cuba%29",
+    "image": "/media/destinations/trinidad-cuba.webp",
+    "credit": "Schwarzenfelder",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Trinidad_in_Kuba.jpg",
+    "food": "Ропа-вьеха и рис с фасолью встречаются в домашних ресторанах паладарес.",
+    "tip": "Цену и валюту расчёта полезно согласовать до поездки на такси или заказа экскурсии.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Cuba",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-trinidad-cuba.webp",
+        "credit": "Panther",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:View_of_Trinidad_%281%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Trinidad_%28Cuba%29"
+      }
+    ]
+  },
+  {
+    "id": "rio-de-janeiro",
+    "name": "Рио-де-Жанейро",
+    "iso": "BR",
+    "country": "Бразилия",
+    "currency": "BRL",
+    "lat": -22.91,
+    "lon": -43.17,
+    "sights": [
+      "Сахарная голова",
+      "Корковаду",
+      "Ипанема"
+    ],
+    "description": "Виды на залив зависят от облачности. Для обзорной площадки выберите ясное окно, а пляжную часть оставьте гибкой.",
+    "tags": [
+      "Море",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Rio_de_Janeiro",
+    "image": "/media/destinations/rio-de-janeiro.webp",
+    "credit": "Rafael Rabello de Barros",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Cidade_Maravilhosa.jpg",
+    "food": "В Баие попробуйте мокеку, а в Рио — фейжоаду. В заведениях comida por quilo еду оплачивают по весу.",
+    "tip": "На пляжах и в людных кварталах берите минимум ценных вещей и планируйте обратный путь.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Brazil",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-rio-de-janeiro.webp",
+        "credit": "Hiroki Ogawa",
+        "license": "CC BY 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:P%C3%A3o_de_A%C3%A7ucar_Rio_de_Janeiro_Brazil_-_panoramio_-_Hiroki_Ogawa_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Rio_de_Janeiro"
+      }
+    ]
+  },
+  {
+    "id": "salvador",
+    "name": "Салвадор",
+    "iso": "BR",
+    "country": "Бразилия",
+    "currency": "BRL",
+    "lat": -12.97,
+    "lon": -38.51,
+    "sights": [
+      "Пелоуринью",
+      "элеватор Ласерда",
+      "маяк Барра"
+    ],
+    "description": "Старые кварталы лежат на возвышении над бухтой. Лифт Ласерда соединяет верхний и нижний город.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Salvador%2C_Bahia",
+    "image": "/media/destinations/salvador-bahia.webp",
+    "credit": "Fotos Gov/Ba",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Salvador_BA_%28cropped%29_2.jpg",
+    "food": "В Баие попробуйте мокеку, а в Рио — фейжоаду. В заведениях comida por quilo еду оплачивают по весу.",
+    "tip": "На пляжах и в людных кварталах берите минимум ценных вещей и планируйте обратный путь.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Brazil"
+  },
+  {
+    "id": "foz-do-iguacu",
+    "name": "Фос-ду-Игуасу",
+    "iso": "BR",
+    "country": "Бразилия",
+    "currency": "BRL",
+    "lat": -25.55,
+    "lon": -54.59,
+    "sights": [
+      "водопады Игуасу",
+      "парк птиц",
+      "плотина Итайпу"
+    ],
+    "description": "Бразильская сторона открывает панораму каскадов. Для поездки на другой берег проверьте правила пересечения границы.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Foz_do_Igua%C3%A7u",
+    "image": "/media/destinations/foz-do-iguacu.webp",
+    "credit": "SamirNosteb",
+    "license": "CC BY 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:SkylineFoz.JPG",
+    "food": "В Баие попробуйте мокеку, а в Рио — фейжоаду. В заведениях comida por quilo еду оплачивают по весу.",
+    "tip": "На пляжах и в людных кварталах берите минимум ценных вещей и планируйте обратный путь.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Brazil",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-foz-do-iguacu.webp",
+        "credit": "Ulises Cabrera da Silva",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Parque_Nacional_do_Igua%C3%A7u_-_Ulises_Cabrera_da_Silva_15.jpg",
+        "source": "https://en.wikipedia.org/wiki/Foz_do_Igua%C3%A7u"
+      }
+    ]
+  },
+  {
+    "id": "buenos-aires",
+    "name": "Буэнос-Айрес",
+    "iso": "AR",
+    "country": "Аргентина",
+    "currency": "ARS",
+    "lat": -34.6,
+    "lon": -58.38,
+    "sights": [
+      "Пласа-де-Майо",
+      "Сан-Тельмо",
+      "Реколета"
+    ],
+    "description": "Посвятите центральным площадям и Сан-Тельмо одну прогулку. Для музеев и зелёных улиц Реколеты подойдёт отдельный день.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Buenos_Aires",
+    "image": "/media/destinations/buenos-aires.webp",
+    "credit": "Deensel",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Puerto_Madero%2C_Buenos_Aires_%2840689219792%29_%28cropped%29.jpg",
+    "food": "Асадо и эмпанады готовят по-разному в каждой провинции. В Мендосе распространена региональная винная кухня.",
+    "tip": "Уточняйте сумму в местной валюте и курс перед оплатой или обменом.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Argentina",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-buenos-aires.webp",
+        "credit": "Nascigl",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Caminito%2C_La_Boca.jpg",
+        "source": "https://en.wikipedia.org/wiki/Buenos_Aires"
+      }
+    ]
+  },
+  {
+    "id": "ushuaia",
+    "name": "Ушуая",
+    "iso": "AR",
+    "country": "Аргентина",
+    "currency": "ARS",
+    "lat": -54.8,
+    "lon": -68.3,
+    "sights": [
+      "пролив Бигль",
+      "национальный парк Огненная Земля",
+      "музей края света"
+    ],
+    "description": "Из порта отправляются прогулки по проливу Бигль. Для троп на Огненной Земле подготовьтесь к ветру и дождю.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Ushuaia",
+    "image": "/media/destinations/ushuaia.webp",
+    "credit": "Deensel",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Ushuaia_aerial_panorama.jpg",
+    "food": "Асадо и эмпанады готовят по-разному в каждой провинции. В Мендосе распространена региональная винная кухня.",
+    "tip": "Уточняйте сумму в местной валюте и курс перед оплатой или обменом.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Argentina",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-ushuaia.webp",
+        "credit": "Un Topo por el Mundo",
+        "license": "CC BY 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Ushuaia_Prison_%28crop%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Ushuaia"
+      }
+    ]
+  },
+  {
+    "id": "mendoza",
+    "name": "Мендоса",
+    "iso": "AR",
+    "country": "Аргентина",
+    "currency": "ARS",
+    "lat": -32.89,
+    "lon": -68.84,
+    "sights": [
+      "парк Сан-Мартин",
+      "площадь Независимости",
+      "виноградники Майпу"
+    ],
+    "description": "Городские аллеи дают передышку от солнца. Для посещения виноделен за пределами центра заранее спланируйте обратный транспорт.",
+    "tags": [
+      "Культура",
+      "Природа"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Mendoza%2C_Argentina",
+    "image": "/media/destinations/mendoza-argentina.webp",
+    "credit": "Edgarf2f",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Siguiendo_al_Libertador.jpg",
+    "food": "Асадо и эмпанады готовят по-разному в каждой провинции. В Мендосе распространена региональная винная кухня.",
+    "tip": "Уточняйте сумму в местной валюте и курс перед оплатой или обменом.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Argentina"
+  },
+  {
+    "id": "cusco",
+    "name": "Куско",
+    "iso": "PE",
+    "country": "Перу",
+    "currency": "PEN",
+    "lat": -13.52,
+    "lon": -71.97,
+    "sights": [
+      "Саксайуаман",
+      "Кориканча",
+      "Сан-Блас"
+    ],
+    "description": "Высота Куско требует постепенной адаптации. Начните со спокойной прогулки по площади и улицам Сан-Бласа.",
+    "tags": [
+      "Культура",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Cusco",
+    "image": "/media/destinations/cusco.webp",
+    "credit": "tomscoffin",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Vista_Calle_Suecia.jpg",
+    "food": "На побережье попробуйте севиче, а в Андах — блюда с картофелем и киноа.",
+    "tip": "После прилёта в высокогорный Куско запланируйте спокойный первый день.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Peru",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-cusco.webp",
+        "credit": "Julia Sumangil",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:UNESCOCuscomarker_and_Coricancha_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Cusco"
+      }
+    ]
+  },
+  {
+    "id": "lima",
+    "name": "Лима",
+    "iso": "PE",
+    "country": "Перу",
+    "currency": "PEN",
+    "lat": -12.05,
+    "lon": -77.04,
+    "sights": [
+      "Пласа-Майор",
+      "Мирафлорес",
+      "Барранко"
+    ],
+    "description": "Центральные площади и тихоокеанские обрывы расположены в разных частях города. Вдоль берега можно связать Мирафлорес и Барранко.",
+    "tags": [
+      "Культура",
+      "Море"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Lima",
+    "image": "/media/destinations/lima.webp",
+    "credit": "Vengador1",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Ciudad_De_Lima.jpg",
+    "food": "На побережье попробуйте севиче, а в Андах — блюда с картофелем и киноа.",
+    "tip": "После прилёта в высокогорный Куско запланируйте спокойный первый день.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Peru",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-lima.webp",
+        "credit": "David Felipe Ruiz Hoyos",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_Catedral_Metropolitana_de_Lima_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Lima"
+      }
+    ]
+  },
+  {
+    "id": "santiago-de-chile",
+    "name": "Сантьяго",
+    "iso": "CL",
+    "country": "Чили",
+    "currency": "CLP",
+    "lat": -33.45,
+    "lon": -70.67,
+    "sights": [
+      "Серро-Сан-Кристобаль",
+      "Пласа-де-Армас",
+      "Ластаррия"
+    ],
+    "description": "Со смотровых склонов видны Анды в ясную погоду. Центральные площади удобно объединить с музейным кварталом Ластаррия.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Santiago_de_Chile",
+    "image": "/media/destinations/santiago-de-chile.webp",
+    "credit": "Omnespsx ( D • ES )",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Santiago_de_Chile%2C_Desde_Cerro_San_Crist%C3%B3bal_%28cropped_panorama%29.jpg",
+    "food": "В центральной части страны популярны эмпанады-де-пино. В пустынных районах берите питьевую воду с запасом.",
+    "tip": "Для поездок к высокогорным лагунам важны акклиматизация и защита от солнца.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Chile",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-santiago-de-chile.webp",
+        "credit": "Miguel hernandez",
+        "license": "CC BY-SA 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Palacio_de_La_Moneda_-_miguelreflex.jpg",
+        "source": "https://en.wikipedia.org/wiki/Santiago_de_Chile"
+      }
+    ]
+  },
+  {
+    "id": "san-pedro-de-atacama",
+    "name": "Сан-Педро-де-Атакама",
+    "iso": "CL",
+    "country": "Чили",
+    "currency": "CLP",
+    "lat": -22.91,
+    "lon": -68.2,
+    "sights": [
+      "Лунная долина",
+      "солончак Атакама",
+      "гейзеры Эль-Татио"
+    ],
+    "description": "Пустынные и высокогорные участки имеют разные температурные условия. Для выезда к гейзерам нужны тёплые вещи.",
+    "tags": [
+      "Природа",
+      "Активный отдых"
+    ],
+    "source": "https://en.wikipedia.org/wiki/San_Pedro_de_Atacama",
+    "image": "/media/destinations/san-pedro-de-atacama.webp",
+    "credit": "Pierre cb",
+    "license": "Public domain",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:San_Pedro_de_Atacama_oasis.jpg",
+    "food": "В центральной части страны популярны эмпанады-де-пино. В пустынных районах берите питьевую воду с запасом.",
+    "tip": "Для поездок к высокогорным лагунам важны акклиматизация и защита от солнца.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Chile",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-san-pedro-de-atacama.webp",
+        "credit": "Entropy1963",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:San_Pedro_de_Atacama_%28street_view%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/San_Pedro_de_Atacama"
+      }
+    ]
+  },
+  {
+    "id": "sydney",
+    "name": "Сидней",
+    "iso": "AU",
+    "country": "Австралия",
+    "currency": "AUD",
+    "lat": -33.87,
+    "lon": 151.21,
+    "sights": [
+      "Оперный театр",
+      "Харбор-Бридж",
+      "Бонди"
+    ],
+    "description": "Паром даёт обзор гавани с воды. В отдельный день можно пройти по береговой тропе от Бонди к бухтам восточного побережья.",
+    "tags": [
+      "Море",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Sydney",
+    "image": "/media/destinations/sydney.webp",
+    "credit": "Benh LIEU SONG ( Flickr )",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge_Dusk_%282%29_2019-06-21.jpg",
+    "food": "На прибрежных рынках встречаются местные морепродукты. В Мельбурне развита культура кофеен.",
+    "tip": "На патрулируемом пляже купайтесь между флагами и учитывайте предупреждения о разрывных течениях.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Australia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-sydney.webp",
+        "credit": "Original: Dietmar Rabich ( Derivative work: Democfest )",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Sydney_%28AU%29%2C_Queen_Victoria_Building_--_2019_--_3580_%28cropped%29_-_2.jpg",
+        "source": "https://en.wikipedia.org/wiki/Sydney"
+      }
+    ]
+  },
+  {
+    "id": "melbourne",
+    "name": "Мельбурн",
+    "iso": "AU",
+    "country": "Австралия",
+    "currency": "AUD",
+    "lat": -37.81,
+    "lon": 144.96,
+    "sights": [
+      "площадь Федерации",
+      "река Ярра",
+      "рынок королевы Виктории"
+    ],
+    "description": "Пассажи и узкие переулки центра лучше исследовать пешком, а затем выйти к прогулочным дорожкам Ярры.",
+    "tags": [
+      "Культура",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Melbourne",
+    "image": "/media/destinations/melbourne.webp",
+    "credit": "Melbpal",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Melbourne_skyline_sor.jpg",
+    "food": "На прибрежных рынках встречаются местные морепродукты. В Мельбурне развита культура кофеен.",
+    "tip": "На патрулируемом пляже купайтесь между флагами и учитывайте предупреждения о разрывных течениях.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Australia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-melbourne.webp",
+        "credit": "Created by Philip Mallis in 2021; cropped by HappyWaldo",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Flinders_Station_and_trams.jpg",
+        "source": "https://en.wikipedia.org/wiki/Melbourne"
+      }
+    ]
+  },
+  {
+    "id": "queenstown",
+    "name": "Куинстаун",
+    "iso": "NZ",
+    "country": "Новая Зеландия",
+    "currency": "NZD",
+    "lat": -45.03,
+    "lon": 168.66,
+    "sights": [
+      "озеро Уакатипу",
+      "Бобс-Пик",
+      "ущелье Шотовер"
+    ],
+    "description": "Прогулка по берегу озера и подъём к виду на хребет Ремаркаблс помогают сориентироваться в горной долине.",
+    "tags": [
+      "Природа",
+      "Горные лыжи"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Queenstown%2C_New_Zealand",
+    "image": "/media/destinations/queenstown-new-zealand.webp",
+    "credit": "Bernard Spragg. NZ from Christchurch, New Zealand",
+    "license": "CC0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Queenstown_1_%288168013172%29.jpg",
+    "food": "В прибрежных районах ищите местные мидии. Ханги — традиционный способ приготовления еды маори в земляной печи.",
+    "tip": "Перед выходом на природные маршруты проверяйте сообщения Department of Conservation и время возвращения.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/New_Zealand"
+  },
+  {
+    "id": "auckland",
+    "name": "Окленд",
+    "iso": "NZ",
+    "country": "Новая Зеландия",
+    "currency": "NZD",
+    "lat": -36.85,
+    "lon": 174.76,
+    "sights": [
+      "Маунгаухау",
+      "набережная Вайадук",
+      "остров Уаихеке"
+    ],
+    "description": "Вулканический холм над центром и паромная прогулка по заливу дают два разных вида на крупнейший город страны.",
+    "tags": [
+      "Природа",
+      "Города"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Auckland",
+    "image": "/media/destinations/auckland.webp",
+    "credit": "elpinto007",
+    "license": "CC BY-SA 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Auckland_skyline_-_May_2024_%282%29.jpg",
+    "food": "В прибрежных районах ищите местные мидии. Ханги — традиционный способ приготовления еды маори в земляной печи.",
+    "tip": "Перед выходом на природные маршруты проверяйте сообщения Department of Conservation и время возвращения.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/New_Zealand",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-auckland.webp",
+        "credit": "W. Bulach",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:00_0399_Auckland_City_Hall%2C_New_Zealand.jpg",
+        "source": "https://en.wikipedia.org/wiki/Auckland"
+      }
+    ]
+  },
+  {
+    "id": "seville",
+    "name": "Севилья",
+    "iso": "ES",
+    "country": "Испания",
+    "currency": "EUR",
+    "lat": 37.39,
+    "lon": -5.99,
+    "sights": [
+      "Алькасар",
+      "площадь Испании",
+      "Триана"
+    ],
+    "description": "От дворцовых садов Алькасара пройдите через старый город к реке Гвадалквивир. С моста Изабеллы II открывается вид на набережные Трианы.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Seville",
+    "image": "/media/destinations/seville.webp",
+    "credit": "Ingo Mehling",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Sevilla_Cathedral_-_Southeast.jpg",
+    "food": "В Андалусии попробуйте гаспачо или сальморехо. Проверьте размер заказа: тапа и расьон отличаются.",
+    "tip": "В популярных дворцах и музеях билеты часто привязаны к конкретному времени.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Spain",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-seville.webp",
+        "credit": "JaimePF55",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Gold_Tower_Guadalquivir_Seville_Tower_Arabic.jpg",
+        "source": "https://en.wikipedia.org/wiki/Seville"
+      }
+    ]
+  },
+  {
+    "id": "lyon",
+    "name": "Лион",
+    "iso": "FR",
+    "country": "Франция",
+    "currency": "EUR",
+    "lat": 45.76,
+    "lon": 4.84,
+    "sights": [
+      "Фурвьер",
+      "Старый Лион",
+      "Тет-д’Ор"
+    ],
+    "description": "Поднимитесь к базилике на холме Фурвьер и спуститесь к ренессансным кварталам на берегу Соны.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Lyon",
+    "image": "/media/destinations/lyon.webp",
+    "credit": "Aldg692VX",
+    "license": "CC BY-SA 4.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Lyon-part-dieu-2023.jpg",
+    "food": "В Лионе традиционные блюда ищут в бушонах, в Ницце — сокку из нутовой муки.",
+    "tip": "В небольших городах у ресторанов бывают короткие часы обеда и перерыв до ужина.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/France",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-lyon.webp",
+        "credit": "Qmin",
+        "license": "CC BY-SA 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Fontaine_Bartholdi_Place_des_Terreaux_%28cropped%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Lyon"
+      }
+    ]
+  },
+  {
+    "id": "salzburg",
+    "name": "Зальцбург",
+    "iso": "AT",
+    "country": "Австрия",
+    "currency": "EUR",
+    "lat": 47.8,
+    "lon": 13.04,
+    "sights": [
+      "Хоэнзальцбург",
+      "сады Мирабель",
+      "Гетрайдегассе"
+    ],
+    "description": "Начните прогулку в садах Мирабель, перейдите Зальцах и поднимитесь к крепости над историческим центром.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Salzburg",
+    "image": "/media/destinations/salzburg.webp",
+    "credit": "Jorge Franganillo",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Salzburg_%2848489551981%29.jpg",
+    "food": "В Вене попробуйте тафельшпиц или яблочный штрудель. В Тироле распространены кнедли.",
+    "tip": "На прогулках по горам проверяйте статус троп и учитывайте время последнего подъёмника.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Austria",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-salzburg.webp",
+        "credit": "Andreas Stiasny",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Festung_Hohensalzburg_von_Nordost.jpg",
+        "source": "https://en.wikipedia.org/wiki/Salzburg"
+      }
+    ]
+  },
+  {
+    "id": "coimbra",
+    "name": "Коимбра",
+    "iso": "PT",
+    "country": "Португалия",
+    "currency": "EUR",
+    "lat": 40.21,
+    "lon": -8.43,
+    "sights": [
+      "старый университет",
+      "библиотека Жуанина",
+      "река Мондегу"
+    ],
+    "description": "Университетский холм и нижний город соединяют крутые улочки. Панораму обоих районов удобно смотреть с другого берега Мондегу.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Coimbra",
+    "image": "/media/destinations/coimbra.webp",
+    "credit": "Leandro Neumann Ciuffo",
+    "license": "CC BY 2.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Coimbra_e_o_rio_Mondego_%286167200429%29_%28cropped%29.jpg",
+    "food": "Бакальяу готовят десятками способов. В пекарнях ищите паштел-де-ната.",
+    "tip": "Крутые мощёные улицы могут быть скользкими после дождя. Для подъёмов удобна обувь с хорошим сцеплением.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/Portugal",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-coimbra.webp",
+        "credit": "Kent Wang",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Courtyard_of_Pa%C3%A7os_da_Universidade_88.jpg",
+        "source": "https://en.wikipedia.org/wiki/Coimbra"
+      }
+    ]
+  },
+  {
+    "id": "bath",
+    "name": "Бат",
+    "iso": "GB",
+    "country": "Великобритания",
+    "currency": "GBP",
+    "lat": 51.38,
+    "lon": -2.36,
+    "sights": [
+      "Римские бани",
+      "Королевский полумесяц",
+      "Палтни-Бридж"
+    ],
+    "description": "У термальных источников сохранился античный банный комплекс. Пеший маршрут к Королевскому полумесяцу знакомит с городской застройкой XVIII века.",
+    "tags": [
+      "Города",
+      "Культура"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Bath%2C_Somerset",
+    "image": "/media/destinations/bath-somerset.webp",
+    "credit": "Diliff",
+    "license": "CC BY-SA 3.0",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Roman_Baths_in_Bath_Spa%2C_England_-_July_2006.jpg",
+    "food": "На побережье распространены fish and chips, а в Шотландии — блюда из местной рыбы и овса.",
+    "tip": "В Великобритании левостороннее движение. При переходе улицы следите за направлением потока.",
+    "countryGuide": "https://en.wikivoyage.org/wiki/United_Kingdom"
+  }
+]

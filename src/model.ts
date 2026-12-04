@@ -1,5 +1,5 @@
-export type Place={id:string;name:string;country:string;iso:string;lat:number;lon:number;tags:string[];description:string;sights:string[];source:string;image:string;credit:string;license:string;best?:string;currency?:string};
-export type Query={origin:string;where:string;date:string;nights:number;guests:number;budget:string;tier:string;type:string};
+export type Place={id:string;name:string;country:string;iso:string;lat:number;lon:number;tags:string[];description:string;sights:string[];source:string;image:string;credit:string;license:string;best?:string;currency?:string;stays?:{name:string;url:string;source:string;address:string;tier:string}[];photoSource?:string;gallery?:{image:string;credit:string;license:string;photoSource:string}[];food?:string;tip?:string;countryGuide?:string;climate?:{months:number[];period:string;source:string;date:string};visa?:string;visaSource?:string;visaDate?:string;rate?:number;rateDate?:string};
+export type Query={origin:string;where:string;date:string;nights:number;guests:number;budget:string;tier:string;type:string;temp?:string;visaFree?:boolean};
 export const tiers=['Эконом','Стандарт','Комфорт','Премиум'];
 export const defaults:Query={origin:'Москва',where:'',date:'',nights:7,guests:2,budget:'',tier:'Стандарт',type:''};
 export const rub=(n:number)=>Math.round(n).toLocaleString('ru-RU')+' ₽';
@@ -16,3 +16,5 @@ export const cities=['Москва','Санкт-Петербург','Калин�
 export const photo=(p:Place)=>p.image;
 export function countLabel(n:number,a:string,b:string,c:string){return n+' '+(n%100>=11&&n%100<=14?c:n%10===1?a:n%10>=2&&n%10<=4?b:c)}
 
+
+export const monthFor=(q:Query)=>q.date?Number(q.date.slice(5,7))-1:new Date().getMonth();
