@@ -816,7 +816,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Hoi_An_banner.jpg",
     "food": "В разных районах страны отличаются бульон фо, свежая зелень и соусы. Утром многие уличные кухни подают одно фирменное блюдо.",
     "tip": "На оживлённых перекрёстках переходите дорогу предсказуемо и учитывайте поток скутеров.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Vietnam"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Vietnam",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-chua-cau.webp",
+        "credit": "Chainwit.",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:2024_H%E1%BB%99i_An_-_Japanese_Covered_Bridge_%28Ch%C3%B9a_C%E1%BA%A7u%29_after_renovation_-_img_11.jpg",
+        "source": "https://en.wikipedia.org/wiki/Ch%C3%B9a_C%E1%BA%A7u"
+      }
+    ]
   },
   {
     "id": "nha-trang",
@@ -1239,7 +1248,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Maafushi_banner.jpg",
     "food": "На завтрак попробуйте мас-хуни из тунца и кокоса с лепёшкой роши.",
     "tip": "На жилых островах пляжи для купания в бикини обозначают отдельно. Уточните расписание катера ещё до бронирования жилья.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Maldives"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Maldives",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-maafushi-kaafu-atoll.webp",
+        "credit": "Nicolai Edgar Andersen",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Maafushi-Beach-Maldives.jpg",
+        "source": "https://en.wikipedia.org/wiki/Maafushi_%28Kaafu_Atoll%29"
+      }
+    ]
   },
   {
     "id": "addu",
@@ -1266,7 +1284,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Addu_WikiVoyage_Banner.jpg",
     "food": "На завтрак попробуйте мас-хуни из тунца и кокоса с лепёшкой роши.",
     "tip": "На жилых островах пляжи для купания в бикини обозначают отдельно. Уточните расписание катера ещё до бронирования жилья.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Maldives"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Maldives",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-addu-atoll.webp",
+        "credit": "NASA",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Addu_Atoll_%28Landsat%29.JPG",
+        "source": "https://en.wikipedia.org/wiki/Addu_Atoll"
+      }
+    ]
   },
   {
     "id": "cairo",
@@ -1617,7 +1644,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:%C5%9E%C9%99ki_%C5%9F%C9%99h%C9%99ri_%C3%BCmumi_g%C3%B6r%C3%BCn%C3%BC%C5%9F._%C3%A7ayk%C9%99nar%C4%B1.jpg",
     "food": "В Шеки ищите пити в глиняном горшке. В Баку распространены кутабы с зеленью.",
     "tip": "Чай часто подают в стаканах армуды. Для поездок за пределы крупных городов заранее продумайте обратный транспорт.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Azerbaijan"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Azerbaijan",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-shaki-azerbaijan.webp",
+        "credit": "Tahir Əhmədiyyə oğlu Həmidli",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Shaki.jpg",
+        "source": "https://en.wikipedia.org/wiki/Shaki%2C_Azerbaijan"
+      }
+    ]
   },
   {
     "id": "almaty",
@@ -1860,7 +1896,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Skyline_of_George_Town%2C_Penang_at_night_Nov2024-29-17.jpg",
     "food": "В Пенанге попробуйте асам-лаксу, а в Куала-Лумпуре — наси-лемак и роти-чанай.",
     "tip": "Внутри храмов и мечетей правила одежды и съёмки отличаются. Осмотрите объявления у входа.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Malaysia"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Malaysia",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-george-town-penang.webp",
+        "credit": "HundenvonPenang",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Skyline_of_George_Town%2C_Penang_at_night_January_2025_02-01.jpg",
+        "source": "https://en.wikipedia.org/wiki/George_Town%2C_Penang"
+      }
+    ]
   },
   {
     "id": "langkawi",
@@ -2031,7 +2076,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Jeju_Island.jpg",
     "food": "Закажите пибимпап или суп с гарнирами панчхан. Для барбекю иногда действует минимальный заказ на стол.",
     "tip": "В некоторых ресторанах снимают обувь перед залом с низкими столами.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/South_Korea"
+    "countryGuide": "https://en.wikivoyage.org/wiki/South_Korea",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-jeju-island.webp",
+        "credit": "Bernard Gagnon",
+        "license": "CC0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Spirited_Garden_06.jpg",
+        "source": "https://en.wikipedia.org/wiki/Jeju_Island"
+      }
+    ]
   },
   {
     "id": "delhi",
@@ -2238,7 +2292,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Ella_railway_station.jpg",
     "food": "Рис с карри обычно подают с несколькими овощными и кокосовыми дополнениями. Хопперы часто готовят к завтраку или ужину.",
     "tip": "В буддийских храмах прикрывают плечи и колени и оставляют обувь у входа.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Sri_Lanka"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Sri_Lanka",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-nine-arch-bridge.webp",
+        "credit": "MichaelJames2468",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:The_Nine_Arches_Bridge.jpg",
+        "source": "https://en.wikipedia.org/wiki/Nine_Arch_Bridge"
+      }
+    ]
   },
   {
     "id": "kathmandu",
@@ -2445,7 +2508,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:El_Nido_Bay_December_2018.jpg",
     "food": "Адобо и синиганг встречаются во многих регионах, а на островах популярна рыба на гриле.",
     "tip": "Морские переезды зависят от погоды. Не планируйте короткую стыковку между паромом и международным рейсом.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Philippines"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Philippines",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-el-nido-palawan.webp",
+        "credit": "eric molina",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Bucana%2C_2005-03-31_010659.jpg",
+        "source": "https://en.wikipedia.org/wiki/El_Nido%2C_Palawan"
+      }
+    ]
   },
   {
     "id": "doha",
@@ -2688,7 +2760,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:%22Der_%C3%A4lteste_ummauerte_Teil_von_Fes%22._04.jpg",
     "food": "Тажин и кускус отличаются по регионам. На побережье спросите, как рассчитывается цена за рыбу.",
     "tip": "В мединах части маршрута доступны только пешком. Уточните ориентир для встречи с хозяином жилья.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Morocco"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Morocco",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-fez-morocco.webp",
+        "credit": "Reda.bnhd",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Al-Qarawiyyin_university_mosque_courtyard.jpg",
+        "source": "https://en.wikipedia.org/wiki/Fez%2C_Morocco"
+      }
+    ]
   },
   {
     "id": "essaouira",
@@ -3039,7 +3120,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Seychelles_003.JPG",
     "food": "Креольская кухня сочетает рыбу на гриле, карри и пряные фруктовые чатни.",
     "tip": "На разных берегах острова условия купания отличаются. Ориентируйтесь на флаги и местные предупреждения о течениях.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Seychelles"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Seychelles",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-victoria-seychelles.webp",
+        "credit": "Gerard Larose, Seychelles Tourism Board",
+        "license": "CC BY 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Victoria_clock_tower.jpg",
+        "source": "https://en.wikipedia.org/wiki/Victoria%2C_Seychelles"
+      }
+    ]
   },
   {
     "id": "praslin",
@@ -4434,7 +4524,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Banff_banner.jpg",
     "food": "В Квебеке встречаются путин с сыром и соусом и сэндвичи с копчёным мясом.",
     "tip": "Для части национальных парков нужны пропуска. Доступ к популярным тропам может регулироваться шаттлами.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Canada"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Canada",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-banff-alberta.webp",
+        "credit": "Ethan Sahagun",
+        "license": "CC BY-SA 4.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Town_of_Banff_viewed_from_Sulphur_Mountain.jpg",
+        "source": "https://en.wikipedia.org/wiki/Banff%2C_Alberta"
+      }
+    ]
   },
   {
     "id": "mexico-city",
@@ -4677,7 +4776,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Salvador_BA_%28cropped%29_2.jpg",
     "food": "В Баие попробуйте мокеку, а в Рио — фейжоаду. В заведениях comida por quilo еду оплачивают по весу.",
     "tip": "На пляжах и в людных кварталах берите минимум ценных вещей и планируйте обратный путь.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Brazil"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Brazil",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-salvador-bahia.webp",
+        "credit": "Valdiney Pimenta",
+        "license": "CC BY 3.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Farol_da_barra.jpg",
+        "source": "https://en.wikipedia.org/wiki/Salvador%2C_Bahia"
+      }
+    ]
   },
   {
     "id": "foz-do-iguacu",
@@ -4812,7 +4920,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Siguiendo_al_Libertador.jpg",
     "food": "Асадо и эмпанады готовят по-разному в каждой провинции. В Мендосе распространена региональная винная кухня.",
     "tip": "Уточняйте сумму в местной валюте и курс перед оплатой или обменом.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/Argentina"
+    "countryGuide": "https://en.wikivoyage.org/wiki/Argentina",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-mendoza-argentina.webp",
+        "credit": "Unknown author Unknown author",
+        "license": "Public domain",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Casa_de_Gobierno_de_Mendoza.jpg",
+        "source": "https://en.wikipedia.org/wiki/Mendoza%2C_Argentina"
+      }
+    ]
   },
   {
     "id": "cusco",
@@ -5055,7 +5172,16 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Queenstown_1_%288168013172%29.jpg",
     "food": "В прибрежных районах ищите местные мидии. Ханги — традиционный способ приготовления еды маори в земляной печи.",
     "tip": "Перед выходом на природные маршруты проверяйте сообщения Department of Conservation и время возвращения.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/New_Zealand"
+    "countryGuide": "https://en.wikivoyage.org/wiki/New_Zealand",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-queenstown-new-zealand.webp",
+        "credit": "Simon_sees from Australia",
+        "license": "CC BY 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:Queenstown_%287187555194%29.jpg",
+        "source": "https://en.wikipedia.org/wiki/Queenstown%2C_New_Zealand"
+      }
+    ]
   },
   {
     "id": "auckland",
@@ -5262,6 +5388,15 @@
     "photoSource": "https://commons.wikimedia.org/wiki/File:Roman_Baths_in_Bath_Spa%2C_England_-_July_2006.jpg",
     "food": "На побережье распространены fish and chips, а в Шотландии — блюда из местной рыбы и овса.",
     "tip": "В Великобритании левостороннее движение. При переходе улицы следите за направлением потока.",
-    "countryGuide": "https://en.wikivoyage.org/wiki/United_Kingdom"
+    "countryGuide": "https://en.wikivoyage.org/wiki/United_Kingdom",
+    "gallery": [
+      {
+        "image": "/media/destinations/g-bath-somerset.webp",
+        "credit": "Anthony Parkes",
+        "license": "CC BY-SA 2.0",
+        "photoSource": "https://commons.wikimedia.org/wiki/File:The_Sir_William_Pulteney_at_Pulteney_Weir_-_Bath_-_geograph.org.uk_-_8178388.jpg",
+        "source": "https://en.wikipedia.org/wiki/Bath%2C_Somerset"
+      }
+    ]
   }
 ]

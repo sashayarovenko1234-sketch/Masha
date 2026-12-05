@@ -1,5 +1,6 @@
 """Локальный сервер ATLAS TRAVEL и хранилище проверенных транспортных предложений."""
 import argparse
+from airfares import lookup
 import json
 import math
 import sqlite3
@@ -36,6 +37,7 @@ def import_offers(path):
                 raise ValueError('Цена должна быть положительным числом в рублях')
             if any(type(record[k])!=int or record[k]<minimum for k,minimum in [('nights',1),('guests',1),('stops',0)]):
                 raise ValueError('Некорректные числовые параметры')
+            if 'duration_minutes' in record and (type(record['duration_minutes'])!=int or record['duration_minutes']<=0): raise ValueError('Некорректная длительность в минутах')
             if datetime.fromisoformat(record['checked_at']).tzinfo is None: raise ValueError('Время проверки должно содержать часовой пояс')
             date.fromisoformat(record['date'])
             conn.execute('INSERT OR IGNORE INTO offers VALUES(?,?,?)',(record['url'],record['checked_at'],json.dumps(record,ensure_ascii=False,sort_keys=True)))
@@ -44,15 +46,22 @@ def import_offers(path):
 class Server(SimpleHTTPRequestHandler):
     def do_GET(self):
         parts=urlsplit(self.path)
-        if parts.path!='/api/offers': return super().do_GET()
+        if parts.path=='/api/airfares':
+            self.json_response(lookup(DB,parse_qs(parts.query)))
+            return
+        if parts.path not in ('/api/offers','/api/routes'): return super().do_GET()
         params=parse_qs(parts.query)
         with database() as conn:
             rows=[json.loads(s) for s, in conn.execute('SELECT content FROM offers')]
-        selected=[r for r in rows if all(str(r[k])==params.get(k,[''])[0] for k in FILTERS)]
+        fields=FILTERS if parts.path=='/api/offers' else FILTERS[1:]
+        selected=[r for r in rows if all(str(r[k])==params.get(k,[''])[0] for k in fields)]
         selected.sort(key=lambda r:datetime.fromisoformat(r['checked_at']),reverse=True)
         latest={}
-        for row in selected: latest.setdefault((row['url'],row['carrier'],row['direction'],row['service_class'],row['baggage']),row)
-        body=json.dumps(list(latest.values()),ensure_ascii=False).encode()
+        for row in selected: latest.setdefault((row['id'],row['url'],row['carrier'],row['direction'],row['service_class'],row['baggage']),row)
+        self.json_response(list(latest.values()))
+
+    def json_response(self, value):
+        body=json.dumps(value,ensure_ascii=False).encode()
         self.send_response(200)
         self.send_header('Content-Type','application/json; charset=utf-8')
         self.send_header('Cache-Control','no-store')

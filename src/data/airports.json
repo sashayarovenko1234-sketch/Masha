@@ -1,0 +1,1976 @@
+{
+  "origins": {
+    "Никольское": {
+      "iata": "НИК",
+      "lon": 166.045,
+      "lat": 55.1775017
+    },
+    "Шушенское": {
+      "iata": "ШУШ",
+      "lon": 92.04472,
+      "lat": 53.3855553
+    },
+    "Кускургуль": {
+      "iata": "КГЬ",
+      "lon": 66.605,
+      "lat": 58.0916672
+    },
+    "Инта": {
+      "iata": "INA",
+      "lon": 60.1,
+      "lat": 66.066666
+    },
+    "Ярцево": {
+      "iata": "YAE",
+      "lon": 90.19583,
+      "lat": 60.2544441
+    },
+    "Ханты-Мансийск": {
+      "iata": "HMA",
+      "lon": 69.0312136,
+      "lat": 61.006057
+    },
+    "Сыктывкар": {
+      "iata": "SCW",
+      "lon": 50.8168773,
+      "lat": 61.6641145
+    },
+    "Таксимо": {
+      "iata": "TKM",
+      "lon": 114.92722,
+      "lat": 56.3616676
+    },
+    "Чебоксары": {
+      "iata": "CSY",
+      "lon": 47.262782,
+      "lat": 56.1167663
+    },
+    "Белоярский": {
+      "iata": "EYK",
+      "lon": 66.70121,
+      "lat": 63.696682
+    },
+    "Нарьян-Мар": {
+      "iata": "NNM",
+      "lon": 53.15,
+      "lat": 67.61667
+    },
+    "Усть-Кут": {
+      "iata": "UKX",
+      "lon": 105.73333,
+      "lat": 56.85
+    },
+    "Кировск (Апатиты)": {
+      "iata": "KVK",
+      "lon": 33.6612163,
+      "lat": 67.6150871
+    },
+    "Преображение": {
+      "iata": "RZH",
+      "lon": 133.883333,
+      "lat": 42.883333
+    },
+    "Когалым": {
+      "iata": "KGP",
+      "lon": 74.5446849,
+      "lat": 62.2665501
+    },
+    "Петрозаводск": {
+      "iata": "PES",
+      "lon": 34.3640395,
+      "lat": 61.7781617
+    },
+    "Белгород": {
+      "iata": "EGO",
+      "lon": 36.5982621,
+      "lat": 50.5997134
+    },
+    "Тикси": {
+      "iata": "IKS",
+      "lon": 128.9,
+      "lat": 71.7
+    },
+    "Мужи": {
+      "iata": "МУЖ",
+      "lon": 64.698611,
+      "lat": 65.398056
+    },
+    "Омолон": {
+      "iata": "ООЛ",
+      "lon": 160.54195,
+      "lat": 65.2383347
+    },
+    "Тобольск": {
+      "iata": "RMZ",
+      "lon": 68.2777646,
+      "lat": 58.2227256
+    },
+    "Марково": {
+      "iata": "KVM",
+      "lon": 170.416667,
+      "lat": 64.666667
+    },
+    "Красноярск": {
+      "iata": "KJA",
+      "lon": 92.48286,
+      "lat": 56.18113
+    },
+    "Хатанга": {
+      "iata": "HTG",
+      "lon": 102.5,
+      "lat": 71.96667
+    },
+    "Белая Гора": {
+      "iata": "BGN",
+      "lon": 146.22973,
+      "lat": 68.555771
+    },
+    "Тигиль": {
+      "iata": "ТИГ",
+      "lon": 158.72667,
+      "lat": 57.7833328
+    },
+    "Ленск": {
+      "iata": "ULK",
+      "lon": 114.83152,
+      "lat": 60.72248
+    },
+    "Владикавказ": {
+      "iata": "OGZ",
+      "lon": 44.6659759,
+      "lat": 43.0252344
+    },
+    "Эгвекинот": {
+      "iata": "ЭГТ",
+      "lon": 179.11,
+      "lat": 66.3583298
+    },
+    "Геленджик": {
+      "iata": "GDZ",
+      "lon": 38.0904574,
+      "lat": 44.5620352
+    },
+    "Байкит": {
+      "iata": "BKA",
+      "lon": 96.366667,
+      "lat": 61.666667
+    },
+    "Синегорье": {
+      "iata": "СНГ",
+      "lon": 150.52713219701226,
+      "lat": 62.08650513457757
+    },
+    "Калининград": {
+      "iata": "KGD",
+      "lon": 20.4522144,
+      "lat": 54.7104264
+    },
+    "Благовещенск": {
+      "iata": "BQS",
+      "lon": 127.5404017,
+      "lat": 50.2727763
+    },
+    "Оссора": {
+      "iata": "ОСО",
+      "lon": 163.06639,
+      "lat": 59.2236099
+    },
+    "Чита": {
+      "iata": "HTA",
+      "lon": 113.4711906,
+      "lat": 52.0515032
+    },
+    "Юмурчен": {
+      "iata": "ЮМР",
+      "lon": 114.033638,
+      "lat": 53.613205
+    },
+    "Великий Устюг": {
+      "iata": "VUS",
+      "lon": 46.316666,
+      "lat": 60.766666
+    },
+    "Тында": {
+      "iata": "TYD",
+      "lon": 124.73333,
+      "lat": 55.283333
+    },
+    "Курск": {
+      "iata": "URS",
+      "lon": 36.1947023,
+      "lat": 51.7482395
+    },
+    "Курган": {
+      "iata": "KRO",
+      "lon": 65.3493207,
+      "lat": 55.4590496
+    },
+    "Зональное": {
+      "iata": "ZZO",
+      "lon": 142.75,
+      "lat": 50.666668
+    },
+    "Йошкар-Ола": {
+      "iata": "JOK",
+      "lon": 47.883858,
+      "lat": 56.6402225
+    },
+    "Северо-Курильск": {
+      "iata": "KRV",
+      "lon": 156.12252280213875,
+      "lat": 50.6663874710616
+    },
+    "Сочи": {
+      "iata": "AER",
+      "lon": 39.9339462,
+      "lat": 43.4343234
+    },
+    "Ухта": {
+      "iata": "UCT",
+      "lon": 53.6721054,
+      "lat": 63.5650976
+    },
+    "Томск": {
+      "iata": "TOF",
+      "lon": 84.9480469,
+      "lat": 56.4884295
+    },
+    "Ижевск": {
+      "iata": "IJK",
+      "lon": 53.2324284,
+      "lat": 56.8618601
+    },
+    "Богучаны": {
+      "iata": "BGS",
+      "lon": 97.45,
+      "lat": 58.366667
+    },
+    "Котлас": {
+      "iata": "KSZ",
+      "lon": 46.635007,
+      "lat": 61.2490705
+    },
+    "Улан-Удэ": {
+      "iata": "UUD",
+      "lon": 107.5840433,
+      "lat": 51.8335896
+    },
+    "Иваново": {
+      "iata": "IWA",
+      "lon": 40.9766453,
+      "lat": 57.0050671
+    },
+    "Охотск": {
+      "iata": "OHO",
+      "lon": 143.05,
+      "lat": 59.416668
+    },
+    "Хонуу": {
+      "iata": "MQJ",
+      "lon": 143.233333,
+      "lat": 66.45
+    },
+    "Нижнеангарск": {
+      "iata": "NZG",
+      "lon": 109.59389,
+      "lat": 55.8011093
+    },
+    "Чара": {
+      "iata": "CZR",
+      "lon": 118.27084,
+      "lat": 56.9147224
+    },
+    "Пахачи": {
+      "iata": "ПАЧ",
+      "lon": 169.10472,
+      "lat": 60.5561104
+    },
+    "Астрахань": {
+      "iata": "ASF",
+      "lon": 48.0599345,
+      "lat": 46.3588045
+    },
+    "Мезень": {
+      "iata": "МЗН",
+      "lon": 44.21695,
+      "lat": 65.878334
+    },
+    "Эльга": {
+      "iata": "ЭГА",
+      "lon": 130.44028,
+      "lat": 56.17833
+    },
+    "Воронеж": {
+      "iata": "VOZ",
+      "lon": 39.1919288,
+      "lat": 51.6683487
+    },
+    "Батагай-Алыта": {
+      "iata": "SUK",
+      "lon": 130.401111,
+      "lat": 67.798333
+    },
+    "Вагай": {
+      "iata": "ВАГ",
+      "lon": 69.00667,
+      "lat": 57.9272232
+    },
+    "Терней": {
+      "iata": "NEI",
+      "lon": 136.6,
+      "lat": 45.033333
+    },
+    "Мурманск": {
+      "iata": "MMK",
+      "lon": 33.0855849,
+      "lat": 68.9733113
+    },
+    "Усугли": {
+      "iata": "УСУ",
+      "lon": 115.26423,
+      "lat": 52.65027
+    },
+    "Нягань": {
+      "iata": "NYA",
+      "lon": 65.3745138,
+      "lat": 62.129277
+    },
+    "Туруханск": {
+      "iata": "THX",
+      "lon": 87.93528,
+      "lat": 65.79722
+    },
+    "Магас": {
+      "iata": "IGT",
+      "lon": 44.7641186,
+      "lat": 43.2258187
+    },
+    "Омск": {
+      "iata": "OMS",
+      "lon": 73.3645204,
+      "lat": 54.9913545
+    },
+    "Брянск": {
+      "iata": "BZK",
+      "lon": 34.41611,
+      "lat": 53.2635306
+    },
+    "Усть-Кокса": {
+      "iata": "УКО",
+      "lon": 85.71014,
+      "lat": 50.2635558
+    },
+    "Диксон": {
+      "iata": "DKS",
+      "lon": 80.36667,
+      "lat": 73.51667
+    },
+    "Дальнереченск": {
+      "iata": "DLR",
+      "lon": 133.733333,
+      "lat": 45.933333
+    },
+    "Казачинское": {
+      "iata": "КЗЧ",
+      "lon": 107.57333,
+      "lat": 56.2683334
+    },
+    "Новый Уренгой": {
+      "iata": "NUX",
+      "lon": 76.6563521,
+      "lat": 66.0956864
+    },
+    "Новосибирск": {
+      "iata": "OVB",
+      "lon": 82.8963831,
+      "lat": 54.9832693
+    },
+    "Усть-Мая": {
+      "iata": "UMS",
+      "lon": 134.55,
+      "lat": 60.416667
+    },
+    "Ростов-на-Дону": {
+      "iata": "ROV",
+      "lon": 39.75,
+      "lat": 47.25
+    },
+    "Самара": {
+      "iata": "KUF",
+      "lon": 50.1606382,
+      "lat": 53.203772
+    },
+    "Усть-Цильма": {
+      "iata": "UTS",
+      "lon": 52.2,
+      "lat": 65.433334
+    },
+    "Барнаул": {
+      "iata": "BAX",
+      "lon": 83.7835737,
+      "lat": 53.3497499
+    },
+    "Южно-Сахалинск": {
+      "iata": "UUS",
+      "lon": 142.7284716,
+      "lat": 46.9640949
+    },
+    "Орск": {
+      "iata": "OSW",
+      "lon": 58.475142,
+      "lat": 51.2294181
+    },
+    "Нелькан": {
+      "iata": "НЛН",
+      "lon": 136.16167,
+      "lat": 57.6416664
+    },
+    "Кемерово": {
+      "iata": "KEJ",
+      "lon": 86.0623044,
+      "lat": 55.3450231
+    },
+    "Краснокаменск": {
+      "iata": "КНК",
+      "lon": 118.11667,
+      "lat": 50.0499992
+    },
+    "Светлая": {
+      "iata": "ETL",
+      "lon": 138.316667,
+      "lat": 46.533333
+    },
+    "Абакан": {
+      "iata": "ABA",
+      "lon": 91.4293172,
+      "lat": 53.7175644
+    },
+    "Пенза": {
+      "iata": "PEZ",
+      "lon": 45,
+      "lat": 53.2272903
+    },
+    "Сабетта": {
+      "iata": "SBT",
+      "lon": 72.049568,
+      "lat": 71.217126
+    },
+    "Амурзет": {
+      "iata": "АУР",
+      "lon": 131.098056,
+      "lat": 47.696667
+    },
+    "Мама": {
+      "iata": "МАМ",
+      "lon": 112.88333,
+      "lat": 58.2999992
+    },
+    "Лайтамак": {
+      "iata": "ЛАЙ",
+      "lon": 67.45834,
+      "lat": 58.4119453
+    },
+    "Дальнегорск": {
+      "iata": "DHG",
+      "lon": 135.583333,
+      "lat": 44.55
+    },
+    "Усть-Нера": {
+      "iata": "USR",
+      "lon": 143.25,
+      "lat": 64.583333
+    },
+    "Шахтёрск": {
+      "iata": "EKS",
+      "lon": 142.106944,
+      "lat": 49.158889
+    },
+    "Тамбов": {
+      "iata": "TBW",
+      "lon": 41.4396142,
+      "lat": 52.7371109
+    },
+    "Братск": {
+      "iata": "BTK",
+      "lon": 101.7121217,
+      "lat": 56.2928363
+    },
+    "Хужир": {
+      "iata": "ХЖР",
+      "lon": 107.395,
+      "lat": 53.2166672
+    },
+    "Лешуконское": {
+      "iata": "LDG",
+      "lon": 45.75,
+      "lat": 64.9
+    },
+    "Грозный": {
+      "iata": "GRV",
+      "lon": 45.6814856,
+      "lat": 43.3168796
+    },
+    "Минеральные Воды": {
+      "iata": "MRV",
+      "lon": 43.1238527,
+      "lat": 44.211675
+    },
+    "Киренск": {
+      "iata": "KCK",
+      "lon": 108.060833,
+      "lat": 57.772778
+    },
+    "Талакан": {
+      "iata": "TLK",
+      "lon": 110.885516,
+      "lat": 59.823343
+    },
+    "Магадан": {
+      "iata": "GDX",
+      "lon": 150.8127537,
+      "lat": 59.5594397
+    },
+    "Соловецкий": {
+      "iata": "CSH",
+      "lon": 35.733334,
+      "lat": 65.02944
+    },
+    "Москва": {
+      "iata": "MOW",
+      "lon": 37.617633,
+      "lat": 55.755786
+    },
+    "Липецк": {
+      "iata": "LPK",
+      "lon": 39.6,
+      "lat": 52.61667
+    },
+    "Оха": {
+      "iata": "OHH",
+      "lon": 142.88333,
+      "lat": 53.516666
+    },
+    "Кыра": {
+      "iata": "КЫР",
+      "lon": 111.977123,
+      "lat": 49.581065
+    },
+    "Депутатский": {
+      "iata": "DPT",
+      "lon": 139.983333,
+      "lat": 69.316667
+    },
+    "Южно-Курильск": {
+      "iata": "DEE",
+      "lon": 145.683,
+      "lat": 43.9584
+    },
+    "Набережные Челны (Нижнекамск)": {
+      "iata": "NBC",
+      "lon": 52.3892885,
+      "lat": 55.7305685
+    },
+    "Берёзово": {
+      "iata": "EZV",
+      "lon": 65.04485,
+      "lat": 63.924583
+    },
+    "Бор": {
+      "iata": "TGP",
+      "lon": 89.97945,
+      "lat": 61.59
+    },
+    "Газимурский Завод": {
+      "iata": "ГЗВ",
+      "lon": 118.33509,
+      "lat": 51.54885
+    },
+    "Усть-Омчуг": {
+      "iata": "УОМ",
+      "lon": 149.63504661371528,
+      "lat": 61.14759784616266
+    },
+    "Тюмень": {
+      "iata": "TJM",
+      "lon": 65.5618637,
+      "lat": 57.1553394
+    },
+    "Саратов": {
+      "iata": "RTW",
+      "lon": 46.0154123,
+      "lat": 51.5461754
+    },
+    "Верхневилюйск": {
+      "iata": "VHV",
+      "lon": 120.3,
+      "lat": 63.45
+    },
+    "Череповец": {
+      "iata": "CEE",
+      "lon": 37.9091811,
+      "lat": 59.132333
+    },
+    "Вологда": {
+      "iata": "VGD",
+      "lon": 39.8978053,
+      "lat": 59.2180665
+    },
+    "Менза": {
+      "iata": "МЗА",
+      "lon": 108.85315,
+      "lat": 49.430656
+    },
+    "Псков": {
+      "iata": "PKV",
+      "lon": 28.3344735,
+      "lat": 57.8166994
+    },
+    "Кодинск": {
+      "iata": "KNY",
+      "lon": 99.183333,
+      "lat": 58.683333
+    },
+    "Екатеринбург": {
+      "iata": "SVX",
+      "lon": 60.6454086,
+      "lat": 56.8430993
+    },
+    "Крабозаводское": {
+      "iata": "КБЗ",
+      "lon": 146.75167,
+      "lat": 43.83028
+    },
+    "Киров": {
+      "iata": "KVX",
+      "lon": 49.6667983,
+      "lat": 58.6035321
+    },
+    "Архангельск": {
+      "iata": "ARH",
+      "lon": 40.5601553,
+      "lat": 64.5472507
+    },
+    "Пластун": {
+      "iata": "TLY",
+      "lon": 136.28928,
+      "lat": 44.81465
+    },
+    "Чегдомын": {
+      "iata": "ЧГД",
+      "lon": 132.93611,
+      "lat": 51.1377792
+    },
+    "Херпучи": {
+      "iata": "ХРП",
+      "lon": 138.81667,
+      "lat": 52.9749985
+    },
+    "Нюрба": {
+      "iata": "NYR",
+      "lon": 118.333333,
+      "lat": 63.283333
+    },
+    "Палана": {
+      "iata": "ПАН",
+      "lon": 159.88861,
+      "lat": 59.081665
+    },
+    "Советская Гавань": {
+      "iata": "GVN",
+      "lon": 140.3,
+      "lat": 48.93
+    },
+    "Вилюйск": {
+      "iata": "VYI",
+      "lon": 121.633333,
+      "lat": 63.75
+    },
+    "Ягодное": {
+      "iata": "ЯГО",
+      "lon": 149.61951411049986,
+      "lat": 62.5210915402726
+    },
+    "Омсукчан": {
+      "iata": "ОСУ",
+      "lon": 155.74556,
+      "lat": 62.4583321
+    },
+    "Ербогачён": {
+      "iata": "ERG",
+      "lon": 108.03,
+      "lat": 61.275
+    },
+    "Черский": {
+      "iata": "CYX",
+      "lon": 161.35,
+      "lat": 68.75
+    },
+    "Ноглики": {
+      "iata": "NGK",
+      "lon": 143.16667,
+      "lat": 51.8
+    },
+    "Санкт-Петербург": {
+      "iata": "LED",
+      "lon": 30.3609096,
+      "lat": 59.9310584
+    },
+    "Усинск": {
+      "iata": "USK",
+      "lon": 57.4,
+      "lat": 65.95
+    },
+    "Горно-Алтайск": {
+      "iata": "RGK",
+      "lon": 85.9601203,
+      "lat": 51.9587202
+    },
+    "Нижний Новгород": {
+      "iata": "GOJ",
+      "lon": 44.0058793,
+      "lat": 56.3268684
+    },
+    "Зея": {
+      "iata": "EYA",
+      "lon": 127.25,
+      "lat": 53.733333
+    },
+    "Бодайбо": {
+      "iata": "ODO",
+      "lon": 114.2425,
+      "lat": 57.86639
+    },
+    "Кострома": {
+      "iata": "KMW",
+      "lon": 40.9262609,
+      "lat": 57.7677078
+    },
+    "Озерная": {
+      "iata": "ОЗР",
+      "lon": 156.58333,
+      "lat": 51.5
+    },
+    "Игрим": {
+      "iata": "IRM",
+      "lon": 64.433945,
+      "lat": 63.200756
+    },
+    "Ульяновск": {
+      "iata": "ULY",
+      "lon": 48.3856504,
+      "lat": 54.3214798
+    },
+    "Ноябрьск": {
+      "iata": "NOJ",
+      "lon": 75.4423847,
+      "lat": 63.1969949
+    },
+    "Мотыгино": {
+      "iata": "MJY",
+      "lon": 94.570834,
+      "lat": 58.190033
+    },
+    "Бованенково": {
+      "iata": "BVJ",
+      "lon": 68.4,
+      "lat": 70.2
+    },
+    "Якутск": {
+      "iata": "YKS",
+      "lon": 129.7422192,
+      "lat": 62.0396912
+    },
+    "Северо-Енисейский": {
+      "iata": "VEO",
+      "lon": 93.035,
+      "lat": 60.3756
+    },
+    "Аян": {
+      "iata": "АЯН",
+      "lon": 138.04973,
+      "lat": 56.4302788
+    },
+    "Тиличики": {
+      "iata": "ТИЛ",
+      "lon": 166.02556,
+      "lat": 60.3852768
+    },
+    "Красный Чикой": {
+      "iata": "КСЧ",
+      "lon": 108.76444,
+      "lat": 50.3708344
+    },
+    "Владивосток": {
+      "iata": "VVO",
+      "lon": 131.9112975,
+      "lat": 43.1332484
+    },
+    "Кепервеем": {
+      "iata": "KPW",
+      "lon": 166.1,
+      "lat": 67.816667
+    },
+    "Владимир": {
+      "iata": "ВЛМ",
+      "lon": 40.31667,
+      "lat": 56.126667
+    },
+    "Новокузнецк": {
+      "iata": "NOZ",
+      "lon": 87.1215705,
+      "lat": 53.7595935
+    },
+    "Смирных": {
+      "iata": "СМХ",
+      "lon": 142.833328,
+      "lat": 49.75
+    },
+    "Батагай": {
+      "iata": "BQJ",
+      "lon": 134.641667,
+      "lat": 67.655
+    },
+    "Николаевск-на-Амуре": {
+      "iata": "NLI",
+      "lon": 140.733333,
+      "lat": 53.133333
+    },
+    "Челябинск": {
+      "iata": "CEK",
+      "lon": 61.4368432,
+      "lat": 55.1644419
+    },
+    "Кавалерово": {
+      "iata": "KVR",
+      "lon": 135.0357,
+      "lat": 44.266865
+    },
+    "Сангар": {
+      "iata": "САГ",
+      "lon": 127.42111,
+      "lat": 63.958889
+    },
+    "Пермь": {
+      "iata": "PEE",
+      "lon": 56.2269674,
+      "lat": 58.0091683
+    },
+    "Среднеколымск": {
+      "iata": "SEK",
+      "lon": 153.735,
+      "lat": 67.47922
+    },
+    "Железногорск": {
+      "iata": "ЖЕЗ",
+      "lon": 79.46004,
+      "lat": 57.6176256
+    },
+    "Зырянка": {
+      "iata": "ZKP",
+      "lon": 150.707778,
+      "lat": 65.738333
+    },
+    "Тунгокочен": {
+      "iata": "ТГК",
+      "lon": 115.627525,
+      "lat": 53.535625
+    },
+    "Надым": {
+      "iata": "NYM",
+      "lon": 72.71667,
+      "lat": 65.48333
+    },
+    "Мирный": {
+      "iata": "MJZ",
+      "lon": 114.03333,
+      "lat": 62.533333
+    },
+    "Нерюнгри": {
+      "iata": "NER",
+      "lon": 124.711,
+      "lat": 56.6575311
+    },
+    "Итуруп": {
+      "iata": "ITU",
+      "lon": 147.61337,
+      "lat": 44.928646
+    },
+    "Элиста": {
+      "iata": "ESL",
+      "lon": 44.2794011,
+      "lat": 46.3154883
+    },
+    "Норильск": {
+      "iata": "NSK",
+      "lon": 88.1892939,
+      "lat": 69.35579
+    },
+    "Печора": {
+      "iata": "PEX",
+      "lon": 57.13333,
+      "lat": 65.11667
+    },
+    "Бугульма": {
+      "iata": "UUA",
+      "lon": 52.803851,
+      "lat": 54.5298899
+    },
+    "Салехард": {
+      "iata": "SLY",
+      "lon": 66.6,
+      "lat": 66.583336
+    },
+    "Олёкминск": {
+      "iata": "OLZ",
+      "lon": 120.416667,
+      "lat": 60.366667
+    },
+    "Краснодар": {
+      "iata": "KRR",
+      "lon": 38.9872209,
+      "lat": 45.0392674
+    },
+    "Кызыл": {
+      "iata": "KYZ",
+      "lon": 94.4574804,
+      "lat": 51.7150832
+    },
+    "Волгоград": {
+      "iata": "VOG",
+      "lon": 44.5133035,
+      "lat": 48.708048
+    },
+    "Нижневартовск": {
+      "iata": "NJC",
+      "lon": 76.5952345,
+      "lat": 60.9389425
+    },
+    "Усть-Хайрюзово": {
+      "iata": "УХЙ",
+      "lon": 156.73584,
+      "lat": 57.0991669
+    },
+    "Стрежевой": {
+      "iata": "SWT",
+      "lon": 77,
+      "lat": 60.5
+    },
+    "Толька": {
+      "iata": "ТЬК",
+      "lon": 82.05139,
+      "lat": 63.9869461
+    },
+    "Чокурдах": {
+      "iata": "CKH",
+      "lon": 147.88333,
+      "lat": 70.63333
+    },
+    "Урай": {
+      "iata": "URJ",
+      "lon": 64.833336,
+      "lat": 60.11667
+    },
+    "Усть-Илимск": {
+      "iata": "UIK",
+      "lon": 102.7395955,
+      "lat": 57.9845406
+    },
+    "Красноселькуп": {
+      "iata": "KKQ",
+      "lon": 82.456055,
+      "lat": 65.70796
+    },
+    "Ванавара": {
+      "iata": "VAQ",
+      "lon": 102.283333,
+      "lat": 60.344444
+    },
+    "Эвенск": {
+      "iata": "SWV",
+      "lon": 159.23,
+      "lat": 61.921667
+    },
+    "Маган": {
+      "iata": "GYG",
+      "lon": 129.533333,
+      "lat": 62.1
+    },
+    "Саранск": {
+      "iata": "SKX",
+      "lon": 45.1745115,
+      "lat": 54.2000477
+    },
+    "Уфа": {
+      "iata": "UFA",
+      "lon": 55.9720554,
+      "lat": 54.7387621
+    },
+    "Калуга": {
+      "iata": "KLF",
+      "lon": 36.2636786,
+      "lat": 54.5135904
+    },
+    "Воркута": {
+      "iata": "VKT",
+      "lon": 64.0602175,
+      "lat": 67.4968967
+    },
+    "Махачкала": {
+      "iata": "MCX",
+      "lon": 47.5126285,
+      "lat": 42.9666308
+    },
+    "Усть-Камчатск": {
+      "iata": "УКЧ",
+      "lon": 162.68556,
+      "lat": 56.2377777
+    },
+    "Саскылах": {
+      "iata": "SYS",
+      "lon": 114.082222,
+      "lat": 71.928889
+    },
+    "Старый Оскол": {
+      "iata": "СОЛ",
+      "lon": 37.76667,
+      "lat": 51.3283348
+    },
+    "Казань": {
+      "iata": "KZN",
+      "lon": 49.1233294,
+      "lat": 55.7878944
+    },
+    "Беринговский": {
+      "iata": "БНГ",
+      "lon": 179.29056,
+      "lat": 63.0208321
+    },
+    "Манилы": {
+      "iata": "МИЛ",
+      "lon": 165.3364,
+      "lat": 62.4858322
+    },
+    "Таганрог": {
+      "iata": "TGK",
+      "lon": 38.9159658,
+      "lat": 47.2125752
+    },
+    "Нальчик": {
+      "iata": "NAL",
+      "lon": 43.6045133,
+      "lat": 43.4949918
+    },
+    "Ямбург": {
+      "iata": "ЯМБ",
+      "lon": 75.09695,
+      "lat": 67.9883347
+    },
+    "Ярославль": {
+      "iata": "IAR",
+      "lon": 39.88333,
+      "lat": 57.61667
+    },
+    "Богородское": {
+      "iata": "BQG",
+      "lon": 140.44833,
+      "lat": 52.378334
+    },
+    "Красный Яр": {
+      "iata": "КРЯ",
+      "lon": 114.67277,
+      "lat": 53.917244
+    },
+    "Тарко-Сале": {
+      "iata": "TQL",
+      "lon": 77.797356,
+      "lat": 64.92134
+    },
+    "Сусуман": {
+      "iata": "ССМ",
+      "lon": 148.1461,
+      "lat": 62.7672195
+    },
+    "Анадырь": {
+      "iata": "DYR",
+      "lon": 177.75,
+      "lat": 64.73333
+    },
+    "Усть-Куйга": {
+      "iata": "UKG",
+      "lon": 135.583333,
+      "lat": 70
+    },
+    "Чумикан": {
+      "iata": "ЧМИ",
+      "lon": 135.28334,
+      "lat": 54.6949997
+    },
+    "Игарка": {
+      "iata": "IAA",
+      "lon": 86.63333,
+      "lat": 67.433334
+    },
+    "Петропавловск-Камчатский": {
+      "iata": "PKC",
+      "lon": 158.6320734,
+      "lat": 53.0583997
+    },
+    "Залив Лаврентия": {
+      "iata": "ЗЛА",
+      "lon": -171.01334,
+      "lat": 65.5833359
+    },
+    "Тура": {
+      "iata": "GOY",
+      "lon": 100.216667,
+      "lat": 64.283333
+    },
+    "Оренбург": {
+      "iata": "REN",
+      "lon": 55.1004538,
+      "lat": 51.7666482
+    },
+    "Белокуриха": {
+      "iata": "БИХ",
+      "lon": 85.01833,
+      "lat": 52.0633316
+    },
+    "Иркутск": {
+      "iata": "IKT",
+      "lon": 104.3050183,
+      "lat": 52.2869741
+    },
+    "Оленёк": {
+      "iata": "ONK",
+      "lon": 112.466667,
+      "lat": 68.5
+    },
+    "Удачный": {
+      "iata": "PYJ",
+      "lon": 112.05,
+      "lat": 66.416664
+    },
+    "Усть-Каренга": {
+      "iata": "УСГ",
+      "lon": 116.522041,
+      "lat": 54.44278
+    },
+    "Сунтар": {
+      "iata": "SUY",
+      "lon": 117.636111,
+      "lat": 62.184722
+    },
+    "Ставрополь": {
+      "iata": "STW",
+      "lon": 41.9683431,
+      "lat": 45.0454764
+    },
+    "Комсомольск-на-Амуре": {
+      "iata": "KXK",
+      "lon": 136.9658947,
+      "lat": 50.5670331
+    },
+    "Сеймчан": {
+      "iata": "СМЧ",
+      "lon": 152.41667,
+      "lat": 62.9166679
+    },
+    "Хабаровск": {
+      "iata": "KHV",
+      "lon": 135.0720666,
+      "lat": 48.4814433
+    },
+    "Магнитогорск": {
+      "iata": "MQF",
+      "lon": 59.0623067,
+      "lat": 53.3927214
+    },
+    "Светлогорск": {
+      "iata": "SES",
+      "lon": 88.35265,
+      "lat": 66.93762
+    },
+    "Сургут": {
+      "iata": "SGC",
+      "lon": 73.3845471,
+      "lat": 61.2559503
+    },
+    "Советский": {
+      "iata": "OVS",
+      "lon": 63.601887,
+      "lat": 61.33209
+    },
+    "Поронайск": {
+      "iata": "ПАЙ",
+      "lon": 143.1,
+      "lat": 49.21667
+    },
+    "Певек": {
+      "iata": "PWE",
+      "lon": 170.6,
+      "lat": 69.78333
+    },
+    "Жиганск": {
+      "iata": "ZIX",
+      "lon": 123.383333,
+      "lat": 66.766667
+    },
+    "Соболево": {
+      "iata": "СБО",
+      "lon": 155.97417,
+      "lat": 54.3069458
+    }
+  },
+  "destinations": {
+    "japan": {
+      "iata": "HND",
+      "name": "Tokyo Haneda International Airport",
+      "km": 93
+    },
+    "italy": {
+      "iata": "BGY",
+      "name": "Il Caravaggio International Airport",
+      "km": 51
+    },
+    "norway": {
+      "iata": "HOV",
+      "name": "Ørsta-Volda Airport, Hovden",
+      "km": 59
+    },
+    "tokyo": {
+      "iata": "HND",
+      "name": "Tokyo Haneda International Airport",
+      "km": 17
+    },
+    "kyoto": {
+      "iata": "ITM",
+      "name": "Osaka Itami International Airport",
+      "km": 39
+    },
+    "rome": {
+      "iata": "CIA",
+      "name": "Ciampino–G. B. Pastine International Airport",
+      "km": 14
+    },
+    "venice": {
+      "iata": "VCE",
+      "name": "Venice Marco Polo Airport",
+      "km": 7
+    },
+    "bergen": {
+      "iata": "BGO",
+      "name": "Bergen Airport, Flesland",
+      "km": 12
+    },
+    "troms": {
+      "iata": "TOS",
+      "name": "Tromsø Airport",
+      "km": 4
+    },
+    "saint-petersburg": {
+      "iata": "LED",
+      "name": "Pulkovo Airport",
+      "km": 15
+    },
+    "sochi": {
+      "iata": "AER",
+      "name": "Sochi International Airport",
+      "km": 25
+    },
+    "kazan": {
+      "iata": "KZN",
+      "name": "Kazan International Airport",
+      "km": 24
+    },
+    "irkutsk": {
+      "iata": "IKT",
+      "name": "Irkutsk International Airport",
+      "km": 8
+    },
+    "vladivostok": {
+      "iata": "VVO",
+      "name": "Vladivostok International Airport",
+      "km": 37
+    },
+    "kaliningrad": {
+      "iata": "KGD",
+      "name": "Khrabrovo Airport",
+      "km": 21
+    },
+    "istanbul": {
+      "iata": "SAW",
+      "name": "Istanbul Sabiha Gökçen International Airport",
+      "km": 30
+    },
+    "antalya": {
+      "iata": "AYT",
+      "name": "Antalya International Airport",
+      "km": 8
+    },
+    "goreme": {
+      "iata": "NAV",
+      "name": "Nevşehir Kapadokya Airport",
+      "km": 30
+    },
+    "bangkok": {
+      "iata": "DMK",
+      "name": "Don Mueang International Airport",
+      "km": 21
+    },
+    "phuket": {
+      "iata": "HKT",
+      "name": "Phuket International Airport",
+      "km": 27
+    },
+    "chiang-mai": {
+      "iata": "CNX",
+      "name": "Chiang Mai International Airport",
+      "km": 4
+    },
+    "hanoi": {
+      "iata": "HAN",
+      "name": "Noi Bai International Airport",
+      "km": 22
+    },
+    "hoi-an": {
+      "iata": "DAD",
+      "name": "Da Nang International Airport",
+      "km": 23
+    },
+    "nha-trang": {
+      "iata": "CXR",
+      "name": "Cam Ranh International Airport / Cam Ranh Air Base",
+      "km": 27
+    },
+    "beijing": {
+      "iata": "PEK",
+      "name": "Beijing Capital International Airport",
+      "km": 26
+    },
+    "shanghai": {
+      "iata": "SHA",
+      "name": "Shanghai Hongqiao International Airport",
+      "km": 13
+    },
+    "guilin": {
+      "iata": "KWL",
+      "name": "Guilin Liangjiang International Airport",
+      "km": 26
+    },
+    "dubai": {
+      "iata": "DXB",
+      "name": "Dubai International Airport",
+      "km": 12
+    },
+    "abu-dhabi": {
+      "iata": "AUH",
+      "name": "Zayed International Airport",
+      "km": 27
+    },
+    "sharjah": {
+      "iata": "SHJ",
+      "name": "Sharjah International Airport",
+      "km": 10
+    },
+    "ubud": {
+      "iata": "DPS",
+      "name": "Denpasar I Gusti Ngurah Rai International Airport",
+      "km": 28
+    },
+    "yogyakarta": {
+      "iata": "JOG",
+      "name": "Adisutjipto International Airport",
+      "km": 7
+    },
+    "lombok": {
+      "iata": "LOP",
+      "name": "Lombok International Airport",
+      "km": 22
+    },
+    "male": {
+      "iata": "MLE",
+      "name": "Velana International Airport",
+      "km": 2
+    },
+    "maafushi": {
+      "iata": "MLE",
+      "name": "Velana International Airport",
+      "km": 28
+    },
+    "addu": {
+      "iata": "GAN",
+      "name": "Gan International Airport",
+      "km": 7
+    },
+    "cairo": {
+      "iata": "CAI",
+      "name": "Cairo International Airport",
+      "km": 17
+    },
+    "luxor": {
+      "iata": "LXR",
+      "name": "Luxor International Airport",
+      "km": 7
+    },
+    "hurghada": {
+      "iata": "HRG",
+      "name": "Hurghada International Airport",
+      "km": 9
+    },
+    "tbilisi": {
+      "iata": "TBS",
+      "name": "Tbilisi International Airport",
+      "km": 15
+    },
+    "batumi": {
+      "iata": "BUS",
+      "name": "Alexander Kartveli Batumi International Airport",
+      "km": 6
+    },
+    "stepantsminda": {
+      "iata": "TBS",
+      "name": "Tbilisi International Airport",
+      "km": 113
+    },
+    "yerevan": {
+      "iata": "EVN",
+      "name": "Zvartnots International Airport",
+      "km": 10
+    },
+    "dilijan": {
+      "iata": "EVN",
+      "name": "Zvartnots International Airport",
+      "km": 76
+    },
+    "baku": {
+      "iata": "GYD",
+      "name": "Heydar Aliyev International Airport",
+      "km": 17
+    },
+    "sheki": {
+      "iata": "GBB",
+      "name": "Gabala International Airport",
+      "km": 63
+    },
+    "almaty": {
+      "iata": "ALA",
+      "name": "Almaty International Airport",
+      "km": 15
+    },
+    "astana": {
+      "iata": "NQZ",
+      "name": "Nursultan Nazarbayev International Airport",
+      "km": 16
+    },
+    "samarkand": {
+      "iata": "SKD",
+      "name": "Samarkand International Airport",
+      "km": 6
+    },
+    "bukhara": {
+      "iata": "BHK",
+      "name": "Bukhara International Airport",
+      "km": 5
+    },
+    "tashkent": {
+      "iata": "TAS",
+      "name": "Tashkent International Airport",
+      "km": 6
+    },
+    "kuala-lumpur": {
+      "iata": "SZB",
+      "name": "Sultan Abdul Aziz Shah International Airport",
+      "km": 16
+    },
+    "george-town": {
+      "iata": "PEN",
+      "name": "Penang International Airport",
+      "km": 15
+    },
+    "langkawi": {
+      "iata": "LGK",
+      "name": "Langkawi International Airport",
+      "km": 8
+    },
+    "singapore": {
+      "iata": "XSP",
+      "name": "Seletar Airport",
+      "km": 14
+    },
+    "seoul": {
+      "iata": "GMP",
+      "name": "Seoul Gimpo International Airport",
+      "km": 17
+    },
+    "busan": {
+      "iata": "PUS",
+      "name": "Gimhae International Airport",
+      "km": 13
+    },
+    "jeju": {
+      "iata": "CJU",
+      "name": "Jeju International Airport",
+      "km": 4
+    },
+    "delhi": {
+      "iata": "DEL",
+      "name": "Indira Gandhi International Airport",
+      "km": 13
+    },
+    "jaipur": {
+      "iata": "JAI",
+      "name": "Jaipur International Airport",
+      "km": 10
+    },
+    "goa": {
+      "iata": "GOI",
+      "name": "Goa Dabolim International Airport",
+      "km": 12
+    },
+    "kandy": {
+      "iata": "CMB",
+      "name": "Bandaranaike International Colombo Airport",
+      "km": 84
+    },
+    "galle": {
+      "iata": "KCT",
+      "name": "Koggala Airport",
+      "km": 12
+    },
+    "ella": {
+      "iata": "HRI",
+      "name": "Mattala Rajapaksa International Airport",
+      "km": 66
+    },
+    "kathmandu": {
+      "iata": "KTM",
+      "name": "Tribhuvan International Airport",
+      "km": 5
+    },
+    "pokhara": {
+      "iata": "PKR",
+      "name": "Pokhara Domestic Airport",
+      "km": 1
+    },
+    "siem-reap": {
+      "iata": "SAI",
+      "name": "Siem Reap-Angkor International Airport",
+      "km": 39
+    },
+    "phnom-penh": {
+      "iata": "KTI",
+      "name": "Techo International Airport",
+      "km": 22
+    },
+    "manila": {
+      "iata": "MNL",
+      "name": "Ninoy Aquino International Airport",
+      "km": 11
+    },
+    "el-nido": {
+      "iata": "USU",
+      "name": "Francisco B. Reyes (Busuanga) Airport",
+      "km": 127
+    },
+    "doha": {
+      "iata": "DOH",
+      "name": "Hamad International Airport",
+      "km": 8
+    },
+    "muscat": {
+      "iata": "MCT",
+      "name": "Muscat International Airport",
+      "km": 13
+    },
+    "nizwa": {
+      "iata": "MCT",
+      "name": "Muscat International Airport",
+      "km": 107
+    },
+    "petra": {
+      "iata": "AQJ",
+      "name": "King Hussein International Airport",
+      "km": 90
+    },
+    "wadi-rum": {
+      "iata": "AQJ",
+      "name": "King Hussein International Airport",
+      "km": 39
+    },
+    "marrakesh": {
+      "iata": "RAK",
+      "name": "Marrakesh Menara Airport",
+      "km": 6
+    },
+    "fez": {
+      "iata": "FEZ",
+      "name": "Fes Saïss International Airport",
+      "km": 12
+    },
+    "essaouira": {
+      "iata": "ESU",
+      "name": "Essaouira-Mogador Airport",
+      "km": 15
+    },
+    "tunis": {
+      "iata": "TUN",
+      "name": "Tunis Carthage International Airport",
+      "km": 6
+    },
+    "sousse": {
+      "iata": "MIR",
+      "name": "Monastir Habib Bourguiba International Airport",
+      "km": 13
+    },
+    "cape-town": {
+      "iata": "CPT",
+      "name": "Cape Town International Airport",
+      "km": 18
+    },
+    "johannesburg": {
+      "iata": "JNB",
+      "name": "O.R. Tambo International Airport",
+      "km": 21
+    },
+    "nairobi": {
+      "iata": "WIL",
+      "name": "Nairobi Wilson Airport",
+      "km": 4
+    },
+    "mombasa": {
+      "iata": "MBA",
+      "name": "Moi International Airport",
+      "km": 9
+    },
+    "stone-town": {
+      "iata": "ZNZ",
+      "name": "Abeid Amani Karume International Airport",
+      "km": 8
+    },
+    "arusha": {
+      "iata": "ARK",
+      "name": "Arusha Airport",
+      "km": 6
+    },
+    "mahe": {
+      "iata": "SEZ",
+      "name": "Seychelles International Airport",
+      "km": 6
+    },
+    "praslin": {
+      "iata": "PRI",
+      "name": "Praslin Island Airport",
+      "km": 7
+    },
+    "port-louis": {
+      "iata": "MRU",
+      "name": "Sir Seewoosagur Ramgoolam International Airport",
+      "km": 36
+    },
+    "paris": {
+      "iata": "ORY",
+      "name": "Paris-Orly Airport",
+      "km": 15
+    },
+    "nice": {
+      "iata": "NCE",
+      "name": "Nice-Côte d'Azur Airport",
+      "km": 6
+    },
+    "chamonix": {
+      "iata": "NCY",
+      "name": "Annecy Meythet airport",
+      "km": 60
+    },
+    "barcelona": {
+      "iata": "BCN",
+      "name": "Josep Tarradellas Barcelona-El Prat Airport",
+      "km": 13
+    },
+    "madrid": {
+      "iata": "MAD",
+      "name": "Adolfo Suárez Madrid–Barajas Airport",
+      "km": 14
+    },
+    "granada": {
+      "iata": "GRX",
+      "name": "F.G.L. Airport Granada-Jaén Airport",
+      "km": 16
+    },
+    "lisbon": {
+      "iata": "LIS",
+      "name": "Lisbon Humberto Delgado Airport",
+      "km": 7
+    },
+    "porto": {
+      "iata": "OPO",
+      "name": "Francisco de Sá Carneiro Airport",
+      "km": 11
+    },
+    "funchal": {
+      "iata": "FNC",
+      "name": "Cristiano Ronaldo International Airport",
+      "km": 14
+    },
+    "berlin": {
+      "iata": "BER",
+      "name": "Berlin Brandenburg Airport",
+      "km": 19
+    },
+    "munich": {
+      "iata": "MUC",
+      "name": "Munich Airport",
+      "km": 28
+    },
+    "dresden": {
+      "iata": "DRS",
+      "name": "Dresden Airport",
+      "km": 10
+    },
+    "zermatt": {
+      "iata": "LUG",
+      "name": "Lugano Airport",
+      "km": 90
+    },
+    "lucerne": {
+      "iata": "ZRH",
+      "name": "Zürich Airport",
+      "km": 49
+    },
+    "interlaken": {
+      "iata": "BRN",
+      "name": "Bern Airport",
+      "km": 37
+    },
+    "vienna": {
+      "iata": "VIE",
+      "name": "Vienna International Airport",
+      "km": 19
+    },
+    "innsbruck": {
+      "iata": "INN",
+      "name": "Innsbruck Airport",
+      "km": 4
+    },
+    "athens": {
+      "iata": "ATH",
+      "name": "Athens Eleftherios Venizelos International Airport",
+      "km": 19
+    },
+    "santorini": {
+      "iata": "JTR",
+      "name": "Santorini International Airport",
+      "km": 2
+    },
+    "chania": {
+      "iata": "CHQ",
+      "name": "Chania International Airport",
+      "km": 12
+    },
+    "prague": {
+      "iata": "PRG",
+      "name": "Václav Havel Airport Prague",
+      "km": 13
+    },
+    "cesky-krumlov": {
+      "iata": "JCL",
+      "name": "České Budějovice South Bohemian Airport",
+      "km": 17
+    },
+    "budapest": {
+      "iata": "BUD",
+      "name": "Budapest Liszt Ferenc International Airport",
+      "km": 18
+    },
+    "amsterdam": {
+      "iata": "AMS",
+      "name": "Amsterdam Airport Schiphol",
+      "km": 11
+    },
+    "rotterdam": {
+      "iata": "RTM",
+      "name": "Rotterdam The Hague Airport",
+      "km": 5
+    },
+    "reykjavik": {
+      "iata": "RKV",
+      "name": "Reykjavík Domestic Airport",
+      "km": 2
+    },
+    "vik": {
+      "iata": "RKV",
+      "name": "Reykjavík Domestic Airport",
+      "km": 164
+    },
+    "london": {
+      "iata": "LCY",
+      "name": "London City Airport",
+      "km": 13
+    },
+    "edinburgh": {
+      "iata": "EDI",
+      "name": "Edinburgh Airport",
+      "km": 11
+    },
+    "stockholm": {
+      "iata": "BMA",
+      "name": "Stockholm-Bromma Airport",
+      "km": 8
+    },
+    "copenhagen": {
+      "iata": "CPH",
+      "name": "Copenhagen Kastrup Airport",
+      "km": 9
+    },
+    "new-york-city": {
+      "iata": "EWR",
+      "name": "Newark Liberty International Airport",
+      "km": 14
+    },
+    "san-francisco": {
+      "iata": "SFO",
+      "name": "San Francisco International Airport",
+      "km": 17
+    },
+    "honolulu": {
+      "iata": "HNL",
+      "name": "Daniel K. Inouye International Airport",
+      "km": 7
+    },
+    "vancouver": {
+      "iata": "YVR",
+      "name": "Vancouver International Airport",
+      "km": 11
+    },
+    "montreal": {
+      "iata": "YHU",
+      "name": "Montréal / Saint-Hubert Metropolitan Airport",
+      "km": 12
+    },
+    "banff": {
+      "iata": "YYC",
+      "name": "Calgary International Airport",
+      "km": 109
+    },
+    "mexico-city": {
+      "iata": "MEX",
+      "name": "Mexico City Benito Juárez International Airport",
+      "km": 6
+    },
+    "oaxaca-city": {
+      "iata": "OAX",
+      "name": "Xoxocotlán International Airport",
+      "km": 8
+    },
+    "tulum": {
+      "iata": "TQO",
+      "name": "Felipe Carrillo Puerto International Airport Tulum",
+      "km": 24
+    },
+    "havana": {
+      "iata": "HAV",
+      "name": "José Martí International Airport",
+      "km": 18
+    },
+    "trinidad-cuba": {
+      "iata": "TND",
+      "name": "Alberto Delgado Airport",
+      "km": 2
+    },
+    "rio-de-janeiro": {
+      "iata": "SDU",
+      "name": "Santos Dumont Airport",
+      "km": 1
+    },
+    "salvador": {
+      "iata": "SSA",
+      "name": "Deputado Luiz Eduardo Magalhães International Airport",
+      "km": 21
+    },
+    "foz-do-iguacu": {
+      "iata": "IGU",
+      "name": "Cataratas International Airport",
+      "km": 11
+    },
+    "buenos-aires": {
+      "iata": "AEP",
+      "name": "Aeroparque Jorge Newbery",
+      "km": 6
+    },
+    "ushuaia": {
+      "iata": "USH",
+      "name": "Ushuaia - Malvinas Argentinas International Airport",
+      "km": 5
+    },
+    "mendoza": {
+      "iata": "MDZ",
+      "name": "Governor Francisco Gabrielli International Airport",
+      "km": 8
+    },
+    "cusco": {
+      "iata": "CUZ",
+      "name": "Alejandro Velasco Astete International Airport",
+      "km": 4
+    },
+    "lima": {
+      "iata": "LIM",
+      "name": "Jorge Chávez International Airport",
+      "km": 9
+    },
+    "santiago-de-chile": {
+      "iata": "SCL",
+      "name": "Comodoro Arturo Merino Benítez International Airport",
+      "km": 13
+    },
+    "san-pedro-de-atacama": {
+      "iata": "CJC",
+      "name": "El Loa Airport",
+      "km": 85
+    },
+    "sydney": {
+      "iata": "SYD",
+      "name": "Sydney Kingsford Smith International Airport",
+      "km": 9
+    },
+    "melbourne": {
+      "iata": "MEB",
+      "name": "Melbourne Essendon Airport",
+      "km": 10
+    },
+    "queenstown": {
+      "iata": "ZQN",
+      "name": "Queenstown Airport",
+      "km": 7
+    },
+    "auckland": {
+      "iata": "AKL",
+      "name": "Auckland International Airport",
+      "km": 18
+    },
+    "seville": {
+      "iata": "SVQ",
+      "name": "Seville Airport",
+      "km": 9
+    },
+    "lyon": {
+      "iata": "LYS",
+      "name": "Lyon Saint-Exupéry Airport",
+      "km": 20
+    },
+    "salzburg": {
+      "iata": "SZG",
+      "name": "Salzburg Airport",
+      "km": 3
+    },
+    "coimbra": {
+      "iata": "VSE",
+      "name": "Aerodromo Goncalves Lobato (Viseu Airport)",
+      "km": 73
+    },
+    "bath": {
+      "iata": "BRS",
+      "name": "Bristol Airport",
+      "km": 25
+    }
+  }
+}
