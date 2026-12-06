@@ -1,5 +1,11 @@
 import { rub, type Place, type Costs } from "./model";
-const labels = ["Транспорт", "Проживание", "Питание", "Впечатления", "Прочее"];
+const labels = [
+  "Local transport",
+  "Accommodation",
+  "Food",
+  "Activities",
+  "Other",
+];
 const colors = [
   "#aa4931",
   "#4b8279",
@@ -21,7 +27,7 @@ export function CostComparison({
       return {
         p,
         complete: c.every((v) => v !== null),
-        values: [[0, 1, 4], [2], [3], [5, 6], [7, 8, 9, 10, 11]].map((group) =>
+        values: [[4], [2], [3], [5, 6], [7, 8, 9, 10, 11]].map((group) =>
           group.reduce((s, i) => s + (c[i] || 0), 0),
         ),
         total: c.reduce<number>((s, n) => s + (n || 0), 0),
@@ -32,8 +38,8 @@ export function CostComparison({
   if (rows.length < 2)
     return (
       <p className="sub">
-        Заполните все статьи для двух направлений, чтобы увидеть распределение
-        затрат и причину разницы.
+        Complete all local expenses for two destinations to compare the cost
+        breakdown.
       </p>
     );
   const [low, next] = rows,
@@ -45,18 +51,18 @@ export function CostComparison({
   ];
   return (
     <section className="article-part">
-      <h2>Что влияет на разницу</h2>
+      <h2>What drives the difference</h2>
       <p>
         {next.total === low.total
-          ? "У двух самых доступных вариантов одинаковый бюджет."
+          ? "The two lowest-cost options have equal in-country totals."
           : low.p.name +
-            " дешевле, чем " +
+            " costs less than " +
             next.p.name +
-            ", на " +
+            ", by " +
             rub(next.total - low.total) +
-            ". Наибольшая экономия по группе «" +
+            ". The largest saving is on " +
             labels[reason] +
-            "»: " +
+            " — " +
             rub(delta[reason]) +
             "."}
       </p>
@@ -64,7 +70,7 @@ export function CostComparison({
         <svg
           viewBox="0 0 340 240"
           role="img"
-          aria-label="Доли пяти групп затрат в бюджете"
+          aria-label="Share of five groups of in-country expenses"
         >
           {[0.25, 0.5, 0.75, 1].map((r) => (
             <polygon

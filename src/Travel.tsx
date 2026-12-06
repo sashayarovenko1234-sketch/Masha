@@ -1,6 +1,6 @@
 import { AirfareLookup } from "./AirfareLookup";
 import { useTransport } from "./transport";
-import { arrivals, originFor } from "./airports";
+import { arrivals, originFor, originLabel, originKey } from "./airports";
 import { Calendar } from "./Calendar";
 import { CostComparison } from "./CostComparison";
 import { useEffect, useState } from "react";
@@ -11,6 +11,10 @@ import { Icon } from "./Icon";
 import {
   validDate,
   validCosts,
+  inCountryCosts,
+  localExpenseCount,
+  budgetScenarios,
+  tierLabel,
   costs,
   defaults,
   endDate,
@@ -50,12 +54,12 @@ function ClassTabs({ q, setQ }: { q: Query } & SetQ) {
     <div className="chips tier">
       {tiers.map((t) => (
         <button
-          key={t}
+          key={tierLabel(t)}
           aria-pressed={q.tier === t}
           className={q.tier === t ? "active" : ""}
           onClick={() => setQ({ ...q, tier: t })}
         >
-          {t}
+          {tierLabel(t)}
         </button>
       ))}
     </div>
@@ -65,15 +69,15 @@ function Conditions({ q, setQ }: { q: Query } & SetQ) {
   return (
     <div className="fields conditions">
       <label>
-        Отправление
+        Departure city
         <input
-          value={q.origin}
+          value={originLabel(q.origin)}
           list="origins"
-          onChange={(e) => setQ({ ...q, origin: e.target.value })}
+          onChange={(e) => setQ({ ...q, origin: originKey(e.target.value) })}
         />
       </label>
       <label>
-        Дата выезда
+        Start date
         <input
           type="date"
           value={q.date}
@@ -82,7 +86,7 @@ function Conditions({ q, setQ }: { q: Query } & SetQ) {
       </label>
       {(["nights", "guests"] as const).map((k, i) => (
         <label key={k}>
-          {i ? "Путешественники" : "Ночей"}
+          {i ? "Travellers" : "Nights"}
           <input
             type="number"
             min="1"
@@ -132,52 +136,52 @@ function Offers({ p, q }: Common) {
     });
   return (
     <section className="article-part">
-      <h2>Билеты и проживание</h2>
+      <h2>Getting there and staying over</h2>
       {data.map((o, i) => (
         <article key={i} className="offer">
           <b>
             {o.provider} · {rub(o.price)}
           </b>
           <p>
-            {o.direction} · {o.carrier} · {o.duration} · пересадки: {o.stops} ·{" "}
+            {o.direction} · {o.carrier} · {o.duration} · stops: {o.stops} ·{" "}
             {o.baggage} · {o.service_class}
           </p>
-          <small>Последняя проверка {o.checked_at}</small>{" "}
+          <small>Last checked {o.checked_at}</small>{" "}
           <a href={o.url} target="_blank" rel="noreferrer">
-            Предложение ↗
+            View offer ↗
           </a>
         </article>
       ))}
       <div className="offer-grid">
         <div>
           <Icon name="plane" />
-          <h3>Транспорт</h3>
+          <h3>Transport</h3>
           <p>
-            {q.origin} → {p.name}.{" "}
+            {originLabel(q.origin)} → {p.name}.{" "}
             {data.length
-              ? "Доступные источники для поиска."
-              : "Проверенная цена недоступна."}
+              ? "Check the provider for availability."
+              : "No verified fare for these dates."}
           </p>
           {arrival && (
             <p className="sub">
-              Аэропорт для поиска: {arrival.name} ({arrival.iata}), около{" "}
-              {arrival.km} км от точки назначения по прямой. Наличие рейсов
-              проверяется на выбранные даты.
+              Arrival airport: {arrival.name} ({arrival.iata}), about{" "}
+              {arrival.km} km from the destination in a straight line. Check
+              flights for your dates.
             </p>
           )}
           <a className="under" href={flight} target="_blank" rel="noreferrer">
-            {dated ? "Поиск на выбранные даты" : "Открыть Aviasales"} ↗
+            {dated ? "Search these dates" : "Open Aviasales"} ↗
           </a>
         </div>
         <div>
           <Icon name="pin" />
-          <h3>Проживание</h3>
+          <h3>Accommodation</h3>
           <p>
-            {tierInfo[byIndex(q.tier)][0]}. Уточните тариф и категорию номера
-            при поиске.
+            {tierInfo[byIndex(q.tier)][0]}. Check the room type and rate with
+            the property.
           </p>
           <a className="under" href={stay} target="_blank" rel="noreferrer">
-            Выбрать размещение ↗
+            Find a place to stay ↗
           </a>
         </div>
       </div>
@@ -188,10 +192,10 @@ function Offers({ p, q }: Common) {
       />
       {!!p.stays?.length && (
         <div className="hotel-list">
-          <h3>Где остановиться</h3>
+          <h3>Where to stay</h3>
           <p className="sub">
-            Объекты из путеводителя. Актуальные условия и цену за выбранные даты
-            уточните у объекта.
+            Properties listed in the destination guide. Check current rates and
+            terms directly for your dates.
           </p>
           {[...p.stays]
             .sort(
@@ -203,7 +207,7 @@ function Offers({ p, q }: Common) {
                 <b>{h.name}</b>
                 {h.address && <small>{h.address}</small>}
                 <span>
-                  {h.tier || "Категория не указана"} · цена недоступна
+                  {tierLabel(h.tier) || "Unclassified"} · rate unavailable
                 </span>
                 <a
                   className="under"
@@ -211,7 +215,7 @@ function Offers({ p, q }: Common) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Сайт объекта ↗
+                  Property website ↗
                 </a>
               </div>
             ))}
@@ -221,7 +225,7 @@ function Offers({ p, q }: Common) {
             target="_blank"
             rel="noreferrer"
           >
-            Список размещения Wikivoyage ↗
+            Wikivoyage accommodation listings ↗
           </a>
         </div>
       )}
@@ -259,8 +263,10 @@ export function Guide({
         }
       >
         <div className="wrap">
-          <a href="#catalog">← Каталог</a>
-          <p className="eyebrow">{p.country}　/　ПУТЕВОДИТЕЛЬ</p>
+          <a href="#catalog">← Atlas</a>
+          <p className="eyebrow">
+            <a href={"#country/" + p.iso}>{p.country}</a>　/　FIELD GUIDE
+          </p>
           <h1>{p.name}</h1>
           <p>{p.tags.join("　·　")}</p>
         </div>
@@ -270,13 +276,18 @@ export function Guide({
           <section className="article-part">
             <span className="eyebrow">
               <i />
-              ЗНАКОМСТВО
+              INTRODUCTION
             </span>
-            <h2>Об этом месте</h2>
+            <h2>About this place</h2>
             <p className="lead">{p.description}</p>
+            {p.id === "vladivostok" && (
+              <a className="primary" href="#city/vladivostok">
+                Explore places in Vladivostok <Icon name="arrow" />
+              </a>
+            )}
             {p.sights.length > 0 && (
               <>
-                <h3>Что посмотреть</h3>
+                <h3>What to see</h3>
                 <ul>
                   {p.sights.map((v) => (
                     <li key={v}>{v}</li>
@@ -286,12 +297,14 @@ export function Guide({
             )}
           </section>
           <section className="article-part">
-            <h2>Стиль путешествия</h2>
+            <h2>Travel style</h2>
             <ClassTabs q={q} setQ={setQ} />
             <div className="facts">
               {tierInfo[byIndex(q.tier)].map((s, i) => (
                 <div key={s}>
-                  <small>{["Проживание", "Транспорт", "Впечатления"][i]}</small>
+                  <small>
+                    {["Accommodation", "Transport", "Experiences"][i]}
+                  </small>
                   <b>{s}</b>
                 </div>
               ))}
@@ -300,7 +313,7 @@ export function Guide({
           <Gallery key={p.id} p={p} />
           <Climate p={p} q={q} />
           <section className="article-part">
-            <h2>Кухня и местные привычки</h2>
+            <h2>Food and local customs</h2>
             <p>{p.food}</p>
             <p>{p.tip}</p>
             <a
@@ -309,29 +322,30 @@ export function Guide({
               target="_blank"
               rel="noreferrer"
             >
-              Путеводитель по стране ↗
+              Country guide ↗
             </a>
           </section>
           <Offers p={p} q={q} />
           <section className="article-part">
-            <h2>Перед поездкой</h2>
+            <h2>Before you go</h2>
             <dl>
-              <dt>Валюта</dt>
-              <dd>{p.currency || "Уточните у принимающей стороны"}</dd>
+              <dt>Currency</dt>
+              <dd>{p.currency || "Check with a local provider"}</dd>
               {p.best && (
                 <>
-                  <dt>Сезон</dt>
+                  <dt>Season</dt>
                   <dd>{p.best}</dd>
                 </>
               )}
-              <dt>Въезд и документы</dt>
+              <dt>Entry and documents</dt>
               <dd>
                 <b>{p.visa}</b>
                 <p className="sub">
-                  Сводка для граждан РФ · {p.visaDate}. Допуск зависит от цели,
-                  срока и документов.{" "}
+                  For Russian passport holders · {p.visaDate}. Requirements
+                  depend on your documents, length of stay and purpose of
+                  travel.{" "}
                   <a href={p.visaSource} target="_blank" rel="noreferrer">
-                    Справочник ↗
+                    Reference ↗
                   </a>
                 </p>
                 <a
@@ -339,13 +353,13 @@ export function Guide({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Консульский департамент МИД России ↗
+                  Russian consular department ↗
                 </a>
               </dd>
-              <dt>Оплата</dt>
+              <dt>Payment</dt>
               <dd>
-                Уточните поддержку карты у банка-эмитента и конкретного продавца
-                до оплаты.
+                Check acceptance with your card issuer and the merchant before
+                paying.
               </dd>
             </dl>
             <LocalMoney p={p} />
@@ -355,11 +369,11 @@ export function Guide({
               target="_blank"
               rel="noreferrer"
             >
-              Источник о направлении ↗
+              Destination source ↗
             </a>
             {p.credit && (
               <p className="sub">
-                Фото:{" "}
+                Photo credit:{" "}
                 <a href={p.photoSource} target="_blank" rel="noreferrer">
                   {p.credit} · {p.license} ↗
                 </a>
@@ -368,32 +382,32 @@ export function Guide({
           </section>
         </div>
         <aside className="sticky">
-          <span className="eyebrow">ВАША ПОЕЗДКА</span>
+          <span className="eyebrow">YOUR TRIP</span>
           <details className="trip-settings">
-            <summary>Изменить условия</summary>
+            <summary>Edit trip details</summary>
             <Conditions q={q} setQ={setQ} />
           </details>
           <h3>{p.name}</h3>
           <p>
-            {q.origin} · {q.guests} чел. · {q.nights} ноч.
+            {originLabel(q.origin)} · {q.guests} guests · {q.nights} nights
           </p>
           <a className="primary" href={"#budget/" + p.id}>
-            Рассчитать бюджет <Icon name="arrow" />
+            Build a local budget <Icon name="arrow" />
           </a>
           <a className="listlink" href={"#plan/" + p.id}>
-            План поездки →
+            Trip planner →
           </a>
           <button onClick={fav}>
             <Icon name={favorite ? "check" : "heart"} />
-            {favorite ? "В избранном" : "В избранное"}
+            {favorite ? "Saved to favourites" : "Save to favourites"}
           </button>
           <button onClick={compare}>
             <Icon name={compared ? "check" : "compare"} />
-            {compared ? "В сравнении" : "Добавить к сравнению"}
+            {compared ? "Added to comparison" : "Add to comparison"}
           </button>
           <CountryWish key={p.id} p={p} />
           <a className="under" href={"#map/" + p.id}>
-            На глобусе ↗
+            View on globe ↗
           </a>
         </aside>
       </div>
@@ -426,10 +440,11 @@ export function Budget({ p, q, setQ }: Common & SetQ) {
       <a href={"#place/" + p.id} className="under">
         ← {p.name}
       </a>
-      <h1>Бюджет поездки</h1>
+      <h1>In-country budget</h1>
       <p className="sub">
-        Личный расчёт в рублях. Введите полные суммы за всех путешественников и
-        весь период.
+        Enter the group’s costs in rubles for the full stay. Flights and flight
+        baggage are excluded. Enter zero for a known free item; leave unknown
+        costs blank.
       </p>
       <Conditions q={q} setQ={setQ} />
       <ClassTabs q={q} setQ={setQ} />
@@ -437,36 +452,39 @@ export function Budget({ p, q, setQ }: Common & SetQ) {
       <div className="budget-layout">
         <div>
           <div className="chips">
-            {["Минимальный", "Средний", "Максимальный"].map((v) => (
+            {budgetScenarios.map(({ key: v, label }) => (
               <button
                 key={v}
                 className={v === variant ? "active" : ""}
                 onClick={() => setVariant(v)}
               >
-                {v}
+                {label}
               </button>
             ))}
           </div>
-          {expenseNames.map((n, i) => (
-            <label key={n} className="expense">
-              <span>
-                <i style={{ background: cssColors[i] }} />
-                {n}
-              </span>
-              <input
-                aria-label={n}
-                type="number"
-                min="0"
-                placeholder="Не указано"
-                value={vals[i] ?? ""}
-                onChange={(e) => edit(i, e.target.value)}
-              />
-              <small>₽</small>
-            </label>
-          ))}
+          {expenseNames.map(
+            (n, i) =>
+              i >= 2 && (
+                <label key={n} className="expense">
+                  <span>
+                    <i style={{ background: cssColors[i] }} />
+                    {n}
+                  </span>
+                  <input
+                    aria-label={n}
+                    type="number"
+                    min="0"
+                    placeholder="Unknown"
+                    value={vals[i] ?? ""}
+                    onChange={(e) => edit(i, e.target.value)}
+                  />
+                  <small>₽</small>
+                </label>
+              ),
+          )}
         </div>
         <aside className="budget-box">
-          <span className="eyebrow">УЧТЕНО В РАСЧЁТЕ</span>
+          <span className="eyebrow">KNOWN EXPENSES</span>
           <h2>{rub(sum)}</h2>
           <div
             className="donut"
@@ -475,18 +493,14 @@ export function Budget({ p, q, setQ }: Common & SetQ) {
             }}
           >
             <b>
-              {vals.length - missing}/{vals.length}
+              {localExpenseCount - missing}/{localExpenseCount}
             </b>
           </div>
-          <p>
-            {missing
-              ? "Незаполненных статей: " + missing
-              : "Все статьи заполнены"}
-          </p>
+          <p>{missing ? "Unknown expenses: " + missing : "Budget complete"}</p>
           <dl>
-            <dt>На человека</dt>
+            <dt>Per person</dt>
             <dd>{rub(sum / q.guests)}</dd>
-            <dt>В день за всех</dt>
+            <dt>Per day for the group</dt>
             <dd>{rub(sum / (q.nights + 1))}</dd>
           </dl>
           {vals.map((n, i) =>
@@ -496,7 +510,7 @@ export function Budget({ p, q, setQ }: Common & SetQ) {
               </small>
             ) : null,
           )}
-          <button onClick={() => window.print()}>Печать / PDF</button>
+          <button onClick={() => window.print()}>Print / PDF</button>
         </aside>
       </div>
       <Scenarios p={p} q={q} />
@@ -528,39 +542,46 @@ export function Compare({
     snapshot?.conditions === conditions(q) ? snapshot.budgets : null;
   const budgetFor = (id: string) => shared?.[id] ?? costs(id, q.tier, q);
   useEffect(() => {
-    const s = new URLSearchParams(location.hash.split("?")[1]);
-    if (!s.has("ids")) return;
-    setIds(
-      [...new Set((s.get("ids") || "").split(","))]
-        .filter((id) => places.some((p) => p.id === id))
-        .slice(0, 6),
-    );
-    let n = Number(s.get("n")),
-      g = Number(s.get("g"));
-    const query = {
-      ...defaults,
-      origin: s.get("from") || defaults.origin,
-      nights: n >= 1 && n <= 365 ? Math.floor(n) : 7,
-      guests: g >= 1 && g <= 99 ? Math.floor(g) : 2,
-      date: validDate(s.get("d") || "") ? s.get("d")! : "",
-      tier: tiers.includes(s.get("t") || "") ? s.get("t")! : "Стандарт",
-    };
-    setQ(query);
-    try {
-      const budgets: unknown = JSON.parse(s.get("cost") || "null");
-      if (budgets && typeof budgets === "object" && !Array.isArray(budgets)) {
-        const valid = Object.fromEntries(
-          Object.entries(budgets)
-            .filter(
-              ([id, c]) => places.some((p) => p.id === id) && validCosts(c),
-            )
-            .slice(0, 6),
-        );
-        setSnapshot({ conditions: conditions(query), budgets: valid });
-      }
-    } catch {
+    const applyLink = () => {
+      const s = new URLSearchParams(location.hash.split("?")[1]);
       setSnapshot(null);
-    }
+      if (!s.has("ids")) return;
+      setIds(
+        [...new Set((s.get("ids") || "").split(","))]
+          .filter((id) => places.some((p) => p.id === id))
+          .slice(0, 6),
+      );
+      let n = Number(s.get("n")),
+        g = Number(s.get("g"));
+      const query = {
+        ...defaults,
+        origin: originKey(s.get("from") || defaults.origin),
+        nights: n >= 1 && n <= 365 ? Math.floor(n) : 7,
+        guests: g >= 1 && g <= 99 ? Math.floor(g) : 2,
+        date: validDate(s.get("d") || "") ? s.get("d")! : "",
+        tier: tiers.includes(s.get("t") || "") ? s.get("t")! : "Стандарт",
+      };
+      setQ(query);
+      try {
+        const budgets: unknown = JSON.parse(s.get("cost") || "null");
+        if (budgets && typeof budgets === "object" && !Array.isArray(budgets)) {
+          const valid = Object.fromEntries(
+            Object.entries(budgets)
+              .filter(
+                ([id, c]) => places.some((p) => p.id === id) && validCosts(c),
+              )
+              .slice(0, 6)
+              .map(([id, c]) => [id, inCountryCosts(c)]),
+          );
+          setSnapshot({ conditions: conditions(query), budgets: valid });
+        }
+      } catch {
+        setSnapshot(null);
+      }
+    };
+    applyLink();
+    window.addEventListener("hashchange", applyLink);
+    return () => window.removeEventListener("hashchange", applyLink);
   }, []);
   const selected = ids
     .map((id) => places.find((p) => p.id === id))
@@ -582,37 +603,38 @@ export function Compare({
       });
     try {
       await navigator.clipboard.writeText(url);
-      toast("Ссылка на подборку скопирована");
+      toast("Comparison link copied");
     } catch {
-      prompt("Ссылка на подборку", url);
+      prompt("Comparison link", url);
     }
   }
   return (
     <div className="wrap interior">
       <span className="eyebrow">
         <i />
-        ПЛАНИРОВАНИЕ
+        TRIP PLANNING
       </span>
-      <h1>Сравнение направлений</h1>
-      <p>До шести мест при одинаковых условиях поездки.</p>
+      <h1>Compare destinations</h1>
+      <p>
+        Compare up to six places for the same dates, party size and travel
+        style.
+      </p>
       {shared && (
         <p className="sub">
-          Показаны расчёты, переданные в ссылке.{" "}
-          <button onClick={() => setSnapshot(null)}>
-            Использовать мои расчёты
-          </button>
+          Showing the budgets in the shared link.{" "}
+          <button onClick={() => setSnapshot(null)}>Use my budgets</button>
         </p>
       )}
       <Conditions q={q} setQ={setQ} />
       <ClassTabs q={q} setQ={setQ} />
       <div className="toolbar">
         <select
-          aria-label="Добавить к сравнению"
+          aria-label="Add to comparison"
           disabled={ids.length >= 6}
           value=""
           onChange={(e) => setIds([...ids, e.target.value])}
         >
-          <option value="">Добавить направление</option>
+          <option value="">Choose a destination</option>
           {places
             .filter((p) => !ids.includes(p.id))
             .map((p) => (
@@ -622,7 +644,7 @@ export function Compare({
             ))}
         </select>
         {selected.length > 0 && (
-          <button onClick={share}>Поделиться сравнением и расчётами ↗</button>
+          <button onClick={share}>Share comparison and budgets ↗</button>
         )}
       </div>
       {selected.length ? (
@@ -630,7 +652,7 @@ export function Compare({
           <table>
             <thead>
               <tr>
-                <th>Направление</th>
+                <th>Destination</th>
                 {selected.map((p) => (
                   <th key={p.id}>
                     {p.image && <img src={photo(p)} alt="" />}
@@ -638,7 +660,7 @@ export function Compare({
                     <button
                       onClick={() => setIds(ids.filter((id) => id !== p.id))}
                     >
-                      Убрать
+                      Remove
                     </button>
                   </th>
                 ))}
@@ -646,15 +668,15 @@ export function Compare({
             </thead>
             <tbody>
               {[
-                "Страна",
-                "Тип отдыха",
-                "Достопримечательности",
-                "Въезд для россиян",
-                "Местная валюта",
-                "Транспорт туда-обратно",
-                "Проживание",
-                "Питание",
-                "Общий бюджет",
+                "Country",
+                "Interests",
+                "Sights",
+                "Entry for Russian citizens",
+                "Local currency",
+                "Local transport",
+                "Accommodation",
+                "Food",
+                "Total in-country budget",
               ].map((l, i) => (
                 <tr key={l}>
                   <th>{l}</th>
@@ -668,15 +690,15 @@ export function Compare({
                           p.sights.slice(0, 3).join(" · "),
                           p.visa,
                           p.currency,
-                          c[0] !== null ? rub(c[0]) : "",
+                          c[4] !== null ? rub(c[4]) : "",
                           c[2] !== null ? rub(c[2]) : "",
                           c[3] !== null ? rub(c[3]) : "",
                           c.every((v) => v !== null) ? rub(total(c)) : null,
                         ][i] ||
                           (i === 8 ? (
-                            <a href={"#budget/" + p.id}>Заполнить расчёт →</a>
+                            <a href={"#budget/" + p.id}>Build budget →</a>
                           ) : (
-                            "Данные недоступны"
+                            "Unavailable"
                           ))}
                       </td>
                     );
@@ -689,18 +711,29 @@ export function Compare({
           <CostComparison places={selected} budgetFor={budgetFor} />
         </div>
       ) : (
-        <p className="empty">Выберите первое направление в списке выше.</p>
+        <p className="empty">Choose your first destination above.</p>
       )}
     </div>
   );
 }
 type Plan = { date: string; days: string[] };
 export function Planner({ p, q }: Common) {
-  const initial = (): Plan =>
-    read("plan/" + p.id, {
-      date: q.date,
-      days: Array.from({ length: q.nights + 1 }, (_, i) => p.sights[i] || ""),
-    });
+  const initial = (): Plan => {
+    const stored = read<Partial<Plan> | null>("plan/" + p.id, null);
+    const date =
+      typeof stored?.date === "string" && validDate(stored.date)
+        ? stored.date
+        : stored?.date === ""
+          ? ""
+          : q.date;
+    const days =
+      Array.isArray(stored?.days) &&
+      stored.days.length &&
+      stored.days.every((day) => typeof day === "string")
+        ? stored.days
+        : Array.from({ length: q.nights + 1 }, (_, i) => p.sights[i] || "");
+    return { date, days };
+  };
   const [v, set] = useState<Plan>(initial),
     [msg, status] = useState("");
   useEffect(() => {
@@ -716,12 +749,12 @@ export function Planner({ p, q }: Common) {
       <a className="under" href={"#place/" + p.id}>
         ← {p.name}
       </a>
-      <h1>План поездки</h1>
+      <h1>Trip planner</h1>
       <p className="lead">
         {p.name} · {p.country}
       </p>
       <label className="field">
-        День приезда
+        Arrival date
         <input
           type="date"
           value={v.date}
@@ -737,16 +770,16 @@ export function Planner({ p, q }: Common) {
           <strong>
             {v.date
               ? new Date(endDate(v.date, i) + "T12:00:00").toLocaleDateString(
-                  "ru-RU",
+                  "en-GB",
                   { weekday: "short", day: "numeric", month: "long" },
                 )
-              : "День " + (i + 1)}
+              : "Day " + (i + 1)}
           </strong>
           <input
             id={"plan-day-" + i}
-            aria-label={"Маршрут дня " + (i + 1)}
+            aria-label={"Day itinerary " + (i + 1)}
             value={d}
-            placeholder="Добавьте место или занятие"
+            placeholder="Add a place or activity"
             onChange={(e) => edit(i, e.target.value)}
           />
         </label>
@@ -758,18 +791,18 @@ export function Planner({ p, q }: Common) {
             status("");
           }}
         >
-          Добавить день
+          Add a day
         </button>
         <button
           className="primary"
           onClick={() => {
             save("plan/" + p.id, v);
-            status("Маршрут сохранён в «Моих поездках»");
+            status("Itinerary saved to My trips");
           }}
         >
-          Сохранить маршрут
+          Save itinerary
         </button>
-        <button onClick={() => window.print()}>Печать / PDF</button>
+        <button onClick={() => window.print()}>Print / PDF</button>
       </div>
       <p role="status">{msg}</p>
     </div>

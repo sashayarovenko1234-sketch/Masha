@@ -1,5 +1,18 @@
 import { useState } from "react";
-import { costs, rub, tiers, type Query, type Place, type Costs } from "./model";
+import {
+  costs,
+  rub,
+  tiers,
+  tierLabel,
+  budgetScenarios,
+  localExpenseCount,
+  inCountryCosts,
+  validDate,
+  read,
+  type Query,
+  type Place,
+  type Costs,
+} from "./model";
 const sum = (v: Costs) => v.reduce<number>((s, n) => s + (n || 0), 0);
 export function RatesInput({
   q,
@@ -13,14 +26,14 @@ export function RatesInput({
     [meal, setMeal] = useState("");
   return (
     <details className="rate-tools">
-      <summary>Рассчитать проживание и питание по ставке</summary>
+      <summary>Calculate from daily rates</summary>
       <p>
-        Введите найденную цену за номер и свой дневной бюджет на питание. Расчёт
-        заменит соответствующую статью.
+        Use the nightly room rate and the food allowance per traveller. Applying
+        a rate replaces the corresponding expense.
       </p>
       <div className="fields">
         <label>
-          Номер за ночь, ₽
+          Nightly room rate, ₽
           <input
             type="number"
             min="0"
@@ -29,12 +42,12 @@ export function RatesInput({
           />
         </label>
         <label>
-          Число номеров
+          Number of rooms
           <input
             type="number"
             min="1"
             max={q.guests}
-            value={rooms}
+            value={Math.min(q.guests, rooms)}
             onChange={(e) =>
               setRooms(
                 Math.max(1, Math.min(q.guests, Math.trunc(+e.target.value))),
@@ -45,12 +58,15 @@ export function RatesInput({
       </div>
       <button
         disabled={room === "" || +room < 0}
-        onClick={() => apply(2, String(+room * rooms * q.nights))}
+        onClick={() =>
+          apply(2, String(+room * Math.min(q.guests, rooms) * q.nights))
+        }
       >
-        Применить к проживанию · {rub((+room || 0) * rooms * q.nights)}
+        Apply to accommodation ·{" "}
+        {rub((+room || 0) * Math.min(q.guests, rooms) * q.nights)}
       </button>
       <label className="field">
-        Питание за день на человека, ₽
+        Food per person per day, ₽
         <input
           type="number"
           min="0"
@@ -62,31 +78,33 @@ export function RatesInput({
         disabled={meal === "" || +meal < 0}
         onClick={() => apply(3, String(+meal * q.guests * (q.nights + 1)))}
       >
-        Применить к питанию · {rub((+meal || 0) * q.guests * (q.nights + 1))}
+        Apply to food · {rub((+meal || 0) * q.guests * (q.nights + 1))}
       </button>
     </details>
   );
 }
 export function Scenarios({ p, q }: { p: Place; q: Query }) {
-  const variants = ["Минимальный", "Средний", "Максимальный"];
-  const stats = variants.map((v) =>
+  const stats = budgetScenarios.map(({ key: v }) =>
     costs(p.id, q.tier + (v === "Средний" ? "" : "/" + v), q),
   );
   return (
     <section className="article-part">
-      <h2>Сценарии бюджета</h2>
+      <h2>Budget scenarios</h2>
       <div className="facts">
         {stats.map((c, i) => (
           <div key={i}>
-            <small>{variants[i]}</small>
-            <b>{c.some((v) => v !== null) ? rub(sum(c)) : "Не заполнен"}</b>
+            <small>{budgetScenarios[i].label}</small>
+            <b>
+              {c.slice(2).some((v) => v !== null) ? rub(sum(c)) : "No entries"}
+            </b>
             <small>
-              {c.filter((v) => v !== null).length} из {c.length} статей
+              {c.slice(2).filter((v) => v !== null).length} of{" "}
+              {localExpenseCount} expenses
             </small>
           </div>
         ))}
       </div>
-      <h3>Четыре класса в одном направлении</h3>
+      <h3>Compare travel styles here</h3>
       <div className="table-scroll">
         <table>
           <tbody>
@@ -94,14 +112,17 @@ export function Scenarios({ p, q }: { p: Place; q: Query }) {
               const c = costs(p.id, t, q);
               return (
                 <tr key={t}>
-                  <th>{t}</th>
+                  <th>{tierLabel(t)}</th>
                   <td>
-                    {c.some((v) => v !== null) ? rub(sum(c)) : "Не заполнен"}
+                    {c.slice(2).some((v) => v !== null)
+                      ? rub(sum(c))
+                      : "No entries"}
                   </td>
                   <td>
                     {c.every((v) => v !== null)
-                      ? "Полный расчёт"
-                      : "Учтено статей: " + c.filter((v) => v !== null).length}
+                      ? "Complete budget"
+                      : "Known expenses: " +
+                        c.slice(2).filter((v) => v !== null).length}
                   </td>
                 </tr>
               );
@@ -121,20 +142,15 @@ export function Monthly({ p, q }: { p: Place; q: Query }) {
         "atlas:budget/" + p.id + "/" + q.tier + "/" + q.origin + "/";
       if (!k.startsWith(prefix)) continue;
       const [date, n, g] = k.slice(prefix.length).split("/");
-      if (!date || +n !== q.nights || +g !== q.guests) continue;
-      const a = JSON.parse(localStorage.getItem(k) || "null");
-      if (
-        Array.isArray(a) &&
-        a.length === 12 &&
-        a.every((v) => typeof v === "number")
-      )
-        values.push({ date, total: sum(a) });
+      if (!validDate(date) || +n !== q.nights || +g !== q.guests) continue;
+      const a = inCountryCosts(read(k.slice("atlas:".length), null));
+      if (a.every((v) => v !== null)) values.push({ date, total: sum(a) });
     }
   } catch {}
   values.sort((a, b) => a.date.localeCompare(b.date));
   return (
     <section className="article-part">
-      <h3>Бюджет на разные даты</h3>
+      <h3>Budget by travel date</h3>
       {values.length ? (
         values.map((v) => (
           <div className="barrow" key={v.date}>
@@ -154,8 +170,9 @@ export function Monthly({ p, q }: { p: Place; q: Query }) {
         ))
       ) : (
         <p>
-          Заполните все статьи среднего сценария и укажите дату. Здесь появятся
-          ваши расчёты при том же классе, числе гостей и ночей.
+          Complete all expenses in the mid-range scenario and choose a date.
+          This chart compares your budgets for the same travel style, departure
+          city, party size and duration.
         </p>
       )}
     </section>

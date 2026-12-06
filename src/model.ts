@@ -53,8 +53,20 @@ export type Query = {
   maxStops?: string;
 };
 export const tiers = ["Эконом", "Стандарт", "Комфорт", "Премиум"];
+const tierLabels: Record<string, string> = {
+  Эконом: "Economy",
+  Стандарт: "Standard",
+  Комфорт: "Comfort",
+  Премиум: "Premium",
+};
+export const tierLabel = (tier: string) => tierLabels[tier] ?? tier;
+export const budgetScenarios = [
+  { key: "Минимальный", label: "Low" },
+  { key: "Средний", label: "Mid-range" },
+  { key: "Максимальный", label: "High" },
+] as const;
 export const defaults: Query = {
-  origin: "Москва",
+  origin: "Владивосток",
   where: "",
   date: "",
   nights: 7,
@@ -63,7 +75,7 @@ export const defaults: Query = {
   tier: "Стандарт",
   type: "",
 };
-export const rub = (n: number) => Math.round(n).toLocaleString("ru-RU") + " ₽";
+export const rub = (n: number) => Math.round(n).toLocaleString("en-GB") + " ₽";
 export function read<T>(key: string, fallback: T): T {
   try {
     return (
@@ -87,47 +99,48 @@ export function endDate(start: string, n: number) {
   date.setUTCDate(date.getUTCDate() + n);
   return date.toISOString().slice(0, 10);
 }
+// Keep legacy indices stable for existing budgets and comparison links.
+// The first two slots once held international tickets and flight baggage.
 export const expenseNames = [
-  "Билеты туда и обратно",
-  "Багаж сверх тарифа",
-  "Проживание",
-  "Питание",
-  "Местный транспорт",
-  "Экскурсии",
-  "Развлечения",
-  "Визы",
-  "Страховка",
-  "Туристические сборы",
-  "Дополнительные расходы",
-  "Резерв",
+  "Airfare",
+  "Flight baggage",
+  "Accommodation",
+  "Food",
+  "Local transport",
+  "Excursions",
+  "Entertainment",
+  "Visas",
+  "Insurance",
+  "Visitor taxes",
+  "Other local expenses",
+  "Reserve",
 ];
+export const localExpenseCount = expenseNames.length - 2;
 export type Costs = (number | null)[];
+export function inCountryCosts(value: unknown): Costs {
+  const local = validCosts(value)
+    ? value.slice(2)
+    : Array(localExpenseCount).fill(null);
+  return [0, 0, ...local];
+}
 export function costs(id: string, tier: string, q: Query): Costs {
   const stored: unknown = read(
     "budget/" + [id, tier, q.origin, q.date, q.nights, q.guests].join("/"),
     null,
   );
-  return validCosts(stored) ? stored : Array(expenseNames.length).fill(null);
+  return inCountryCosts(stored);
 }
 export function storeCosts(id: string, tier: string, q: Query, c: Costs) {
   save(
     "budget/" + [id, tier, q.origin, q.date, q.nights, q.guests].join("/"),
-    c,
+    inCountryCosts(c),
   );
 }
 export const tierInfo = [
-  [
-    "Хостел или гостевой дом",
-    "Общественный транспорт",
-    "Самостоятельные прогулки",
-  ],
-  ["Отель 3★", "Поезд и городской транспорт", "Групповая экскурсия"],
-  ["Отель 4★", "Такси и трансфер", "Экскурсия с местным гидом"],
-  [
-    "Люкс или частная вилла",
-    "Индивидуальный трансфер",
-    "Персональная программа",
-  ],
+  ["Hostel or guesthouse", "Public transport", "Self-guided walks"],
+  ["Three-star hotel", "Rail and local transit", "Small-group excursion"],
+  ["Four-star hotel", "Taxis and transfers", "Local guide"],
+  ["Suite or private villa", "Private transfers", "Private guided visits"],
 ];
 export { cities } from "./airports";
 export const photo = (p: Place) => p.image;
