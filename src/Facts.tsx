@@ -1,23 +1,23 @@
 import { useState } from "react";
 import { monthFor, read, rub, save, type Place, type Query } from "./model";
 export const months = [
-  "Янв",
-  "Фев",
-  "Мар",
-  "Апр",
-  "Май",
-  "Июн",
-  "Июл",
-  "Авг",
-  "Сен",
-  "Окт",
-  "Ноя",
-  "Дек",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 export function Climate({ p, q }: { p: Place; q: Query }) {
   const c = p.climate;
   const [active, select] = useState(monthFor(q));
-  if (!c) return <p>Климатические данные недоступны.</p>;
+  if (!c) return <p>Monthly climate data is unavailable.</p>;
   const target = Number(q.temp || 22);
   const closest = c.months
     .map((temp, index) => ({ index, temp }))
@@ -34,15 +34,15 @@ export function Climate({ p, q }: { p: Place; q: Query }) {
     <section className="article-part">
       <span className="eyebrow">
         <i />
-        КЛИМАТ
+        CLIMATE
       </span>
-      <h2>Год в {p.name === "Кавагутико" ? p.name : "цифрах"}</h2>
-      <p>Среднемесячная температура воздуха · °C</p>
+      <h2>A year in {p.name}</h2>
+      <p>Average monthly air temperature · °C</p>
       <div className="climate-chart">
         <svg
           viewBox="0 0 595 155"
           role="img"
-          aria-label="График среднемесячных температур"
+          aria-label="Average monthly air temperatures"
         >
           <path
             d={
@@ -83,27 +83,21 @@ export function Climate({ p, q }: { p: Place; q: Query }) {
       </div>
       <p>
         <strong>
-          {months[active]} · {c.months[active].toLocaleString("ru-RU")} °C
+          {months[active]} · {c.months[active].toLocaleString("en-GB")} °C
         </strong>
       </p>
       <p>
-        Ближе всего к {target} °C по многолетним средним:{" "}
+        Months closest to {target} °C on average:{" "}
         {closest
-          .map(
-            (v) =>
-              months[v.index].toLowerCase() +
-              " (" +
-              Math.round(v.temp) +
-              " °C)",
-          )
+          .map((v) => months[v.index] + " (" + Math.round(v.temp) + " °C)")
           .join(", ")}
         .
       </p>
       <small>
-        Климатология NASA POWER, MERRA-2 ·{" "}
+        NASA POWER climate averages, MERRA-2 ·{" "}
         {c.period.match(/20\d\d/g)?.join("–")}.{" "}
         <a className="under" href={c.source} target="_blank" rel="noreferrer">
-          Данные ↗
+          View data ↗
         </a>
       </small>
     </section>
@@ -115,7 +109,7 @@ export function LocalMoney({ p }: { p: Place }) {
   return (
     <div className="currency">
       <label>
-        Сумма в {p.currency}
+        Amount in {p.currency}
         <input
           type="number"
           min="0"
@@ -125,13 +119,13 @@ export function LocalMoney({ p }: { p: Place }) {
       </label>
       <b>{amount !== "" && +amount >= 0 ? rub(+amount * p.rate) : "—"}</b>
       <small>
-        Курс ЦБ РФ на {p.rateDate}.{" "}
+        Bank of Russia rate on {p.rateDate}.{" "}
         <a
           href="https://www.cbr.ru/currency_base/daily/"
           target="_blank"
           rel="noreferrer"
         >
-          Источник ↗
+          Source ↗
         </a>
       </small>
     </div>
@@ -151,7 +145,7 @@ export function CountryWish({ p }: { p: Place }) {
   }
   return (
     <button onClick={change} aria-pressed={on}>
-      {on ? "Страна в списке желаний" : "Хочу посетить страну"}
+      {on ? "Country on your wishlist" : "Add country to wishlist"}
     </button>
   );
 }
@@ -161,8 +155,8 @@ export function ComparisonChart({ places, q }: { places: Place[]; q: Query }) {
   if (!valid.length) return null;
   return (
     <section className="article-part">
-      <h2>Климат в месяц поездки</h2>
-      <p>{months[m]} · среднемесячная температура NASA POWER</p>
+      <h2>Climate in your travel month</h2>
+      <p>{months[m]} · monthly average air temperature, NASA POWER</p>
       {valid.map((p) => (
         <div className="barrow" key={p.id}>
           <span>{p.name}</span>

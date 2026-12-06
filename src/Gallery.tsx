@@ -19,18 +19,18 @@ export function Gallery({ p }: { p: Place }) {
   if (!photos.length) return null;
   return (
     <section className="article-part">
-      <h2>Фотогалерея</h2>
+      <h2>Photo gallery</h2>
       <div className="gallery">
         {photos.map((im, i) => (
           <button
             onClick={() => set(i)}
             key={im.image}
-            aria-label={"Увеличить фотографию " + (i + 1)}
+            aria-label={"Enlarge photo " + (i + 1)}
           >
             <img
               loading="lazy"
               src={im.image}
-              alt={p.name + " · фотография " + (i + 1)}
+              alt={p.name + " · photo " + (i + 1)}
             />
           </button>
         ))}
@@ -50,7 +50,7 @@ export function Gallery({ p }: { p: Place }) {
             <b>
               {p.name} · {current + 1} / {photos.length}
             </b>
-            <button aria-label="Закрыть фотографию" onClick={() => set(null)}>
+            <button aria-label="Close photo" onClick={() => set(null)}>
               <Icon name="close" />
             </button>
           </div>
@@ -65,7 +65,7 @@ export function Gallery({ p }: { p: Place }) {
             </a>
             {photos.length > 1 && (
               <button onClick={() => set((current + 1) % photos.length)}>
-                Следующий кадр →
+                Next photo →
               </button>
             )}
           </div>

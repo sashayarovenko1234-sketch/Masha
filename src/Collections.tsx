@@ -1,17 +1,17 @@
 import { useMemo, useState } from "react";
 import { costs, monthFor, tiers, type Query, type Place, rub } from "./model";
 const options = [
-  "Популярные",
-  "Доступные",
-  "Цена и впечатления",
-  "Премиум",
-  "Без визы",
-  "Пляжи",
-  "Горные лыжи",
-  "Активный отдых",
-  "Необычные места",
-  "По России",
-  "По сезону",
+  "Editor’s picks",
+  "Lower budgets",
+  "Value per sight",
+  "Premium",
+  "Visa-free",
+  "Beaches",
+  "Skiing",
+  "Active travel",
+  "Off the beaten path",
+  "Russia",
+  "By season",
 ];
 const popular = ["istanbul", "phuket", "tokyo", "dubai", "hanoi", "sochi"];
 export function Collections({
@@ -24,9 +24,10 @@ export function Collections({
   open: (id: string, tier?: string) => void;
 }) {
   const [kind, select] = useState(options[0]);
-  const fromCosts = kind === "Доступные" || kind === "Цена и впечатления";
+  const fromCosts = kind === "Lower budgets" || kind === "Value per sight";
   const results = useMemo(() => {
-    let a = places.map((p) => {
+    const preferredTemperature = Number(q.temp || 22);
+    const a = places.map((p) => {
       const c = costs(p.id, q.tier, q);
       return {
         p,
@@ -36,21 +37,21 @@ export function Collections({
       };
     });
     switch (kind) {
-      case "Популярные":
+      case "Editor’s picks":
         return popular
           .map((id) => a.find((v) => v.p.id === id))
           .filter((v): v is (typeof a)[number] => !!v);
-      case "Доступные":
-      case "Цена и впечатления":
+      case "Lower budgets":
+      case "Value per sight":
         return a
-          .filter((v) => v.amount !== null && v.amount > 0)
+          .filter((v) => v.amount !== null)
           .sort((x, y) =>
-            kind === "Доступные"
+            kind === "Lower budgets"
               ? x.amount! - y.amount!
               : x.amount! / Math.max(1, x.p.sights.length) -
                 y.amount! / Math.max(1, y.p.sights.length),
           );
-      case "Премиум":
+      case "Premium":
         return a.filter((v) =>
           [
             "dubai",
@@ -62,15 +63,15 @@ export function Collections({
             "doha",
           ].includes(v.p.id),
         );
-      case "Без визы":
-        return a.filter((v) => v.p.visa === "Без визы");
-      case "Пляжи":
-        return a.filter((v) => /пляж/i.test(v.p.tags.join(" ")));
-      case "Горные лыжи":
-        return a.filter((v) => /горные лыжи/i.test(v.p.tags.join(" ")));
-      case "Активный отдых":
-        return a.filter((v) => v.p.tags.includes("Активный отдых"));
-      case "Необычные места":
+      case "Visa-free":
+        return a.filter((v) => v.p.visa === "Visa-free");
+      case "Beaches":
+        return a.filter((v) => /coast|beach/i.test(v.p.tags.join(" ")));
+      case "Skiing":
+        return a.filter((v) => /ski/i.test(v.p.tags.join(" ")));
+      case "Active travel":
+        return a.filter((v) => v.p.tags.includes("Active travel"));
+      case "Off the beaten path":
         return a.filter((v) =>
           [
             "petra",
@@ -81,18 +82,22 @@ export function Collections({
             "goreme",
           ].includes(v.p.id),
         );
-      case "По России":
+      case "Russia":
         return a.filter((v) => v.p.iso === "RU");
       default:
         return a
           .filter(
             (v) =>
-              v.p.climate && Math.abs(v.p.climate.months[monthFor(q)] - 22) < 5,
+              v.p.climate &&
+              Math.abs(v.p.climate.months[monthFor(q)] - preferredTemperature) <
+                5,
           )
           .sort(
             (a, b) =>
-              Math.abs(a.p.climate!.months[monthFor(q)] - 22) -
-              Math.abs(b.p.climate!.months[monthFor(q)] - 22),
+              Math.abs(
+                a.p.climate!.months[monthFor(q)] - preferredTemperature,
+              ) -
+              Math.abs(b.p.climate!.months[monthFor(q)] - preferredTemperature),
           );
     }
   }, [places, q, kind]);
@@ -100,9 +105,9 @@ export function Collections({
     <section className="collections">
       <span className="eyebrow">
         <i />
-        ПОДБОРКИ
+        COLLECTIONS
       </span>
-      <h2>Куда поехать</h2>
+      <h2>Where to go</h2>
       <div className="chips">
         {options.map((o) => (
           <button
@@ -114,22 +119,19 @@ export function Collections({
           </button>
         ))}
       </div>
-      {kind === "Популярные" && (
-        <small>
-          Выбор редакции из направлений, популярных у путешественников из
-          России.
-        </small>
+      {kind === "Editor’s picks" && (
+        <small>A shortlist chosen by the ATLAS editors.</small>
       )}
-      {kind === "Цена и впечатления" && (
+      {kind === "Value per sight" && (
         <small>
-          Сортировка по вашему полному бюджету в расчёте на одну
-          достопримечательность из путеводителя.
+          Ranked by your complete in-country budget per sight in the guide.
         </small>
       )}
       {!results.length ? (
         <p className="empty">
-          Для этой подборки нужны личные расчёты. Заполните все статьи бюджета в
-          путеводителе.
+          {fromCosts
+            ? "Fill in all in-country expenses for a destination to include it here."
+            : "No destinations match this collection for your trip."}
         </p>
       ) : (
         <div className="collection-grid">
@@ -137,7 +139,7 @@ export function Collections({
             <button
               key={p.id}
               onClick={() =>
-                open(p.id, kind === "Премиум" ? tiers[3] : undefined)
+                open(p.id, kind === "Premium" ? tiers[3] : undefined)
               }
             >
               <img src={p.image} alt="" loading="lazy" />
@@ -147,11 +149,11 @@ export function Collections({
                 <em>
                   {fromCosts
                     ? rub(amount!)
-                    : kind === "По сезону"
+                    : kind === "By season"
                       ? p.climate!.months[monthFor(q)].toFixed(0) +
-                        " °C в выбранном месяце"
-                      : kind === "Без визы"
-                        ? "Справочник въезда для россиян"
+                        " °C in your travel month"
+                      : kind === "Visa-free"
+                        ? "Entry guide for Russian citizens"
                         : p.tags[0]}
                 </em>
               </span>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
-import { tiers, type Place, type Query } from "./model";
+import { originKey, originLabel } from "./airports";
+import { tierLabel, tiers, type Place, type Query } from "./model";
 export function SearchDialog({
   initial,
   places,
@@ -28,8 +29,8 @@ export function SearchDialog({
         }}
       >
         <div className="section-title">
-          <h3>Параметры поездки</h3>
-          <button type="button" aria-label="Закрыть" onClick={close}>
+          <h3>Trip preferences</h3>
+          <button type="button" aria-label="Close" onClick={close}>
             <Icon name="close" />
           </button>
         </div>
@@ -40,12 +41,12 @@ export function SearchDialog({
             <label key={k}>
               {
                 [
-                  "Город отправления",
-                  "Направление",
-                  "Дата выезда",
-                  "Ночей",
-                  "Путешественники",
-                  "Бюджет на всех, ₽",
+                  "Departure city",
+                  "Destination",
+                  "Start date",
+                  "Nights",
+                  "Travellers",
+                  "In-country group budget, ₽",
                 ][i]
               }
               <input
@@ -54,89 +55,93 @@ export function SearchDialog({
                 type={i < 2 ? "text" : i === 2 ? "date" : "number"}
                 min={i === 5 ? 0 : 1}
                 max={k === "guests" ? 99 : k === "nights" ? 365 : undefined}
-                value={query[k]}
+                value={k === "origin" ? originLabel(query.origin) : query[k]}
                 onChange={(e) =>
                   change(
                     k,
                     k === "guests" || k === "nights"
                       ? Number(e.target.value)
-                      : e.target.value,
+                      : k === "origin"
+                        ? originKey(e.target.value)
+                        : e.target.value,
                   )
                 }
               />
             </label>
           ))}
           <label>
-            Класс
+            Travel class
             <select
               value={query.tier}
               onChange={(e) => change("tier", e.target.value)}
             >
               {tiers.map((v) => (
-                <option key={v}>{v}</option>
+                <option key={v} value={v}>
+                  {tierLabel(v)}
+                </option>
               ))}
             </select>
           </label>
           <label>
-            Тип отдыха
+            Travel style
             <select
               value={query.type}
               onChange={(e) => change("type", e.target.value)}
             >
-              <option value="">Любой</option>
+              <option value="">Any style</option>
               {[...new Set(places.flatMap((p) => p.tags))].sort().map((v) => (
                 <option key={v}>{v}</option>
               ))}
             </select>
           </label>
           <label>
-            Температура в месяц поездки, °C (±5)
+            Preferred monthly temperature, °C (±5)
             <input
               type="number"
               min="-60"
               max="60"
-              placeholder="Любая"
+              placeholder="Any"
               value={query.temp || ""}
               onChange={(e) => change("temp", e.target.value)}
             />
           </label>
           <label>
-            Пересадки
+            Connections
             <select
-              aria-label="Пересадки"
+              aria-label="Connections"
               value={query.maxStops || ""}
               onChange={(e) => change("maxStops", e.target.value)}
             >
-              <option value="">Любое число</option>
-              <option value="0">Только прямые</option>
-              <option value="1">До одной</option>
-              <option value="2">До двух</option>
+              <option value="">Any</option>
+              <option value="0">Nonstop only</option>
+              <option value="1">Up to one</option>
+              <option value="2">Up to two</option>
             </select>
           </label>
           <label>
-            Время в пути, до часов
+            Maximum travel time in hours
             <input
               type="number"
               min="1"
               max="96"
               value={query.maxHours || ""}
-              placeholder="Любое"
+              placeholder="Any"
               onChange={(e) => change("maxHours", e.target.value)}
             />
           </label>
           <label>
-            Условия въезда
+            Entry requirements
             <select
               value={query.visaFree ? "free" : ""}
               onChange={(e) => change("visaFree", !!e.target.value)}
             >
-              <option value="">Любые</option>
-              <option value="free">Без визы или внутри России</option>
+              <option value="">Any</option>
+              <option value="free">Visa-free or domestic</option>
             </select>
           </label>
         </div>
         <button className="primary">
-          Показать направления <Icon name="arrow" />
+          Show destinations <Icon name="arrow" />
         </button>
       </form>
     </dialog>

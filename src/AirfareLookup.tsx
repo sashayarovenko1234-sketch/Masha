@@ -47,38 +47,37 @@ export function AirfareLookup({ p, q }: { p: Place; q: Query }) {
   return (
     <section className="fare-lookup">
       <button disabled={busy || !q.date} onClick={check}>
-        {busy ? "Проверяем…" : "Проверить кэш цен Aviasales"}
+        {busy ? "Checking…" : "Check cached Aviasales fares"}
       </button>
-      {!q.date && <small>Выберите дату выезда в параметрах поездки.</small>}
+      {!q.date && <small>Choose a start date in your trip preferences.</small>}
       {result && (
         <div role="status">
           <p>
             {
               {
                 parameters:
-                  "Для поиска нужны будущие даты и разные аэропорты отправления и прибытия.",
+                  "Choose a future date and different departure and arrival airports.",
                 unconfigured:
-                  "Автоматический поиск цен не подключён. Вы можете проверить билеты по ссылке выше.",
-                unavailable: "Сервис цен временно недоступен.",
+                  "Automatic fare lookup is not connected. Use the flight search link above.",
+                unavailable: "The fare service is temporarily unavailable.",
                 stale:
-                  "Последние сохранённые результаты. Сервис сейчас недоступен.",
+                  "Last saved results. The fare service is currently unavailable.",
                 cached: result.offers.length
-                  ? "Цены из кэша поставщика за один билет."
-                  : "Для этих дат в кэше поставщика нет предложений.",
+                  ? "Cached provider prices for one passenger."
+                  : "The provider has no cached fares for these dates.",
               }[result.status]
             }
           </p>
           {result.checked_at && (
             <small>
-              Проверка кэша:{" "}
-              {new Date(result.checked_at).toLocaleString("ru-RU")}.
+              Cache checked on{" "}
+              {new Date(result.checked_at).toLocaleString("en-GB")}.
             </small>
           )}
           {result.offers.map((o) => (
             <div className="offer" key={o.url}>
               <strong>
-                {rub(o.price)} ·{" "}
-                {o.return_at ? "туда и обратно" : "в одну сторону"}
+                {rub(o.price)} · {o.return_at ? "round trip" : "one way"}
               </strong>
               <p>
                 {o.origin_airport} → {o.arrival_airport} · {o.airline} ·{" "}
@@ -86,15 +85,15 @@ export function AirfareLookup({ p, q }: { p: Place; q: Query }) {
                 {o.return_at ? " — " + o.return_at.slice(0, 10) : ""}
               </p>
               <small>
-                Туда: {o.minutes ?? "—"} мин, пересадки: {o.stops ?? "—"}.{" "}
+                Outbound: {o.minutes ?? "—"} min, connections: {o.stops ?? "—"}.{" "}
                 {o.return_at
-                  ? "Обратно: " +
+                  ? "Return: " +
                     (o.return_minutes ?? "—") +
-                    " мин, пересадки: " +
+                    " min, connections: " +
                     (o.return_stops ?? "—") +
                     ". "
                   : ""}
-                Багаж и класс уточняются у продавца.
+                Confirm baggage and cabin class with the seller.
               </small>{" "}
               <a
                 className="under"
@@ -102,7 +101,7 @@ export function AirfareLookup({ p, q }: { p: Place; q: Query }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                Проверить предложение ↗
+                Check fare ↗
               </a>
             </div>
           ))}

@@ -21,6 +21,9 @@ def build():
     cities = json.loads(fetch('https://api.travelpayouts.com/data/ru/cities.json'))
     origins = {c['name']:{'iata':c['code'],'lon':c['coordinates']['lon'],'lat':c['coordinates']['lat']}
                for c in cities if c['country_code']=='RU' and c['has_flightable_airport'] and c.get('name')}
+    english_cities = json.loads(fetch('https://api.travelpayouts.com/data/en/cities.json'))
+    english_by_code = {c['code']: c['name'] for c in english_cities if c['country_code']=='RU' and c.get('name')}
+    names = {name: english_by_code[city['iata']] for name, city in origins.items()}
     airports = [a for a in csv.DictReader(io.StringIO(fetch('https://davidmegginson.github.io/ourairports-data/airports.csv')))
                 if a['scheduled_service']=='yes' and len(a['iata_code'])==3 and a['type'] in ('medium_airport','large_airport')]
     destinations={}
@@ -32,6 +35,10 @@ def build():
                                     'km':round(km(place['lat'],place['lon'],nearest))}
     tmp=FIELDS.with_suffix('.tmp')
     tmp.write_text(json.dumps({'origins':origins,'destinations':destinations},ensure_ascii=False,indent=2))
+    names_file = FIELDS.with_name('origin-names-en.json')
+    names_tmp = names_file.with_suffix('.tmp')
+    names_tmp.write_text(json.dumps(names, ensure_ascii=False, indent=2)+'\n')
     tmp.replace(FIELDS)
+    names_tmp.replace(names_file)
     print(f'{len(origins)} городов отправления, {len(destinations)} точек прибытия')
 if __name__=='__main__':build()

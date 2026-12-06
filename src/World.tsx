@@ -58,7 +58,7 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
     () =>
       places.filter((v) => {
         if (
-          (visaOnly && v.visa !== "Без визы" && v.iso !== "RU") ||
+          (visaOnly && v.visa !== "Visa-free" && v.iso !== "RU") ||
           (country && v.country !== country)
         )
           return false;
@@ -69,13 +69,10 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
         )
           return false;
         if (!cap) return true;
-        const c = costs(v.id, q.tier, q);
-        return (
-          c.every((n) => n !== null) &&
-          c.reduce<number>((s, n) => s + (n || 0), 0) <= Number(cap)
-        );
+        const amount = amounts[v.id];
+        return amount !== null && amount <= Number(cap);
       }),
-    [places, query, cap, q, visaOnly, country],
+    [places, query, cap, amounts, visaOnly, country],
   );
   function focus(dest: Place) {
     setId(dest.id);
@@ -119,35 +116,35 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
       <div className="map-menu">
         <span className="eyebrow">
           <i />
-          АТЛАС
+          ATLAS
         </span>
-        <h1>Карта мира</h1>
+        <h1>World map</h1>
         <label className="quick">
           <Icon name="search" />
           <input
-            placeholder="Страна или город"
+            placeholder="Country or city"
             value={query}
             onChange={(e) => search(e.target.value)}
           />
         </label>
         <label className="field">
-          Лимит полного расчёта, ₽
+          In-country group budget limit, ₽
           <input
             type="number"
             min="0"
-            placeholder="Любой"
+            placeholder="Any"
             value={cap}
             onChange={(e) => budget(e.target.value)}
           />
         </label>
         <label className="field">
-          Страна
+          Country
           <select
-            aria-label="Страна"
+            aria-label="Country"
             value={country}
             onChange={(e) => setCountry(e.target.value)}
           >
-            <option value="">Весь мир</option>
+            <option value="">Worldwide</option>
             {[...new Set(places.map((v) => v.country))].sort().map((v) => (
               <option key={v}>{v}</option>
             ))}
@@ -160,7 +157,7 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
               checked={visaOnly}
               onChange={(e) => setVisa(e.target.checked)}
             />{" "}
-            Без визы
+            Visa-free
           </label>
           <label>
             <input
@@ -168,7 +165,7 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
               checked={priceLayer}
               onChange={(e) => setPrice(e.target.checked)}
             />{" "}
-            Стоимость
+            Budget
           </label>
         </div>
         <div className="map-list">
@@ -182,27 +179,27 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
               <small>{v.country}</small>
             </button>
           ))}
-          {!filtered.length && <p>Нет направлений с такими параметрами.</p>}
+          {!filtered.length && <p>No destinations match these filters.</p>}
         </div>
       </div>
       <div className="map-panel">
         <div className="map-actions">
           {sphere && (
             <button aria-pressed={relief} onClick={() => setRelief(!relief)}>
-              Рельеф
+              Terrain
             </button>
           )}
           <button onClick={() => mode(!sphere)}>
-            {sphere ? "Плоская карта" : "Глобус"}
+            {sphere ? "Flat map" : "Globe"}
           </button>
           <button
-            aria-label="Уменьшить"
+            aria-label="Zoom out"
             onClick={() => scale(Math.max(0.75, zoom - 0.25))}
           >
             −
           </button>
           <button
-            aria-label="Приблизить"
+            aria-label="Zoom in"
             onClick={() => scale(Math.min(4, zoom + 0.25))}
           >
             +
@@ -212,7 +209,7 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
           viewBox="0 0 900 640"
           className="earth"
           role="img"
-          aria-label="Карта направлений. Перетащите для вращения или выберите город в списке."
+          aria-label="Destination map. Drag to rotate or choose a city from the list."
           onPointerDown={(e) => {
             if ((e.target as Element).closest("[data-marker]")) return;
             cancelAnimationFrame(frame.current);
@@ -331,8 +328,8 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
         </svg>
         {priceLayer && (
           <div className="map-key">
-            Личный бюджет · зелёный до 100 тыс. ₽ · жёлтый до 250 тыс. ₽ ·
-            красный выше · серый без расчёта
+            In-country budget · green below 100,000 ₽ · amber below 250,000 ₽ ·
+            red from 250,000 ₽ · grey when unavailable
           </div>
         )}
         {(hover || selected) && (
@@ -344,13 +341,13 @@ export default function World({ places, q }: { places: Place[]; q: Query }) {
               <span>
                 {amounts[(hover || p).id] !== null
                   ? rub(amounts[(hover || p).id]!)
-                  : "Стоимость не рассчитана"}{" "}
-                · Подробнее →
+                  : "Budget unavailable"}{" "}
+                · View guide →
               </span>
             </div>
           </a>
         )}
-        <small className="carto">Картография · Natural Earth</small>
+        <small className="carto">Map data · Natural Earth</small>
       </div>
     </section>
   );

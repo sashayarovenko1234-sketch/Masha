@@ -17,22 +17,22 @@ export function Calendar({ start, days }: { start: string; days: string[] }) {
   return (
     <section className="calendar">
       <div className="toolbar">
-        <button aria-label="Предыдущий месяц" onClick={() => move(offset - 1)}>
+        <button aria-label="Previous month" onClick={() => move(offset - 1)}>
           ←
         </button>
         <h3>
-          {first.toLocaleDateString("ru-RU", {
+          {first.toLocaleDateString("en-GB", {
             month: "long",
             year: "numeric",
             timeZone: "UTC",
           })}
         </h3>
-        <button aria-label="Следующий месяц" onClick={() => move(offset + 1)}>
+        <button aria-label="Next month" onClick={() => move(offset + 1)}>
           →
         </button>
       </div>
       <div className="calendar-grid">
-        {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((d) => (
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
           <small key={d}>{d}</small>
         ))}
         {Array.from({ length: blank }, (_, i) => (
@@ -52,7 +52,7 @@ export function Calendar({ start, days }: { start: string; days: string[] }) {
                 e.preventDefault();
                 document.getElementById("plan-day-" + ix)?.focus();
               }}
-              title={days[ix] || "Открыть день"}
+              title={days[ix] || "Open day"}
             >
               {i + 1}
               <small>{days[ix]}</small>
@@ -64,8 +64,7 @@ export function Calendar({ start, days }: { start: string; days: string[] }) {
       </div>
       {start && (
         <small>
-          Период поездки: {start} —{" "}
-          {endDate(start, Math.max(0, days.length - 1))}
+          Travel dates: {start} — {endDate(start, Math.max(0, days.length - 1))}
         </small>
       )}
     </section>
