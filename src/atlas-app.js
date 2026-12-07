@@ -1,0 +1,397 @@
+// ATLAS TRAVEL — portable offline domain logic. No network or UI dependencies.
+const CATEGORIES = Object.freeze(['sightseeing','beaches','nature','food','culture','photo-spots','nightlife']);
+const MONTHS = Object.freeze(['January','February','March','April','May','June','July','August','September','October','November','December']);
+const METRICS = Object.freeze({
+  expensiveness: {label:'Expensiveness',low:'Very inexpensive',high:'Very expensive'},
+  popularity: {label:'Tourist popularity',low:'Little known',high:'Very popular'},
+  ecoFriendliness: {label:'Eco-friendliness',low:'Low',high:'High'},
+  crowdedness: {label:'Crowdedness',low:'Quiet',high:'Very crowded'},
+  accessibility: {label:'Accessibility',low:'Difficult to access',high:'Easy to access'},
+  physicalDifficulty: {label:'Physical difficulty',low:'Very easy',high:'Very demanding'},
+  infrastructure: {label:'Infrastructure',low:'Limited',high:'Extensive'}
+});
+function integer(n,name,min,max=Infinity){if(!Number.isInteger(n)||n<min||n>max)throw new RangeError(`${name} must be an integer from ${min} to ${max}`);return n;}
+function money(n,name){if(typeof n!=='number'||!Number.isFinite(n)||n<0)throw new RangeError(`${name} must be a non-negative number`);return n;}
+function roundRUB(n){return Math.round(n*100)/100;}
+// All rates are in RUB. International flights and arrival/departure transport outside the country are deliberately absent.
+// lodging = per room per night; localTransportShared = per group per day; all other daily costs = per person.
+function calculateBudget({days,people,nights=days-1,peoplePerRoom=2,rates,reservePercent=10}){
+  integer(days,'days',1,365);integer(people,'people',1,100);integer(nights,'nights',0,days);integer(peoplePerRoom,'peoplePerRoom',1,100);money(reservePercent,'reservePercent');if(reservePercent>100)throw new RangeError('reservePercent cannot exceed 100');
+  const keys=['lodging','food','localTransport','localTransportShared','activities','other','oneTimePerPerson','oneTimeShared'];
+  const r=Object.fromEntries(keys.map(k=>[k,money(rates?.[k]??0,k)]));
+  const rooms=Math.ceil(people/peoplePerRoom);
+  const breakdown={accommodation:roundRUB(r.lodging*rooms*nights),food:roundRUB(r.food*people*days),localTransport:roundRUB((r.localTransport*people+r.localTransportShared)*days),activities:roundRUB(r.activities*people*days),other:roundRUB(r.other*people*days+r.oneTimePerPerson*people+r.oneTimeShared)};
+  const subtotal=roundRUB(Object.values(breakdown).reduce((a,b)=>a+b,0));const reserve=roundRUB(subtotal*reservePercent/100);const total=roundRUB(subtotal+reserve);
+  return {currency:'RUB',days,nights,people,rooms,breakdown,subtotal,reserve,total,perPerson:roundRUB(total/people),perPersonPerDay:roundRUB(total/people/days)};
+}
+function formatRUB(value){return new Intl.NumberFormat('en-GB',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(value);}
+// A missing metric is null, never 0 or a fabricated score. Editorial ratings require an explanation.
+function validateMetric(metric){
+  if(metric==null)return null;
+  integer(metric.value,'metric.value',1,10);
+  if(!['statistical','editorial','mixed'].includes(metric.method))throw new TypeError('Unknown metric method');
+  if(typeof metric.explanation!=='string'||!metric.explanation.trim())throw new TypeError('Metric explanation required');
+  if(metric.method!=='editorial'&&(!Array.isArray(metric.sources)||!metric.sources.length))throw new TypeError('Statistical or mixed metrics require sources');
+  return metric;
+}
+function metricSegments(metric){const m=validateMetric(metric);return m?Array.from({length:10},(_,i)=>i<m.value):null;}
+function filterPlaces(places,{countryId,cityId,categories=[],query=''}={}){
+  const q=query.trim().toLowerCase();return places.filter(p=>(!countryId||p.countryId===countryId)&&(!cityId||p.cityId===cityId)&&(!categories.length||categories.some(c=>p.categories?.includes(c)))&&(!q||[p.name,p.description,...(p.tags??[])].some(s=>typeof s==='string'&&s.toLowerCase().includes(q))));
+}
+// Seasonal suitability is an editorial or sourced local score, not a weather forecast.
+// Budget is a hard constraint. Unknown data is reported separately, never presented as a verified match.
+function recommendDestinations(destinations,{month,interests=[],budget,days,people,tier='comfort',peoplePerRoom=2,reservePercent=10}){
+  integer(month,'month',1,12);money(budget,'budget');integer(days,'days',1,365);integer(people,'people',1,100);
+  const unique=[...new Set(interests)];if(unique.some(c=>!CATEGORIES.includes(c)))throw new TypeError('Unknown interest');
+  const matches=[],excluded=[],unknown=[];
+  for(const d of destinations){
+    const rates=d.budgetTiers?.[tier];const season=d.seasons?.[month-1];
+    if(!rates||season?.suitability==null||!Array.isArray(d.categories)||!['lodging','food','localTransport','activities','other'].every(k=>typeof rates[k]==='number'&&Number.isFinite(rates[k])&&rates[k]>=0)){unknown.push({id:d.id,reason:'Missing local budget, seasonal or category data'});continue;}
+    integer(season.suitability,'season suitability',1,10);
+    const cost=calculateBudget({days,people,peoplePerRoom,rates,reservePercent});
+    if(cost.total>budget){excluded.push({id:d.id,reason:'Over budget',cost});continue;}
+    const interestMatch=unique.length?unique.filter(c=>d.categories.includes(c)).length/unique.length:1;
+    const score=Math.round((season.suitability/10*0.55+interestMatch*0.45)*100);
+    matches.push({id:d.id,score,cost,seasonalSuitability:season.suitability,interestMatch});
+  }
+  matches.sort((a,b)=>b.score-a.score||a.cost.total-b.cost.total||a.id.localeCompare(b.id));return {matches,excluded,unknown};
+}
+function filterItineraries(itineraries,{countryId,days,people,budget,tier='comfort',peoplePerRoom=2,reservePercent=10}){
+  integer(days,'days',1,365);integer(people,'people',1,100);money(budget,'budget');
+  return itineraries.filter(i=>i.countryId===countryId&&i.days===days&&i.budgetTiers?.[tier]&&['lodging','food','localTransport','activities','other'].every(k=>typeof i.budgetTiers[tier][k]==='number'&&Number.isFinite(i.budgetTiers[tier][k])&&i.budgetTiers[tier][k]>=0)).map(i=>({...i,cost:calculateBudget({days,people,peoplePerRoom,rates:i.budgetTiers[tier],reservePercent})})).filter(i=>i.cost.total<=budget).sort((a,b)=>a.cost.total-b.cost.total);
+}
+// Only locally curated advice. Medical or entry advice must have a source and date; no automatic medical inference.
+function packingChecklist(items,{month,categories=[]}){
+  integer(month,'month',1,12);return items.filter(i=>(!i.months?.length||i.months.includes(month))&&(!i.categories?.length||i.categories.some(c=>categories.includes(c)))&&(!['medical','entry'].includes(i.type)||(i.source&&i.asOf))).map(i=>({...i}));
+}
+
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])), rub=n=>Math.round(n).toLocaleString('en-GB')+' ₽', catName=s=>s.split('-').map(x=>x[0].toUpperCase()+x.slice(1)).join(' '), allCats=CATEGORIES, colors=['#b36d46','#637f8f','#a36557','#668f77'], navs=['Home','Explore','World Map','Discover','Seasons','Trip Planner','Budget','Compare','Essentials','My Collection'];let page='Home',selected='0',cat='all',city='all',search='',profileTab='Overview',viewMode='list',mapMode='globe',mapCleanup=null,month=new Date().getMonth()+1;let saved=[];try{saved=JSON.parse(localStorage.getItem('atlas.saved')||'[]')}catch{};const cBy=id=>DATA.find(c=>c.id===String(id)), places=DATA.flatMap(c=>c.places.map(p=>({...p,country:c.name,countryId:c.id})));const placeBy=id=>places.find(p=>p.id===id);const selectCountry=()=>DATA.map(c=>`<option value="${c.id}" ${c.id===selected?'selected':''}>${esc(c.name)}</option>`).join('');const save=(id)=>{saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];try{localStorage.setItem('atlas.saved',JSON.stringify(saved))}catch{};document.querySelectorAll('[data-save]').forEach(x=>{x.textContent=saved.includes(x.dataset.save)?'♥':'♡'});if(page==='My Collection')render()};const btn=(label,action,cl='')=>`<button class="${cl}" onclick="${action}">${label}</button>`;const heading=(label,title,desc='')=>`<div class="eyebrow">${label}</div><h1 style="margin-top:14px">${title}</h1>${desc?`<p class="muted">${desc}</p>`:''}`;const tierRates=(c,t)=>Object.fromEntries(Object.entries(c.rates).map(([k,v])=>[k,Math.round(v*({economy:.65,comfort:1,premium:1.9}[t]||1)/50)*50]));const estimate=(c,d,p,t='comfort')=>calculateBudget({days:d,people:p,rates:tierRates(c,t)});const sourceNote='Budget rates and popularity/crowding are editorial planning estimates, not measured current prices or visitor counts. Seasonal guidance is broad and varies by region. Missing statistics are not invented.';
+
+function atlasIcon(type){
+ const paths={sightseeing:'<path d="M3 21h18M4 10h16L12 3 4 10zM6 10v8m4-8v8m4-8v8m4-8v8"/>',beaches:'<path d="M2 19c4-3 6 3 10 0s6 3 10 0M12 14l3-10M5 10c2-6 10-8 15-2l-15 2z"/>',nature:'<path d="M2 20 9 7l4 7 3-5 6 11H2zM7 11l2-4 3 5"/>',food:'<path d="M4 3v7c0 3 6 3 6 0V3M7 3v18M17 3c-3 4-3 8 0 9h2V3h-2zm2 9v9"/>',culture:'<path d="M3 6l9-3 9 3v14l-9-3-9 3V6zm9-3v14"/>','photo-spots':'<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6l2-3h4l2 3"/>',nightlife:'<path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11zM18 3v6m-3-3h6"/>',map:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h3m3 0h3m-9 4h3"/>',route:'<circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h9a4 4 0 0 1 0 8H8a3 3 0 0 0 0 6h9"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M21 10h-6a3 3 0 0 0 0 6h6M16 13h.1M6 5l11-3"/>'};
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[type]||paths.map)+'</svg>';
+}
+
+let galleryIndex=0,atlasPhotosEnabled=true;
+try{atlasPhotosEnabled=localStorage.getItem('atlas.photos')!=='off'}catch{}
+function atlasPhoto(c,p){return ATLAS_PHOTOS.find(x=>p?x.place===p.id:x.country===c.id)}
+function photoImage(p,extra=''){return p&&atlasPhotosEnabled?'<img class="atlas-photo '+extra+'" src="'+esc(p.url)+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="atlasPhotoError(this)" data-fallback="'+esc(p.fallback||p.url)+'">':''}
+function atlasPhotoError(img){const fallback=img.dataset.fallback;if(fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;}else{const parent=img.parentElement;img.remove();if(parent&&parent.classList.contains('viewer-image'))parent.classList.add('photo-unavailable')}}
+function photoCredit(p){return p?'<span class="photo-credit"><a href="'+esc(p.source)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.title)+' · '+esc(p.author)+'</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.license)+'</a> · display cropped</span>':''}
+function photoSettings(){atlasPhotosEnabled=!atlasPhotosEnabled;try{localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off')}catch{}render()}
+
+let viewerReturnFocus=null,viewerStartX=null;
+function openPhotoViewer(index=galleryIndex){galleryIndex=(index+ATLAS_PHOTOS.length)%ATLAS_PHOTOS.length;viewerReturnFocus=document.activeElement;let el=$('#photoViewer');showPhotoViewer();if(typeof el.showModal==='function'){if(!el.open)el.showModal()}else el.setAttribute('open','');document.body.classList.add('viewer-open');$('#photoClose').focus()}
+function closePhotoViewer(){let el=$('#photoViewer');if(el.open&&typeof el.close==='function')el.close();else el.removeAttribute('open');document.body.classList.remove('viewer-open');if(viewerReturnFocus?.isConnected)viewerReturnFocus.focus()}
+function showPhotoViewer(){const p=ATLAS_PHOTOS[galleryIndex];$('#photoViewerBody').innerHTML='<div class="viewer-image"><div class="viewer-fallback">Image unavailable · '+esc(p.title)+'</div>'+photoImage(p,'viewer-photo')+'</div><div class="viewer-caption"><div><h2>'+esc(p.title)+'</h2>'+photoCredit(p)+'</div><span class="viewer-count">'+(galleryIndex+1)+' / '+ATLAS_PHOTOS.length+'</span></div>'}
+function viewerStep(n){galleryIndex=(galleryIndex+n+ATLAS_PHOTOS.length)%ATLAS_PHOTOS.length;showPhotoViewer();showGallery()}
+function initPhotoViewer(){const el=$('#photoViewer');el.addEventListener('cancel',e=>{e.preventDefault();closePhotoViewer()});el.addEventListener('close',()=>document.body.classList.remove('viewer-open'));el.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();viewerStep(1)}if(e.key==='ArrowLeft'){e.preventDefault();viewerStep(-1)}});el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.target.closest('.viewer-image'))viewerStartX=e.clientX});el.addEventListener('pointerup',e=>{if(viewerStartX!==null){let delta=e.clientX-viewerStartX;viewerStartX=null;if(Math.abs(delta)>50)viewerStep(delta<0?1:-1)}})}
+function updateMobileNav(){let el=$('#mobileNav');if(!el)return;let items=[['Home','map','Home'],['Explore','sightseeing','Explore'],['World Map','map','Map'],['Trip Planner','route','Plan'],['My Collection','photo-spots','Saved']];el.innerHTML=items.map(([target,icon,label])=>'<button class="'+(page===target||(target==='Explore'&&['Country','Place'].includes(page))?'active':'')+'" onclick="go(\''+target+'\')" aria-label="'+label+'">'+atlasIcon(icon)+'<span>'+label+'</span></button>').join('')}
+
+function galleryStep(n){galleryIndex=(galleryIndex+n+ATLAS_PHOTOS.length)%ATLAS_PHOTOS.length;showGallery()}
+
+function galleryStrip(){return '<div class="gallery-strip" aria-label="Photographic destinations">'+ATLAS_PHOTOS.map((p,i)=>{let c=cBy(p.country);return '<button class="gallery-thumb '+(i===galleryIndex?'active':'')+'" aria-label="View '+esc(c.name)+'" aria-pressed="'+(i===galleryIndex)+'" onclick="galleryIndex='+i+';showGallery()">'+profileArt(c)+'<span class="thumb-label">'+esc(c.name)+'</span></button>'}).join('')+'</div>'}
+function galleryDepth(){if(!matchMedia('(min-width:1180px) and (hover:hover) and (prefers-reduced-motion:no-preference)').matches)return;const el=$('#atlasGallery .gallery-scene'),img=el?.querySelector('.gallery-photo');if(!img)return;el.onpointermove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;img.style.transform='scale(1.035) translate('+(-x*10)+'px,'+(-y*8)+'px)'};el.onpointerleave=()=>{img.style.transform=''}}
+
+function showGallery(){const el=$('#atlasGallery');if(!el)return;const p=ATLAS_PHOTOS[galleryIndex],c=cBy(p.country);el.innerHTML='<div class="gallery-scene"><div class="gallery-fallback">'+profileArt(c)+'</div>'+photoImage(p,'gallery-photo')+'<div class="gallery-shade"></div><div class="gallery-copy"><div class="eyebrow">Postcards from the world · '+String(galleryIndex+1).padStart(2,'0')+' / '+String(ATLAS_PHOTOS.length).padStart(2,'0')+'</div><h2>'+esc(c.name)+'</h2><p>'+esc(p.title)+'</p>'+btn('Discover '+esc(c.name)+' ↗',"openCountry('"+c.id+"')",'rust')+'</div><div class="gallery-controls">'+(atlasPhotosEnabled?'<button aria-label="View full photograph" onclick="openPhotoViewer()">⛶</button>':'')+'<button aria-label="Previous photograph" onclick="galleryStep(-1)">←</button><button aria-label="Next photograph" onclick="galleryStep(1)">→</button></div></div><div class="gallery-meta">'+(atlasPhotosEnabled?photoCredit(p):'<span class="fine">Offline illustration</span>')+'<div class="gallery-dots">'+ATLAS_PHOTOS.map((x,i)=>'<button aria-label="Show '+esc(x.title)+'" aria-pressed="'+(i===galleryIndex)+'" class="'+(i===galleryIndex?'active':'')+'" onclick="galleryIndex='+i+';showGallery()"></button>').join('')+'</div></div>'+galleryStrip();galleryDepth()}
+
+function art(c,p){
+ const styles={beaches:['#6d9ba4','#c8d7ce','#34656d'],nature:['#527366','#b7c8a9','#284f42'],culture:['#a68b70','#e3c9a0','#705746'],food:['#b17c5d','#f1ce98','#795542'],nightlife:['#48546d','#d5b3b2','#253447'],'photo-spots':['#74868c','#d9c4a0','#435b65'],sightseeing:['#858574','#ded6bc','#4f6454']};
+ const regions={'Asia':'culture','Europe':'sightseeing','Europe / Asia':'nature','North America':'photo-spots','South America':'nature','Africa':'beaches','Oceania':'beaches','Middle East':'culture'};
+ const cat=p?.category||regions[c.region]||'nature',palette=styles[cat],id=p?.id||c.id,seed=[...id].reduce((a,x)=>a+x.charCodeAt(0),0),sunX=240+seed%100,shift=(seed%7-3)*9;
+ const sky='<rect width="480" height="220" fill="'+palette[0]+'"/><circle cx="'+sunX+'" cy="58" r="35" fill="'+palette[1]+'" opacity=".9"/>';
+ let scene='';
+ if(cat==='beaches')scene='<path d="M0 113 Q100 96 190 115 T480 106V220H0Z" fill="'+palette[2]+'"/><path d="M0 156 Q100 129 240 158 T480 144V220H0Z" fill="'+palette[1]+'" opacity=".75"/><path d="M0 169 Q100 142 240 171 T480 157M0 123Q100 106 240 128T480 120" stroke="#fff9e9" stroke-width="2" fill="none" opacity=".65"/><path d="M0 190Q180 152 480 199V220H0Z" fill="#e1c59c"/>';
+ else if(cat==='culture'||cat==='sightseeing')scene='<g fill="'+palette[2]+'"><path d="M0 181V135H65V103H116V181ZM332 183V120H397V93H455V183Z" opacity=".65"/><path d="M92 182V105H388V182Z"/><path d="M75 110 240 38 405 110Z"/><path d="M82 182H398V194H82Z"/></g><g stroke="'+palette[1]+'" stroke-width="9" opacity=".86"><path d="M126 120v58m48-58v58m66-58v58m66-58v58m48-58v58"/></g><path d="M0 194H480V220H0Z" fill="#344c40"/>';
+ else if(cat==='food')scene='<circle cx="240" cy="149" r="88" fill="'+palette[2]+'" opacity=".65"/><circle cx="240" cy="145" r="74" fill="'+palette[1]+'"/><circle cx="240" cy="145" r="58" fill="#e9b574"/><g fill="#a14d37"><ellipse cx="219" cy="124" rx="19" ry="12"/><ellipse cx="266" cy="153" rx="21" ry="13"/><ellipse cx="213" cy="169" rx="15" ry="10"/></g><g stroke="#45674d" stroke-width="5" fill="none"><path d="M211 145q28-35 45-18m-15 49q-8-28 25-35"/></g><path d="M130 91 120 200M350 91 360 200" stroke="#f1dfc7" stroke-width="7" stroke-linecap="round"/>';
+ else if(cat==='nightlife')scene='<path d="M0 220V115H55V155H92V85H152V142H190V65H240V131H282V101H324V155H366V83H421V122H480V220Z" fill="'+palette[2]+'"/>'+Array.from({length:15},(_,i)=>'<rect x="'+(12+i*32)+'" y="'+(165+(i%3)*13)+'" width="7" height="9" rx="1" fill="#f3d4a0" opacity="'+(i%2?.5:.9)+'"/>').join('');
+ else scene='<path d="M-20 174 76 85 122 135 '+(205+shift)+' 36 305 152 368 92 500 180V220H-20Z" fill="'+palette[1]+'" opacity=".8"/><path d="M-20 194 104 135 159 174 252 107 327 168 413 120 500 175V220H-20Z" fill="'+palette[2]+'"/><path d="M0 202Q170 174 300 199T480 189V220H0Z" fill="'+palette[0]+'" opacity=".8"/><path d="M'+(205+shift)+' 36 178 87 209 70 236 91Z" fill="#fff9e9" opacity=".7"/>';
+ const illustration='<svg viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+sky+scene+'<path d="M0 0H480V220H0Z" fill="#18382f" opacity=".08"/></svg>';
+ return '<div class="art" style="--art:'+palette[0]+'">'+illustration+photoImage(atlasPhoto(c,p))+'<span class="art-index">ATLAS / '+(p?catName(cat).toUpperCase():c.currency)+'</span><span class="tag">'+esc(p?.city||c.region)+'</span><button aria-label="Toggle saved destination" class="heart" data-save="'+id+'" onclick="event.stopPropagation();save(\''+id+'\')">'+(saved.includes(id)?'♥':'♡')+'</button></div>';
+}
+function countryCard(c){return '<article class="card tile" tabindex="0" role="button" aria-label="Explore '+esc(c.name)+'" onclick="openCountry(\''+c.id+'\')" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click()}">'+art(c)+'<div class="pad"><div class="eyebrow">'+esc(c.region)+' · '+c.places.length+' places</div><h3 style="margin-top:10px">'+esc(c.name)+'</h3><p class="place-summary">'+esc(c.description)+'</p>'+(atlasPhotosEnabled?photoCredit(atlasPhoto(c)): '')+'<div class="card-bottom"><div><small>Comfort / person / day*</small><b>'+rub(estimate(c,7,2).perPersonPerDay)+'</b></div><span class="fine">Explore ↗</span></div></div></article>'}
+function placeCard(p){let c=cBy(p.countryId);return '<article class="card tile" tabindex="0" role="button" aria-label="Explore '+esc(p.name)+'" onclick="openPlace(\''+p.id+'\')" onkeydown="if(event.target===this&&(event.key===\'Enter\'||event.key===\' \')){event.preventDefault();this.click()}">'+art(c,p)+'<div class="pad"><div class="eyebrow">'+catName(p.category)+'</div><h3 style="margin-top:10px">'+esc(p.name)+'</h3><div class="muted">'+esc(p.city)+' · '+esc(c.name)+'</div><p class="place-summary">'+esc(p.description)+'</p>'+(atlasPhotosEnabled?photoCredit(atlasPhoto(c,p)): '')+'<div class="card-bottom"><span class="fine">Destination guide</span><span class="fine">View ↗</span></div></div></article>'}
+
+
+let atlasTheme='light';
+try{atlasTheme=localStorage.getItem('atlas.theme')==='dark'?'dark':'light'}catch{}
+function applyAtlasTheme(){document.documentElement.dataset.theme=atlasTheme;const b=$('#themeSwitch');if(b){b.innerHTML=atlasTheme==='dark'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>':atlasIcon('nightlife');b.setAttribute('aria-label',atlasTheme==='dark'?'Switch to light theme':'Switch to dark theme');b.setAttribute('aria-pressed',String(atlasTheme==='dark'));}}
+function toggleAtlasTheme(){atlasTheme=atlasTheme==='dark'?'light':'dark';try{localStorage.setItem('atlas.theme',atlasTheme)}catch{}applyAtlasTheme();}
+function profileArt(c,p){return art(c,p).replace(/<button[^>]*>[\s\S]*?<\/button>/g,'')}
+function countryFacts(c){return '<div class="country-facts"><div><span>Curated places</span><b>'+c.places.length+'</b></div><div><span>Travel hubs</span><b>'+new Set(c.places.map(p=>p.city)).size+'</b></div><div><span>Local currency</span><b>'+esc(c.currency)+'</b></div><div><span>Comfort / person / day*</span><b>'+rub(estimate(c,7,2).perPersonPerDay)+'</b></div></div>'}
+function categoryBars(c){return '<div class="category-bars">'+allCats.map(x=>{let count=c.places.filter(p=>p.category===x).length;return '<div class="category-bar"><div class="bar-label">'+atlasIcon(x)+'<span>'+catName(x)+'</span><b>'+count+'</b></div><div class="bar-track" role="img" aria-label="'+count+' out of '+c.places.length+' catalog entries"><span style="width:'+100*count/c.places.length+'%"></span></div></div>'}).join('')+'</div>'}
+function revealAtlasCards(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cards=[...document.querySelectorAll('#app .quick-card,#app .category-card,#app .tile')];cards.slice(0,18).forEach((el,i)=>{el.style.setProperty('--reveal',Math.min(i*36,250)+'ms');el.classList.add('atlas-reveal')})}
+
+function go(n){page=n;search='';cat='all';city='all';render();window.scrollTo(0,0)}function openCountry(id){selected=id;profileTab='Overview';cat='all';city='all';viewMode='list';page='Country';render();window.scrollTo(0,0)}let currentPlace='';function openPlace(id){currentPlace=id;selected=placeBy(id).countryId;page='Place';render();window.scrollTo(0,0)}
+function navMarkup(){
+ const groups=[['Explore',['Home','Explore','World Map','Discover','Seasons']],['Plan your trip',['Trip Planner','Budget','Compare','Essentials']],['Personal',['My Collection']]];
+ const icons={Home:'map',Explore:'sightseeing','World Map':'map',Discover:'photo-spots',Seasons:'calendar','Trip Planner':'route',Budget:'wallet',Compare:'culture',Essentials:'nature','My Collection':'photo-spots'};
+ return groups.map(([label,items])=>'<span class="desktop-nav-label">'+label+'</span>'+items.map(n=>'<button class="'+(page===n||n==='Explore'&&['Country','Place'].includes(page)?'active':'')+'" onclick="go(\''+n+'\')">'+ '<span class="nav-icon">'+atlasIcon(icons[n])+'</span><span>'+n+'</span></button>').join('')).join('');
+}
+
+function render(){if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+
+function homeSearch(){const q=$('#homeQuery').value.trim();page='Explore';search=q;cat='all';city='all';render();window.scrollTo(0,0)}
+function homeCategory(category){page='Explore';search='';cat=category;city='all';render();window.scrollTo(0,0)}
+function home(){
+ const quick=[['map','World Map','World atlas','Rotate the globe and find a destination.'],['calendar','Seasons','Find your season','Explore the best months for every country.'],['route','Trip Planner','Build an itinerary','Design a single or multi-city journey.'],['wallet','Budget','Calculate a budget','Plan domestic costs for your group.']];
+ const cards=quick.map(([ic,target,label,desc])=>'<button class="quick-card" onclick="go(\''+target+'\')">'+atlasIcon(ic)+'<strong>'+label+'</strong><small>'+desc+'</small></button>').join('');
+ const categories=allCats.map(x=>'<button class="category-card" onclick="homeCategory(\''+x+'\')">'+atlasIcon(x)+'<strong>'+catName(x)+'</strong><small>'+places.filter(p=>p.category===x).length+' places</small></button>').join('');
+ $('#app').innerHTML='<section class="hero"><div><div class="eyebrow">The independent travel atlas</div><h1>The world is closer <em>than you think.</em></h1><p>Discover extraordinary places, find your season and build a journey that fits your budget. A world of possibilities, all in one atlas.</p><div class="hero-actions">'+btn('Explore the world →',"go('Explore')",'rust')+btn('Plan a journey',"go('Trip Planner')")+'</div><form class="hero-search" onsubmit="event.preventDefault();homeSearch()"><input id="homeQuery" placeholder="Country, city or hidden gem…" aria-label="Search destinations"><button type="submit">Search →</button></form></div><div class="hero-visual"><canvas id="heroGlobe" width="650" height="500" aria-label="Interactive rotating globe"></canvas><div class="globe-note">Interactive atlas · drag to explore</div></div></section><div class="numbers"><div><b>'+DATA.length+'</b><span class="stat-label">Countries to explore</span></div><div><b>'+places.length+'</b><span class="stat-label">Curated places</span></div><div><b>7</b><span class="stat-label">Travel categories</span></div></div>'+
+ '<section class="section"><div class="section-heading"><div><div class="eyebrow">Visual journeys</div><h2>Postcards from the world.</h2></div>'+btn(atlasPhotosEnabled?'Use offline illustrations':'Enable photographs','photoSettings()')+'</div><div id="atlasGallery"></div></section>'+
+ '<section class="section"><div class="section-heading"><div><div class="eyebrow">Your next adventure</div><h2>Make the world your own.</h2></div></div><div class="quick-grid">'+cards+'</div></section>'+
+ '<section class="section"><div class="section-heading"><div><div class="eyebrow">Explore by interest</div><h2>Travel your way.</h2></div>'+btn('All places →',"go('Explore')")+'</div><div class="category-grid">'+categories+'</div></section>'+
+ '<section class="section"><div class="section-heading"><div><div class="eyebrow">Editor’s selection</div><h2>Places to inspire your next journey.</h2></div>'+btn('All destinations →',"go('Explore')")+'</div><div class="grid three">'+[0,2,18,19,30,36].map(i=>countryCard(DATA[i])).join('')+'</div></section><section class="section notice">* Estimated domestic costs only. '+sourceNote+' Photographs load externally; other artwork is decorative, not a location photograph.</section>';
+ mountMap($('#heroGlobe'),true,DATA,true);showGallery();
+}
+
+
+let catalogView='grid',catalogLimit=24;
+try{catalogView=localStorage.getItem('atlas.catalogView')==='list'?'list':'grid'}catch{}
+function setCatalogView(v){catalogView=v;try{localStorage.setItem('atlas.catalogView',v)}catch{}results()}
+function setCatalogCategory(x){cat=x;catalogLimit=24;const k=$('#catalogType');if(k&&x!=='all')k.value='places';else if(k)k.value='auto';results()}
+function resetCatalog(){search='';cat='all';catalogLimit=24;explore()}
+function catalogData(q,region,type,budget,sort,category){
+ const query=q.toLowerCase().trim();
+ const pool=DATA.filter(c=>(!region||c.region===region)&&(!budget||estimate(c,7,2).perPersonPerDay<=budget));
+ let cc=pool.filter(c=>[c.name,c.region,c.description].join(' ').toLowerCase().includes(query));
+ let ids=new Set(pool.map(c=>c.id)),pp=places.filter(p=>ids.has(p.countryId)&&(category==='all'||p.category===category)&&[p.name,p.city,p.country,p.description].join(' ').toLowerCase().includes(query));
+ const placeMode=type==='places'||category!=='all'||type==='auto'&&query&&cc.length===0;
+ const order=(a,b)=>sort==='budget'?estimate(a,7,2).perPersonPerDay-estimate(b,7,2).perPersonPerDay:sort==='pop'?b.metrics[1]-a.metrics[1]:sort==='epi'?b.epi.score-a.epi.score:a.name.localeCompare(b.name);
+ if(placeMode)pp.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):order(cBy(a.countryId),cBy(b.countryId))||a.name.localeCompare(b.name));else cc.sort(order);
+ return {items:placeMode?pp:cc,placeMode};
+}
+function explore(){
+ const regions=[...new Set(DATA.map(c=>c.region))].sort();
+ $('#app').innerHTML=heading('The atlas','Explore destinations','A complete destination catalog. Filter by region, travel style and estimated daily costs.')+
+ '<div class="catalog-layout"><aside class="card catalog-filters"><h3>Refine your search</h3><div class="filter-group"><label for="region">Region</label><select id="region" onchange="catalogLimit=24;results()"><option value="">All regions</option>'+regions.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'+
+ '<div class="filter-group"><label for="catalogType">Show</label><select id="catalogType" onchange="cat=\'all\';catalogLimit=24;results()"><option value="auto">Smart search</option><option value="countries">Countries</option><option value="places" '+(cat!=='all'?'selected':'')+'>Places</option></select></div>'+
+ '<div class="filter-group"><label for="catalogBudget">Maximum daily budget</label><strong id="budgetLabel">Any budget</strong><input type="range" id="catalogBudget" min="0" max="20000" step="500" value="20000" oninput="catalogLimit=24;results()"><span class="fine">Comfort estimate per person, domestic costs only.</span></div>'+
+ '<div class="filter-group categories"><span class="filter-label">Categories</span>'+['all',...allCats].map(x=>'<button class="category-filter" data-cat="'+x+'" onclick="setCatalogCategory(\''+x+'\')"><span>'+atlasIcon(x==='all'?'map':x)+(x==='all'?'All interests':catName(x))+'</span><small>'+(x==='all'?places.length:places.filter(p=>p.category===x).length)+'</small></button>').join('')+'</div><button style="width:100%" onclick="resetCatalog()">Reset filters</button></aside>'+
+ '<section class="catalog-main"><div class="catalog-toolbar"><input id="q" placeholder="Search countries, cities and places…" value="'+esc(search)+'" oninput="search=this.value;catalogLimit=24;results()" aria-label="Search destinations"><select id="sort" onchange="catalogLimit=24;results()" aria-label="Sort destinations"><option value="name">Name A–Z</option><option value="budget">Lowest cost</option><option value="pop">Popularity (editorial)</option><option value="epi">Environmental performance</option></select><div class="view-toggle"><button id="gridView" onclick="setCatalogView(\'grid\')">Grid</button><button id="listView" onclick="setCatalogView(\'list\')">List</button></div></div><div class="catalog-count"><span id="count"></span><span>Local catalog</span></div><div id="results" class="catalog-results"></div><div id="catalogMore" class="catalog-more"></div></section></div>';
+ catalogLimit=24;results();
+}
+function results(){
+ const v=+$('#catalogBudget').value,budget=v===20000?0:v===0?1:v;
+ $('#budgetLabel').textContent=v===20000?'Any budget':'Up to '+rub(v);
+ const data=catalogData(search,$('#region').value,$('#catalogType').value,budget,$('#sort').value,cat),items=data.items,shown=items.slice(0,catalogLimit);
+ $('#count').textContent='Showing '+shown.length+' of '+items.length+' '+(data.placeMode?'places':'countries');
+ $('#results').className='catalog-results'+(catalogView==='list'?' list':'');
+ $('#results').innerHTML=shown.map(data.placeMode?placeCard:countryCard).join('')||'<div class="catalog-empty">No destinations match. Try resetting filters or increasing your budget.</div>';
+ $('#catalogMore').innerHTML=items.length>shown.length?'<button onclick="catalogLimit+=24;results()">Show more · '+(items.length-shown.length)+' remaining</button>':'';
+ ['grid','list'].forEach(v=>{const b=$('#'+v+'View');b.classList.toggle('active',catalogView===v);b.setAttribute('aria-pressed',String(catalogView===v))});
+ document.querySelectorAll('.category-filter').forEach(b=>{b.classList.toggle('active',b.dataset.cat===cat);b.setAttribute('aria-pressed',String(b.dataset.cat===cat))});
+}
+
+function metric(label,value,color,explain){return `<div class="metric"><div class="row"><b>${label}</b><b>${value==null?'Not available':value+'/10'}</b></div><div class="segments" role="img" aria-label="${esc(label)}: ${value==null?'not available':value+' out of 10'}" style="--color:${color}">${Array.from({length:10},(_,i)=>`<span class="${i<value?'on':''}"></span>`).join('')}</div><small>${explain}</small></div>`}function months(c){return `<div class="monthgrid">${MONTHS.map((m,i)=>`<div class="${c.months.includes(i+1)?'good':''}">${m.slice(0,3)}</div>`).join('')}</div><p class="fine">Highlighted months: broad editorial suggestions, not a local weather forecast.</p>`}function country(){let c=cBy(selected), pp=places.filter(p=>p.countryId===c.id&&(cat==='all'||p.category===cat)&&(city==='all'||p.city===city));$('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><div class="row">${btn('Plan this trip',"go('Trip Planner')",'rust')}${btn('Budget',"go('Budget')")}${btn(saved.includes(c.id)?'♥ Saved':'♡ Save',`save('${c.id}');event.target.textContent=saved.includes('${c.id}')?'♥ Saved':'♡ Save'`)}</div></div>${countryFacts(c)}</div>${atlasPhotosEnabled?photoCredit(atlasPhoto(c)):''}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>btn(t,`profileTab='${t}';render()`,profileTab===t?'active':'')).join('')}</div><div id="profile"></div>`;let el=$('#profile');if(profileTab==='Overview'){el.innerHTML=`<div class="split"><div class="card pad"><h2>About ${esc(c.name)}</h2><p>${esc(c.description)}</p><p><b>Best for:</b> ${[...new Set(c.places.map(p=>catName(p.category)))].join(' · ')}</p><p><b>Local currency:</b> ${c.currency}</p>${c.guideSource?`<p class="fine"><a href="${esc(c.guideSource)}" target="_blank" rel="noopener">Tourism guide · external reference</a></p>`:''}<h3>Best months to explore</h3>${months(c)}<p class="fine">${esc(c.seasonNote)}</p><h3>Estimated domestic budget</h3><div class="numbers">${['economy','comfort','premium'].map(t=>`<div><b style="font-size:23px">${rub(estimate(c,7,2,t).perPersonPerDay)}</b>${catName(t)}</div>`).join('')}</div><p class="fine">Per person per day, 2 travellers, 7 days, shared room, includes reserve; excludes international travel.</p></div><div class="card pad"><h3>Destination intensity</h3>${countryMetrics(c)}<p class="fine">${sourceNote}</p></div></div><div class="section"><h2>Discover places</h2><div class="chips" style="margin-bottom:16px">${allCats.filter(x=>c.places.some(p=>p.category===x)).map(x=>btn(catName(x)+' · '+c.places.filter(p=>p.category===x).length,`cat='${x}';profileTab='Places';render()`)).join('')}</div><div class="grid three">${places.filter(p=>p.countryId===c.id).slice(0,6).map(placeCard).join('')}</div></div>`}else if(profileTab==='Places'||profileTab==='Map'){el.innerHTML=`<div class="toolbar"><select onchange="city=this.value;render()"><option value="all">All cities / regions</option>${[...new Set(c.places.map(p=>p.city))].map(x=>`<option ${city===x?'selected':''}>${esc(x)}</option>`).join('')}</select><select onchange="cat=this.value;render()"><option value="all">All categories</option>${allCats.map(x=>`<option value="${x}" ${cat===x?'selected':''}>${catName(x)}</option>`).join('')}</select>${btn('List',"profileTab='Places';render()",profileTab==='Places'?'active':'')}${btn('Map',"profileTab='Map';render()",profileTab==='Map'?'active':'')}</div><p class="muted">${pp.length} places</p>${profileTab==='Map'?`<div class="mapbox"><canvas id="map" width="1000" height="500"></canvas></div><p class="fine">Pins show approximate city / regional hubs, not precise attraction coordinates. Click a hub to browse its places.</p>`:''}<div class="grid three">${pp.map(placeCard).join('')||'<div class="empty">No places in this category.</div>'}</div>`;if(profileTab==='Map')mountMap($('#map'),false,pp,false,c)}else if(profileTab==='Seasons'){el.innerHTML=`<div class="card pad"><h2>Season explorer</h2>${months(c)}<p>Regional climate differs. Monthly temperature, rainfall and sea-temperature statistics have not yet been sourced.</p><p><b>Regional considerations:</b> ${esc(c.seasonNote)}</p></div>`}else{el.innerHTML=`<div class="split"><div class="card pad"><h2>Characteristics</h2>${countryMetrics(c)}</div><div class="card pad"><h2>Local catalog statistics</h2><p>${c.places.length} entries in ${new Set(c.places.map(p=>p.city)).size} hubs</p>${categoryBars(c)}<p class="fine">Counts are calculated from the local catalog, not national totals.</p><p class="fine">${sourceNote}</p></div></div>`}}
+function countryMetrics(c){return `<div class="metrics">${metric('Expensiveness',c.metrics[0],colors[0],'Editorial estimate of relative domestic cost.')}${metric('Tourist popularity',c.metrics[1],colors[1],'Editorial estimate of international recognition.')}${metric('Crowdedness',c.metrics[2],colors[2],'Editorial estimate; varies by site and season.')}${metric('Environmental performance (EPI)',Math.max(1,Math.round(c.epi.score/10)),colors[3],'Yale EPI 2026: '+c.epi.score.toFixed(2)+'/100 · rank '+c.epi.rank+'/177. Rounded to 1–10; national index, not local cleanliness.')}${metric('Infrastructure',null,colors[1],'Comparable infrastructure data not yet sourced.')}</div><p class="fine"><a href="https://epi.envirocenter.yale.edu/indicator/2026/EPI" target="_blank" rel="noopener">Yale Environmental Performance Index 2026</a> · <a href="https://epi.envirocenter.yale.edu/2026-methodology" target="_blank" rel="noopener">Methodology</a>. EPI data stored locally.</p>`}
+const catTips={nature:['Wear suitable footwear','Check trail and weather conditions','Carry water and a charged phone'],beaches:['Pack sun protection','Check local swimming conditions','Bring a towel and drinking water'],culture:['Check opening hours and entry rules','Respect local customs'],food:['Check ingredients and allergies','Carry water'],nightlife:['Plan a safe return','Check opening hours'],'photo-spots':['Check light and weather','Respect access restrictions'],sightseeing:['Check opening hours','Allow time for queues']};function place(){let p=placeBy(currentPlace),c=cBy(p.countryId);$('#app').innerHTML=`${btn('← '+esc(c.name),`openCountry('${c.id}')`)}<div class="profile-head place-hero section" style="margin-top:14px"><div class="profile-copy"><div class="eyebrow">${esc(c.name)} / ${esc(p.city)} / ${catName(p.category)}</div><h1>${esc(p.name)}</h1><p>${catName(p.category)} · ${esc(p.city)}</p>${btn(saved.includes(p.id)?'♥ Saved':'♡ Save',`save('${p.id}');event.target.textContent=saved.includes('${p.id}')?'♥ Saved':'♡ Save'`)}</div><div class="place-art" aria-hidden="true">${profileArt(c,p)}</div></div>${atlasPhotosEnabled?photoCredit(atlasPhoto(c,p)):''}<div class="section split"><div class="card pad"><h2>Visit overview</h2><p>${esc(p.description)}</p><h3>Planning tips</h3>${catTips[p.category].map(t=>`<div class="listrow">${t}</div>`).join('')}<h3 style="margin-top:20px">Regional travel seasons</h3>${months(c)}<p class="fine">Exact entry fees, hours, site-specific climate and photographs have not been verified.</p></div><div class="card pad"><h3>Place characteristics</h3><div class="metrics">${['Expensiveness','Tourist popularity','Crowdedness','Eco-friendliness','Accessibility'].map((m,i)=>metric(m,null,colors[i%4],'Site-specific evidence not yet available.')).join('')}</div></div></div><div class="section mapbox"><canvas id="map" width="1000" height="460"></canvas></div><p class="fine">Approximate city / regional hub, not a precise site location.</p>`;mountMap($('#map'),false,[p],false,c)}
+
+const DEG=Math.PI/180;
+function wrapLongitude(lon){return ((lon+180)%360+360)%360-180}
+function globeProject(x,y,lon,lat,r,w,h){
+ const l=wrapLongitude(x-lon)*DEG,p=y*DEG,b=lat*DEG,cp=Math.cos(p);
+ return [w/2+r*cp*Math.sin(l),h/2-r*(Math.cos(b)*Math.sin(p)-Math.sin(b)*cp*Math.cos(l)),Math.sin(b)*Math.sin(p)+Math.cos(b)*cp*Math.cos(l)>=0];
+}
+function mapProject(x,y,lon,lat,zoom,w,h){return [w/2+wrapLongitude(x-lon)*w/360*zoom,h/2-(y-lat)*w/360*zoom,true]}
+function unwrapPolygon(poly){let prev=null;return poly.map(([x,y])=>{if(prev!==null)x=prev+wrapLongitude(x-prev);prev=x;return [x,y]})}
+let atlasTexture=null;
+function getAtlasTexture(){
+ if(atlasTexture)return atlasTexture;
+ const cv=document.createElement('canvas');cv.width=1440;cv.height=720;
+ const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#779eaa';ctx.fillRect(0,0,1440,720);
+ ctx.fillStyle='#a7b59a';ctx.strokeStyle='#657f70';ctx.lineWidth=.85;
+ for(const poly of POLYS){const coords=unwrapPolygon(poly);for(const off of [-360,0,360]){ctx.beginPath();coords.forEach(([x,y],i)=>{const a=(x+off+180)*4,b=(90-y)*4;i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.closePath();ctx.fill();ctx.stroke()}}
+ atlasTexture={pixels:ctx.getImageData(0,0,1440,720).data,w:1440,h:720,canvas:cv};return atlasTexture;
+}
+function makeSphereSamples(n){
+ const samples=[];
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=(2*(x+.5)/n-1),v=1-2*(y+.5)/n,rr=u*u+v*v;if(rr>1)continue;const z=Math.sqrt(1-rr);samples.push([4*(y*n+x),u,v,z,Math.max(.35,Math.min(1.17,.54+.56*z-.22*u+.19*v)),Math.min(1,(1-Math.sqrt(rr))*n/2)])}
+ return samples;
+}
+function paintSphere(texture,samples,out,lon,lat){
+ const b=lat*DEG,cb=Math.cos(b),sb=Math.sin(b),w=texture.w,h=texture.h,p=texture.pixels,d=out.data;
+ for(const a of samples){const [i,u,v,z,light,alpha]=a;const dy=v*cb+z*sb,dx=z*cb-v*sb;
+ const phi=Math.asin(Math.max(-1,Math.min(1,dy)))/DEG;
+ const theta=wrapLongitude(Math.atan2(u,dx)/DEG+lon);
+ const tx=Math.min(w-1,Math.max(0,Math.floor((theta+180)/360*w))),ty=Math.min(h-1,Math.max(0,Math.floor((90-phi)/180*h))),j=(ty*w+tx)*4;
+ d[i]=p[j]*light;d[i+1]=p[j+1]*light;d[i+2]=p[j+2]*light;d[i+3]=255*alpha;
+ }
+ return out;
+}
+function mountMap(canvas,globe,points,hero=false,focus=null){
+ const ctx=canvas.getContext('2d'),parent=canvas.parentElement;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let w=canvas.width,h=canvas.height,lon=focus?.lon??30,lat=focus?.lat??18,zoom=focus?(globe?1:2.5):1,drag=null,hit=[],frame=0,stopped=false,tools=null,tip=null,hint=null,observer=null,resize=null,visible=true,dirty=true,last=0,velocityX=0,velocityY=0,auto=hero&&!reduced,hover=false,dpr=1;
+ const sphere=document.createElement('canvas');let sphereCtx=null,samples=null,out=null,n=0;
+ const grouped=new Map();for(const p of points){let key=p.city||p.name,entry=grouped.get(key);if(entry)entry.items.push(p);else grouped.set(key,{...p,items:[p]})}
+ const radius=()=>Math.min(w,h)*.43*zoom;
+ function project(x,y){return globe?globeProject(x,y,lon,lat,radius(),w,h):mapProject(x,y,lon,lat,zoom,w,h)}
+ function syncSize(){let rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const ratio=Math.min(2,window.devicePixelRatio||1);const nw=Math.max(1,Math.round(rect.width*ratio)),nh=Math.max(1,Math.round(rect.height*ratio));if(canvas.width!==nw||canvas.height!==nh){canvas.width=nw;canvas.height=nh}w=rect.width;h=rect.height;dpr=ratio;ctx.setTransform(dpr,0,0,dpr,0,0);dirty=true}
+ // A fixed CSS aspect ratio avoids a resize feedback loop when backing resolution changes.
+ canvas.style.aspectRatio=globe&&hero?'650 / 500':'1100 / 760';canvas.style.objectFit='fill';canvas.style.height=hero?'auto':'100%';
+ if(!hero&&parent&&!parent.classList.contains('hero-visual')&&!parent.closest('.atlas-map-main')){canvas.style.height='auto';canvas.style.aspectRatio='2 / 1'}
+ function draw(){
+  dirty=false;ctx.clearRect(0,0,w,h);hit=[];
+  if(globe){
+   const r=radius(),cx=w/2,cy=h/2;
+   let glow=ctx.createRadialGradient(cx,cy,r*.78,cx,cy,r*1.14);glow.addColorStop(0,'#83b6a000');glow.addColorStop(.58,hero?'#97c3b548':'#83b6a032');glow.addColorStop(1,'#83b6a000');
+   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,r*1.14,0,Math.PI*2);ctx.fill();
+   let want=Math.max(160,Math.min(420,Math.round(r*1.35/20)*20));
+   if(want!==n){n=want;sphere.width=n;sphere.height=n;sphereCtx=sphere.getContext('2d');samples=makeSphereSamples(n);out=sphereCtx.createImageData(n,n)}
+   paintSphere(getAtlasTexture(),samples,out,lon,lat);sphereCtx.putImageData(out,0,0);
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sphere,cx-r,cy-r,r*2,r*2);
+   ctx.strokeStyle=hero?'#d8e6d3aa':'#dce8df';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.stroke();
+  }else{
+   ctx.fillStyle=atlasTheme==='dark'?'#53776c':'#dce7e2';ctx.fillRect(0,0,w,h);const tex=getAtlasTexture(),tw=w*zoom,th=tw/2,base=w/2-(lon+180)/360*tw,top=h/2-(90-lat)/360*tw;
+   for(let k=-Math.ceil(w/tw)-1;k<=Math.ceil(w/tw)+1;k++)ctx.drawImage(tex.canvas,base+k*tw,top,tw,th);
+  }
+  function line(arr){ctx.beginPath();let prev=null;for(const [x,y] of arr){const a=project(x,y);if(!a[2]){prev=null;continue}if(!prev||Math.abs(a[0]-prev[0])>w/2)ctx.moveTo(a[0],a[1]);else ctx.lineTo(a[0],a[1]);prev=a}ctx.stroke()}
+  ctx.strokeStyle=hero?'#e4e6d12f':'#e5e9dd45';ctx.lineWidth=.65;for(let x=-180;x<180;x+=30)line(Array.from({length:61},(_,i)=>[x,-90+i*3]));for(let y=-60;y<=60;y+=30)line(Array.from({length:121},(_,i)=>[-180+i*3,y]));
+  for(const p of grouped.values()){const [x,y,seen]=project(p.lon,p.lat);if(!seen||x<0||x>w||y<0||y>h)continue;const size=hero?3.5:Math.min(8,4.5+Math.log2(p.items.length+1));ctx.fillStyle='#f6d5aa40';ctx.beginPath();ctx.arc(x,y,size+4,0,2*Math.PI);ctx.fill();ctx.fillStyle='#a44b32';ctx.strokeStyle='#fff9e9';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,size,0,2*Math.PI);ctx.fill();ctx.stroke();hit.push({x,y,p});if(!hero&&(focus||points.length<12)){ctx.font='11px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#e6ece2';ctx.strokeText(p.city||p.name,x+9,y-7);ctx.fillStyle='#243a32';ctx.fillText(p.city||p.name,x+9,y-7)}}
+ }
+ function matchPin(e){let rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;return hit.map(t=>({...t,d:Math.hypot(x-t.x,y-t.y)})).sort((a,b)=>a.d-b.d)[0]}
+ function requestDraw(){dirty=true;if(!frame&&!stopped&&visible)frame=requestAnimationFrame(tick)}
+ function tick(t){frame=0;if(stopped||!visible)return;let dt=last?Math.min(50,t-last):16;last=t;const moving=!drag&&!reduced&&(Math.abs(velocityX)+Math.abs(velocityY)>.012);if(moving){lon=wrapLongitude(lon+velocityX*dt/16);lat=Math.max(-85,Math.min(85,lat+velocityY*dt/16));const f=Math.pow(.91,dt/16);velocityX*=f;velocityY*=f;dirty=true}else if(auto&&!drag&&!hover){lon=wrapLongitude(lon+dt*.007);dirty=true}if(dirty)draw();if(moving||auto&&!hover||dirty)frame=requestAnimationFrame(tick)}
+ function reset(){lon=focus?.lon??30;lat=focus?.lat??18;zoom=focus?(globe?1:2.5):1;velocityX=velocityY=0;requestDraw()}
+ function scale(f){zoom=Math.max(.65,Math.min(globe?2.8:8,zoom*f));requestDraw()}
+ canvas.tabIndex=0;canvas.setAttribute('aria-label',(globe?'Rotating globe':'World map')+'. Arrow keys to move, plus and minus to zoom, Home to reset.');
+ canvas.onkeydown=e=>{const key=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(key))return;e.preventDefault();auto=false;velocityX=velocityY=0;if(key==='Home')reset();else if(key==='+'||key==='=')scale(1.2);else if(key==='-')scale(.83);else{lon=wrapLongitude(lon+(key==='ArrowLeft'?-8:key==='ArrowRight'?8:0));lat=Math.max(-85,Math.min(85,lat+(key==='ArrowUp'?8:key==='ArrowDown'?-8:0)));requestDraw()}};
+ canvas.onpointerenter=()=>{hover=true};canvas.onpointerdown=e=>{if(e.button!==0&&e.pointerType!=='touch')return;velocityX=velocityY=0;drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{if(!drag){if(tip&&e.pointerType!=='touch'){let m=matchPin(e);if(m&&m.d<16){tip.hidden=false;tip.textContent=(m.p.city||m.p.name)+(m.p.items.length>1?' · '+m.p.items.length+' places':'');tip.style.left=Math.max(4,Math.min(canvas.clientWidth-tip.offsetWidth-5,e.offsetX+12))+'px';tip.style.top=Math.max(5,e.offsetY-35)+'px';canvas.style.cursor='pointer'}else{tip.hidden=true;canvas.style.cursor='grab'}}return}if(tip)tip.hidden=true;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>4;velocityX=-dx*(globe?.45:360/Math.max(1,w))/zoom;velocityY=dy*(globe?.38:360/Math.max(1,w))/zoom;lon=wrapLongitude(lon+velocityX);lat=Math.max(-85,Math.min(85,lat+velocityY));drag.x=e.clientX;drag.y=e.clientY;requestDraw()};
+ canvas.onpointerup=e=>{const moved=drag?.moved;drag=null;if(moved){requestDraw();return}velocityX=velocityY=0;let m=matchPin(e);if(m&&m.d<16){let p=m.p;if(p.countryId){if(page==='Country'){city=p.city;profileTab='Places';render()}else openPlace(p.id)}else openCountry(p.id)}};
+ canvas.onpointercancel=()=>{drag=null;velocityX=velocityY=0;if(tip)tip.hidden=true};canvas.onpointerleave=()=>{hover=false;if(tip)tip.hidden=true;requestDraw()};
+ canvas.onwheel=e=>{if(hero)return;e.preventDefault();scale(e.deltaY>0?.9:1.1)};
+ if(!hero&&parent){tools=document.createElement('div');tools.className='map-tools';tools.innerHTML='<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Reset map view">⌂</button>'+(globe?'<button type="button" aria-label="Toggle automatic rotation" aria-pressed="false">↻</button>':'');[...tools.children].forEach((b,i)=>b.onclick=()=>{if(i===0)scale(1.25);else if(i===1)scale(.8);else if(i===2)reset();else{auto=!auto;hover=false;b.setAttribute('aria-pressed',String(auto));requestDraw()}});parent.appendChild(tools);tip=document.createElement('div');tip.className='map-tooltip';tip.hidden=true;parent.appendChild(tip);hint=document.createElement('div');hint.className='map-hint';hint.textContent=globe?'Drag · arrow keys · zoom':'Pan · arrow keys · zoom';parent.appendChild(hint)}
+ if(typeof ResizeObserver==='function'){resize=new ResizeObserver(()=>{syncSize();requestDraw()});resize.observe(canvas)}
+ if(typeof IntersectionObserver==='function'){observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible){cancelAnimationFrame(frame);frame=0;last=0}else requestDraw()});observer.observe(canvas)}
+ syncSize();draw();if(auto)requestDraw();
+ mapCleanup=()=>{stopped=true;cancelAnimationFrame(frame);observer?.disconnect();resize?.disconnect();tools?.remove();tip?.remove();hint?.remove()};
+}
+
+let mapFocused='',mapQuery='',mapRegionValue='';
+function worldMap(){
+ $('#app').innerHTML=heading('Geography','The world, at a glance','An interactive geographic workspace. Browse the map and destination directory side by side.')+
+ '<div class="atlas-map-workspace"><section class="atlas-map-main"><div class="map-mode-toolbar">'+btn('3D Globe',"mapMode='globe';worldMap()",mapMode==='globe'?'active':'')+btn('Flat map',"mapMode='map';worldMap()",mapMode==='map'?'active':'')+btn('Reset view',"mapFocused='';showWorld()")+'<span class="fine">Drag to explore · scroll to zoom</span></div><div class="mapbox"><canvas id="map" width="1100" height="760"></canvas></div><p class="fine">Natural Earth low-resolution map; generalized historical boundaries. Pins are approximate hubs, not a navigation map.</p></section>'+
+ '<aside class="card map-directory"><h3>Destination directory</h3><input id="mapQuery" aria-label="Search map countries" placeholder="Find a country…" value="'+esc(mapQuery)+'" oninput="mapQuery=this.value;showMapDirectory()"><select id="mapRegion" onchange="mapRegionValue=this.value;mapFocused=\'\';showWorld()"><option value="">All regions</option>'+[...new Set(DATA.map(c=>c.region))].sort().map(x=>'<option '+(x===mapRegionValue?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><div id="mapCountryCount" class="fine"></div><div class="map-country-list" id="mapCountries"></div><div id="mapFocusInfo"></div></aside></div>';
+ showWorld();
+}
+function mapPool(){return DATA.filter(c=>!mapRegionValue||c.region===mapRegionValue)}
+function showMapDirectory(){
+ const list=mapPool().filter(c=>c.name.toLowerCase().includes(mapQuery.toLowerCase().trim())).sort((a,b)=>a.name.localeCompare(b.name));
+ $('#mapCountryCount').textContent=list.length+' countries';
+ $('#mapCountries').innerHTML=list.map(c=>'<div class="map-country-row '+(mapFocused===c.id?'is-focused':'')+'"><button onclick="openCountry(\''+c.id+'\')"><strong>'+esc(c.name)+'</strong><small>'+esc(c.region)+' · '+c.places.length+' places</small></button><button class="map-focus" onclick="focusMapCountry(\''+c.id+'\')" aria-label="Focus map on '+esc(c.name)+'">Locate</button></div>').join('')||'<p class="fine">No matches.</p>';
+ const c=mapFocused===''?null:cBy(mapFocused);$('#mapFocusInfo').innerHTML=c?'<div class="map-focus-info"><h3>'+esc(c.name)+'</h3><p>'+esc(c.description)+'</p><p><b>'+rub(estimate(c,7,2).perPersonPerDay)+'</b> / person / day*</p>'+btn('Open guide ↗',"openCountry('"+c.id+"')",'rust')+'</div>':'';
+}
+function focusMapCountry(id){mapFocused=id;showWorld()}
+function showWorld(){if(mapCleanup)mapCleanup();let cc=mapPool(),focus=mapFocused===''?null:cBy(mapFocused);mountMap($('#map'),mapMode==='globe',cc,false,focus||null);showMapDirectory()}
+
+const opts=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${String(x)===String(v)?'selected':''}>${esc(catName(String(x)))}</option>`).join('');const num=(id,label,v,min=1,max=100000000)=>`<label>${label}<input type="number" id="${id}" value="${v}" min="${min}" max="${max}" required></label>`;const readInt=(id,min,max)=>Math.max(min,Math.min(max,Math.floor(Number($('#'+id).value)||min)));const monthSelect=()=>MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===month?'selected':''}>${m}</option>`).join('');const tierSelect=()=>opts(['economy','comfort','premium'],'comfort');function discover(){$('#app').innerHTML=heading('Personal discovery','Find your next journey','Match country suggestions to your season, interests and group budget.')+`<div class="card pad"><div class="fields"><label>Travel month<select id="month">${monthSelect()}</select></label>${num('days','Days (including arrival and departure)',7,1,60)}${num('people','Travellers',2,1,20)}${num('limit','Total domestic budget (₽)',120000,0)}<label>Travel style<select id="tier">${tierSelect()}</select></label></div><h3 style="margin-top:20px">Your interests</h3><div class="chips">${allCats.map(x=>`<label><input type="checkbox" name="interest" value="${x}"> ${catName(x)}</label>`).join('')}</div><div class="toolbar">${btn('Find destinations →','findTrips()','rust')}</div></div><div id="matches" class="section"></div>`;findTrips()}function findTrips(){let m=+$('#month').value,days=readInt('days',1,60),people=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value,interests=[...document.querySelectorAll('input[name=interest]:checked')].map(e=>e.value);let ds=DATA.map(c=>({...c,budgetTiers:{[tier]:tierRates(c,tier)},seasons:MONTHS.map((_,i)=>({suitability:c.months.includes(i+1)?9:5})),categories:[...new Set(c.places.map(p=>p.category))]}));let r=recommendDestinations(ds,{month:m,days,people,budget:limit,tier,interests});$('#matches').innerHTML=`<h2>${r.matches.length} matches</h2><p class="fine">Match score: 55% broad seasonal suitability, 45% interest coverage. The domestic budget is an estimated hard limit.</p><div class="grid three">${r.matches.map(x=>`<div class="card pad"><div class="eyebrow">${x.score}% match</div><h3>${esc(cBy(x.id).name)}</h3><b>${rub(x.cost.total)}</b><p class="muted">Group estimate · ${x.seasonalSuitability>=9?'Suggested month':'Outside highlighted months'}</p>${btn('View country',`openCountry('${x.id}')`)}</div>`).join('')||'<div class="empty">No matches. Try a higher budget or fewer days.</div>'}</div>`}
+function costForm(label='Estimate trip'){return `<div class="fields"><label>Country<select id="country" onchange="selected=this.value;loadRates()">${selectCountry()}</select></label>${num('days','Days',7,1,60)}${num('people','Travellers',2,1,20)}<label>Travel style<select id="tier" onchange="loadRates()">${tierSelect()}</select></label>${num('room','People per room',2,1,10)}${num('reserve','Reserve (%)',10,0,100)}</div>`}
+const costPalette=['#d9b786','#a2c6af','#8fb8c8','#d68f73','#c2b9d1','#e6e2d0'];
+let budgetSelected=-1,lastBudget=null,budgetDraft=null;
+const budgetFields=['days','people','room','reserve','lodging','food','localTransport','activities','other','budgetCap'];
+const budgetDraftKey='atlas.budgetDraft.v1';
+try{budgetDraft=JSON.parse(localStorage.getItem(budgetDraftKey)||'null')}catch{}
+function restoreBudgetDraft(){
+ const d=budgetDraft;
+ if(!d||!cBy(d.country)||!['economy','comfort','premium'].includes(d.tier)||!d.values||typeof d.values!=='object')return false;
+ $('#country').value=d.country;$('#tier').value=d.tier;
+ for(const id of budgetFields){
+  const field=$('#'+id),raw=d.values[id];
+  if(typeof raw==='string'&&(raw===''||/^\d+$/.test(raw)&&Number(raw)>=Number(field.min)&&Number(raw)<=Number(field.max)))field.value=raw;
+ }
+ return true;
+}
+function saveBudgetDraft(){
+ budgetDraft={country:$('#country').value,tier:$('#tier').value,values:Object.fromEntries(budgetFields.map(id=>{
+  const field=$('#'+id);
+  return [id,field.value===''?'':String(readInt(id,Number(field.min),Number(field.max)))];
+ }))};
+ try{localStorage.setItem(budgetDraftKey,JSON.stringify(budgetDraft))}catch{}
+}
+function budget(){
+ budgetSelected=-1;
+ $('#app').innerHTML=heading('Budget calculator','Know what to budget','All amounts in Russian rubles. International flights and travel outside the destination are excluded.')+
+ '<div class="budget-workspace"><div class="card pad">'+costForm()+'<h3 style="margin-top:24px">Editable estimated rates</h3><div class="fields">'+[['lodging','Room / night'],['food','Food / person / day'],['localTransport','Local transport / person / day'],['activities','Activities / person / day'],['other','Other / person / day']].map(([k,l])=>num(k,l,0,0)).join('')+'</div><label class="budget-limit-field">Maximum group budget (₽) · 0 = no limit<input id="budgetCap" type="number" min="0" max="100000000" value="0"></label><div class="toolbar">'+btn('Calculate budget','calc()','rust')+'</div><p class="fine">Rates are editable editorial starting assumptions, not verified prices. Change them to actual quotes.</p></div><div id="cost" class="result"></div></div>';
+ if(restoreBudgetDraft())calc();else loadRates();document.querySelectorAll('#app input').forEach(e=>e.addEventListener('input',calc));
+}
+function loadRates(){if(!$('#lodging'))return;let r=tierRates(cBy($('#country').value),$('#tier').value);Object.keys(r).forEach(k=>$('#'+k).value=r[k]);calc()}
+function budgetParts(r){return [...Object.entries(r.breakdown).map(([k,v])=>({name:k.replace(/([A-Z])/g,' $1').replace(/^./,x=>x.toUpperCase()),value:v})),{name:'Reserve',value:r.reserve}]}
+function donutGradient(parts,total){if(!total)return '#ffffff20';let pos=0;return 'conic-gradient('+parts.map((p,i)=>{const start=pos;pos+=100*p.value/total;return costPalette[i]+' '+start+'% '+pos+'%'}).join(',')+')'}
+function selectBudgetPart(i){budgetSelected=budgetSelected===i?-1:i;renderBudgetResult()}
+function calc(){let days=readInt('days',1,60),people=readInt('people',1,20),rates=Object.fromEntries(['lodging','food','localTransport','activities','other'].map(k=>[k,readInt(k,0,1e8)]));const r=calculateBudget({days,people,peoplePerRoom:readInt('room',1,10),reservePercent:readInt('reserve',0,100),rates});lastBudget={r,c:cBy($('#country').value),cap:readInt('budgetCap',0,1e8)};saveBudgetDraft();renderBudgetResult()}
+function renderBudgetResult(){
+ if(!lastBudget)return;let {r,c,cap}=lastBudget,parts=budgetParts(r),focus=parts[budgetSelected],percent=focus?(r.total?Math.round(focus.value/r.total*100):0):100;
+ $('#cost').innerHTML='<div class="budget-total-label">Estimated group total · '+esc(c.name)+'</div><strong>'+rub(r.total)+'</strong><p>'+r.days+' days · '+r.people+' travellers · '+r.rooms+' room(s) · '+r.nights+' nights</p>'+
+ '<div class="budget-donut-wrap"><div class="budget-donut" role="img" aria-label="Budget distribution" style="background:'+donutGradient(parts,r.total)+'"><div class="budget-donut-center"><b>'+percent+'%</b><span>'+esc(focus?focus.name:'Total budget')+'</span></div></div><div class="budget-legend">'+parts.map((p,i)=>'<button class="'+(budgetSelected===i?'is-active':'')+'" aria-pressed="'+(budgetSelected===i)+'" onclick="selectBudgetPart('+i+')"><i style="--series:'+costPalette[i]+'"></i><span>'+esc(p.name)+'</span><b>'+rub(p.value)+'</b></button>').join('')+'</div></div>'+
+ '<div class="budget-summary-grid"><div><small>Per person</small><b>'+rub(r.perPerson)+'</b></div><div><small>Per person / day</small><b>'+rub(r.perPersonPerDay)+'</b></div></div>'+
+ (cap?'<div class="budget-cap">'+(r.total<=cap?'Remaining budget: ':'Over budget by: ')+'<strong>'+rub(Math.abs(cap-r.total))+'</strong></div>':'')+'<div class="budget-actions">'+btn('Export budget','exportBudget()')+btn('Build itinerary',"go('Trip Planner')")+'</div><p class="fine">Click an expense to inspect its share of total cost.</p>';
+}
+function exportBudget(){if(!lastBudget)return;let {c,r,cap}=lastBudget;const lines=['ATLAS TRAVEL | '+c.name,r.days+' days · '+r.people+' travellers','Domestic costs only · estimates',...budgetParts(r).map(x=>x.name+': '+rub(x.value)),'Total: '+rub(r.total),'Per person: '+rub(r.perPerson),...(cap?['Group limit: '+rub(cap)]:[])];const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='ATLAS-TRAVEL-budget.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+
+function distanceKm(a,b){const rad=Math.PI/180,dl=(b.lat-a.lat)*rad,dn=(b.lon-a.lon)*rad,x=Math.sin(dl/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dn/2)**2;return Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,x))))}
+function buildRoute(country,hub,days,mode,cap,focus){
+  const groups=[...new Set(country.places.map(p=>p.city))].map(city=>{const items=country.places.filter(p=>p.city===city).sort((a,b)=>Number(b.category===focus)-Number(a.category===focus));return {city,lat:items[0].lat,lon:items[0].lon,items}});
+  const first=groups.find(g=>g.city===hub)||groups[0];if(!first)return {stops:[],schedule:[],legs:[]};
+  const stops=[first],remaining=groups.filter(g=>g!==first),max=mode==="multi"?Math.min(cap,groups.length,Math.floor((days+1)/3)||1):1;
+  while(stops.length<max&&remaining.length){const previous=stops[stops.length-1];remaining.sort((a,b)=>distanceKm(previous,a)-distanceKm(previous,b));stops.push(remaining.shift())}
+  const legs=stops.slice(1).map((g,i)=>({from:stops[i].city,to:g.city,km:distanceKm(stops[i],g)}));
+  const usable=days-legs.length,base=Math.floor(usable/stops.length),extra=usable%stops.length,schedule=[];
+  stops.forEach((g,i)=>{if(i)schedule.push({city:g.city,transfer:legs[i-1],items:[]});for(let j=0;j<base+(i<extra?1:0);j++)schedule.push({city:g.city,items:g.items.slice(j*2,j*2+2)})});
+  return {stops,schedule,legs};
+}
+let latestPlanText='';
+function planner(){
+ $('#app').innerHTML=heading('Itinerary studio','Build your route','Create a single-city escape or a multi-city journey. Domestic transfers only.')+
+ '<div class="card pad">'+costForm()+
+ '<div class="toolbar"><span class="muted">Quick duration</span>'+[3,7,14,30].map(n=>btn(n+' days',"document.getElementById('days').value="+n+";makePlan()")).join('')+'</div>'+
+ '<div class="fields">'+num('limit','Group budget limit (₽)',150000,0)+
+ '<label>Start city / hub<select id="hub"></select></label><label>Route style<select id="routeMode" onchange="makePlan()"><option value="single">Single hub</option><option value="multi">Multiple cities</option></select></label>'+
+ '<label>Maximum hubs<select id="maxHubs" onchange="makePlan()"><option>2</option><option selected>3</option><option>4</option></select></label>'+
+ '<label>Focus<select id="focus"><option value="all">All categories</option>'+allCats.map(x=>'<option value="'+x+'">'+catName(x)+'</option>').join('')+'</select></label>'+
+ num('transfer','Extra transfer allowance / person / leg (₽)',3000,0)+
+ '</div><div class="toolbar">'+btn('Build itinerary →','makePlan()','rust')+'</div><p class="fine">Transfer allowance is an editable planning assumption, not a ticket quote. Travel days are placeholders, not verified journey times.</p></div><div id="plan" class="section"></div>';
+ $('#country').onchange=()=>{selected=$('#country').value;hubs();makePlan()};hubs();makePlan();
+}
+function hubs(){let c=cBy($('#country').value);$('#hub').innerHTML=[...new Set(c.places.map(p=>p.city))].map(x=>'<option>'+esc(x)+'</option>').join('')}
+function makePlan(){
+ let c=cBy($('#country').value),d=readInt('days',1,60),p=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value,hub=$('#hub').value,focus=$('#focus').value,allowance=readInt('transfer',0,1e8);
+ let route=buildRoute(c,hub,d,$('#routeMode').value,+$('#maxHubs').value,focus);
+ let cost=t=>calculateBudget({days:d,people:p,peoplePerRoom:readInt('room',1,10),reservePercent:readInt('reserve',0,100),rates:{...tierRates(c,t),oneTimePerPerson:allowance*route.legs.length}});
+ let r=cost(tier),alternatives=['economy','comfort','premium'].map(t=>({t,total:cost(t).total}));
+ let name=route.stops.map(x=>x.city).join(' → ');
+ latestPlanText=['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers','Domestic estimate: '+rub(r.total),'Extra intercity allowance: '+rub(allowance*p*route.legs.length),'Planning estimates only; confirm actual routes and costs.',...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)':x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
+ let daysHtml=route.schedule.map((x,i)=>'<div class="card pad route-day"><div class="eyebrow">Day '+(i+1)+' · '+esc(x.city)+'</div>'+(x.transfer?'<h3>Transfer day</h3><p>'+esc(x.transfer.from)+' → '+esc(x.transfer.to)+'</p><p class="fine">Approx. '+x.transfer.km.toLocaleString('en-GB')+' km straight-line distance. Confirm actual connection and duration.</p>':x.items.length?x.items.map(y=>'<div class="listrow"><span>'+esc(y.name)+' <small class="muted">· '+catName(y.category)+'</small></span>'+btn('Details',"openPlace('"+y.id+"')")+'</div>').join(''):'<p>Flexible day · explore the local area or rest.</p>')+'</div>').join('');
+ $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p><div class="toolbar">'+btn('Export itinerary','exportPlan()','rust')+'</div>'+daysHtml+'</div><div class="result"><div class="eyebrow" style="color:#e5ccaa">Estimated group total</div><strong>'+rub(r.total)+'</strong><p>'+ (r.total<=limit?'Within your budget by '+rub(limit-r.total):'Over budget by '+rub(r.total-limit))+'</p><div class="costrow"><span>Intercity allowance</span><b>'+rub(allowance*p*route.legs.length)+'</b></div><div class="costrow"><span>Per person</span><b>'+rub(r.perPerson)+'</b></div><h3 style="margin-top:24px">Compare travel styles</h3>'+alternatives.map(x=>'<div class="costrow"><span>'+catName(x.t)+'<small style="display:block">'+(x.total<=limit?'Within budget':'Over budget')+'</small></span><b>'+rub(x.total)+'</b></div>').join('')+'</div></div>';
+}
+function exportPlan(){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([latestPlanText],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='ATLAS-TRAVEL-itinerary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function seasonExplorer(){
+ $('#app').innerHTML=heading('Travel calendar','Where to go, month by month','Explore the local editorial season guide. Choose a month, category and region.')+
+ '<div class="card pad"><div class="season-tabs">'+MONTHS.map((m,i)=>btn(m.slice(0,3),'month='+(i+1)+';seasonExplorer()',month===i+1?'active':'')).join('')+'</div><div class="fields section" style="margin-top:15px"><label>Region<select id="seasonRegion" onchange="seasonResults()"><option value="">All regions</option>'+[...new Set(DATA.map(c=>c.region))].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></label><label>Interest<select id="seasonCat" onchange="seasonResults()"><option value="all">All categories</option>'+allCats.map(x=>'<option value="'+x+'">'+catName(x)+'</option>').join('')+'</select></label></div></div><div id="seasonResults" class="section"></div>';seasonResults();
+}
+function seasonResults(){let region=$('#seasonRegion').value,category=$('#seasonCat').value;let matches=DATA.filter(c=>c.months.includes(month)&&(!region||c.region===region)&&(category==='all'||c.places.some(p=>p.category===category))).sort((a,b)=>estimate(a,7,2).perPersonPerDay-estimate(b,7,2).perPersonPerDay);$('#seasonResults').innerHTML='<div class="eyebrow">'+MONTHS[month-1]+' · '+matches.length+' suggested countries</div><h2 style="margin-top:12px">Explore your season</h2><p class="notice">Highlights are broad editorial guidance, not verified climate records or a weather forecast. Check local conditions for the region and activities you choose.</p><div class="grid three">'+matches.map(c=>countryCard(c)).join('')+'</div>'+(matches.length?'':'<p class="empty">No destinations match these filters.</p>')}
+
+
+let compareIds=['0','2','18'];
+const chartColors=['#719a83','#bd805e','#7598a8'];
+function compareOptions(value,optional=false){return (optional?'<option value="">No third country</option>':'')+DATA.map(c=>'<option value="'+c.id+'" '+(c.id===value?'selected':'')+'>'+esc(c.name)+'</option>').join('')}
+function compare(){compareIds[0]=selected;$('#app').innerHTML=heading('Compare','Compare destinations','Compare up to three countries with the same trip assumptions. Higher intensity does not necessarily mean better.')+
+ '<div class="card pad"><div class="compare-selectors">'+['First country','Second country','Third country (optional)'].map((x,i)=>'<label>'+x+'<select id="compare'+i+'" onchange="compareRows()">'+compareOptions(compareIds[i],i===2)+'</select></label>').join('')+'</div><div class="fields">'+num('compareDays','Days',7,1,60)+num('comparePeople','Travellers',2,1,20)+'<label>Travel style<select id="compareTier">'+tierSelect()+'</select></label></div><div class="toolbar">'+btn('Compare destinations','compareRows()','rust')+'</div></div><div id="compareRows"></div>';
+ ['compareDays','comparePeople','compareTier'].forEach(id=>$('#'+id).addEventListener('change',compareRows));compareRows();
+}
+function comparisonData(ids,days,people,tier){return [...new Set(ids.filter(x=>x!==''))].map(id=>cBy(id)).filter(Boolean).map(c=>({c,cost:estimate(c,days,people,tier),metrics:[c.metrics[0],c.metrics[1],c.metrics[2],c.epi.score]}))}
+function compareBars(rows,values,max,format){return rows.map((r,i)=>'<div class="compare-trackrow"><span title="'+esc(r.c.name)+'">'+esc(r.c.name)+'</span><div class="compare-track" role="img" aria-label="'+esc(format(values[i]))+'"><i style="width:'+Math.min(100,Math.max(0,values[i]/(max||1)*100))+'%;--series:'+chartColors[i]+'"></i></div><b>'+esc(format(values[i]))+'</b></div>').join('')}
+function compareRows(){
+ compareIds=[0,1,2].map(i=>$('#compare'+i).value);
+ let days=readInt('compareDays',1,60),people=readInt('comparePeople',1,20),tier=$('#compareTier').value;
+ let rows=comparisonData(compareIds,days,people,tier),max=Math.max(...rows.map(x=>x.cost.total),1),count=rows.length;
+ const cards=rows.map(({c,cost},i)=>'<article class="card compare-country">'+art(c)+'<div class="pad"><div class="eyebrow">'+esc(c.region)+'</div><h3>'+esc(c.name)+'</h3><span class="fine">Estimated group total</span><b class="compare-price">'+rub(cost.total)+'</b><p class="fine">'+rub(cost.perPersonPerDay)+' / person / day</p>'+(atlasPhotosEnabled?photoCredit(atlasPhoto(c)):'')+btn('Open guide ↗',"openCountry('"+c.id+"')")+'</div></article>').join('');
+ const legend='<div class="compare-legend">'+rows.map(({c},i)=>'<span><i style="--series:'+chartColors[i]+'"></i>'+esc(c.name)+'</span>').join('')+'</div>';
+ const intensity=['Expensiveness · editorial','Tourist popularity · editorial','Crowdedness · editorial','Environmental performance · EPI 2026'].map((label,j)=>'<div class="compare-metric"><strong>'+label+'</strong>'+compareBars(rows,rows.map(r=>r.metrics[j]),j===3?100:10,v=>j===3?v.toFixed(2)+'/100':v+'/10')+'</div>').join('');
+ const seasonal='<div class="compare-months"><span></span>'+MONTHS.map(m=>'<span class="month-letter" title="'+m+'">'+m.slice(0,1)+'</span>').join('')+rows.map(({c},i)=>'<span class="month-label" title="'+esc(c.name)+'">'+esc(c.name)+'</span>'+MONTHS.map((m,j)=>'<span title="'+m+' · '+(c.months.includes(j+1)?'Suggested':'Not highlighted')+'" class="month-dot '+(c.months.includes(j+1)?'good':'')+'" style="--series:'+chartColors[i]+'"></span>').join('')).join('')+'</div>';
+ const table=[['Region',...rows.map(r=>r.c.region)],['Currency',...rows.map(r=>r.c.currency)],['Per person',...rows.map(r=>rub(r.cost.perPerson))],['Rooms / nights',...rows.map(r=>r.cost.rooms+' / '+r.cost.nights)],['EPI 2026 rank',...rows.map(r=>'#'+r.c.epi.rank)],...allCats.map(x=>[catName(x)+' (catalog entries)',...rows.map(r=>r.c.places.filter(p=>p.category===x).length)])];
+ $('#compareRows').innerHTML='<div class="section" style="margin-top:22px"><div class="compare-cards" style="--compare-count:'+count+'">'+cards+'</div>'+(count<compareIds.filter(Boolean).length?'<p class="notice">Duplicate countries are shown only once.</p>':'')+'<div class="compare-panels"><div class="card pad compare-panel"><h3>Destination intensity</h3>'+legend+intensity+'<p class="fine">Scores describe intensity, not quality. EPI is a national index; it does not measure individual attractions.</p></div><div class="card pad compare-panel"><h3>Trip cost comparison</h3>'+legend+compareBars(rows,rows.map(r=>r.cost.total),max,rub)+'<h3 style="margin-top:27px">Season calendar</h3>'+seasonal+'<p class="fine">Highlighted months are broad suggestions. They are not climate records.</p></div></div><div class="card pad tablewrap"><h3>Detailed comparison</h3><table class="compare-table"><thead><tr><th>Characteristic</th>'+rows.map(r=>'<th>'+esc(r.c.name)+'</th>').join('')+'</tr></thead><tbody>'+table.map(x=>'<tr>'+x.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="fine">'+days+' days · '+people+' travellers · '+catName(tier)+' · shared room assumptions. '+sourceNote+'</p></div></div>';
+}
+
+function essentials(){$('#app').innerHTML=heading('Travel essentials','Pack for your journey','A contextual packing checklist, not medical or legal advice.')+`<div class="card pad"><div class="fields"><label>Country<select id="country" onchange="selected=this.value;pack()">${selectCountry()}</select></label><label>Travel month<select id="month" onchange="pack()">${monthSelect()}</select></label><label>Activity<select id="activity" onchange="pack()">${opts(allCats,'nature')}</select></label></div><div id="packing" class="section checklist"></div></div>`;pack()}function pack(){let c=cBy($('#country').value),m=+$('#month').value,act=$('#activity').value,items=['Passport or local identification','Travel insurance information','Offline map and accommodation details','Reusable water bottle','Charged phone and power bank',...catTips[act]];if(act==='nature')items.push('Long trousers','Weather-appropriate layers','Small first-aid kit');if(['Asia','Africa','South America','Oceania'].includes(c.region))items.push('Insect repellent where relevant');if(!c.months.includes(m))items.push('Check regional weather and seasonal closures');$('#packing').innerHTML=`<h3>${esc(c.name)} · ${MONTHS[m-1]}</h3>${items.map((x,i)=>`<label><input type="checkbox" onchange="this.parentElement.style.textDecoration=this.checked?'line-through':'none'"> ${esc(x)}</label>`).join('')}<p class="notice">For vaccinations, health risks and entry requirements, check official guidance for your exact destination before departure. No destination-specific medical recommendations are asserted in this offline edition.</p><a href="https://www.who.int/health-topics/travel-and-health" target="_blank" rel="noopener">WHO travel and health (external link)</a>`}function collection(){$('#app').innerHTML=heading('Personal collection','My Collection','Your saved destinations stay in this browser when local storage is available.')+`<div class="grid three">${saved.map(id=>id.includes('-')?placeBy(id)&&placeCard(placeBy(id)):cBy(id)&&countryCard(cBy(id))).filter(Boolean).join('')||'<div class="empty">No saved destinations. Use the heart on any card.</div>'}</div>`}applyAtlasTheme();initPhotoViewer();render();
