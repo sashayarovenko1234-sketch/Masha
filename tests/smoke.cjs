@@ -34,6 +34,15 @@ const path = require('node:path');
    assert.equal(await page.locator('#lodging').inputValue(),'4000');
    assert.match(await page.locator('#cost').innerText(),/42,000 ₽/);
    await fit();
+   await page.evaluate(()=>go('Trip Planner'));
+   const routeCountry=await page.evaluate(()=>DATA.find(c=>new Set(c.places.map(p=>p.city)).size >= 3).id);
+   await page.locator('#country').selectOption(routeCountry);
+   await page.locator('#routeMode').selectOption('multi');
+   assert.equal(await page.locator('#plan .route-day').count(),7);
+   assert.ok(await page.locator('#plan .route-day h3').filter({hasText:'Transfer day'}).count() >= 1);
+   await page.locator('#routeMode').selectOption('single');
+   assert.equal(await page.locator('#plan .route-day h3').filter({hasText:'Transfer day'}).count(),0);
+   await fit();
    await page.evaluate(()=>go('Compare'));
    assert.equal(await page.locator('.compare-country').count(),3);
    await fit();
@@ -47,7 +56,7 @@ const path = require('node:path');
    assert.match(await page.locator('#mapFocusInfo').innerText(),/Japan/);
    await fit();
    assert.deepEqual(errors,[]);
-   console.log(width+'×'+height+': catalog, budget, comparison, map and viewport OK');
+   console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');
    if(process.env.ATLAS_SCREENSHOTS){await page.evaluate(()=>go('Home'));await page.screenshot({path:'/tmp/atlas-home-'+width+'.png'});}
    await page.close();
   }

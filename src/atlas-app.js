@@ -10,20 +10,7 @@ const METRICS = Object.freeze({
   physicalDifficulty: {label:'Physical difficulty',low:'Very easy',high:'Very demanding'},
   infrastructure: {label:'Infrastructure',low:'Limited',high:'Extensive'}
 });
-function integer(n,name,min,max=Infinity){if(!Number.isInteger(n)||n<min||n>max)throw new RangeError(`${name} must be an integer from ${min} to ${max}`);return n;}
-function money(n,name){if(typeof n!=='number'||!Number.isFinite(n)||n<0)throw new RangeError(`${name} must be a non-negative number`);return n;}
-function roundRUB(n){return Math.round(n*100)/100;}
-// All rates are in RUB. International flights and arrival/departure transport outside the country are deliberately absent.
-// lodging = per room per night; localTransportShared = per group per day; all other daily costs = per person.
-function calculateBudget({days,people,nights=days-1,peoplePerRoom=2,rates,reservePercent=10}){
-  integer(days,'days',1,365);integer(people,'people',1,100);integer(nights,'nights',0,days);integer(peoplePerRoom,'peoplePerRoom',1,100);money(reservePercent,'reservePercent');if(reservePercent>100)throw new RangeError('reservePercent cannot exceed 100');
-  const keys=['lodging','food','localTransport','localTransportShared','activities','other','oneTimePerPerson','oneTimeShared'];
-  const r=Object.fromEntries(keys.map(k=>[k,money(rates?.[k]??0,k)]));
-  const rooms=Math.ceil(people/peoplePerRoom);
-  const breakdown={accommodation:roundRUB(r.lodging*rooms*nights),food:roundRUB(r.food*people*days),localTransport:roundRUB((r.localTransport*people+r.localTransportShared)*days),activities:roundRUB(r.activities*people*days),other:roundRUB(r.other*people*days+r.oneTimePerPerson*people+r.oneTimeShared)};
-  const subtotal=roundRUB(Object.values(breakdown).reduce((a,b)=>a+b,0));const reserve=roundRUB(subtotal*reservePercent/100);const total=roundRUB(subtotal+reserve);
-  return {currency:'RUB',days,nights,people,rooms,breakdown,subtotal,reserve,total,perPerson:roundRUB(total/people),perPersonPerDay:roundRUB(total/people/days)};
-}
+const {calculateBudget, integer, money} = AtlasBudget;
 function formatRUB(value){return new Intl.NumberFormat('en-GB',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(value);}
 // A missing metric is null, never 0 or a fabricated score. Editorial ratings require an explanation.
 function validateMetric(metric){
@@ -330,17 +317,6 @@ function renderBudgetResult(){
 }
 function exportBudget(){if(!lastBudget)return;let {c,r,cap}=lastBudget;const lines=['ATLAS TRAVEL | '+c.name,r.days+' days · '+r.people+' travellers','Domestic costs only · estimates',...budgetParts(r).map(x=>x.name+': '+rub(x.value)),'Total: '+rub(r.total),'Per person: '+rub(r.perPerson),...(cap?['Group limit: '+rub(cap)]:[])];const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='ATLAS-TRAVEL-budget.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 
-function distanceKm(a,b){const rad=Math.PI/180,dl=(b.lat-a.lat)*rad,dn=(b.lon-a.lon)*rad,x=Math.sin(dl/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dn/2)**2;return Math.round(6371*2*Math.asin(Math.sqrt(Math.min(1,x))))}
-function buildRoute(country,hub,days,mode,cap,focus){
-  const groups=[...new Set(country.places.map(p=>p.city))].map(city=>{const items=country.places.filter(p=>p.city===city).sort((a,b)=>Number(b.category===focus)-Number(a.category===focus));return {city,lat:items[0].lat,lon:items[0].lon,items}});
-  const first=groups.find(g=>g.city===hub)||groups[0];if(!first)return {stops:[],schedule:[],legs:[]};
-  const stops=[first],remaining=groups.filter(g=>g!==first),max=mode==="multi"?Math.min(cap,groups.length,Math.floor((days+1)/3)||1):1;
-  while(stops.length<max&&remaining.length){const previous=stops[stops.length-1];remaining.sort((a,b)=>distanceKm(previous,a)-distanceKm(previous,b));stops.push(remaining.shift())}
-  const legs=stops.slice(1).map((g,i)=>({from:stops[i].city,to:g.city,km:distanceKm(stops[i],g)}));
-  const usable=days-legs.length,base=Math.floor(usable/stops.length),extra=usable%stops.length,schedule=[];
-  stops.forEach((g,i)=>{if(i)schedule.push({city:g.city,transfer:legs[i-1],items:[]});for(let j=0;j<base+(i<extra?1:0);j++)schedule.push({city:g.city,items:g.items.slice(j*2,j*2+2)})});
-  return {stops,schedule,legs};
-}
 let latestPlanText='';
 function planner(){
  $('#app').innerHTML=heading('Itinerary studio','Build your route','Create a single-city escape or a multi-city journey. Domestic transfers only.')+
@@ -357,13 +333,17 @@ function planner(){
 function hubs(){let c=cBy($('#country').value);$('#hub').innerHTML=[...new Set(c.places.map(p=>p.city))].map(x=>'<option>'+esc(x)+'</option>').join('')}
 function makePlan(){
  let c=cBy($('#country').value),d=readInt('days',1,60),p=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value,hub=$('#hub').value,focus=$('#focus').value,allowance=readInt('transfer',0,1e8);
- let route=buildRoute(c,hub,d,$('#routeMode').value,+$('#maxHubs').value,focus);
- let cost=t=>calculateBudget({days:d,people:p,peoplePerRoom:readInt('room',1,10),reservePercent:readInt('reserve',0,100),rates:{...tierRates(c,t),oneTimePerPerson:allowance*route.legs.length}});
- let r=cost(tier),alternatives=['economy','comfort','premium'].map(t=>({t,total:cost(t).total}));
+ const tiers=['economy','comfort','premium'];
+ const {route,costs,transferTotal}=AtlasItinerary.planItinerary({
+  country:c,hub,days:d,mode:$('#routeMode').value,maxHubs:+$('#maxHubs').value,focus,people:p,
+  peoplePerRoom:readInt('room',1,10),reservePercent:readInt('reserve',0,100),transferAllowance:allowance,
+  ratesByTier:Object.fromEntries(tiers.map(t=>[t,tierRates(c,t)]))
+ });
+ let r=costs[tier],alternatives=tiers.map(t=>({t,total:costs[t].total}));
  let name=route.stops.map(x=>x.city).join(' → ');
- latestPlanText=['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers','Domestic estimate: '+rub(r.total),'Extra intercity allowance: '+rub(allowance*p*route.legs.length),'Planning estimates only; confirm actual routes and costs.',...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)':x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
+ latestPlanText=['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers','Domestic estimate: '+rub(r.total),'Extra intercity allowance: '+rub(transferTotal),'Planning estimates only; confirm actual routes and costs.',...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)':x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
  let daysHtml=route.schedule.map((x,i)=>'<div class="card pad route-day"><div class="eyebrow">Day '+(i+1)+' · '+esc(x.city)+'</div>'+(x.transfer?'<h3>Transfer day</h3><p>'+esc(x.transfer.from)+' → '+esc(x.transfer.to)+'</p><p class="fine">Approx. '+x.transfer.km.toLocaleString('en-GB')+' km straight-line distance. Confirm actual connection and duration.</p>':x.items.length?x.items.map(y=>'<div class="listrow"><span>'+esc(y.name)+' <small class="muted">· '+catName(y.category)+'</small></span>'+btn('Details',"openPlace('"+y.id+"')")+'</div>').join(''):'<p>Flexible day · explore the local area or rest.</p>')+'</div>').join('');
- $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p><div class="toolbar">'+btn('Export itinerary','exportPlan()','rust')+'</div>'+daysHtml+'</div><div class="result"><div class="eyebrow" style="color:#e5ccaa">Estimated group total</div><strong>'+rub(r.total)+'</strong><p>'+ (r.total<=limit?'Within your budget by '+rub(limit-r.total):'Over budget by '+rub(r.total-limit))+'</p><div class="costrow"><span>Intercity allowance</span><b>'+rub(allowance*p*route.legs.length)+'</b></div><div class="costrow"><span>Per person</span><b>'+rub(r.perPerson)+'</b></div><h3 style="margin-top:24px">Compare travel styles</h3>'+alternatives.map(x=>'<div class="costrow"><span>'+catName(x.t)+'<small style="display:block">'+(x.total<=limit?'Within budget':'Over budget')+'</small></span><b>'+rub(x.total)+'</b></div>').join('')+'</div></div>';
+ $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p><div class="toolbar">'+btn('Export itinerary','exportPlan()','rust')+'</div>'+daysHtml+'</div><div class="result"><div class="eyebrow" style="color:#e5ccaa">Estimated group total</div><strong>'+rub(r.total)+'</strong><p>'+ (r.total<=limit?'Within your budget by '+rub(limit-r.total):'Over budget by '+rub(r.total-limit))+'</p><div class="costrow"><span>Intercity allowance</span><b>'+rub(transferTotal)+'</b></div><div class="costrow"><span>Per person</span><b>'+rub(r.perPerson)+'</b></div><h3 style="margin-top:24px">Compare travel styles</h3>'+alternatives.map(x=>'<div class="costrow"><span>'+catName(x.t)+'<small style="display:block">'+(x.total<=limit?'Within budget':'Over budget')+'</small></span><b>'+rub(x.total)+'</b></div>').join('')+'</div></div>';
 }
 function exportPlan(){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([latestPlanText],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='ATLAS-TRAVEL-itinerary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function seasonExplorer(){
