@@ -5,7 +5,10 @@ const source = path.join(root, 'src');
 const template = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
 const read = file => fs.readFileSync(path.join(source, file), 'utf8');
 const inline = (file, tag) => {
- const data = read(file);
+ const data = file === 'atlas-data.js'
+   ? read(file).replace(/"\.\/media\/(atlas-[0-9]+-[0-9]+\.webp)"/g, (_, name) =>
+      JSON.stringify('data:image/webp;base64,' + fs.readFileSync(path.join(source, 'media', name)).toString('base64')))
+   : read(file);
  if (new RegExp('</' + tag, 'i').test(data)) throw new Error('Unsupported closing tag in ' + file);
  return '<' + tag + '>\n' + data + '</' + tag + '>';
 };

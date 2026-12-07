@@ -17,6 +17,20 @@ const path = require('node:path');
    assert.equal(await page.evaluate(()=>places.length),400);
    const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflows horizontally');
    await fit();
+   if(width===1366){
+    const deck=page.locator('#atlasGallery');
+    const next=deck.getByRole('button',{name:'Next photograph'});
+    await next.focus();
+    for(let i=0;i<10;i++){
+     const photo=deck.locator('.gallery-photo');
+     assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+     const src=await photo.getAttribute('src');
+     assert.match(src,/^(data:image\/webp;base64,|\.\/media\/atlas-)/);
+     await next.press('Enter');
+     assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Next photograph');
+    }
+    await page.evaluate(()=>go('Home'));
+   }
    await page.locator('#homeQuery').fill('Japan');
    await page.locator('#homeQuery').press('Enter');
    await page.locator('#region').selectOption('Asia');
@@ -32,7 +46,14 @@ const path = require('node:path');
    assert.equal(await page.locator('#sort').inputValue(),'budget');
    await page.goForward();
    assert.match(await page.locator('h1').innerText(),/Japan/);
+   assert.ok(await page.locator('.profile-art .atlas-photo').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+   await page.evaluate(()=>openPlace('0-8'));
+   assert.ok(await page.locator('.place-art .atlas-photo').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+   await fit();
+   if(process.env.ATLAS_SCREENSHOTS)await page.screenshot({path:'/tmp/atlas-guide-'+width+'.png'});
+   await page.goBack();
    await page.evaluate(()=>openPlace('0-0'));
+   assert.equal(await page.locator('.place-art .atlas-photo').count(),0);
    assert.match(await page.locator('h1').innerText(),/Senso-ji/);
    assert.equal(new URL(page.url()).hash,'#/place/0-0');
    await page.reload({waitUntil:'domcontentloaded'});
