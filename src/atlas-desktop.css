@@ -125,3 +125,31 @@ html[data-theme="dark"]{--atlas-accent:#e9a687;--atlas-body-bg:#12241d;--atlas-f
  @keyframes atlas-guide-image-in{from{transform:scale(1.035)}to{transform:scale(1)}}
  @keyframes atlas-postcard-copy-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 }
+
+/* An editorial catalog: generous images, explicit provenance, and focus parity. */
+.catalog-results .tile .art-index{display:none}
+.catalog-results .tile .art::before{
+ content:"Illustration";position:absolute;top:14px;left:14px;z-index:3;
+ border:1px solid #fff3dab0;border-radius:6px;padding:4px 8px;
+ background:#102b24ed;color:#fff4df;font:650 10px/1.25 system-ui,sans-serif;letter-spacing:.055em;
+}
+.catalog-results .tile .art:has(.atlas-photo)::before{content:"Photograph"}
+.catalog-results .tile .pad h3{font-family:var(--atlas-serif);font-weight:500;line-height:1.04}
+.catalog-results .tile .card-bottom>.fine:last-child{color:var(--atlas-accent);font-weight:700;white-space:nowrap}
+.catalog-results .tile:focus-within{border-color:var(--atlas-focus)}
+.gallery-strip{
+ grid-auto-flow:column;grid-auto-columns:clamp(82px,8.5vw,135px);grid-template-columns:none;
+ overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
+ padding:3px 4px 8px;scrollbar-color:#87988a transparent;
+}
+.gallery-strip .gallery-thumb{scroll-snap-align:start}
+@media(min-width:1180px){
+ .catalog-layout{grid-template-columns:clamp(185px,17vw,235px) minmax(0,1fr);gap:clamp(18px,2.4vw,36px)}
+ .catalog-results:not(.list){grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+ .catalog-results:not(.list) .tile .art{height:auto;aspect-ratio:16/9}
+ .catalog-results:not(.list) .tile .pad{padding:clamp(16px,1.55vw,25px)}
+ .catalog-results:not(.list) .tile .pad h3{font-size:clamp(28px,2.35vw,41px)}
+ .catalog-results:not(.list) .tile .place-summary{font-size:14px}
+}
+@media(min-width:1660px){.catalog-results:not(.list){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:550px){.gallery-strip{grid-template-columns:none;grid-auto-columns:81px}.gallery-strip .gallery-thumb{height:64px}}

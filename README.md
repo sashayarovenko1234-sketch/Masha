@@ -1,5 +1,5 @@
 # ATLAS TRAVEL
-Desktop-first static travel atlas. Open the root `index.html` in a browser; no server or runtime package is needed. The catalog, maps and budget are local. The ten credited Wikimedia Commons photos are stored locally as optimized WebP, embedded in the standalone file, and fall back to illustrations when unavailable. Source and license links are retained in the captions.
+Desktop-first static travel atlas. Open the root `index.html` in a browser; no server or runtime package is needed. The catalog, maps and budget are local. The credited Wikimedia Commons photos are stored locally as optimized WebP, embedded in the standalone file, and fall back to illustrations when unavailable. Source and license links are retained in the captions.
 
 ## Editing and release
 - `src/index.html`: document shell.

@@ -21,7 +21,9 @@ const path = require('node:path');
     const deck=page.locator('#atlasGallery');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
-    for(let i=0;i<10;i++){
+    const count=await deck.locator('.gallery-thumb').count();
+    assert.equal(count,15);
+    for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
      const src=await photo.getAttribute('src');
@@ -34,6 +36,9 @@ const path = require('node:path');
    await page.locator('#homeQuery').fill('Japan');
    await page.locator('#homeQuery').press('Enter');
    await page.locator('#region').selectOption('Asia');
+   await page.locator('#catalogMedia').selectOption('photos');
+   assert.equal(await page.locator('#results .tile').count(),1);
+   assert.ok(await page.locator('#results .tile .atlas-photo').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
    await page.locator('#sort').selectOption('budget');
    await page.locator('#results [aria-label="Explore Japan"]').click();
    await page.waitForURL(/#\/country\/0$/);
@@ -43,6 +48,7 @@ const path = require('node:path');
    await page.goBack();
    assert.equal(await page.locator('#q').inputValue(),'Japan');
    assert.equal(await page.locator('#region').inputValue(),'Asia');
+   assert.equal(await page.locator('#catalogMedia').inputValue(),'photos');
    assert.equal(await page.locator('#sort').inputValue(),'budget');
    await page.goForward();
    assert.match(await page.locator('h1').innerText(),/Japan/);
