@@ -71,6 +71,39 @@ const path = require('node:path');
    }
    await page.evaluate(()=>openCountry('1'));
    assert.equal(await page.locator('.profile-art .atlas-photo').getAttribute('alt'),'Cape Tobizina, Vladivostok');
+   assert.equal(await page.locator('.country-spots .tile').count(),2);
+   assert.equal(await page.locator('.country-other-places [aria-label="Explore Cape Tobizina"]').count(),0);
+   const vladHub=page.getByRole('button',{name:/^Vladivostok [0-9]+ places/});
+   assert.equal(await vladHub.count(),1);
+   await fit();
+   if(process.env.ATLAS_SCREENSHOTS){
+    await page.locator('.country-spots').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    await page.screenshot({path:'/tmp/atlas312-country-'+width+'.png'});
+   }
+   await vladHub.press('Enter');
+   assert.equal(await page.locator('#countryHubFilter').inputValue(),'Vladivostok');
+   assert.equal(await page.evaluate(()=>document.activeElement?.id),'countryPlacesTitle');
+   assert.equal(await page.locator('#countryPlacesResults .tile').count(),7);
+   await page.locator('#countryCategoryFilter').selectOption('nature');
+   assert.equal(await page.evaluate(()=>document.activeElement?.id),'countryCategoryFilter');
+   await page.locator('#countryPlacesResults [aria-label="Explore Cape Tobizina"]').click();
+   await page.waitForURL(/#\/place\/1-0$/);
+   await page.goBack();
+   assert.equal(await page.locator('#countryHubFilter').inputValue(),'Vladivostok');
+   assert.equal(await page.locator('#countryCategoryFilter').inputValue(),'nature');
+   await page.getByRole('button',{name:'Overview',exact:true}).click();
+   await page.getByRole('button',{name:/Browse all [0-9]+ places/}).click();
+   assert.equal(await page.locator('#countryHubFilter').inputValue(),'all');
+   assert.equal(await page.locator('#countryCategoryFilter').inputValue(),'all');
+   const russiaCount=await page.evaluate(()=>DATA.find(c=>c.id==='1').places.length);
+   assert.equal(await page.locator('#countryPlacesResults .tile').count(),russiaCount);
+   await page.getByRole('button',{name:'Overview',exact:true}).click();
+   await page.evaluate(()=>photoSettings());
+   assert.equal(await page.locator('.country-spots').count(),0);
+   assert.equal(await vladHub.count(),1);
+   await page.evaluate(()=>photoSettings());
+   await fit();
+
    await page.goBack();
    await page.locator('#homeQuery').fill('Japan');
    await page.locator('#homeQuery').press('Enter');
