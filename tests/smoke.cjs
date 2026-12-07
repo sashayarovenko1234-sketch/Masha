@@ -10,7 +10,7 @@ const path = require('node:path');
    const errors=[];
    page.on('pageerror',e=>errors.push(String(e)));
    if(!process.env.LIVE_PHOTOS)await page.route('https://**',route=>route.request().url().startsWith(process.env.ATLAS_URL||'file:')?route.continue():route.abort());
-   const url=process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+   const url=process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
    await page.goto(url,{waitUntil:'domcontentloaded'});
    assert.equal((await page.locator('h1').innerText()).replace(/\s+/g,' '),'The world is closer than you think.');
    assert.equal(await page.evaluate(()=>DATA.length),40);
@@ -27,7 +27,7 @@ const path = require('node:path');
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
      const src=await photo.getAttribute('src');
-     assert.match(src,/^(data:image\/webp;base64,|\.\/media\/atlas-)/);
+     assert.match(src,/^(data:image\/webp;base64,|\.\.?\/(?:public\/)?media\/atlas-)/);
      await next.press('Enter');
      assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Next photograph');
     }
@@ -39,6 +39,13 @@ const path = require('node:path');
    await page.locator('#catalogMedia').selectOption('photos');
    assert.equal(await page.locator('#results .tile').count(),1);
    assert.ok(await page.locator('#results .tile .atlas-photo').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+   const preview=await page.locator('#results .tile .atlas-photo').getAttribute('src');
+   assert.match(preview,/^(data:image\/webp;base64,|\.\.?\/(?:public\/)?media\/thumbs\/atlas-)/);
+   if(url.startsWith('http')&&!url.includes('offline.html')){
+    const download=page.getByRole('link',{name:'Download offline edition'});
+    assert.equal(await download.getAttribute('download'),'ATLAS-TRAVEL.html');
+    assert.equal(await download.getAttribute('href'),'./offline.html');
+   }
    await page.locator('#sort').selectOption('budget');
    await page.locator('#results [aria-label="Explore Japan"]').click();
    await page.waitForURL(/#\/country\/0$/);
