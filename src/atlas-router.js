@@ -7,15 +7,16 @@ const AtlasRouter = (() => {
  });
  const pages = new Map(Object.entries(slugs).map(([page, slug])=>[slug,page]));
  const isGuide = page=>page==='Country'||page==='Place';
+ const hasScope = page=>isGuide(page)||page==='Trip Planner';
  function encode({page,id}) {
   if(!Object.hasOwn(slugs,page)||isGuide(page)&&!id) return '#/';
-  return '#/'+slugs[page]+(isGuide(page)?'/'+encodeURIComponent(id):'');
+  return '#/'+slugs[page]+(hasScope(page)&&id?'/'+encodeURIComponent(id):'');
  }
  function decode(hash) {
   const clean=hash.replace(/^#\/?/,'');
   const [slug,id,...extra]=clean.split('/');
   const page=pages.get(slug);
-  if(!page||extra.length||isGuide(page)!==Boolean(id))return {page:'Home'};
+  if(!page||extra.length||id&&!hasScope(page)||!id&&isGuide(page)||id==='')return {page:'Home'};
   if(!id)return {page};
   try{return {page,id:decodeURIComponent(id)}}catch{return {page:'Home'}}
  }
