@@ -60,6 +60,8 @@ const path = require('node:path');
     await fit();
     if(process.env.ATLAS_SCREENSHOTS&&width===1366)await page.screenshot({path:'/tmp/atlas310-'+id+'.png'});
     await deck.getByRole('button',{name:'Explore this place'}).click();
+    assert.ok(await page.evaluate(()=>guideMotion===null));
+
     assert.equal(new URL(page.url()).hash,'#/place/'+id);
     assert.equal(await page.locator('h1').innerText(),place);
     assert.equal(await page.locator('.place-art .atlas-photo').getAttribute('alt'),title);
@@ -220,6 +222,57 @@ const path = require('node:path');
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');
    if(process.env.ATLAS_SCREENSHOTS){await page.evaluate(()=>go('Home'));await page.screenshot({path:'/tmp/atlas-home-'+width+'.png'});}
+   await page.close();
+  }
+  for(const [width,height] of [[1366,768],[1920,1080],[390,844]]){
+   const page=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});
+   const motionErrors=[];
+   page.on('pageerror',e=>motionErrors.push(String(e)));
+   const url=process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
+   await page.addInitScript(()=>{
+    window.guideTransitions={started:0,animated:0};
+    const original=document.startViewTransition.bind(document);
+    document.startViewTransition=(update)=>{
+     window.guideTransitions.started++;
+     const transition=original(update);
+     transition.ready.then(()=>window.guideTransitions.animated++,()=>{});
+     return transition;
+    };
+   });
+   await page.goto(url,{waitUntil:'domcontentloaded'});
+   const deck=page.locator('#atlasGallery');
+   const thumb=deck.getByRole('button',{name:'View Cape Tobizina, Vladivostok',exact:true});
+   await thumb.click();
+   const galleryPhoto=deck.locator('.gallery-photo');
+   await galleryPhoto.evaluate(img=>img.decode());
+   await page.waitForFunction(()=>document.querySelector('.gallery-photo')?.classList.contains('is-ready'));
+   const cta=deck.getByRole('button',{name:'Explore this place'});
+   await deck.locator('.gallery-scene').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+
+   await cta.click();
+   await page.waitForURL(/#\/place\/1-0$/);
+   await page.waitForFunction(()=>window.guideTransitions.animated===1);
+   await page.waitForFunction(()=>!document.documentElement.classList.contains('atlas-guide-motion'));
+   assert.equal(await page.locator('h1').innerText(),'Cape Tobizina');
+   assert.equal(await page.evaluate(()=>document.activeElement?.id),'app');
+   assert.ok(await page.evaluate(()=>document.querySelector('.place-art .atlas-photo').style.viewTransitionName===''));
+   await page.goBack();
+   assert.equal(await thumb.getAttribute('aria-pressed'),'true');
+   // Explicitly superseding a pending transition must not push an extra guide in history.
+   await deck.locator('.gallery-scene').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await galleryPhoto.evaluate(img=>img.decode());
+   await cta.evaluate(btn=>{btn.click();go('Explore')});
+   assert.equal(new URL(page.url()).hash,'#/explore');
+   assert.ok(await page.evaluate(()=>guideMotion===null));
+   await page.goBack();
+   // The fallback still navigates immediately with the browser API absent.
+   await page.evaluate(()=>{document.startViewTransition=undefined});
+   await cta.click();
+   await page.waitForURL(/#\/place\/1-0$/);
+   assert.equal(await page.locator('h1').innerText(),'Cape Tobizina');
+   assert.equal(await page.evaluate(()=>window.guideTransitions.started),2);
+   assert.deepEqual(motionErrors,[]);
+   console.log(width+'×'+height+': photo transition, back navigation and unsupported-browser fallback OK');
    await page.close();
   }
  }finally{await browser.close()}

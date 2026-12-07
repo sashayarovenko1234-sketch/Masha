@@ -252,3 +252,12 @@ html[data-theme="dark"] .compare-lowest{background:#3e3022;border-color:#ab825e;
 .gallery-destinations button:not(.rust){background:#102b24ed;color:#fff4df;border-color:#e4d7b78a}
 .gallery-destinations button:not(.rust):hover{background:#214638}
 .gallery-destinations button{min-height:44px}
+
+/* Only the matching photograph moves; routine navigation has no dependency on this API. */
+.atlas-guide-motion .fade,.atlas-guide-motion .profile-art .atlas-photo,.atlas-guide-motion .place-art .atlas-photo{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .atlas-guide-motion::view-transition-group(atlas-guide-photo){animation-duration:340ms;animation-timing-function:cubic-bezier(.22,.74,.24,1)}
+ .atlas-guide-motion::view-transition-image-pair(atlas-guide-photo){isolation:isolate;overflow:clip;border-radius:12px}
+ .atlas-guide-motion::view-transition-old(atlas-guide-photo),.atlas-guide-motion::view-transition-new(atlas-guide-photo){width:100%;height:100%;object-fit:cover;mix-blend-mode:normal;animation-duration:340ms}
+ .atlas-guide-motion::view-transition-old(root),.atlas-guide-motion::view-transition-new(root){animation-duration:200ms}
+}
