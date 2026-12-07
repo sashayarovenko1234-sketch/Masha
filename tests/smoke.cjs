@@ -97,6 +97,41 @@ const path = require('node:path');
    assert.equal(await page.locator('#countryCategoryFilter').inputValue(),'all');
    const russiaCount=await page.evaluate(()=>DATA.find(c=>c.id==='1').places.length);
    assert.equal(await page.locator('#countryPlacesResults .tile').count(),russiaCount);
+   await page.locator('.tabs').getByRole('button',{name:'Map',exact:true}).click();
+   assert.equal(await page.locator('.country-map-hub[aria-pressed="true"]').getAttribute('data-hub'),'all');
+   assert.equal(await page.locator('.country-map-hub').count(),5);
+   const vladMap=page.locator('.country-map-hub[data-hub="Vladivostok"]');
+   await vladMap.press('Enter');
+   assert.equal(await vladMap.getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#countryPlacesResults .tile').count(),7);
+   assert.equal(await page.locator('.country-map-feature img').getAttribute('alt'),'Cape Tobizina, Vladivostok');
+   assert.equal(await page.locator('#countryHubFilter').inputValue(),'Vladivostok');
+   await fit();
+   if(process.env.ATLAS_SCREENSHOTS){
+    await page.locator('#countryPlacesTitle').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    await page.screenshot({path:'/tmp/atlas313-map-'+width+'.png'});
+   }
+   await page.locator('.country-map-feature').getByRole('button',{name:'Open place guide'}).click();
+   assert.equal(new URL(page.url()).hash,'#/place/1-0');
+   await page.goBack();
+   assert.equal(await vladMap.getAttribute('aria-pressed'),'true');
+   await page.locator('.country-map-hub[data-hub="all"]').press('Enter');
+   const countryCanvas=page.locator('.country-map-workspace #map');
+   await countryCanvas.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   const coords=await countryCanvas.evaluate(el=>{
+    const rect=el.getBoundingClientRect(),c=cBy('1'),entries=places.filter(p=>p.countryId==='1'),m=entries.find(p=>p.city==='Vladivostok');
+    const f=countryMapViewport(c,entries,null),[x,y]=mapProject(m.lon,m.lat,f.lon,f.lat,f.zoom,rect.width,rect.height);
+    return {x:x+rect.left,y:y+rect.top};
+   });
+   await page.mouse.click(coords.x,coords.y);
+   assert.equal(await vladMap.getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#countryPlacesResults .tile').count(),7);
+   assert.equal(await page.locator('.country-map-workspace #map').count(),1);
+   await page.locator('#countryCategoryFilter').selectOption('nature');
+   assert.ok(await page.locator('#countryPlacesResults .tile').count()<7);
+   assert.equal(await vladMap.getAttribute('aria-pressed'),'true');
+   await fit();
+
    await page.getByRole('button',{name:'Overview',exact:true}).click();
    await page.evaluate(()=>photoSettings());
    assert.equal(await page.locator('.country-spots').count(),0);
