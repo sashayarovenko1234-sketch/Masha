@@ -22,7 +22,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,15);
+    assert.equal(count,17);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -41,6 +41,35 @@ const path = require('node:path');
     assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'View full photograph');
     await page.evaluate(()=>go('Home'));
    }
+   const deck=page.locator('#atlasGallery');
+   let priorVladSource;
+   for(const [id,title,place] of [['1-0','Cape Tobizina, Vladivostok','Cape Tobizina'],['1-1','Tokarevsky Lighthouse, Vladivostok','Tokarevsky Lighthouse']]){
+    const thumb=deck.getByRole('button',{name:'View '+title,exact:true});
+    const thumbSrc=await thumb.locator('img').getAttribute('src');
+    assert.notEqual(thumbSrc,priorVladSource);
+    priorVladSource=thumbSrc;
+    if(url.startsWith('http')) assert.ok(thumbSrc.endsWith('/thumbs/atlas-'+id+'.webp'));
+    await thumb.focus();
+    await thumb.press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement?.dataset.photoId),id);
+    assert.equal(await thumb.getAttribute('aria-pressed'),'true');
+    const full=deck.locator('.gallery-photo');
+    assert.equal(await full.getAttribute('alt'),title);
+    assert.ok(await full.evaluate(async img=>{await img.decode();return img.naturalWidth===1400}));
+    if(url.startsWith('http')) assert.ok((await full.getAttribute('src')).endsWith('/media/atlas-'+id+'.webp'));
+    await fit();
+    if(process.env.ATLAS_SCREENSHOTS&&width===1366)await page.screenshot({path:'/tmp/atlas310-'+id+'.png'});
+    await deck.getByRole('button',{name:'Explore this place'}).click();
+    assert.equal(new URL(page.url()).hash,'#/place/'+id);
+    assert.equal(await page.locator('h1').innerText(),place);
+    assert.equal(await page.locator('.place-art .atlas-photo').getAttribute('alt'),title);
+    assert.match(await page.locator('.guide-photo-rail .photo-credit').innerText(),id==='1-0'?/Svetlov Artem.*CC0 1.0/:/Kate Mikheeva.*CC BY-SA 4.0/);
+    await fit();
+    await page.goBack();
+   }
+   await page.evaluate(()=>openCountry('1'));
+   assert.equal(await page.locator('.profile-art .atlas-photo').getAttribute('alt'),'Cape Tobizina, Vladivostok');
+   await page.goBack();
    await page.locator('#homeQuery').fill('Japan');
    await page.locator('#homeQuery').press('Enter');
    await page.locator('#region').selectOption('Asia');
