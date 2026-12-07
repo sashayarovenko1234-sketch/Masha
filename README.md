@@ -4,6 +4,7 @@ Desktop-first static travel atlas. Open the root `index.html` in a browser; no s
 ## Editing and release
 - `src/index.html`: document shell.
 - `src/atlas-data.js`: curated catalog, map geometry and photo records.
+- `src/atlas-router.js`: stable hash routes for hosted and offline copies.
 - `src/atlas-app.js`: navigation and interface for destinations, planning, budgeting and maps.
 - `src/atlas-budget.js` and `src/atlas-itinerary.js`: browser-independent budget and itinerary calculations.
 - `src/atlas-base.css` and `src/atlas-desktop.css`: shared layout and desktop editorial design.

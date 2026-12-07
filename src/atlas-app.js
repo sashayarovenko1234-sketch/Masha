@@ -109,17 +109,92 @@ function countryFacts(c){return '<div class="country-facts"><div><span>Curated p
 function categoryBars(c){return '<div class="category-bars">'+allCats.map(x=>{let count=c.places.filter(p=>p.category===x).length;return '<div class="category-bar"><div class="bar-label">'+atlasIcon(x)+'<span>'+catName(x)+'</span><b>'+count+'</b></div><div class="bar-track" role="img" aria-label="'+count+' out of '+c.places.length+' catalog entries"><span style="width:'+100*count/c.places.length+'%"></span></div></div>'}).join('')+'</div>'}
 function revealAtlasCards(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cards=[...document.querySelectorAll('#app .quick-card,#app .category-card,#app .tile')];cards.slice(0,18).forEach((el,i)=>{el.style.setProperty('--reveal',Math.min(i*36,250)+'ms');el.classList.add('atlas-reveal')})}
 
-function go(n){page=n;search='';cat='all';city='all';render();window.scrollTo(0,0)}function openCountry(id){selected=id;profileTab='Overview';cat='all';city='all';viewMode='list';page='Country';render();window.scrollTo(0,0)}let currentPlace='';function openPlace(id){currentPlace=id;selected=placeBy(id).countryId;page='Place';render();window.scrollTo(0,0)}
+let currentPlace='', activeRouteKey='#/', navigationReady=false, restoringHistory=false, lastHandledHash='';
+function validRoute(route){
+ if(route.page==='Country'&&!cBy(route.id)||route.page==='Place'&&!placeBy(route.id))return {page:'Explore'};
+ return route;
+}
+function catalogHistory(){
+ if(page!=='Explore'||!$('#catalogBudget'))return null;
+ return {search,cat,limit:catalogLimit,
+  fields:Object.fromEntries(['region','catalogType','catalogBudget','sort'].map(id=>[id,$('#'+id).value]))};
+}
+function storeNavigation(){
+ if(!navigationReady)return;
+ try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,catalog:catalogHistory()},'')}catch{}
+}
+function applyNavigation(route, previous={}, restore=false){
+ page=route.page;search='';cat='all';city='all';profileTab='Overview';viewMode='list';
+ if(cBy(previous.selected))selected=previous.selected;
+ if(page==='Country')selected=route.id;
+ if(page==='Place'){currentPlace=route.id;selected=placeBy(currentPlace).countryId}
+ if(page==='Country'&&restore){
+  if(typeof previous.profileTab==='string')profileTab=previous.profileTab;
+  if(typeof previous.city==='string')city=previous.city;
+  if(typeof previous.cat==='string')cat=previous.cat;
+  if(['list','grid'].includes(previous.viewMode))viewMode=previous.viewMode;
+ }
+ const filters=previous.catalog;
+ if(page==='Explore'&&filters){
+  search=typeof filters.search==='string'?filters.search:'';
+  cat=allCats.includes(filters.cat)?filters.cat:'all';
+ }
+ restoringHistory=true;
+ render();
+ if(page==='Explore'&&filters){
+  for(const [id,value] of Object.entries(filters.fields||{})){
+   if(['region','catalogType','catalogBudget','sort'].includes(id))$('#'+id).value=value;
+  }
+  catalogLimit=Number.isInteger(filters.limit)&&filters.limit>=24&&filters.limit<=places.length+24?filters.limit:24;
+  results();
+ }
+ restoringHistory=false;
+ document.title=($('#app h1')?.textContent?.trim()||page)+' | ATLAS TRAVEL';
+ $('#app').focus({preventScroll:true});
+ window.scrollTo(0,restore&&Number.isFinite(previous.scroll)?previous.scroll:0);
+ storeNavigation();
+}
+function navigateAtlas(route, previous={}){
+ storeNavigation();
+ route=validRoute(route);
+ const hash=AtlasRouter.encode(route), same=hash===activeRouteKey;
+ try{history[same?'replaceState':'pushState']({atlasKey:hash},'',hash)}catch{}
+ activeRouteKey=hash;lastHandledHash=location.hash;
+ applyNavigation(route,previous);
+}
+function restoreNavigation(){
+ const route=validRoute(AtlasRouter.decode(location.hash)), hash=AtlasRouter.encode(route);
+ const previous=history.state?.atlasKey===hash?history.state:{};
+ activeRouteKey=hash;
+ if(location.hash&&location.hash!==hash)try{history.replaceState(previous,'',hash)}catch{}
+ navigationReady=true;lastHandledHash=location.hash;
+ applyNavigation(route,previous,true);
+}
+function initAtlasNavigation(){
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
+ window.addEventListener('popstate',restoreNavigation);
+ window.addEventListener('hashchange',()=>{if(lastHandledHash!==location.hash)restoreNavigation()});
+ let frame=0;
+ window.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;storeNavigation()})},{passive:true});
+ restoreNavigation();
+}
+function go(n){navigateAtlas({page:n})}
+function openCountry(id){navigateAtlas({page:'Country',id:String(id)})}
+function openPlace(id){navigateAtlas({page:'Place',id:String(id)})}
+
 function navMarkup(){
  const groups=[['Explore',['Home','Explore','World Map','Discover','Seasons']],['Plan your trip',['Trip Planner','Budget','Compare','Essentials']],['Personal',['My Collection']]];
  const icons={Home:'map',Explore:'sightseeing','World Map':'map',Discover:'photo-spots',Seasons:'calendar','Trip Planner':'route',Budget:'wallet',Compare:'culture',Essentials:'nature','My Collection':'photo-spots'};
- return groups.map(([label,items])=>'<span class="desktop-nav-label">'+label+'</span>'+items.map(n=>'<button class="'+(page===n||n==='Explore'&&['Country','Place'].includes(page)?'active':'')+'" onclick="go(\''+n+'\')">'+ '<span class="nav-icon">'+atlasIcon(icons[n])+'</span><span>'+n+'</span></button>').join('')).join('');
+ return groups.map(([label,items])=>'<span class="desktop-nav-label">'+label+'</span>'+items.map(n=>{
+  const active=page===n||n==='Explore'&&['Country','Place'].includes(page);
+  return `<button class="${active?'active':''}"${active?' aria-current="page"':''} onclick="go('${n}')"><span class="nav-icon">${atlasIcon(icons[n])}</span><span>${n}</span></button>`;
+ }).join('')).join('');
 }
 
 function render(){if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
-function homeSearch(){const q=$('#homeQuery').value.trim();page='Explore';search=q;cat='all';city='all';render();window.scrollTo(0,0)}
-function homeCategory(category){page='Explore';search='';cat=category;city='all';render();window.scrollTo(0,0)}
+function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
+function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
 function home(){
  const quick=[['map','World Map','World atlas','Rotate the globe and find a destination.'],['calendar','Seasons','Find your season','Explore the best months for every country.'],['route','Trip Planner','Build an itinerary','Design a single or multi-city journey.'],['wallet','Budget','Calculate a budget','Plan domestic costs for your group.']];
  const cards=quick.map(([ic,target,label,desc])=>'<button class="quick-card" onclick="go(\''+target+'\')">'+atlasIcon(ic)+'<strong>'+label+'</strong><small>'+desc+'</small></button>').join('');
@@ -168,6 +243,7 @@ function results(){
  $('#catalogMore').innerHTML=items.length>shown.length?'<button onclick="catalogLimit+=24;results()">Show more · '+(items.length-shown.length)+' remaining</button>':'';
  ['grid','list'].forEach(v=>{const b=$('#'+v+'View');b.classList.toggle('active',catalogView===v);b.setAttribute('aria-pressed',String(catalogView===v))});
  document.querySelectorAll('.category-filter').forEach(b=>{b.classList.toggle('active',b.dataset.cat===cat);b.setAttribute('aria-pressed',String(b.dataset.cat===cat))});
+ if(!restoringHistory)storeNavigation();
 }
 
 function metric(label,value,color,explain){return `<div class="metric"><div class="row"><b>${label}</b><b>${value==null?'Not available':value+'/10'}</b></div><div class="segments" role="img" aria-label="${esc(label)}: ${value==null?'not available':value+' out of 10'}" style="--color:${color}">${Array.from({length:10},(_,i)=>`<span class="${i<value?'on':''}"></span>`).join('')}</div><small>${explain}</small></div>`}function months(c){return `<div class="monthgrid">${MONTHS.map((m,i)=>`<div class="${c.months.includes(i+1)?'good':''}">${m.slice(0,3)}</div>`).join('')}</div><p class="fine">Highlighted months: broad editorial suggestions, not a local weather forecast.</p>`}function country(){let c=cBy(selected), pp=places.filter(p=>p.countryId===c.id&&(cat==='all'||p.category===cat)&&(city==='all'||p.city===city));$('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><div class="row">${btn('Plan this trip',"go('Trip Planner')",'rust')}${btn('Budget',"go('Budget')")}${btn(saved.includes(c.id)?'♥ Saved':'♡ Save',`save('${c.id}');event.target.textContent=saved.includes('${c.id}')?'♥ Saved':'♡ Save'`)}</div></div>${countryFacts(c)}</div>${atlasPhotosEnabled?photoCredit(atlasPhoto(c)):''}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>btn(t,`profileTab='${t}';render()`,profileTab===t?'active':'')).join('')}</div><div id="profile"></div>`;let el=$('#profile');if(profileTab==='Overview'){el.innerHTML=`<div class="split"><div class="card pad"><h2>About ${esc(c.name)}</h2><p>${esc(c.description)}</p><p><b>Best for:</b> ${[...new Set(c.places.map(p=>catName(p.category)))].join(' · ')}</p><p><b>Local currency:</b> ${c.currency}</p>${c.guideSource?`<p class="fine"><a href="${esc(c.guideSource)}" target="_blank" rel="noopener">Tourism guide · external reference</a></p>`:''}<h3>Best months to explore</h3>${months(c)}<p class="fine">${esc(c.seasonNote)}</p><h3>Estimated domestic budget</h3><div class="numbers">${['economy','comfort','premium'].map(t=>`<div><b style="font-size:23px">${rub(estimate(c,7,2,t).perPersonPerDay)}</b>${catName(t)}</div>`).join('')}</div><p class="fine">Per person per day, 2 travellers, 7 days, shared room, includes reserve; excludes international travel.</p></div><div class="card pad"><h3>Destination intensity</h3>${countryMetrics(c)}<p class="fine">${sourceNote}</p></div></div><div class="section"><h2>Discover places</h2><div class="chips" style="margin-bottom:16px">${allCats.filter(x=>c.places.some(p=>p.category===x)).map(x=>btn(catName(x)+' · '+c.places.filter(p=>p.category===x).length,`cat='${x}';profileTab='Places';render()`)).join('')}</div><div class="grid three">${places.filter(p=>p.countryId===c.id).slice(0,6).map(placeCard).join('')}</div></div>`}else if(profileTab==='Places'||profileTab==='Map'){el.innerHTML=`<div class="toolbar"><select onchange="city=this.value;render()"><option value="all">All cities / regions</option>${[...new Set(c.places.map(p=>p.city))].map(x=>`<option ${city===x?'selected':''}>${esc(x)}</option>`).join('')}</select><select onchange="cat=this.value;render()"><option value="all">All categories</option>${allCats.map(x=>`<option value="${x}" ${cat===x?'selected':''}>${catName(x)}</option>`).join('')}</select>${btn('List',"profileTab='Places';render()",profileTab==='Places'?'active':'')}${btn('Map',"profileTab='Map';render()",profileTab==='Map'?'active':'')}</div><p class="muted">${pp.length} places</p>${profileTab==='Map'?`<div class="mapbox"><canvas id="map" width="1000" height="500"></canvas></div><p class="fine">Pins show approximate city / regional hubs, not precise attraction coordinates. Click a hub to browse its places.</p>`:''}<div class="grid three">${pp.map(placeCard).join('')||'<div class="empty">No places in this category.</div>'}</div>`;if(profileTab==='Map')mountMap($('#map'),false,pp,false,c)}else if(profileTab==='Seasons'){el.innerHTML=`<div class="card pad"><h2>Season explorer</h2>${months(c)}<p>Regional climate differs. Monthly temperature, rainfall and sea-temperature statistics have not yet been sourced.</p><p><b>Regional considerations:</b> ${esc(c.seasonNote)}</p></div>`}else{el.innerHTML=`<div class="split"><div class="card pad"><h2>Characteristics</h2>${countryMetrics(c)}</div><div class="card pad"><h2>Local catalog statistics</h2><p>${c.places.length} entries in ${new Set(c.places.map(p=>p.city)).size} hubs</p>${categoryBars(c)}<p class="fine">Counts are calculated from the local catalog, not national totals.</p><p class="fine">${sourceNote}</p></div></div>`}}
@@ -374,4 +450,4 @@ function compareRows(){
  $('#compareRows').innerHTML='<div class="section" style="margin-top:22px"><div class="compare-cards" style="--compare-count:'+count+'">'+cards+'</div>'+(count<compareIds.filter(Boolean).length?'<p class="notice">Duplicate countries are shown only once.</p>':'')+'<div class="compare-panels"><div class="card pad compare-panel"><h3>Destination intensity</h3>'+legend+intensity+'<p class="fine">Scores describe intensity, not quality. EPI is a national index; it does not measure individual attractions.</p></div><div class="card pad compare-panel"><h3>Trip cost comparison</h3>'+legend+compareBars(rows,rows.map(r=>r.cost.total),max,rub)+'<h3 style="margin-top:27px">Season calendar</h3>'+seasonal+'<p class="fine">Highlighted months are broad suggestions. They are not climate records.</p></div></div><div class="card pad tablewrap"><h3>Detailed comparison</h3><table class="compare-table"><thead><tr><th>Characteristic</th>'+rows.map(r=>'<th>'+esc(r.c.name)+'</th>').join('')+'</tr></thead><tbody>'+table.map(x=>'<tr>'+x.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="fine">'+days+' days · '+people+' travellers · '+catName(tier)+' · shared room assumptions. '+sourceNote+'</p></div></div>';
 }
 
-function essentials(){$('#app').innerHTML=heading('Travel essentials','Pack for your journey','A contextual packing checklist, not medical or legal advice.')+`<div class="card pad"><div class="fields"><label>Country<select id="country" onchange="selected=this.value;pack()">${selectCountry()}</select></label><label>Travel month<select id="month" onchange="pack()">${monthSelect()}</select></label><label>Activity<select id="activity" onchange="pack()">${opts(allCats,'nature')}</select></label></div><div id="packing" class="section checklist"></div></div>`;pack()}function pack(){let c=cBy($('#country').value),m=+$('#month').value,act=$('#activity').value,items=['Passport or local identification','Travel insurance information','Offline map and accommodation details','Reusable water bottle','Charged phone and power bank',...catTips[act]];if(act==='nature')items.push('Long trousers','Weather-appropriate layers','Small first-aid kit');if(['Asia','Africa','South America','Oceania'].includes(c.region))items.push('Insect repellent where relevant');if(!c.months.includes(m))items.push('Check regional weather and seasonal closures');$('#packing').innerHTML=`<h3>${esc(c.name)} · ${MONTHS[m-1]}</h3>${items.map((x,i)=>`<label><input type="checkbox" onchange="this.parentElement.style.textDecoration=this.checked?'line-through':'none'"> ${esc(x)}</label>`).join('')}<p class="notice">For vaccinations, health risks and entry requirements, check official guidance for your exact destination before departure. No destination-specific medical recommendations are asserted in this offline edition.</p><a href="https://www.who.int/health-topics/travel-and-health" target="_blank" rel="noopener">WHO travel and health (external link)</a>`}function collection(){$('#app').innerHTML=heading('Personal collection','My Collection','Your saved destinations stay in this browser when local storage is available.')+`<div class="grid three">${saved.map(id=>id.includes('-')?placeBy(id)&&placeCard(placeBy(id)):cBy(id)&&countryCard(cBy(id))).filter(Boolean).join('')||'<div class="empty">No saved destinations. Use the heart on any card.</div>'}</div>`}applyAtlasTheme();initPhotoViewer();render();
+function essentials(){$('#app').innerHTML=heading('Travel essentials','Pack for your journey','A contextual packing checklist, not medical or legal advice.')+`<div class="card pad"><div class="fields"><label>Country<select id="country" onchange="selected=this.value;pack()">${selectCountry()}</select></label><label>Travel month<select id="month" onchange="pack()">${monthSelect()}</select></label><label>Activity<select id="activity" onchange="pack()">${opts(allCats,'nature')}</select></label></div><div id="packing" class="section checklist"></div></div>`;pack()}function pack(){let c=cBy($('#country').value),m=+$('#month').value,act=$('#activity').value,items=['Passport or local identification','Travel insurance information','Offline map and accommodation details','Reusable water bottle','Charged phone and power bank',...catTips[act]];if(act==='nature')items.push('Long trousers','Weather-appropriate layers','Small first-aid kit');if(['Asia','Africa','South America','Oceania'].includes(c.region))items.push('Insect repellent where relevant');if(!c.months.includes(m))items.push('Check regional weather and seasonal closures');$('#packing').innerHTML=`<h3>${esc(c.name)} · ${MONTHS[m-1]}</h3>${items.map((x,i)=>`<label><input type="checkbox" onchange="this.parentElement.style.textDecoration=this.checked?'line-through':'none'"> ${esc(x)}</label>`).join('')}<p class="notice">For vaccinations, health risks and entry requirements, check official guidance for your exact destination before departure. No destination-specific medical recommendations are asserted in this offline edition.</p><a href="https://www.who.int/health-topics/travel-and-health" target="_blank" rel="noopener">WHO travel and health (external link)</a>`}function collection(){$('#app').innerHTML=heading('Personal collection','My Collection','Your saved destinations stay in this browser when local storage is available.')+`<div class="grid three">${saved.map(id=>id.includes('-')?placeBy(id)&&placeCard(placeBy(id)):cBy(id)&&countryCard(cBy(id))).filter(Boolean).join('')||'<div class="empty">No saved destinations. Use the heart on any card.</div>'}</div>`}applyAtlasTheme();initPhotoViewer();initAtlasNavigation();

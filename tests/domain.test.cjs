@@ -72,3 +72,13 @@ test('planner respects hub cap, falls back to first city and handles an empty ca
  assert.deepEqual(empty.route,{stops:[],schedule:[],legs:[]});
  assert.equal(empty.transferTotal,0);
 });
+
+const router=require('../src/atlas-router.js');
+test('route round trips cover primary pages, countries and destinations', () => {
+ for(const page of ['Home','Explore','World Map','Discover','Seasons','Trip Planner','Budget','Compare','Essentials','My Collection'])
+  assert.deepEqual(router.decode(router.encode({page})),{page});
+ for(const route of [{page:'Country',id:'0'},{page:'Place',id:'0-0'},{page:'Place',id:'location/with space'}])
+  assert.deepEqual(router.decode(router.encode(route)),route);
+ for(const hash of ['','#','#/broken','#/budget/123','#/country','#/place/%GG','#/place/a/extra'])
+  assert.deepEqual(router.decode(hash),{page:'Home'});
+});
