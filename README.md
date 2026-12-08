@@ -49,3 +49,11 @@ The home gallery groups postcards by atlas region, shows counts, and keeps the s
 ## World map postcards in 3.22
 
 Click a pin or use the keyboard-accessible Locate button in the country directory to open its postcard below the map. Where available, the card includes a credited photograph and direct access to the pictured place. The same selection works in the globe and flat map, and Reset view clears it.
+
+## ATLAS TRAVEL 5.0
+
+- English world atlas: city guides, seven category filters shared by the place list and map, detailed place profiles, and country-level editorial collections.
+- Country and place scales distinguish estimates, editorial assessments and unavailable data. The city map distinguishes verified site coordinates from approximate regional hubs; it does not provide street or trail navigation.
+- Ready-to-use itineraries show seasonal guidance, planned stops and flexible days against a domestic budget in rubles, without airfare. Verified rail corridors link to operators; prices, schedules and seat availability are not live.
+- Place and route guides open a saved, activity-specific packing checklist and official references where available.
+- Run `node tests/release-5.cjs` for the integrated Vladivostok and Barcelona paths. Use `ATLAS_URL` to test the hosted build instead of the standalone file.
