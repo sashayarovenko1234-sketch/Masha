@@ -30,3 +30,7 @@ The hosted home page requests postcard thumbnails only as the gallery rail appro
 ## Itinerary journal in 3.18
 
 The planner shows a count of hubs, visits and transfer days. Day cards distinguish visits from transfers and free days, and show credited photo previews only when that specific place is on the day's route. Previews open the existing full-photo viewer. Going back from a place guide restores the itinerary controls for that history entry.
+
+## Destination comparison covers in 3.19
+
+Comparison cards show credited destination photographs where available, with an illustration otherwise. The selected month highlights seasonal guidance, while editorial crowd scores use a separate ten-part scale and do not change with the month. Opening a guide and going back restores the comparison inputs.

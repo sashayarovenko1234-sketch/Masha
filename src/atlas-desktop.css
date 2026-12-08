@@ -400,3 +400,30 @@ html[data-theme="dark"] .compare-lowest{background:#3e3022;border-color:#ab825e;
  .plan-day-photo .atlas-photo{transition:transform .65s cubic-bezier(.2,.7,.25,1)}
  .plan-day-photo:hover .atlas-photo{transform:scale(1.035)}
 }
+
+/* Destination comparison covers and at-a-glance cards. */
+.compare-cover{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:145px;aspect-ratio:16/9;background:#284539;color:#fff4e3;overflow:hidden}
+.compare-cover-art,.compare-country .compare-cover .art{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto}
+.compare-cover .art-index,.compare-cover .tag{display:none}
+.compare-cover::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 15%,#0d251f35 42%,#0c201bf0 100%)}
+.compare-cover-copy{position:relative;z-index:2;padding:clamp(15px,2vw,24px) 57px clamp(13px,1.8vw,22px) clamp(15px,2vw,24px);min-width:0}
+.compare-cover-copy .eyebrow{color:#ffdcaf;letter-spacing:.13em;font-size:10px}
+.compare-cover-copy h3{margin:5px 0 0;color:#fff5e3;font-size:clamp(29px,3.8vw,49px);overflow-wrap:anywhere;line-height:1.04}
+.compare-photo-button{position:absolute;z-index:2;right:13px;top:13px;display:grid;place-items:center;width:39px;height:39px;padding:0;border-radius:50%;border-color:#f6e1bf90;background:#112c24e0;color:#fff5e3}
+.compare-photo-button:hover{border-color:#fff4da;background:#244737}
+.compare-photo-button svg{width:20px;height:20px}
+.compare-card-badges{display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px 6px;min-height:35px}
+.compare-card-badges .compare-season,.compare-card-badges .compare-lowest{margin:0;padding:3px 7px}
+.compare-country .compare-price{margin:1px 0 2px}
+.compare-card-daily{margin:0 0 12px}
+.compare-card-crowd{padding:9px 0;border-block:1px solid var(--line);margin:0 0 8px}
+.compare-card-crowd>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:7px;line-height:1.25;font-size:13px;font-weight:650}
+.compare-card-crowd small{display:block;color:var(--muted);font-size:10px}
+.compare-crowd-track{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:6px 0 4px}
+.compare-crowd-track i{height:5px;border-radius:4px;background:var(--line)}
+.compare-crowd-track .is-filled{background:var(--series)}
+.compare-country .compare-illustration-note{margin:8px 0 12px}
+@media(min-width:651px) and (prefers-reduced-motion:no-preference){
+ .compare-cover .atlas-photo{transition:transform .65s cubic-bezier(.2,.7,.25,1)}
+ .compare-country:hover .compare-cover .atlas-photo{transform:scale(1.035)}
+}
