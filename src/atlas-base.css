@@ -69,9 +69,7 @@ html[data-theme="dark"] .mapbox{background:#243e35}
 .profile-art .art{position:absolute;inset:0;background:transparent!important;height:100%!important;padding:0}
 .profile-art svg{width:100%;height:100%;object-fit:cover}
 .profile-art .art-index,.profile-art .tag,.profile-art .heart{display:none}
-.country-hero .country-facts{position:relative;z-index:1;display:grid;gap:1px;border:1px solid #fff3dc38;background:#ffffff20;border-radius:17px;overflow:hidden;backdrop-filter:blur(12px)}
-.country-facts>div{padding:14px 19px;background:#1a3b2e75;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#e1e9de}
-.country-facts b{font-size:19px;color:#fff4e2;font-weight:600;white-space:nowrap;letter-spacing:-.03em}
+
 .country-hero .profile-index{letter-spacing:2px;color:#e5ccaa;font-size:11px;margin-bottom:8px}
 .profile-head .profile-copy h1{margin-top:12px;margin-bottom:12px}
 .profile-head .profile-copy p{font-size:16px;max-width:560px;color:#ecf0e5}
@@ -94,8 +92,8 @@ html[data-theme="dark"] .mapbox{background:#243e35}
 .map-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:10px 0}.map-legend span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#a24d37}
 @media(min-width:1101px){.brand-row{gap:14px}nav{flex:1;justify-content:flex-end}}
 @media(max-width:1100px){.brand-row{width:100%}.theme-switch{height:35px;min-width:35px}}
-@media(max-width:850px){.profile-head.country-hero{grid-template-columns:1fr;padding:28px;gap:18px}.country-hero .country-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:1px}.country-facts>div{padding:12px 9px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.country-facts b{font-size:17px}.place-hero{grid-template-columns:1fr}.place-hero .place-art{height:155px}.country-hero .profile-art{inset:0;opacity:.20;mask-image:none}}
-@media(max-width:550px){.profile-head.country-hero{padding:24px 18px}.country-facts>div{font-size:10px}.country-facts b{font-size:15px}.country-hero .profile-copy p{font-size:14px}.map-tools{right:7px;top:7px;gap:4px}.map-tools button{width:34px;height:34px;font-size:17px}.map-hint{font-size:9px;bottom:7px;left:7px}}
+@media(max-width:850px){.profile-head.country-hero{grid-template-columns:1fr;padding:28px;gap:18px}.place-hero{grid-template-columns:1fr}.place-hero .place-art{height:155px}.country-hero .profile-art{inset:0;opacity:.20;mask-image:none}}
+@media(max-width:550px){.profile-head.country-hero{padding:24px 18px}.country-hero .profile-copy p{font-size:14px}.map-tools{right:7px;top:7px;gap:4px}.map-tools button{width:34px;height:34px;font-size:17px}.map-hint{font-size:9px;bottom:7px;left:7px}}
 @media(prefers-reduced-motion:reduce){.atlas-reveal,.category-bar .bar-track span{animation:none!important}}
 
 /* Atlas 2.6 — photographic postcards */

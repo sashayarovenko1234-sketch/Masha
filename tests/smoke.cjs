@@ -565,6 +565,17 @@ const path = require('node:path');
     await page.evaluate(id=>openCountry(id),countryId);
     const coverImg=page.locator('.profile-art .atlas-photo');
     assert.equal(await coverImg.getAttribute('alt'),cover);
+    const facts=page.locator('.country-hero + dl.country-facts');
+    assert.equal(await facts.locator('dt').count(),4,'facts belong to a separate, adjacent strip');
+    assert.equal(await facts.locator('dd').count(),4);
+    assert.match(await facts.locator('dd').last().innerText(),/₽/);
+    const panel=await facts.evaluate(d=>{
+     const prior=d.previousElementSibling.getBoundingClientRect(),here=d.getBoundingClientRect();
+     return {below:here.top>=prior.bottom,fit:d.scrollWidth<=d.clientWidth,columns:getComputedStyle(d).gridTemplateColumns.split(' ').length};
+    });
+    assert.ok(panel.below&&panel.fit);
+    assert.equal(panel.columns,width===390?2:4);
+
     const coverLayout=await page.locator('.country-hero').evaluate(el=>{
      const art=el.querySelector('.profile-art'),copy=el.querySelector('.profile-copy');
      return {position:getComputedStyle(art).position,coverEnd:art.getBoundingClientRect().bottom,copyStart:copy.getBoundingClientRect().top};
