@@ -68,11 +68,11 @@ const actionLabel=(text,direction='diagonal')=>'<span>'+text+'</span>'+atlasActi
 let galleryIndex=0,galleryRegion='',galleryLayout='strip',atlasPhotosEnabled=true;
 try{atlasPhotosEnabled=localStorage.getItem('atlas.photos')!=='off'}catch{}
 function atlasPhoto(c,p){return ATLAS_PHOTOS.find(x=>p?x.place===p.id:x.country===c.id)}
-function photoImage(p,extra='',thumbnail=false,defer=false){
+function photoImage(p,extra='',thumbnail=false,defer=false,eager=false){
  if(!p||!atlasPhotosEnabled)return '';
  const src=thumbnail&&p.thumbUrl?p.thumbUrl:p.url;
  const pending=defer&&Boolean(p.thumbUrl)&&typeof IntersectionObserver==='function';
- return '<img class="atlas-photo '+extra+'" data-photo-id="'+esc(p.place)+'" '+(pending?'data-deferred-src':'src')+'="'+esc(src)+'" alt="'+esc(p.title)+'" loading="'+(pending?'eager':'lazy')+'" decoding="async" referrerpolicy="no-referrer" onerror="atlasPhotoError(this)" data-fallback="'+esc(thumbnail&&p.thumbUrl?p.url:'')+'">';
+ return '<img class="atlas-photo '+extra+'" data-photo-id="'+esc(p.place)+'" '+(pending?'data-deferred-src':'src')+'="'+esc(src)+'" alt="'+esc(p.title)+'" loading="'+(pending||eager?'eager':'lazy')+'"'+(eager?' fetchpriority="high"':'')+' decoding="async" referrerpolicy="no-referrer" onerror="atlasPhotoError(this)" data-fallback="'+esc(thumbnail&&p.thumbUrl?p.url:'')+'">';
 }
 function atlasPhotoError(img){const fallback=img.dataset.fallback;if(fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;}else{const parent=img.parentElement;img.remove();if(parent&&parent.classList.contains('viewer-image'))parent.classList.add('photo-unavailable')}}
 function photoCredit(p){return p?'<span class="photo-credit"><a href="'+esc(p.source)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.title)+' · '+esc(p.author)+'</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.license)+'</a> · resized for web · display may crop</span>':''}
@@ -449,7 +449,7 @@ function openGuide(page,id,trigger){
  const route={page,id:String(id)};
  const place=page==='Place'?placeBy(id):null,c=cBy(place?.countryId??id);
  const photo=c&&atlasPhoto(c,place);
- const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.discover-match,.compare-country,.world-postcard,.season-postcard')?.querySelector('.atlas-photo');
+ const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.discover-match,.compare-country,.world-postcard,.season-postcard,.home-photo-card')?.querySelector('.atlas-photo');
  if(!from||!photo||from.dataset.photoId!==photo.place||!from.complete||!from.naturalWidth||
     reducedGuideMotion.matches||typeof document.startViewTransition!=='function'||document.visibilityState!=='visible'){
   navigateAtlas(route);return;
@@ -497,16 +497,31 @@ function render(){stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();s
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
+const coverPostcards=['25-5','0-5','22-3'];
+function homePhotoDeck(){
+ const photos=coverPostcards.map(id=>ATLAS_PHOTOS.find(p=>p.place===id&&placeBy(id)));
+ if(!atlasPhotosEnabled||photos.some(p=>!p))return '';
+ const cards=photos.map((photo,i)=>{
+  const place=placeBy(photo.place),country=cBy(photo.country),lead=i===0;
+  return `<button type="button" class="home-photo-card${lead?' home-photo-lead':''}" aria-label="Open guide: ${esc(place.name)}, ${esc(country.name)}" onclick="openPlace('${esc(place.id)}',this)">
+   ${photoImage(photo,'',!lead,false,lead)}
+   <span class="home-photo-caption"><span><small>${esc(country.name)}</small><strong>${esc(place.id==='22-3'?'Oia, Santorini':place.name)}</strong></span>${atlasActionIcon('diagonal')}</span>
+  </button>`;
+ }).join('');
+ return `<section class="home-photo-deck" aria-label="Featured destinations"><div class="home-photo-heading"><span>Postcards from the atlas</span><span>01 — 03</span></div><div class="home-photo-mosaic">${cards}</div><details class="home-photo-credits"><summary>Photo credits</summary>${photos.map(photoCredit).join('')}</details></section>`;
+}
 function home(){
  const quick=[['map','World Map','World atlas','Rotate the globe and find a destination.'],['calendar','Seasons','Find your season','Explore the best months for every country.'],['route','Trip Planner','Build an itinerary','Design a single or multi-city journey.'],['wallet','Budget','Calculate a budget','Plan domestic costs for your group.']];
  const cards=quick.map(([ic,target,label,desc])=>'<button class="quick-card" onclick="go(\''+target+'\')">'+atlasIcon(ic)+'<strong>'+label+'</strong><small>'+desc+'</small></button>').join('');
  const categories=allCats.map(x=>'<button class="category-card" onclick="homeCategory(\''+x+'\')">'+atlasIcon(x)+'<strong>'+catName(x)+'</strong><small>'+places.filter(p=>p.category===x).length+' places</small></button>').join('');
- $('#app').innerHTML='<section class="hero"><div><div class="eyebrow">The independent travel atlas</div><h1>The world is closer <em>than you think.</em></h1><p>Discover extraordinary places, find your season and build a journey that fits your budget. A world of possibilities, all in one atlas.</p><div class="hero-actions">'+btn('Explore the world →',"go('Explore')",'rust')+btn('Plan a journey',"go('Trip Planner')")+'</div><form class="hero-search" onsubmit="event.preventDefault();homeSearch()"><input id="homeQuery" placeholder="Country, city or hidden gem…" aria-label="Search destinations"><button type="submit">Search →</button></form></div><div class="hero-visual"><canvas id="heroGlobe" width="650" height="500" aria-label="Interactive rotating globe"></canvas><div class="globe-note">Interactive atlas · drag to explore</div></div></section><div class="numbers"><div><b>'+DATA.length+'</b><span class="stat-label">Countries to explore</span></div><div><b>'+places.length+'</b><span class="stat-label">Curated places</span></div><div><b>7</b><span class="stat-label">Travel categories</span></div></div>'+
+ const photoDeck=homePhotoDeck();
+ $('#app').innerHTML='<section class="hero'+(photoDeck?' home-photo-hero':'')+'"><div class="home-hero-copy"><div class="eyebrow">The independent travel atlas</div><h1>The world is closer <em>than you think.</em></h1><p>Discover extraordinary places, find your season and plan a trip that fits your budget.</p><div class="hero-actions">'+btn('Explore the world →',"go('Explore')",'rust')+btn('Plan a journey',"go('Trip Planner')")+'</div><form class="hero-search" onsubmit="event.preventDefault();homeSearch()"><input id="homeQuery" placeholder="Country, city or hidden gem…" aria-label="Search destinations"><button type="submit">Search →</button></form></div>'+(photoDeck||'<div class="hero-visual"><canvas id="heroGlobe" width="650" height="500" aria-label="Interactive rotating globe"></canvas><div class="globe-note">Interactive atlas · drag to explore</div></div>')+'</section><div class="numbers"><div><b>'+DATA.length+'</b><span class="stat-label">Countries to explore</span></div><div><b>'+places.length+'</b><span class="stat-label">Curated places</span></div><div><b>7</b><span class="stat-label">Travel categories</span></div></div>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Visual journeys</div><h2>Postcards from the world.</h2></div>'+btn(atlasPhotosEnabled?'Use illustrations':'Enable photographs','photoSettings()')+'</div><div id="atlasGallery"></div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Your next adventure</div><h2>Make the world your own.</h2></div></div><div class="quick-grid">'+cards+'</div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Explore by interest</div><h2>Travel your way.</h2></div>'+btn('All places →',"go('Explore')")+'</div><div class="category-grid">'+categories+'</div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Editor’s selection</div><h2>Places to inspire your next journey.</h2></div>'+btn('All destinations →',"go('Explore')")+'</div><div class="grid three">'+[0,25,22,10,24,21].map(i=>countryCard(DATA[i])).join('')+'</div></section><section class="section notice">* Estimated domestic costs only. '+sourceNote+' The downloadable offline edition includes all credited photos. Other artwork is illustrative.</section>';
- mountMap($('#heroGlobe'),true,DATA,true);showGallery();
+ if(!photoDeck)mountMap($('#heroGlobe'),true,DATA,true);
+ showGallery();
 }
 
 
