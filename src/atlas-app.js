@@ -199,6 +199,42 @@ function showGallery(filterChanged=false){
  observeGalleryThumbs(rail);galleryDepth();
 }
 
+const atlasCountrySketches=new Map();
+function atlasCountrySketch(c){
+ if(atlasCountrySketches.has(c.id))return atlasCountrySketches.get(c.id);
+ const x0=275,y0=106,sy=9.4,sx=sy*Math.max(.52,Math.cos(c.lat*Math.PI/180));
+ const paths=[];
+ for(const raw of POLYS){
+  const poly=unwrapPolygon(raw);
+  for(const off of [-360,0,360]){
+   const pts=poly.map(([lon,lat])=>[x0+(lon+off-c.lon)*sx,y0+(c.lat-lat)*sy]);
+   if(!pts.some(([x])=>x>=0)||!pts.some(([x])=>x<=480)||!pts.some(([,y])=>y>=0)||!pts.some(([,y])=>y<=220))continue;
+   paths.push(pts.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join('')+'Z');
+  }
+ }
+ const grid=[];
+ for(let lon=Math.ceil((c.lon-x0/sx)/5)*5;lon<=c.lon+(480-x0)/sx;lon+=5){
+  const x=(x0+(lon-c.lon)*sx).toFixed(1);grid.push('M'+x+' 0V220');
+ }
+ for(let lat=Math.ceil((c.lat-(220-y0)/sy)/5)*5;lat<=c.lat+y0/sy;lat+=5){
+  const y=(y0+(c.lat-lat)*sy).toFixed(1);grid.push('M0 '+y+'H480');
+ }
+ const coord=(d,neg,pos)=>Math.abs(d).toFixed(2)+'° '+(d<0?neg:pos);
+ const svg=`<svg class="atlas-map-sketch" viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <rect width="480" height="220" fill="#203f3c"/>
+ <g fill="#4a6150" stroke="#92a18a" stroke-width=".75"><path d="${paths.join('')}"/></g>
+ <path d="${grid.join('')}" stroke="#c0cead" stroke-width=".55" opacity=".38"/>
+ <g fill="none" stroke="#f1d4a0">
+  <circle cx="${x0}" cy="${y0}" r="16" stroke-opacity=".38"/><circle cx="${x0}" cy="${y0}" r="8" stroke-opacity=".85"/>
+  <path d="M${x0-20} ${y0}h8m24 0h8M${x0} ${y0-20}v8m0 24v8" stroke-opacity=".62"/>
+ </g><circle cx="${x0}" cy="${y0}" r="3" fill="#ffd7a0"/>
+ <path d="M148 87v32m-7-22 7-10 7 10" fill="none" stroke="#f1d4a0" stroke-width="1.25" opacity=".85"/>
+ <text x="148" y="80" text-anchor="middle" fill="#fff1d2" font-family="system-ui,sans-serif" font-size="8">N</text>
+ <text x="${x0}" y="${y0+33}" text-anchor="middle" fill="#fff1d2" paint-order="stroke" stroke="#203f3c" stroke-width="2.5" font-family="monospace" font-size="9">${coord(c.lat,'S','N')} · ${coord(c.lon,'W','E')}</text>
+ </svg>`;
+ atlasCountrySketches.set(c.id,svg);
+ return svg;
+}
 function art(c,p,includePhoto=true,thumbnail=true,catalog=false){
  const styles={beaches:['#6d9ba4','#c8d7ce','#34656d'],nature:['#527366','#b7c8a9','#284f42'],culture:['#a68b70','#e3c9a0','#705746'],food:['#b17c5d','#f1ce98','#795542'],nightlife:['#48546d','#d5b3b2','#253447'],'photo-spots':['#74868c','#d9c4a0','#435b65'],sightseeing:['#858574','#ded6bc','#4f6454']};
  const regions={'Asia':'culture','Europe':'sightseeing','Europe / Asia':'nature','North America':'photo-spots','South America':'nature','Africa':'beaches','Oceania':'beaches','Middle East':'culture'};
@@ -210,7 +246,7 @@ function art(c,p,includePhoto=true,thumbnail=true,catalog=false){
  else if(cat==='food')scene='<circle cx="240" cy="149" r="88" fill="'+palette[2]+'" opacity=".65"/><circle cx="240" cy="145" r="74" fill="'+palette[1]+'"/><circle cx="240" cy="145" r="58" fill="#e9b574"/><g fill="#a14d37"><ellipse cx="219" cy="124" rx="19" ry="12"/><ellipse cx="266" cy="153" rx="21" ry="13"/><ellipse cx="213" cy="169" rx="15" ry="10"/></g><g stroke="#45674d" stroke-width="5" fill="none"><path d="M211 145q28-35 45-18m-15 49q-8-28 25-35"/></g><path d="M130 91 120 200M350 91 360 200" stroke="#f1dfc7" stroke-width="7" stroke-linecap="round"/>';
  else if(cat==='nightlife')scene='<path d="M0 220V115H55V155H92V85H152V142H190V65H240V131H282V101H324V155H366V83H421V122H480V220Z" fill="'+palette[2]+'"/>'+Array.from({length:15},(_,i)=>'<rect x="'+(12+i*32)+'" y="'+(165+(i%3)*13)+'" width="7" height="9" rx="1" fill="#f3d4a0" opacity="'+(i%2?.5:.9)+'"/>').join('');
  else scene='<path d="M-20 174 76 85 122 135 '+(205+shift)+' 36 305 152 368 92 500 180V220H-20Z" fill="'+palette[1]+'" opacity=".8"/><path d="M-20 194 104 135 159 174 252 107 327 168 413 120 500 175V220H-20Z" fill="'+palette[2]+'"/><path d="M0 202Q170 174 300 199T480 189V220H0Z" fill="'+palette[0]+'" opacity=".8"/><path d="M'+(205+shift)+' 36 178 87 209 70 236 91Z" fill="#fff9e9" opacity=".7"/>';
- const illustration='<svg viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+sky+scene+'<path d="M0 0H480V220H0Z" fill="#18382f" opacity=".08"/></svg>';
+ const illustration=!p?atlasCountrySketch(c):'<svg viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+sky+scene+'<path d="M0 0H480V220H0Z" fill="#18382f" opacity=".08"/></svg>';
  const photo=includePhoto&&atlasPhoto(c,p);
  const preview=catalog&&atlasPhotosEnabled&&photo
   ?`<button class="catalog-photo-open" type="button" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${atlasActionIcon('expand')}</button>`
@@ -505,7 +541,7 @@ function countryMapPanel(entries,results){
  return `<div class="country-map-workspace"><div class="country-map-main"><div class="mapbox"><canvas id="map" width="1000" height="500"></canvas></div><p class="fine">Pins mark approximate city or regional hubs, not exact places. Select a pin or an area to filter the cards below.</p></div>${side}</div>`;
 }
 function country(){const c=cBy(selected),entries=places.filter(p=>p.countryId===c.id);
- $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><div class="row">${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}${btn('Budget',"go('Budget')")}${btn(saved.includes(c.id)?'♥ Saved':'♡ Save',`save('${c.id}');event.target.textContent=saved.includes('${c.id}')?'♥ Saved':'♡ Save'`)}</div></div>${countryFacts(c)}</div>${guidePhotoRail(atlasPhoto(c))}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>btn(t,`profileTab='${t}';render()`,profileTab===t?'active':'')).join('')}</div><div id="profile"></div>`;let el=$('#profile');
+ $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><span class="guide-illustration-note">Atlas illustration · regional map</span><div class="row">${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}${btn('Budget',"go('Budget')")}${btn(saved.includes(c.id)?'♥ Saved':'♡ Save',`save('${c.id}');event.target.textContent=saved.includes('${c.id}')?'♥ Saved':'♡ Save'`)}</div></div>${countryFacts(c)}</div>${guidePhotoRail(atlasPhoto(c))}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>btn(t,`profileTab='${t}';render()`,profileTab===t?'active':'')).join('')}</div><div id="profile"></div>`;let el=$('#profile');
  if(profileTab==='Overview'){el.innerHTML=countryVisualPlaces(entries)+`<div class="split"><div class="card pad"><h2>About ${esc(c.name)}</h2><p>${esc(c.description)}</p><p><b>Best for:</b> ${[...new Set(c.places.map(p=>catName(p.category)))].join(' · ')}</p><p><b>Local currency:</b> ${c.currency}</p>${c.guideSource?`<p class="fine"><a href="${esc(c.guideSource)}" target="_blank" rel="noopener">Tourism guide · external reference</a></p>`:''}<h3>Best months to explore</h3>${months(c)}<p class="fine">${esc(c.seasonNote)}</p><h3>Estimated domestic budget</h3><div class="numbers">${['economy','comfort','premium'].map(t=>`<div><b style="font-size:23px">${rub(estimate(c,7,2,t).perPersonPerDay)}</b>${catName(t)}</div>`).join('')}</div><p class="fine">Per person per day, 2 travellers, 7 days, shared room, includes reserve; excludes international travel.</p></div><div class="card pad"><h3>Destination intensity</h3>${countryMetrics(c)}<p class="fine">${sourceNote}</p></div></div>`
 }else if(profileTab==='Places'||profileTab==='Map'){
  const categoryEntries=entries.filter(p=>cat==='all'||p.category===cat);

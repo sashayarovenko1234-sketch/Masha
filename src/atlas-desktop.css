@@ -510,3 +510,9 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 
 /* The Gergeti church sits on the low right of the original composition. */
 .atlas-photo[data-photo-id="11-5"]:not(.viewer-photo){object-position:72% 72%}
+
+/* Map-based illustrations are a separate visual mode, not a substitute photograph. */
+.catalog-results .art:not(:has(.atlas-photo)) .catalog-photo-open{display:none}
+.guide-illustration-note{display:inline-block;margin:0 0 14px;padding:4px 8px;border:1px solid #e8c19c60;border-radius:4px;color:#ffe0b5;font-size:10px;letter-spacing:.075em}
+.country-hero:has(.profile-art .atlas-photo) .guide-illustration-note{display:none}
+.profile-head.country-hero:has(.atlas-map-sketch):not(:has(.atlas-photo)) .profile-art{opacity:.79}
