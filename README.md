@@ -15,3 +15,10 @@ Desktop-first static travel atlas. The hosted version serves optimized photograp
 ## Browser checks
 Run `node --test tests/domain.test.cjs` for the domain and routing tests (no dependencies).
 With Playwright and its Chromium installed, run `node tests/smoke.cjs` for the offline build. For the hosted build, set `ATLAS_URL` to its URL. Optionally set `CHROMIUM` to use an installed Chromium binary. Checks cover thumbnails, the photo gallery, catalog navigation, budget edits and persistence, route planning, comparison and both map views.
+
+
+## New photographs in 3.16
+Resized for web without changing the source aspect ratio; covers and thumbnails may crop visually. The uncropped viewer shows each full composition. Both WebP sizes for each work retain the license listed here.
+- `atlas-3-3.webp`: [Hạ Long Bay, Vietnam](https://commons.wikimedia.org/wiki/File:H%E1%BA%A1_Long_Bay_Panorama%2C_Vietnam.jpg), Mustang Joe, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- `atlas-4-3.webp`: [Cliffs at Uluwatu Temple, Bali](https://commons.wikimedia.org/wiki/File:Cliff_at_Uluwatu_temple%2C_Bali.jpg), Emma THERY, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- `atlas-37-0.webp`: [Dubrovnik Old Town and City Walls, Croatia](https://commons.wikimedia.org/wiki/File:Dubrovnik_Old_Town_1.jpg), kallerna, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

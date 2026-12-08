@@ -22,7 +22,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,17);
+    assert.equal(count,20);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -362,6 +362,30 @@ const path = require('node:path');
    assert.equal(await page.locator('#seasonRegion').inputValue(),'');
    assert.equal(await page.locator('#seasonCat').inputValue(),'all');
    await fit();
+   for(const [countryId,placeId,cover,author,license,widthPx] of [
+    ['3','3-3','Hạ Long Bay, Vietnam','Mustang Joe','CC0 1.0',1680],
+    ['4','4-3','Cliffs at Uluwatu Temple, Bali','Emma THERY','CC BY-SA 4.0',1400],
+    ['37','37-0','Dubrovnik Old Town and City Walls, Croatia','kallerna','CC BY-SA 4.0',1400]
+   ]){
+    await page.evaluate(id=>openCountry(id),countryId);
+    const coverImg=page.locator('.profile-art .atlas-photo');
+    assert.equal(await coverImg.getAttribute('alt'),cover);
+    assert.ok(await coverImg.evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},widthPx));
+    const place=page.locator('.country-spots .tile');
+    assert.equal(await place.count(),1);
+    const thumb=place.locator('.atlas-photo');
+    assert.ok(await thumb.evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},url.startsWith('http')?520:widthPx));
+    await place.press('Enter');
+    assert.equal(new URL(page.url()).hash,'#/place/'+placeId);
+    await page.getByRole('button',{name:'View full photograph'}).click();
+    const modal=page.getByRole('dialog',{name:'Photograph viewer'});
+    assert.equal(await modal.locator('h2').innerText(),cover);
+    assert.ok((await modal.locator('.photo-credit').innerText()).includes(author));
+    assert.ok((await modal.locator('.photo-credit').innerText()).includes(license));
+    await fit();
+    if(process.env.ATLAS_SCREENSHOTS&&width===1366)await page.screenshot({path:'/tmp/atlas316-'+placeId+'.png'});
+    await page.keyboard.press('Escape');
+   }
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');
    if(process.env.ATLAS_SCREENSHOTS){await page.evaluate(()=>go('Home'));await page.screenshot({path:'/tmp/atlas-home-'+width+'.png'});}
