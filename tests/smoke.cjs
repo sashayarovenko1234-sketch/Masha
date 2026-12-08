@@ -193,6 +193,27 @@ const path = require('node:path');
     assert.equal(await download.getAttribute('download'),'ATLAS-TRAVEL.html');
     assert.equal(await download.getAttribute('href'),'./offline.html');
    }
+   const catalogCard=page.locator('#results .tile');
+   const catalogPhoto=catalogCard.getByRole('button',{name:'View photograph: Mount Fuji from Lake Kawaguchi',exact:true});
+   const catalogURL=page.url();
+   for(const mode of ['listView','gridView']){
+    await page.locator('#'+mode).click();
+    await svgControl(catalogPhoto,44);
+    await catalogPhoto.press('Enter');
+    const catalogDialog=page.getByRole('dialog',{name:'Photograph viewer'});
+    assert.equal(await catalogDialog.locator('h2').innerText(),'Mount Fuji from Lake Kawaguchi');
+    assert.equal(await catalogDialog.getByRole('button',{name:'Next photograph'}).count(),0);
+    assert.ok(await catalogDialog.locator('.viewer-photo').evaluate(async img=>{await img.decode();return img.naturalWidth>520}));
+    await page.keyboard.press('Escape');
+    assert.equal(await catalogPhoto.evaluate(el=>document.activeElement===el),true);
+    assert.equal(page.url(),catalogURL);
+   }
+   await page.locator('#catalogType').selectOption('places');
+   await page.locator('#q').fill('Lake Kawaguchi');
+   const catalogPlace=page.locator('#results .tile').filter({has:page.getByRole('button',{name:'Explore Lake Kawaguchi',exact:true})});
+   assert.ok(await catalogPlace.getByRole('button',{name:'View photograph: Mount Fuji from Lake Kawaguchi',exact:true}).isVisible());
+   await page.locator('#q').fill('Japan');
+   await page.locator('#catalogType').selectOption('auto');
    await page.locator('#sort').selectOption('budget');
    await page.locator('#results [aria-label="Explore Japan"]').click();
    await page.waitForURL(/#\/country\/0$/);

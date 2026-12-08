@@ -235,7 +235,6 @@ html[data-theme="dark"] .compare-lowest{background:#3e3022;border-color:#ab825e;
 .guide-photo-rail strong{display:block;font:600 clamp(14px,1.35vw,19px)/1.2 var(--atlas-serif);margin:2px 0}
 .guide-photo-rail .photo-credit{margin:0;line-height:1.35;overflow-wrap:anywhere}
 .guide-photo-trigger{min-height:44px;white-space:nowrap;align-self:center}
-.guide-photo-trigger span{font-size:1.15em;margin-right:.25em}
 .viewer-actions[hidden]{display:none}
 .photo-viewer:has(.viewer-actions[hidden]) .viewer-caption{padding-bottom:20px}
 @media(max-width:600px){
@@ -491,3 +490,20 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
   margin:16px var(--guide-gutter) 0;background:#ffffff0b;
  }
 }
+
+/* Postcard controls stay readable without dimming the entire catalog photo. */
+.catalog-results .art .heart,.catalog-results .catalog-photo-open{
+ position:absolute;z-index:3;right:10px;width:44px;height:44px;min-width:44px;min-height:44px;
+ display:grid;place-items:center;padding:0;border-radius:50%;
+ color:#fff5e3;background:#102b24f5;border:1px solid #fff3dab0;backdrop-filter:none;
+}
+.catalog-results .art .heart{top:10px}
+.catalog-results .catalog-photo-open{bottom:10px;font-size:18px}
+.catalog-results .art .catalog-photo-open>.atlas-action-icon{position:static;inset:auto;width:20px;height:20px;transform:none}
+.catalog-results .art .heart:hover,.catalog-results .catalog-photo-open:hover{background:#285245;transform:none}
+.catalog-results .art .heart:focus-visible,.catalog-results .catalog-photo-open:focus-visible{outline:2px solid #fff3cc;outline-offset:3px;box-shadow:0 0 0 4px #0e2921}
+.catalog-results .art .tag{max-width:calc(100% - 44px);overflow-wrap:anywhere;letter-spacing:.065em}
+.catalog-results .catalog-guide-open{display:inline;padding:0;border:0;border-radius:3px;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;overflow-wrap:anywhere}
+.catalog-results .catalog-guide-open:hover{text-decoration:underline;text-underline-offset:.14em;background:none}
+.catalog-results .catalog-guide-open:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:4px}
+.guide-photo-trigger{display:inline-flex;align-items:center;justify-content:center;gap:.45em}
