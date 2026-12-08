@@ -106,6 +106,8 @@ function closePhotoViewer(){
 function showPhotoViewer(){
  const solo=viewerSoloIndex!==null,index=viewerSoloIndex??viewerGridIndex??galleryIndex,p=ATLAS_PHOTOS[index],indices=galleryIndices();
  $('.viewer-actions').hidden=solo||indices.length<2;
+ const guide=$('#viewerGuide');
+ guide.hidden=solo||!placeBy(p.place);
  $('#photoViewerBody').innerHTML='<div class="viewer-image"><div class="viewer-fallback">Image unavailable · '+esc(p.title)+'</div>'+photoImage(p,'viewer-photo')+'</div><div class="viewer-caption"><div><h2>'+esc(p.title)+'</h2>'+photoCredit(p)+'</div>'+(solo?'':'<span class="viewer-count">'+(indices.indexOf(index)+1)+' / '+indices.length+'</span>')+'</div>';
 }
 function viewerStep(n){
@@ -118,6 +120,17 @@ function viewerStep(n){
  }else{
   moveGalleryIndex(n);showPhotoViewer();showGallery();
  }
+}
+function openViewerGuide(){
+ if(!$('#photoViewer').open||viewerSoloIndex!==null)return;
+ const photo=ATLAS_PHOTOS[viewerGridIndex??galleryIndex];
+ const place=photo&&placeBy(photo.place);
+ if(!place)return;
+ const source=viewerGridIndex!==null
+  ?[...document.querySelectorAll('#atlasGallery .gallery-grid-card')].find(card=>card.dataset.photoId===photo.place)
+  :$('#atlasGallery .gallery-scene');
+ closePhotoViewer();
+ openPlace(place.id,source);
 }
 function initPhotoViewer(){
  const el=$('#photoViewer');
@@ -331,9 +344,14 @@ function catalogHistory(){
  return {search,cat,limit:catalogLimit,
   fields:Object.fromEntries(['region','catalogType','catalogBudget','catalogMedia','sort'].map(id=>[id,$('#'+id).value]))};
 }
+function galleryHistory(){
+ if(page!=='Home')return null;
+ const focus=document.activeElement?.closest('#atlasGallery .gallery-grid-card');
+ return {region:galleryRegion,layout:galleryLayout,index:galleryIndex,focus:focus?.dataset.photoId};
+}
 function storeNavigation(){
  if(!navigationReady)return;
- try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,catalog:catalogHistory(),planner:plannerHistory(),comparison:comparisonHistory()},'')}catch{}
+ try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,catalog:catalogHistory(),planner:plannerHistory(),comparison:comparisonHistory(),gallery:galleryHistory()},'')}catch{}
 }
 function applyNavigation(route, previous={}, restore=false){
  page=route.page;search='';cat='all';city='all';profileTab='Overview';viewMode='list';
@@ -345,6 +363,12 @@ function applyNavigation(route, previous={}, restore=false){
   if(typeof previous.city==='string')city=previous.city;
   if(typeof previous.cat==='string')cat=previous.cat;
   if(['list','grid'].includes(previous.viewMode))viewMode=previous.viewMode;
+ }
+ if(page==='Home'&&restore&&previous.gallery){
+  const {region,layout,index}=previous.gallery;
+  const indices=typeof region==='string'?galleryIndices(region):[];
+  if(indices.length){galleryRegion=region;galleryIndex=indices.includes(index)?index:indices[0]}
+  if(['strip','grid'].includes(layout))galleryLayout=layout;
  }
  const filters=previous.catalog;
  if(page==='Explore'&&filters){
@@ -366,6 +390,9 @@ function applyNavigation(route, previous={}, restore=false){
  document.title=($('#app h1')?.textContent?.trim()||page)+' | ATLAS TRAVEL';
  $('#app').focus({preventScroll:true});
  window.scrollTo({top:restore&&Number.isFinite(previous.scroll)?previous.scroll:0,left:0,behavior:'instant'});
+ if(page==='Home'&&restore&&previous.gallery?.focus){
+  [...document.querySelectorAll('#atlasGallery .gallery-grid-card')].find(card=>card.dataset.photoId===previous.gallery.focus)?.focus({preventScroll:true});
+ }
  storeNavigation();
 }
 function navigateAtlas(route, previous={}){
@@ -418,7 +445,7 @@ function openGuide(page,id,trigger){
  const route={page,id:String(id)};
  const place=page==='Place'?placeBy(id):null,c=cBy(place?.countryId??id);
  const photo=c&&atlasPhoto(c,place);
- const from=trigger?.closest('.tile,.gallery-scene,.compare-country,.world-postcard')?.querySelector('.atlas-photo');
+ const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.compare-country,.world-postcard')?.querySelector('.atlas-photo');
  if(!from||!photo||from.dataset.photoId!==photo.place||!from.complete||!from.naturalWidth||
     reducedGuideMotion.matches||typeof document.startViewTransition!=='function'||document.visibilityState!=='visible'){
   navigateAtlas(route);return;

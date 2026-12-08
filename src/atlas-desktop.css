@@ -598,3 +598,10 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .gallery-grid-card>.atlas-action-icon{position:absolute;top:8px;right:8px;width:28px;height:28px;padding:6px;border-radius:6px;color:#fff4df;background:#102b24ed}
 @media(min-width:701px) and (max-width:950px){.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.gallery-grid-caption{padding:8px 9px}}
+
+/* The viewer links to the pictured destination without competing with its image. */
+.viewer-toolbar{gap:10px}
+.viewer-toolbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.viewer-toolbar .viewer-guide{width:auto;padding:0 12px;border-radius:8px;font-size:12px;font-weight:650;letter-spacing:0;background:#f5ddaf;color:#18342a}
+.viewer-toolbar .viewer-guide:hover{background:#ffedc8;color:#18342a}
+.viewer-toolbar .viewer-guide[hidden]{display:none}

@@ -72,6 +72,20 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
    assert.equal(await modal.getByRole('button',{name:'Next photograph',exact:true}).count(),0);
    await page.keyboard.press('Escape');
    await deck.getByRole('button',{name:'Africa, 3 postcards'}).click();
+   await africa.press('Enter');
+   await page.keyboard.press('ArrowRight');
+   assert.match(await modal.locator('h2').innerText(),/Chefchaouen/i);
+   const galleryScroll=await page.evaluate(()=>window.scrollY);
+   await modal.getByRole('button',{name:'Place guide',exact:true}).press('Enter');
+   await page.waitForURL(/#\/place\/16-6$/);
+   assert.equal(await modal.count(),0);
+   assert.match(await page.locator('#app h1').innerText(),/Blue Medina/i);
+   await page.goBack();
+   assert.equal(await gridToggle.getAttribute('aria-pressed'),'true');
+   assert.equal(await grid.locator('button').count(),3);
+   assert.equal(await deck.getByRole('button',{name:'Africa, 3 postcards'}).getAttribute('aria-pressed'),'true');
+   assert.ok(Math.abs((await page.evaluate(()=>window.scrollY))-galleryScroll)<=2);
+   assert.equal(await africa.evaluate(el=>document.activeElement===el),true);
    if(process.env.ATLAS_SCREENSHOTS){
     await grid.locator('img[src]').first().waitFor({state:'attached',timeout:1500}).catch(()=>{});
     await grid.screenshot({path:'/tmp/a342/gallery-'+width+'.png'});
