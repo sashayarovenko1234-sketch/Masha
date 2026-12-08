@@ -545,8 +545,27 @@ const expectedPhotoCount=45;
    const postcard=page.locator('.season-postcard');
    assert.ok(await postcard.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
    const country=await postcard.locator('h3').innerText();
+   const expectedOrder=await page.evaluate(()=>DATA.filter(c=>c.region==='Asia'&&c.months.includes(4)&&c.places.some(p=>p.category==='nature')).map(c=>({name:c.name,price:estimate(c,7,2).perPersonPerDay})).sort((a,b)=>a.price-b.price||a.name.localeCompare(b.name)).map(c=>c.name));
+   assert.deepEqual([country,...await page.locator('.season-country-list .tile h3').allTextContents()],expectedOrder);
+   const previewSeason=postcard.getByRole('button',{name:'View photograph:',exact:false});
+   const expectedPhoto=await previewSeason.locator('img').getAttribute('data-photo-id');
+   assert.ok(await postcard.evaluate((el,narrow)=>{
+    const media=el.querySelector('.season-postcard-art').getBoundingClientRect();
+    const text=el.querySelector('.season-postcard-copy').getBoundingClientRect();
+    return media.height>=200&&(narrow?media.bottom<=text.top+1:media.right<=text.left+1);
+   },width===390),'seasonal copy never covers the highlighted photograph');
+   if(url.startsWith('http')&&!url.includes('offline.html')){
+    const distant=page.locator('.season-country-list .tile img').last();
+    assert.equal(await distant.getAttribute('src'),null);
+    assert.ok((await distant.getAttribute('data-deferred-src')).includes('/media/thumbs/'));
+   }
+   await previewSeason.press('Enter');
+   const seasonViewer=page.getByRole('dialog',{name:'Photograph viewer'});
+   assert.equal(await seasonViewer.locator('.viewer-photo').getAttribute('data-photo-id'),expectedPhoto);
+   await page.keyboard.press('Escape');
+   assert.ok(await previewSeason.evaluate(el=>document.activeElement===el));
    await fit();
-   if(process.env.ATLAS_SCREENSHOTS)await page.screenshot({path:'/tmp/atlas315-seasons-'+width+'.png'});
+   if(process.env.ATLAS_SCREENSHOTS)await postcard.screenshot({path:'/tmp/atlas351-seasons-'+width+'.png'});
    await postcard.getByRole('button',{name:'Open country guide'}).click();
    assert.equal(await page.locator('h1').innerText(),country);
    await page.goBack();

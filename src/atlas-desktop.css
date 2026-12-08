@@ -402,22 +402,31 @@ html[data-theme="dark"] .compare-lowest{background:#3e3022;border-color:#ab825e;
 .season-month-grid button[aria-pressed="true"] .season-bar i{background:#f6cb9a}
 .season-explainer{margin:9px 0 0}
 .season-results-title{margin:0 0 4px;overflow-wrap:anywhere}
-.season-postcard{display:grid;align-items:end;min-height:clamp(235px,31vw,440px);position:relative;isolation:isolate;overflow:hidden;border-radius:17px;background:#102b24;margin:14px 0 5px}
-.season-postcard-art,.season-postcard-art .art{position:absolute;inset:0;pointer-events:none}
-.season-postcard-art .art{height:100%;width:100%;border-radius:0}
-.season-postcard::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#102b24f7 0%,#102b24cc 32%,#102b242a 82%),linear-gradient(0deg,#102b24aa,transparent 58%)}
+.season-postcard{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:stretch;overflow:hidden;border:1px solid #476959;border-radius:17px;background:#102b24;margin:14px 0 5px}
+.season-postcard button.season-postcard-art{position:relative;display:block;min-width:0;min-height:clamp(235px,27vw,410px);width:100%;padding:0;border:0;border-radius:0;background:#16392f;overflow:hidden}
+.season-postcard-art .art{position:absolute;inset:0;height:100%;width:100%;border-radius:0;pointer-events:none}
 .season-postcard-art .art-index,.season-postcard-art .tag{display:none}
-.season-postcard-copy{position:relative;z-index:2;color:#fff4df;padding:clamp(16px,3vw,42px);max-width:45ch}
+.season-photo-action{position:absolute;z-index:2;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border:1px solid #f5e1b5b3;border-radius:8px;color:#fff4df;background:#102b24f5;font-size:12px;font-weight:650}
+.season-photo-action .atlas-action-icon{width:18px;height:18px}
+.season-postcard-art:hover .season-photo-action{background:#285245}
+.season-postcard-art:focus-visible{outline:2px solid #fff3cc;outline-offset:-5px}
+.season-postcard-copy{display:grid;align-content:center;justify-items:start;min-width:0;color:#fff4df;padding:clamp(16px,3vw,42px)}
 .season-postcard-copy .eyebrow{color:#f6cb9a}
-.season-postcard-copy h3{margin:4px 0 8px;font:500 clamp(31px,5vw,58px)/1 var(--atlas-serif);color:#fff4df;overflow-wrap:anywhere}
-.season-postcard-copy p{color:#edf2e8;margin:0 0 12px}
+.season-postcard-copy h3{margin:4px 0 6px;font:500 clamp(31px,5vw,58px)/1 var(--atlas-serif);color:#fff4df;overflow-wrap:anywhere}
+.season-postcard-region{margin:0 0 12px;color:#f6cb9a;letter-spacing:.11em;text-transform:uppercase;font-size:11px;font-weight:650}
+.season-postcard-copy p{color:#edf2e8;margin:0 0 16px;max-width:43ch}
+.season-postcard-copy .photo-credit{color:#c6d6cc;margin:12px 0 0}
 .season-postcard-copy button{min-height:44px}
-.season-country-list{margin-top:20px}
+.season-country-list{margin-top:24px}
+.season-country-list .art-index{display:none}
 @media(max-width:850px){.season-month-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:680px){
+ .season-postcard{grid-template-columns:minmax(0,1fr)}
+ .season-postcard button.season-postcard-art{min-height:0;aspect-ratio:16/10}
+}
 @media(max-width:500px){
  .season-control-head{align-items:flex-start;flex-direction:column}
  .season-month-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
- .season-postcard::after{background:linear-gradient(0deg,#102b24f2,#102b2473)}
 }
 
 /* Itinerary journal: a readable sequence of photos, visits, and transfers. */
@@ -541,20 +550,20 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 }
 
 /* Postcard controls stay readable without dimming the entire catalog photo. */
-:is(.catalog-results,.collection-grid) .art .heart,:is(.catalog-results,.collection-grid) .catalog-photo-open{
+:is(.catalog-results,.collection-grid,.season-country-list) .art .heart,:is(.catalog-results,.collection-grid,.season-country-list) .catalog-photo-open{
  position:absolute;z-index:3;right:10px;width:44px;height:44px;min-width:44px;min-height:44px;
  display:grid;place-items:center;padding:0;border-radius:50%;
  color:#fff5e3;background:#102b24f5;border:1px solid #fff3dab0;backdrop-filter:none;
 }
-:is(.catalog-results,.collection-grid) .art .heart{top:10px}
-:is(.catalog-results,.collection-grid) .catalog-photo-open{bottom:10px;font-size:18px}
-:is(.catalog-results,.collection-grid) .art .catalog-photo-open>.atlas-action-icon{position:static;inset:auto;width:20px;height:20px;transform:none}
-:is(.catalog-results,.collection-grid) .art .heart:hover,:is(.catalog-results,.collection-grid) .catalog-photo-open:hover{background:#285245;transform:none}
-:is(.catalog-results,.collection-grid) .art .heart:focus-visible,:is(.catalog-results,.collection-grid) .catalog-photo-open:focus-visible{outline:2px solid #fff3cc;outline-offset:3px;box-shadow:0 0 0 4px #0e2921}
-:is(.catalog-results,.collection-grid) .art .tag{max-width:calc(100% - 44px);overflow-wrap:anywhere;letter-spacing:.065em}
-:is(.catalog-results,.collection-grid) .catalog-guide-open{display:inline;padding:0;border:0;border-radius:3px;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;overflow-wrap:anywhere}
-:is(.catalog-results,.collection-grid) .catalog-guide-open:hover{text-decoration:underline;text-underline-offset:.14em;background:none}
-:is(.catalog-results,.collection-grid) .catalog-guide-open:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:4px}
+:is(.catalog-results,.collection-grid,.season-country-list) .art .heart{top:10px}
+:is(.catalog-results,.collection-grid,.season-country-list) .catalog-photo-open{bottom:10px;font-size:18px}
+:is(.catalog-results,.collection-grid,.season-country-list) .art .catalog-photo-open>.atlas-action-icon{position:static;inset:auto;width:20px;height:20px;transform:none}
+:is(.catalog-results,.collection-grid,.season-country-list) .art .heart:hover,:is(.catalog-results,.collection-grid,.season-country-list) .catalog-photo-open:hover{background:#285245;transform:none}
+:is(.catalog-results,.collection-grid,.season-country-list) .art .heart:focus-visible,:is(.catalog-results,.collection-grid,.season-country-list) .catalog-photo-open:focus-visible{outline:2px solid #fff3cc;outline-offset:3px;box-shadow:0 0 0 4px #0e2921}
+:is(.catalog-results,.collection-grid,.season-country-list) .art .tag{max-width:calc(100% - 44px);overflow-wrap:anywhere;letter-spacing:.065em}
+:is(.catalog-results,.collection-grid,.season-country-list) .catalog-guide-open{display:inline;padding:0;border:0;border-radius:3px;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;overflow-wrap:anywhere}
+:is(.catalog-results,.collection-grid,.season-country-list) .catalog-guide-open:hover{text-decoration:underline;text-underline-offset:.14em;background:none}
+:is(.catalog-results,.collection-grid,.season-country-list) .catalog-guide-open:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:4px}
 .guide-photo-trigger{display:inline-flex;align-items:center;justify-content:center;gap:.45em}
 
 /* The Gergeti church sits on the low right of the original composition. */
@@ -563,7 +572,7 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .atlas-photo:is([data-photo-id="23-0"],[data-photo-id="26-5"]):not(.viewer-photo){object-position:50% 28%}
 
 /* Map-based illustrations are a separate visual mode, not a substitute photograph. */
-:is(.catalog-results,.collection-grid) .art:not(:has(.atlas-photo)) .catalog-photo-open{display:none}
+:is(.catalog-results,.collection-grid,.season-country-list) .art:not(:has(.atlas-photo)) .catalog-photo-open{display:none}
 .guide-illustration-note{display:inline-block;margin:0 0 14px;padding:4px 8px;border:1px solid #e8c19c60;border-radius:4px;color:#ffe0b5;font-size:10px;letter-spacing:.075em}
 .country-hero:has(.profile-art .atlas-photo) .guide-illustration-note{display:none}
 .profile-head.country-hero:has(.atlas-map-sketch):not(:has(.atlas-photo)) .profile-art{opacity:.79}
