@@ -62,7 +62,12 @@ function atlasIcon(type){
 let galleryIndex=0,atlasPhotosEnabled=true;
 try{atlasPhotosEnabled=localStorage.getItem('atlas.photos')!=='off'}catch{}
 function atlasPhoto(c,p){return ATLAS_PHOTOS.find(x=>p?x.place===p.id:x.country===c.id)}
-function photoImage(p,extra='',thumbnail=false){return p&&atlasPhotosEnabled?'<img class="atlas-photo '+extra+'" data-photo-id="'+esc(p.place)+'" src="'+esc(thumbnail&&p.thumbUrl?p.thumbUrl:p.url)+'" alt="'+esc(p.title)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="atlasPhotoError(this)" data-fallback="'+esc(thumbnail&&p.thumbUrl?p.url:'')+'">':''}
+function photoImage(p,extra='',thumbnail=false,defer=false){
+ if(!p||!atlasPhotosEnabled)return '';
+ const src=thumbnail&&p.thumbUrl?p.thumbUrl:p.url;
+ const pending=defer&&Boolean(p.thumbUrl)&&typeof IntersectionObserver==='function';
+ return '<img class="atlas-photo '+extra+'" data-photo-id="'+esc(p.place)+'" '+(pending?'data-deferred-src':'src')+'="'+esc(src)+'" alt="'+esc(p.title)+'" loading="'+(pending?'eager':'lazy')+'" decoding="async" referrerpolicy="no-referrer" onerror="atlasPhotoError(this)" data-fallback="'+esc(thumbnail&&p.thumbUrl?p.url:'')+'">';
+}
 function atlasPhotoError(img){const fallback=img.dataset.fallback;if(fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;}else{const parent=img.parentElement;img.remove();if(parent&&parent.classList.contains('viewer-image'))parent.classList.add('photo-unavailable')}}
 function photoCredit(p){return p?'<span class="photo-credit"><a href="'+esc(p.source)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.title)+' · '+esc(p.author)+'</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.license)+'</a> · resized for web · display may crop</span>':''}
 function photoSettings(){atlasPhotosEnabled=!atlasPhotosEnabled;try{localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off')}catch{}render()}
@@ -117,12 +122,32 @@ function galleryStep(n){galleryIndex=(galleryIndex+n+ATLAS_PHOTOS.length)%ATLAS_
 function galleryStrip(){
  return '<div class="gallery-strip" aria-label="Photographic destinations">'+ATLAS_PHOTOS.map((p,i)=>{
   const c=cBy(p.country),place=placeBy(p.place),active=i===galleryIndex;
-  return `<button class="gallery-thumb ${active?'active':''}" data-photo-id="${esc(p.place)}" aria-label="View ${esc(p.title)}" aria-pressed="${active}" onclick="galleryIndex=${i};showGallery()">${profileArt(c,place,false)}${photoImage(p,'',true)}<span class="thumb-label">${esc(place?.name||c.name)}</span></button>`;
+  return `<button class="gallery-thumb ${active?'active':''}" data-photo-id="${esc(p.place)}" aria-label="View ${esc(p.title)}" aria-pressed="${active}" onclick="galleryIndex=${i};showGallery()">${profileArt(c,place,false)}${photoImage(p,'',true,true)}<span class="thumb-label">${esc(place?.name||c.name)}</span></button>`;
  }).join('')+'</div>';
+}
+let galleryThumbObserver=null;
+function stopGalleryThumbs(){
+ galleryThumbObserver?.disconnect();
+ galleryThumbObserver=null;
+}
+function observeGalleryThumbs(rail){
+ const images=rail?.querySelectorAll('img[data-deferred-src]');
+ if(!images?.length)return;
+ // The viewport observer also clips to the rail's horizontal scroll area.
+ // Preload just before the user reaches the rail, not the hidden cards beside it.
+ galleryThumbObserver=new IntersectionObserver((entries,observer)=>{
+  for(const {isIntersecting,target:img} of entries){
+   if(!isIntersecting||!img.isConnected)continue;
+   img.src=img.dataset.deferredSrc;
+   delete img.dataset.deferredSrc;
+   observer.unobserve(img);
+  }
+ },{rootMargin:'160px 0px'});
+ images.forEach(img=>galleryThumbObserver.observe(img));
 }
 function galleryDepth(){if(!matchMedia('(min-width:1180px) and (hover:hover) and (prefers-reduced-motion:no-preference)').matches)return;const el=$('#atlasGallery .gallery-scene'),img=el?.querySelector('.gallery-photo');if(!img)return;el.onpointermove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;img.style.transform='scale(1.035) translate('+(-x*10)+'px,'+(-y*8)+'px)'};el.onpointerleave=()=>{img.style.transform=''}}
 
-function showGallery(){const el=$('#atlasGallery');if(!el)return;const prior=document.activeElement,focusLabel=el.contains(prior)&&prior.getAttribute('aria-label'),focusPhoto=el.contains(prior)&&prior.dataset.photoId;const p=ATLAS_PHOTOS[galleryIndex],c=cBy(p.country),place=placeBy(p.place);el.innerHTML='<div class="gallery-scene"><div class="gallery-fallback">'+profileArt(c,null,false)+'</div>'+photoImage(p,'gallery-photo')+'<div class="gallery-shade"></div><div class="gallery-copy"><div class="eyebrow">Postcards from the world · '+String(galleryIndex+1).padStart(2,'0')+' / '+String(ATLAS_PHOTOS.length).padStart(2,'0')+'</div><h2>'+esc(c.name)+'</h2><p>'+esc(p.title)+'</p>'+'<div class="gallery-destinations">'+(place?btn('Explore this place ↗',"openPlace('"+place.id+"',this)",'rust'):'')+btn('Country guide',"openCountry('"+c.id+"',this)",place?'':'rust')+'</div>'+'</div><div class="gallery-controls">'+(atlasPhotosEnabled?'<button aria-label="View full photograph" onclick="openPhotoViewer()">⛶</button>':'')+'<button aria-label="Previous photograph" onclick="galleryStep(-1)">←</button><button aria-label="Next photograph" onclick="galleryStep(1)">→</button></div></div><div class="gallery-meta">'+(atlasPhotosEnabled?photoCredit(p):'<span class="fine">Offline illustration</span>')+'<div class="gallery-dots">'+ATLAS_PHOTOS.map((x,i)=>'<button aria-label="Show '+esc(x.title)+'" aria-pressed="'+(i===galleryIndex)+'" class="'+(i===galleryIndex?'active':'')+'" onclick="galleryIndex='+i+';showGallery()"></button>').join('')+'</div></div>'+galleryStrip();const img=el.querySelector('.gallery-photo');if(img)img.decode().then(()=>img.classList.add('is-ready'),()=>{});if(focusPhoto||focusLabel){[...el.querySelectorAll('button')].find(x=>focusPhoto?x.dataset.photoId===focusPhoto:x.getAttribute('aria-label')===focusLabel)?.focus({preventScroll:true})}const rail=el.querySelector('.gallery-strip'),active=rail?.querySelector('.active');if(active){const box=rail.getBoundingClientRect(),card=active.getBoundingClientRect();if(card.left<box.left||card.right>box.right)rail.scrollLeft+=card.left-box.left-(box.width-card.width)/2}galleryDepth()}
+function showGallery(){const el=$('#atlasGallery');if(!el)return;stopGalleryThumbs();const railOffset=el.querySelector('.gallery-strip')?.scrollLeft??0;const prior=document.activeElement,focusLabel=el.contains(prior)&&prior.getAttribute('aria-label'),focusPhoto=el.contains(prior)&&prior.dataset.photoId;const p=ATLAS_PHOTOS[galleryIndex],c=cBy(p.country),place=placeBy(p.place);el.innerHTML='<div class="gallery-scene"><div class="gallery-fallback">'+profileArt(c,null,false)+'</div>'+photoImage(p,'gallery-photo')+'<div class="gallery-shade"></div><div class="gallery-copy"><div class="eyebrow">Postcards from the world · '+String(galleryIndex+1).padStart(2,'0')+' / '+String(ATLAS_PHOTOS.length).padStart(2,'0')+'</div><h2>'+esc(c.name)+'</h2><p>'+esc(p.title)+'</p>'+'<div class="gallery-destinations">'+(place?btn('Explore this place ↗',"openPlace('"+place.id+"',this)",'rust'):'')+btn('Country guide',"openCountry('"+c.id+"',this)",place?'':'rust')+'</div>'+'</div><div class="gallery-controls">'+(atlasPhotosEnabled?'<button aria-label="View full photograph" onclick="openPhotoViewer()">⛶</button>':'')+'<button aria-label="Previous photograph" onclick="galleryStep(-1)">←</button><button aria-label="Next photograph" onclick="galleryStep(1)">→</button></div></div><div class="gallery-meta">'+(atlasPhotosEnabled?photoCredit(p):'<span class="fine">Offline illustration</span>')+'<div class="gallery-dots">'+ATLAS_PHOTOS.map((x,i)=>'<button aria-label="Show '+esc(x.title)+'" aria-pressed="'+(i===galleryIndex)+'" class="'+(i===galleryIndex?'active':'')+'" onclick="galleryIndex='+i+';showGallery()"></button>').join('')+'</div></div>'+galleryStrip();const img=el.querySelector('.gallery-photo');if(img)img.decode().then(()=>img.classList.add('is-ready'),()=>{});if(focusPhoto||focusLabel){[...el.querySelectorAll('button')].find(x=>focusPhoto?x.dataset.photoId===focusPhoto:x.getAttribute('aria-label')===focusLabel)?.focus({preventScroll:true})}const rail=el.querySelector('.gallery-strip'),active=rail?.querySelector('.active');if(active){rail.scrollLeft=railOffset;const box=rail.getBoundingClientRect(),card=active.getBoundingClientRect();if(card.left<box.left||card.right>box.right)rail.scrollLeft+=card.left-box.left-(box.width-card.width)/2}observeGalleryThumbs(rail);galleryDepth()}
 
 function art(c,p,includePhoto=true,thumbnail=true){
  const styles={beaches:['#6d9ba4','#c8d7ce','#34656d'],nature:['#527366','#b7c8a9','#284f42'],culture:['#a68b70','#e3c9a0','#705746'],food:['#b17c5d','#f1ce98','#795542'],nightlife:['#48546d','#d5b3b2','#253447'],'photo-spots':['#74868c','#d9c4a0','#435b65'],sightseeing:['#858574','#ded6bc','#4f6454']};
@@ -291,7 +316,7 @@ function navMarkup(){
  }).join('')).join('');
 }
 
-function render(){if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(){stopGalleryThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}

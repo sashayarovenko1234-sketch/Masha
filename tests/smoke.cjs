@@ -17,6 +17,20 @@ const path = require('node:path');
    assert.equal(await page.evaluate(()=>places.length),400);
    const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflows horizontally');
    await fit();
+   if(url.startsWith('http')&&!url.includes('offline.html')){
+    const rail=page.locator('.gallery-strip');
+    const last=rail.locator('.gallery-thumb').last();
+    const lastPreview=last.locator('img');
+    assert.equal(await lastPreview.getAttribute('src'),null,'far-off gallery card must not download on landing');
+    assert.ok((await lastPreview.getAttribute('data-deferred-src')).includes('/media/thumbs/'));
+    await last.scrollIntoViewIfNeeded();
+    assert.ok(await last.locator('img[src]').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+    // A rendered postcard must still appear immediately when revisiting its rail position.
+    await last.press('Enter');
+    assert.equal(await last.getAttribute('aria-pressed'),'true');
+    assert.ok(await last.locator('img[src]').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+    await page.reload({waitUntil:'domcontentloaded'});
+   }
    if(width===1366){
     const deck=page.locator('#atlasGallery');
     const next=deck.getByRole('button',{name:'Next photograph'});
@@ -45,7 +59,8 @@ const path = require('node:path');
    let priorVladSource;
    for(const [id,title,place] of [['1-0','Cape Tobizina, Vladivostok','Cape Tobizina'],['1-1','Tokarevsky Lighthouse, Vladivostok','Tokarevsky Lighthouse']]){
     const thumb=deck.getByRole('button',{name:'View '+title,exact:true});
-    const thumbSrc=await thumb.locator('img').getAttribute('src');
+    await thumb.scrollIntoViewIfNeeded();
+    const thumbSrc=await thumb.locator('img[src]').getAttribute('src');
     assert.notEqual(thumbSrc,priorVladSource);
     priorVladSource=thumbSrc;
     if(url.startsWith('http')) assert.ok(thumbSrc.endsWith('/thumbs/atlas-'+id+'.webp'));

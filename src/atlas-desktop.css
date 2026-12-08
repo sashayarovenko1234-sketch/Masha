@@ -143,6 +143,7 @@ html[data-theme="dark"]{--atlas-accent:#e9a687;--atlas-body-bg:#12241d;--atlas-f
  padding:3px 4px 8px;scrollbar-color:#87988a transparent;
 }
 .gallery-strip .gallery-thumb{scroll-snap-align:start}
+.gallery-thumb img[data-deferred-src]{visibility:hidden}
 @media(min-width:1180px){
  .catalog-layout{grid-template-columns:clamp(185px,17vw,235px) minmax(0,1fr);gap:clamp(18px,2.4vw,36px)}
  .catalog-results:not(.list){grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}

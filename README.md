@@ -22,3 +22,7 @@ Resized for web without changing the source aspect ratio; covers and thumbnails 
 - `atlas-3-3.webp`: [Hạ Long Bay, Vietnam](https://commons.wikimedia.org/wiki/File:H%E1%BA%A1_Long_Bay_Panorama%2C_Vietnam.jpg), Mustang Joe, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 - `atlas-4-3.webp`: [Cliffs at Uluwatu Temple, Bali](https://commons.wikimedia.org/wiki/File:Cliff_at_Uluwatu_temple%2C_Bali.jpg), Emma THERY, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - `atlas-37-0.webp`: [Dubrovnik Old Town and City Walls, Croatia](https://commons.wikimedia.org/wiki/File:Dubrovnik_Old_Town_1.jpg), kallerna, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## Photo loading in 3.17
+
+The hosted home page requests postcard thumbnails only as the gallery rail approaches the viewport and each card comes into view. Offscreen cards keep their illustrated placeholders until needed. Photo quality, full-size viewing and the self-contained offline edition are unchanged. Browsers without intersection observation use native image lazy-loading.
