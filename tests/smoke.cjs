@@ -14,6 +14,8 @@ const path = require('node:path');
    await page.goto(url,{waitUntil:'domcontentloaded'});
    assert.equal((await page.locator('h1').innerText()).replace(/\s+/g,' '),'The world is closer than you think.');
    assert.equal(await page.evaluate(()=>DATA.length),40);
+   assert.deepEqual(await page.evaluate(()=>[...new Set(ATLAS_PHOTOS.map(p=>p.country))].sort()),
+    await page.evaluate(()=>DATA.map(c=>c.id).sort()),'every country has a real cover photograph');
    assert.equal(await page.evaluate(()=>places.length),400);
    const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflows horizontally');
    await fit();
@@ -77,7 +79,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,40);
+    assert.equal(count,41);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -204,10 +206,13 @@ const path = require('node:path');
    await page.locator('#region').selectOption('Asia');
    await page.locator('#q').fill('Philippines');
    await page.locator('#results .catalog-guide-open').waitFor();
+   await page.evaluate(()=>photoSettings());
    const philippinesSketch=page.locator('#results .atlas-map-sketch');
    assert.ok(await philippinesSketch.isVisible());
    assert.match(await philippinesSketch.textContent(),/14\.60° N.*120\.98° E/s);
    assert.equal(await page.locator('#results .catalog-photo-open').count(),0);
+   await page.evaluate(()=>photoSettings());
+   await page.locator('#region').selectOption('Asia');
    await page.locator('#q').fill('Japan');
    await page.locator('#catalogMedia').selectOption('photos');
    assert.equal(await page.locator('#results .tile').count(),1);
@@ -394,8 +399,8 @@ const path = require('node:path');
    await page.locator('#compare2').selectOption('');
    assert.equal(await page.locator('.compare-country').count(),2);
    await page.locator('#compare0').selectOption('0');
-   const illustrationId=await page.evaluate(()=>DATA.find(c=>!atlasPhoto(c)).id);
-   await page.locator('#compare1').selectOption(illustrationId);
+   const otherCountryId='38';
+   await page.locator('#compare1').selectOption(otherCountryId);
    const japanCompare=page.locator('.compare-country').filter({has:page.getByRole('heading',{name:'Japan',exact:true})});
    const comparisonScore=await page.evaluate(()=>cBy('0').metrics[2]);
    assert.equal(await japanCompare.locator('.compare-card-crowd strong').innerText(),comparisonScore+'/10');
@@ -406,7 +411,8 @@ const path = require('node:path');
    assert.equal(await page.getByRole('dialog',{name:'Photograph viewer'}).locator('h2').innerText(),'Mount Fuji from Lake Kawaguchi');
    await page.keyboard.press('Escape');
    assert.equal(await coverButton.evaluate(el=>document.activeElement===el),true);
-   assert.equal(await page.locator('.compare-illustration-note').count(),1);
+   assert.equal(await page.locator('.compare-cover .atlas-photo').count(),2);
+   assert.equal(await page.locator('.compare-illustration-note').count(),0);
    const validation=await page.evaluate(()=>{
     const r=comparisonData([0,1,2].map(i=>$('#compare'+i).value),+$('#compareDays').value,+$('#comparePeople').value,$('#compareTier').value);
     const count=m=>r.filter(({c})=>c.months.includes(m)).length;
@@ -428,10 +434,14 @@ const path = require('node:path');
    await japanCompare.getByRole('button',{name:'Open guide'}).click();
    await page.waitForURL(/#\/country\/0$/);
    await page.goBack();
-   assert.equal(await page.locator('#compare1').inputValue(),illustrationId);
+   assert.equal(await page.locator('#compare1').inputValue(),otherCountryId);
    assert.equal(await page.locator('#compare2').inputValue(),'');
    assert.equal(await page.locator('#comparePeople').inputValue(),'4');
    assert.equal(await page.locator('#compareMonth').inputValue(),'December');
+   await page.evaluate(()=>photoSettings());
+   assert.equal(await page.locator('.compare-cover .atlas-photo').count(),0);
+   assert.equal(await page.locator('.compare-illustration-note').count(),await page.locator('.compare-country').count());
+   await page.evaluate(()=>photoSettings());
    await fit();
    await page.evaluate(()=>go('World Map'));
    const canvas=page.locator('#map');
@@ -566,11 +576,16 @@ const path = require('node:path');
     ['33','33-7','Hallstatt and its reflection, Austria','Gopavasanth','CC BY 4.0',1400],
     ['35','35-2','Herengracht at blue hour, Amsterdam','Anne Dirkse (www.annedirkse.com)','CC BY-SA 4.0',1400],
     ['7','7-7','Cenang Beach, Langkawi','NickLubushko','CC BY-SA 4.0',1400],
-    ['13','13-6','Charyn Canyon, Kazakhstan','Bgag','CC0 1.0',1400]
+    ['13','13-6','Charyn Canyon, Kazakhstan','Bgag','CC0 1.0',1400],
+    ['38','38-8','Chocolate Hills, Bohol, Philippines','Eiduareneg','CC BY-SA 4.0',1400]
    ]){
     await page.evaluate(id=>openCountry(id),countryId);
     const coverImg=page.locator('.profile-art .atlas-photo');
     assert.equal(await coverImg.getAttribute('alt'),cover);
+    assert.ok(await coverImg.evaluate(img=>{
+     const image=img.getBoundingClientRect(),hero=img.closest('.country-hero');
+     return Math.abs(image.left-hero.getBoundingClientRect().left-hero.clientLeft)<=1&&image.width>=hero.clientWidth-1;
+    }),'country photographs fill the complete cover width without a seam');
     const facts=page.locator('.country-hero + dl.country-facts');
     assert.equal(await facts.locator('dt').count(),4,'facts belong to a separate, adjacent strip');
     assert.equal(await facts.locator('dd').count(),4);
@@ -643,8 +658,8 @@ const path = require('node:path');
    await gallery.getByRole('button',{name:'View full photograph'}).click();
    assert.equal(await filteredViewer.getByRole('button',{name:'Next photograph'}).count(),0);
    await page.keyboard.press('Escape');
-   await gallery.getByRole('button',{name:'All regions, 40 postcards'}).click();
-   assert.equal(await gallery.locator('.gallery-thumb').count(),40);
+   await gallery.getByRole('button',{name:'All regions, 41 postcards'}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),41);
    await fit();
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');

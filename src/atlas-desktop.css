@@ -90,7 +90,7 @@ html[data-theme="dark"]{--atlas-accent:#e9a687;--atlas-body-bg:#12241d;--atlas-f
 .profile-head:is(.country-hero,.place-hero) .profile-copy button:focus-visible{outline:2px solid #ffe2b7;outline-offset:3px}
 .profile-head.country-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:clamp(18px,3vw,50px);min-height:clamp(390px,52vh,670px);padding:clamp(30px,5vw,76px)}
 .profile-head.country-hero .profile-art{inset:0 0 0 12%;opacity:.48;mask-image:none;z-index:0}
-.profile-head.country-hero:has(.profile-art .atlas-photo) .profile-art{opacity:1;mask-image:none}
+.profile-head.country-hero:has(.profile-art .atlas-photo) .profile-art{inset:0;opacity:1;mask-image:none}
 .profile-head.country-hero::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#102b24 0%,#102b24ec 23%,#102b24c2 38%,#102b241c 68%,#102b2400 90%),linear-gradient(0deg,#102b24bb 0%,transparent 67%)}
 .country-hero .profile-index{display:inline-block;color:var(--guide-accent);border:1px solid #e8c19c60;padding:4px 9px;border-radius:5px;font:700 10px/1.35 system-ui,sans-serif;letter-spacing:.16em;margin-bottom:12px}
 /* Quick facts sit outside the photograph so no landmark is covered by a panel. */
@@ -576,3 +576,6 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 /* Keep the beach palms and canyon strata in the narrow previews. */
 .atlas-photo[data-photo-id="7-7"]:not(.viewer-photo){object-position:72% 61%}
 .atlas-photo[data-photo-id="13-6"]:not(.viewer-photo){object-position:50% 47%}
+
+/* Keep the summit silhouettes below the dramatic sky in cropped previews. */
+.atlas-photo[data-photo-id="38-8"]:not(.viewer-photo){object-position:58% 58%}
