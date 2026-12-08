@@ -493,7 +493,7 @@ function navMarkup(){
  }).join('')).join('');
 }
 
-function render(){stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(){stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
@@ -1055,7 +1055,27 @@ function refreshCollectionAfterSave(id){
   (remaining[Math.min(Math.max(0,prev),remaining.length-1)]||$('#collectionCountry')||$('#collectionExplore'))?.focus({preventScroll:true});
  }
 }
+let collectionThumbObserver=null;
+function stopCollectionThumbs(){
+ collectionThumbObserver?.disconnect();
+ collectionThumbObserver=null;
+}
+function collectionPostcard(c,p=null,usePhoto=true){
+ const item=p||c, photo=usePhoto&&atlasPhoto(c,p);
+ const type=p?'Place postcard':'Country guide';
+ const action=p?'openPlace':'openCountry';
+ return `<article class="card tile collection-postcard" data-collection-id="${item.id}">
+  ${art(c,p,usePhoto,true,true)}
+  <div class="collection-postcard-caption">
+   <div class="eyebrow">${type} · ${esc(p?catName(p.category):c.region)}</div>
+   <h3><button class="catalog-guide-open" type="button" aria-label="Explore ${esc(item.name)}" onclick="${action}('${item.id}',this)">${esc(item.name)}</button></h3>
+   <p>${esc(p?p.city+' · '+c.name:c.places.length+' places in the guide')}</p>
+   ${atlasPhotosEnabled&&photo?photoCredit(photo):''}
+  </div>
+ </article>`;
+}
 function collection(){
+ stopCollectionThumbs();
  const groups=collectionGroups();
  if(collectionScope&&!groups.some(g=>g.country.id===collectionScope))collectionScope='';
  const shown=collectionScope?groups.filter(g=>g.country.id===collectionScope):groups;
@@ -1065,7 +1085,8 @@ function collection(){
  const empty=`<div class="card collection-empty"><div class="collection-empty-icon" aria-hidden="true">${atlasIcon('photo-spots')}</div><h2>Start with a place you love</h2><p>Use the heart on any country or place card to save it here.</p><button id="collectionExplore" class="rust" onclick="go('Explore')">${actionLabel('Explore destinations')}</button></div>`;
  $('#app').innerHTML=intro+(!groups.length?empty:`<div class="collection-tools"><label>Show country<select id="collectionCountry" onchange="selectCollectionCountry(this.value)"><option value="">All countries</option>${groups.map(g=>`<option value="${g.country.id}" ${g.country.id===collectionScope?'selected':''}>${esc(g.country.name)}</option>`).join('')}</select></label><p class="fine" role="status">Showing ${shown.length} of ${groups.length} ${groups.length===1?'country':'countries'}</p></div>`+shown.map(g=>{
   const c=g.country,count=g.places.length;
-  return `<section class="collection-group" aria-labelledby="collection-${c.id}"><div class="collection-group-head"><div><div class="eyebrow">${esc(c.region)} · ${count} saved ${count===1?'place':'places'}${g.guide?' · Guide saved':''}</div><h2 id="collection-${c.id}">${esc(c.name)}</h2></div><div class="collection-group-actions">${btn('Country guide',`openCountry('${c.id}')`)}${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}</div></div><div class="grid three collection-grid">${(g.guide?countryCard(c,{usePhoto:!g.places.some(p=>p.id===atlasPhoto(c)?.place)}):'')+g.places.map(placeCard).join('')}</div></section>`;
+  return `<section class="collection-group" aria-labelledby="collection-${c.id}"><div class="collection-group-head"><div><div class="eyebrow">${esc(c.region)} · ${count} saved ${count===1?'place':'places'}${g.guide?' · Guide saved':''}</div><h2 id="collection-${c.id}">${esc(c.name)}</h2></div><div class="collection-group-actions">${btn('Country guide',`openCountry('${c.id}')`)}${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}</div></div><div class="collection-grid">${(g.guide?collectionPostcard(c,null,!g.places.some(p=>p.id===atlasPhoto(c)?.place)):'')+g.places.map(p=>collectionPostcard(c,p)).join('')}</div></section>`;
  }).join(''));
+ collectionThumbObserver=observeDeferredPhotos($('#app'));
 }
 applyAtlasTheme();initPhotoViewer();initAtlasNavigation();

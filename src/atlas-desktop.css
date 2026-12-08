@@ -344,12 +344,20 @@ html[data-theme="dark"] .compare-lowest{background:#3e3022;border-color:#ab825e;
 .collection-tools{display:flex;align-items:end;gap:15px;margin:17px 0 20px}
 .collection-tools label{display:grid;gap:4px;font-size:12px;font-weight:650;min-width:min(220px,100%)}
 .collection-tools .fine{margin:0 0 8px}
-.collection-group{margin-bottom:26px}
-.collection-group-head{display:flex;justify-content:space-between;align-items:end;gap:12px;border-top:1px solid var(--line);padding:14px 0 10px}
-.collection-group-head h2{margin:5px 0 0;overflow-wrap:anywhere}
+.collection-group{margin-bottom:26px;padding:clamp(12px,2vw,24px);border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.collection-group-head{display:flex;justify-content:space-between;align-items:end;gap:12px;border-bottom:1px solid var(--line);padding:0 0 14px;margin-bottom:16px}
+.collection-group-head h2{margin:5px 0 0;font-size:clamp(26px,3vw,40px);overflow-wrap:anywhere}
 .collection-group-actions{display:flex;gap:6px;flex-wrap:wrap}
 .collection-group-actions button,.collection-empty button{min-height:44px}
-.collection-grid .tile{min-width:0}
+.collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,242px),1fr));gap:clamp(10px,1.7vw,20px)}
+.collection-grid .collection-postcard{cursor:default;width:100%;min-width:0;max-width:440px;margin:0;overflow:hidden;border:1px solid var(--line);border-radius:9px;display:grid;grid-template-rows:auto 1fr}
+.collection-postcard .art{height:auto;aspect-ratio:4/3}
+.collection-postcard .art-index{display:none}
+.collection-postcard-caption{padding:10px 12px 12px;border-top:1px solid var(--line)}
+.collection-postcard-caption h3{margin:0;font:500 clamp(23px,2vw,34px)/1.07 var(--atlas-serif)}
+.collection-postcard-caption p{font-size:.82rem;color:var(--muted);margin:0 0 3px}
+.collection-postcard-caption .photo-credit{margin-top:5px}
+.collection-postcard-caption .catalog-guide-open{min-height:44px;text-align:left;overflow-wrap:anywhere}
 .collection-empty{margin:16px 0;min-height:230px;padding:27px 15px;text-align:center}
 .collection-empty-icon{display:inline-grid;place-items:center;width:45px;height:45px;border:1px solid var(--line);border-radius:50%;color:var(--rust)}
 .collection-empty-icon svg{width:24px;height:24px}
@@ -512,20 +520,20 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 }
 
 /* Postcard controls stay readable without dimming the entire catalog photo. */
-.catalog-results .art .heart,.catalog-results .catalog-photo-open{
+:is(.catalog-results,.collection-grid) .art .heart,:is(.catalog-results,.collection-grid) .catalog-photo-open{
  position:absolute;z-index:3;right:10px;width:44px;height:44px;min-width:44px;min-height:44px;
  display:grid;place-items:center;padding:0;border-radius:50%;
  color:#fff5e3;background:#102b24f5;border:1px solid #fff3dab0;backdrop-filter:none;
 }
-.catalog-results .art .heart{top:10px}
-.catalog-results .catalog-photo-open{bottom:10px;font-size:18px}
-.catalog-results .art .catalog-photo-open>.atlas-action-icon{position:static;inset:auto;width:20px;height:20px;transform:none}
-.catalog-results .art .heart:hover,.catalog-results .catalog-photo-open:hover{background:#285245;transform:none}
-.catalog-results .art .heart:focus-visible,.catalog-results .catalog-photo-open:focus-visible{outline:2px solid #fff3cc;outline-offset:3px;box-shadow:0 0 0 4px #0e2921}
-.catalog-results .art .tag{max-width:calc(100% - 44px);overflow-wrap:anywhere;letter-spacing:.065em}
-.catalog-results .catalog-guide-open{display:inline;padding:0;border:0;border-radius:3px;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;overflow-wrap:anywhere}
-.catalog-results .catalog-guide-open:hover{text-decoration:underline;text-underline-offset:.14em;background:none}
-.catalog-results .catalog-guide-open:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:4px}
+:is(.catalog-results,.collection-grid) .art .heart{top:10px}
+:is(.catalog-results,.collection-grid) .catalog-photo-open{bottom:10px;font-size:18px}
+:is(.catalog-results,.collection-grid) .art .catalog-photo-open>.atlas-action-icon{position:static;inset:auto;width:20px;height:20px;transform:none}
+:is(.catalog-results,.collection-grid) .art .heart:hover,:is(.catalog-results,.collection-grid) .catalog-photo-open:hover{background:#285245;transform:none}
+:is(.catalog-results,.collection-grid) .art .heart:focus-visible,:is(.catalog-results,.collection-grid) .catalog-photo-open:focus-visible{outline:2px solid #fff3cc;outline-offset:3px;box-shadow:0 0 0 4px #0e2921}
+:is(.catalog-results,.collection-grid) .art .tag{max-width:calc(100% - 44px);overflow-wrap:anywhere;letter-spacing:.065em}
+:is(.catalog-results,.collection-grid) .catalog-guide-open{display:inline;padding:0;border:0;border-radius:3px;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;overflow-wrap:anywhere}
+:is(.catalog-results,.collection-grid) .catalog-guide-open:hover{text-decoration:underline;text-underline-offset:.14em;background:none}
+:is(.catalog-results,.collection-grid) .catalog-guide-open:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:4px}
 .guide-photo-trigger{display:inline-flex;align-items:center;justify-content:center;gap:.45em}
 
 /* The Gergeti church sits on the low right of the original composition. */
@@ -534,7 +542,7 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .atlas-photo:is([data-photo-id="23-0"],[data-photo-id="26-5"]):not(.viewer-photo){object-position:50% 28%}
 
 /* Map-based illustrations are a separate visual mode, not a substitute photograph. */
-.catalog-results .art:not(:has(.atlas-photo)) .catalog-photo-open{display:none}
+:is(.catalog-results,.collection-grid) .art:not(:has(.atlas-photo)) .catalog-photo-open{display:none}
 .guide-illustration-note{display:inline-block;margin:0 0 14px;padding:4px 8px;border:1px solid #e8c19c60;border-radius:4px;color:#ffe0b5;font-size:10px;letter-spacing:.075em}
 .country-hero:has(.profile-art .atlas-photo) .guide-illustration-note{display:none}
 .profile-head.country-hero:has(.atlas-map-sketch):not(:has(.atlas-photo)) .profile-art{opacity:.79}
