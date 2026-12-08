@@ -232,6 +232,28 @@ const path = require('node:path');
    const initialTotal=await page.locator('#plan .result strong').innerText();
    await page.locator('#tier').selectOption('premium');
    assert.notEqual(await page.locator('#plan .result strong').innerText(),initialTotal);
+   await page.locator('#hub').selectOption({label:'Fujikawaguchiko'});
+   await page.getByRole('button',{name:'3 days',exact:true}).click();
+   assert.deepEqual(await page.locator('.plan-overview strong').allTextContents(),['1','1','0']);
+   assert.equal(await page.locator('.plan-timeline .is-flexible').count(),2);
+   const journalPhoto=page.getByRole('button',{name:'View photograph: Mount Fuji from Lake Kawaguchi'});
+   assert.ok(await journalPhoto.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+   assert.match(await page.locator('.plan-day-postcard figcaption').innerText(),/Subramaniam K V.*CC BY 3.0/);
+   await journalPhoto.click();
+   assert.equal(await page.getByRole('dialog',{name:'Photograph viewer'}).locator('h2').innerText(),'Mount Fuji from Lake Kawaguchi');
+   await page.keyboard.press('Escape');
+   assert.equal(await journalPhoto.evaluate(el=>document.activeElement===el),true);
+   if(process.env.ATLAS_SCREENSHOTS){
+    await page.locator('#plan h2').evaluate(el=>el.scrollIntoView({block:'start'}));
+    await page.screenshot({path:'/tmp/atlas318-journal-'+width+'.png'});
+   }
+   await page.getByRole('button',{name:/Lake Kawaguchi Photo Spots/}).click();
+   await page.waitForURL(/#\/place\/0-8$/);
+   await page.goBack();
+   assert.equal(await page.locator('#hub').inputValue(),'Fujikawaguchiko');
+   assert.equal(await page.locator('#tier').inputValue(),'premium');
+   assert.equal(await page.locator('#days').inputValue(),'3');
+   assert.equal(await page.locator('.plan-timeline > li').count(),3);
    await page.goBack();
    assert.match(await page.locator('h1').innerText(),/Japan/);
    await page.goForward();

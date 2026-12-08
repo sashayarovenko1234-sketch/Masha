@@ -26,3 +26,7 @@ Resized for web without changing the source aspect ratio; covers and thumbnails 
 ## Photo loading in 3.17
 
 The hosted home page requests postcard thumbnails only as the gallery rail approaches the viewport and each card comes into view. Offscreen cards keep their illustrated placeholders until needed. Photo quality, full-size viewing and the self-contained offline edition are unchanged. Browsers without intersection observation use native image lazy-loading.
+
+## Itinerary journal in 3.18
+
+The planner shows a count of hubs, visits and transfer days. Day cards distinguish visits from transfers and free days, and show credited photo previews only when that specific place is on the day's route. Previews open the existing full-photo viewer. Going back from a place guide restores the itinerary controls for that history entry.
