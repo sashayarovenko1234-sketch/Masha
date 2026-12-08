@@ -61,7 +61,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,28);
+    assert.equal(count,30);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -538,7 +538,9 @@ const path = require('node:path');
     ['11','11-5','Gergeti Trinity Church and the Kuru Range','Vyacheslav Argenberg','CC BY 4.0',1400],
     ['12','12-5','Garni Temple, Armenia','Armguapa','CC BY-SA 4.0',1400],
     ['32','32-7','Milford Sound / Piopiotahi and Mitre Peak','MurielBendel','CC BY-SA 4.0',1400],
-    ['34','34-1','Charles Bridge over the Vltava at dusk','MichaelOpdenacker','CC BY-SA 4.0',1400]
+    ['34','34-1','Charles Bridge over the Vltava at dusk','MichaelOpdenacker','CC BY-SA 4.0',1400],
+    ['16','16-6','Blue Medina of Chefchaouen, Morocco','Fbrandao.1963','CC BY-SA 4.0',1400],
+    ['17','17-0','Table Mountain from Bloubergstrand, South Africa','Danie van der Merwe','CC BY 2.0',1400]
    ]){
     await page.evaluate(id=>openCountry(id),countryId);
     const coverImg=page.locator('.profile-art .atlas-photo');
@@ -591,16 +593,26 @@ const path = require('node:path');
     await gallery.locator('.gallery-filters').evaluate(el=>el.scrollIntoView({block:'center'}));
     await page.screenshot({path:'/tmp/atlas321-regions-'+width+'.png'});
    }
-   const africa=gallery.getByRole('button',{name:'Africa, 1 postcard'});
-   await africa.click();
+   await gallery.getByRole('button',{name:'Africa, 3 postcards'}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),3);
+   await gallery.getByRole('button',{name:'View Blue Medina of Chefchaouen, Morocco',exact:true}).click();
+   assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Blue Medina of Chefchaouen, Morocco');
+   await gallery.getByRole('button',{name:'Next photograph'}).click();
+   assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Table Mountain from Bloubergstrand, South Africa');
+   // Exercise the one-photograph controls with an explicit fixture, independent of catalog growth.
+   await page.evaluate(()=>{
+    for(const id of ['16-6','17-0'])ATLAS_PHOTOS.splice(ATLAS_PHOTOS.findIndex(p=>p.place===id),1);
+    galleryIndex=ATLAS_PHOTOS.findIndex(p=>p.place==='15-3');
+    showGallery(true);
+   });
    assert.equal(await gallery.locator('.gallery-thumb').count(),1);
    assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Pyramids of Giza, Egypt');
    assert.equal(await gallery.getByRole('button',{name:'Next photograph'}).count(),0);
    await gallery.getByRole('button',{name:'View full photograph'}).click();
    assert.equal(await filteredViewer.getByRole('button',{name:'Next photograph'}).count(),0);
    await page.keyboard.press('Escape');
-   await gallery.getByRole('button',{name:'All regions, 28 postcards'}).click();
-   assert.equal(await gallery.locator('.gallery-thumb').count(),28);
+   await page.reload({waitUntil:'domcontentloaded'});
+   assert.equal(await gallery.locator('.gallery-thumb').count(),30);
    await fit();
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');
