@@ -61,7 +61,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,22);
+    assert.equal(count,24);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -479,7 +479,9 @@ const path = require('node:path');
     ['4','4-3','Cliffs at Uluwatu Temple, Bali','Emma THERY','CC BY-SA 4.0',1400],
     ['37','37-0','Dubrovnik Old Town and City Walls, Croatia','kallerna','CC BY-SA 4.0',1400],
     ['5','5-1','Great Wall at Mutianyu, China','Lloyd Tudor','CC BY-SA 4.0',1400],
-    ['15','15-3','Pyramids of Giza, Egypt','3del s3d','CC BY-SA 4.0',1400]
+    ['15','15-3','Pyramids of Giza, Egypt','3del s3d','CC BY-SA 4.0',1400],
+    ['27','27-4','Golden Gate Bridge above the fog','Dongmin03','CC BY 4.0',1400],
+    ['39','39-2','Sigiriya Rock Fortress from Pidurangala','C.J.Hatton','CC BY-SA 4.0',1400]
    ]){
     await page.evaluate(id=>openCountry(id),countryId);
     const coverImg=page.locator('.profile-art .atlas-photo');
@@ -529,8 +531,8 @@ const path = require('node:path');
    await gallery.getByRole('button',{name:'View full photograph'}).click();
    assert.equal(await filteredViewer.getByRole('button',{name:'Next photograph'}).count(),0);
    await page.keyboard.press('Escape');
-   await gallery.getByRole('button',{name:'All regions, 22 postcards'}).click();
-   assert.equal(await gallery.locator('.gallery-thumb').count(),22);
+   await gallery.getByRole('button',{name:'All regions, 24 postcards'}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),24);
    await fit();
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');
