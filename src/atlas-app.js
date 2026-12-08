@@ -78,11 +78,12 @@ function atlasPhotoError(img){const fallback=img.dataset.fallback;if(fallback&&!
 function photoCredit(p){return p?'<span class="photo-credit"><a href="'+esc(p.source)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.title)+' · '+esc(p.author)+'</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.license)+'</a> · resized for web · display may crop</span>':''}
 function photoSettings(){atlasPhotosEnabled=!atlasPhotosEnabled;try{localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off')}catch{}render()}
 
-let viewerReturnFocus=null,viewerStartX=null,viewerSoloIndex=null;
-function openPhotoViewer(index=galleryIndex, trigger=null){
+let viewerReturnFocus=null,viewerStartX=null,viewerSoloIndex=null,viewerGridIndex=null;
+function openPhotoViewer(index=galleryIndex, trigger=null, fromGrid=false){
  if(!atlasPhotosEnabled||!ATLAS_PHOTOS[index])return;
- viewerSoloIndex=trigger?index:null;
- if(viewerSoloIndex===null)galleryIndex=index;
+ viewerGridIndex=fromGrid?index:null;
+ viewerSoloIndex=trigger&&!fromGrid?index:null;
+ if(viewerSoloIndex===null&&viewerGridIndex===null)galleryIndex=index;
  viewerStartX=null;
  viewerReturnFocus=trigger||document.activeElement;
  const el=$('#photoViewer');
@@ -95,7 +96,7 @@ function resetPhotoViewer(){
  document.body.classList.remove('viewer-open');
  const opener=viewerReturnFocus?.isConnected?viewerReturnFocus:viewerReturnFocus&&viewerSoloIndex===null?$('#atlasGallery [aria-label="View full photograph"]'):null;
  opener?.focus({preventScroll:true});
- viewerReturnFocus=null;viewerStartX=null;viewerSoloIndex=null;
+ viewerReturnFocus=null;viewerStartX=null;viewerSoloIndex=null;viewerGridIndex=null;
 }
 function closePhotoViewer(){
  const el=$('#photoViewer');
@@ -103,11 +104,21 @@ function closePhotoViewer(){
  resetPhotoViewer();
 }
 function showPhotoViewer(){
- const solo=viewerSoloIndex!==null,p=ATLAS_PHOTOS[viewerSoloIndex??galleryIndex],indices=galleryIndices();
+ const solo=viewerSoloIndex!==null,index=viewerSoloIndex??viewerGridIndex??galleryIndex,p=ATLAS_PHOTOS[index],indices=galleryIndices();
  $('.viewer-actions').hidden=solo||indices.length<2;
- $('#photoViewerBody').innerHTML='<div class="viewer-image"><div class="viewer-fallback">Image unavailable · '+esc(p.title)+'</div>'+photoImage(p,'viewer-photo')+'</div><div class="viewer-caption"><div><h2>'+esc(p.title)+'</h2>'+photoCredit(p)+'</div>'+(solo?'':'<span class="viewer-count">'+(indices.indexOf(galleryIndex)+1)+' / '+indices.length+'</span>')+'</div>';
+ $('#photoViewerBody').innerHTML='<div class="viewer-image"><div class="viewer-fallback">Image unavailable · '+esc(p.title)+'</div>'+photoImage(p,'viewer-photo')+'</div><div class="viewer-caption"><div><h2>'+esc(p.title)+'</h2>'+photoCredit(p)+'</div>'+(solo?'':'<span class="viewer-count">'+(indices.indexOf(index)+1)+' / '+indices.length+'</span>')+'</div>';
 }
-function viewerStep(n){if(viewerSoloIndex!==null||galleryIndices().length<2)return;moveGalleryIndex(n);showPhotoViewer();showGallery()}
+function viewerStep(n){
+ if(viewerSoloIndex!==null)return;
+ const indices=galleryIndices();
+ if(indices.length<2)return;
+ if(viewerGridIndex!==null){
+  viewerGridIndex=nextGalleryIndex(indices,viewerGridIndex,n);
+  showPhotoViewer();
+ }else{
+  moveGalleryIndex(n);showPhotoViewer();showGallery();
+ }
+}
 function initPhotoViewer(){
  const el=$('#photoViewer');
  el.addEventListener('cancel',e=>{e.preventDefault();closePhotoViewer()});
@@ -126,9 +137,12 @@ function updateMobileNav(){let el=$('#mobileNav');if(!el)return;let items=[['Hom
 function galleryIndices(region=galleryRegion){
  return ATLAS_PHOTOS.flatMap((p,i)=>!region||cBy(p.country)?.region===region?[i]:[]);
 }
+function nextGalleryIndex(indices,index,n){
+ const current=Math.max(0,indices.indexOf(index));
+ return indices[(current+n+indices.length)%indices.length];
+}
 function moveGalleryIndex(n){
- const indices=galleryIndices(),current=indices.indexOf(galleryIndex);
- galleryIndex=indices[(Math.max(0,current)+n+indices.length)%indices.length];
+ galleryIndex=nextGalleryIndex(galleryIndices(),galleryIndex,n);
 }
 function galleryStep(n){moveGalleryIndex(n);showGallery()}
 function selectGalleryRegion(region){
@@ -163,7 +177,7 @@ function galleryBrowse(indices){
  if(mode==='strip')return (atlasPhotosEnabled?controls:'')+galleryStrip(indices);
  const tiles=indices.map(i=>{
   const p=ATLAS_PHOTOS[i],country=cBy(p.country),place=placeBy(p.place);
-  return `<button type="button" class="gallery-grid-card" data-photo-id="${esc(p.place)}" aria-label="Open photograph: ${esc(p.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${i},this)"><span class="gallery-grid-media">${photoImage(p,'',true,true)}</span><span class="gallery-grid-caption"><span class="gallery-grid-country">${esc(country.name)}</span><strong>${esc(place?.name||p.title)}</strong></span>${atlasActionIcon('expand')}</button>`;
+  return `<button type="button" class="gallery-grid-card" data-photo-id="${esc(p.place)}" aria-label="Open photograph: ${esc(p.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${i},this,true)"><span class="gallery-grid-media">${photoImage(p,'',true,true)}</span><span class="gallery-grid-caption"><span class="gallery-grid-country">${esc(country.name)}</span><strong>${esc(place?.name||p.title)}</strong></span>${atlasActionIcon('expand')}</button>`;
  }).join('');
  return controls+'<div class="gallery-grid" role="group" aria-label="Postcard photo grid">'+tiles+'</div>';
 }
