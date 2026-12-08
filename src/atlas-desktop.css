@@ -466,3 +466,28 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .viewer-actions button{min-height:44px}
 .gallery-controls button:focus-visible,.gallery-destinations button:focus-visible,.viewer-toolbar button:focus-visible,.viewer-actions button:focus-visible{outline:2px solid #fff3cc;outline-offset:3px;box-shadow:0 0 0 4px #0e2921}
 .plan-day-stop>.atlas-action-icon{width:17px;height:17px;color:var(--rust)}
+
+/* Narrow guides lead with the actual photograph; text never competes with it. */
+@media(max-width:700px){
+ .profile-head:is(.country-hero,.place-hero):has(.atlas-photo){
+  --guide-gutter:clamp(16px,4.7vw,26px);
+  display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 var(--guide-gutter);
+ }
+ .profile-head.country-hero:has(.profile-art .atlas-photo)::before{content:none}
+ .profile-head.country-hero:has(.profile-art .atlas-photo) .profile-art,
+ .profile-head.place-hero:has(.place-art .atlas-photo) .place-art{
+  position:relative;inset:auto;order:-1;min-width:0;min-height:0;
+  width:100%;height:auto;aspect-ratio:16/10;border:0;border-bottom:1px solid #e8c19c60;
+  border-radius:0;box-shadow:none;
+ }
+ .profile-head:is(.country-hero,.place-hero):has(.atlas-photo) .profile-copy{
+  padding:var(--guide-gutter) var(--guide-gutter) 0;
+ }
+ .profile-head:is(.country-hero,.place-hero):has(.atlas-photo) .profile-copy h1{
+  font-size:clamp(34px,10vw,58px);margin:10px 0;letter-spacing:-.045em;
+ }
+ .country-hero:has(.profile-art .atlas-photo) .profile-index{margin-bottom:8px}
+ .country-hero:has(.profile-art .atlas-photo) .country-facts{
+  margin:16px var(--guide-gutter) 0;background:#ffffff0b;
+ }
+}

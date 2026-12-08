@@ -486,6 +486,16 @@ const path = require('node:path');
     await page.evaluate(id=>openCountry(id),countryId);
     const coverImg=page.locator('.profile-art .atlas-photo');
     assert.equal(await coverImg.getAttribute('alt'),cover);
+    const coverLayout=await page.locator('.country-hero').evaluate(el=>{
+     const art=el.querySelector('.profile-art'),copy=el.querySelector('.profile-copy');
+     return {position:getComputedStyle(art).position,coverEnd:art.getBoundingClientRect().bottom,copyStart:copy.getBoundingClientRect().top};
+    });
+    if(width===390){
+     assert.equal(coverLayout.position,'relative');
+     assert.ok(coverLayout.coverEnd<=coverLayout.copyStart+1,'photo and country text must not overlap on narrow screens');
+    }else{
+     assert.equal(coverLayout.position,'absolute','desktop country guides retain their panorama');
+    }
     assert.ok(await coverImg.evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},widthPx));
     const place=page.locator('.country-spots .tile');
     assert.equal(await place.count(),1);
@@ -493,6 +503,7 @@ const path = require('node:path');
     assert.ok(await thumb.evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},url.startsWith('http')?520:widthPx));
     await place.press('Enter');
     assert.equal(new URL(page.url()).hash,'#/place/'+placeId);
+    if(width===390)assert.ok(await page.locator('.place-hero').evaluate(el=>el.querySelector('.place-art').getBoundingClientRect().bottom<=el.querySelector('.profile-copy').getBoundingClientRect().top+1),'photo and place text must not overlap on narrow screens');
     await page.getByRole('button',{name:'View full photograph'}).click();
     const modal=page.getByRole('dialog',{name:'Photograph viewer'});
     assert.equal(await modal.locator('h2').innerText(),cover);
