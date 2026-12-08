@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
+const expectedPhotoCount=45;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
  try{
@@ -79,7 +80,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,43);
+    assert.equal(count,expectedPhotoCount);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -623,8 +624,10 @@ const path = require('node:path');
      assert.equal(coverLayout.position,'absolute','desktop country guides retain their panorama');
     }
     assert.ok(await coverImg.evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},widthPx));
-    const place=page.locator('.country-spots .tile');
-    assert.equal(await place.count(),1);
+    const pictured=page.locator('.country-spots .tile');
+    const expected=Math.min(3,await page.evaluate(id=>ATLAS_PHOTOS.filter(photo=>photo.country===id).length,countryId));
+    assert.equal(await pictured.count(),expected);
+    const place=pictured.filter({has:page.locator('.atlas-photo[data-photo-id="'+placeId+'"]')});
     const thumb=place.locator('.atlas-photo');
     assert.ok(await thumb.evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},url.startsWith('http')?520:widthPx));
     await place.press('Enter');
@@ -673,18 +676,28 @@ const path = require('node:path');
    await gallery.getByRole('button',{name:'View full photograph'}).click();
    assert.equal(await filteredViewer.getByRole('button',{name:'Next photograph'}).count(),0);
    await page.keyboard.press('Escape');
-   await gallery.getByRole('button',{name:'All regions, 43 postcards'}).click();
-   assert.equal(await gallery.locator('.gallery-thumb').count(),43);
-   const kyoto='Torii at Fushimi Inari Taisha, Kyoto';
-   await gallery.getByRole('button',{name:'View '+kyoto,exact:true}).click();
-   assert.equal(await gallery.locator('.gallery-photo').getAttribute('data-photo-id'),'0-5');
-   await page.evaluate(()=>openPlace('0-5'));
-   assert.equal(await page.locator('.place-art .atlas-photo').getAttribute('data-photo-id'),'0-5');
-   await guidePhoto.press('Enter');
-   assert.equal(await guideModal.locator('h2').innerText(),kyoto);
-   assert.match(await guideModal.locator('.photo-credit').innerText(),/Basile Morin.*CC BY-SA 4.0/);
-   assert.ok(await guideModal.locator('.viewer-photo').evaluate(async img=>{await img.decode();return img.naturalWidth===1400}));
-   await page.keyboard.press('Escape');
+   await gallery.getByRole('button',{name:`All regions, ${expectedPhotoCount} postcards`}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),expectedPhotoCount);
+   const exactSubjects=[
+    ['0-5','Torii at Fushimi Inari Taisha, Kyoto','Basile Morin'],
+    ['18-1','Cour Carrée at the Louvre, Paris','Aliva Sahoo'],
+    ['26-1','White Tower at the Tower of London','Elena Marie Meyer']
+   ];
+   for(const [id,title] of exactSubjects){
+    await gallery.getByRole('button',{name:'View '+title,exact:true}).click();
+    assert.equal(await gallery.locator('.gallery-photo').getAttribute('data-photo-id'),id);
+   }
+   for(const [id,title,author] of exactSubjects){
+    await page.evaluate(id=>openPlace(id),id);
+    assert.equal(await page.locator('.place-art .atlas-photo').getAttribute('data-photo-id'),id);
+    await guidePhoto.press('Enter');
+    assert.equal(await guideModal.locator('h2').innerText(),title);
+    const credit=guideModal.locator('.photo-credit');
+    assert.ok((await credit.innerText()).includes(author));
+    assert.equal(await credit.getByRole('link',{name:'CC BY-SA 4.0'}).getAttribute('href'),'https://creativecommons.org/licenses/by-sa/4.0/');
+    assert.ok(await guideModal.locator('.viewer-photo').evaluate(async img=>{await img.decode();return img.naturalWidth===1400}));
+    await page.keyboard.press('Escape');
+   }
    await page.evaluate(()=>openPlace('0-1'));
    assert.equal(await page.locator('.place-art .atlas-photo').count(),0);
    assert.equal(await guidePhoto.count(),0);
