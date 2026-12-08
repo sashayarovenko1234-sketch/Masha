@@ -516,3 +516,30 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .guide-illustration-note{display:inline-block;margin:0 0 14px;padding:4px 8px;border:1px solid #e8c19c60;border-radius:4px;color:#ffe0b5;font-size:10px;letter-spacing:.075em}
 .country-hero:has(.profile-art .atlas-photo) .guide-illustration-note{display:none}
 .profile-head.country-hero:has(.atlas-map-sketch):not(:has(.atlas-photo)) .profile-art{opacity:.79}
+
+/* Comparison calendar: twelve usable month controls and a seasonal postcard. */
+.compare-season-panel{margin:18px 0}
+.compare-season-workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(16px,2.1vw,30px);align-items:stretch}
+.compare-season-workspace>div{min-width:0}
+.compare-season-panel h3{margin:8px 0 14px;font:400 clamp(27px,3vw,42px)/1 var(--atlas-serif);letter-spacing:-.035em}
+.compare-month-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.compare-month-choice{display:grid;place-items:center;gap:2px;min-width:0;min-height:44px;padding:4px 2px;border-radius:8px;font-size:11px;color:var(--ink);background:var(--paper);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.compare-month-choice b{font-size:10px;font-weight:650;color:var(--muted)}
+.compare-month-choice[aria-pressed="true"],.compare-month-choice[aria-pressed="true"]:hover{background:#234c3d;color:#fff4df;border-color:#42765f}
+.compare-month-choice[aria-pressed="true"] b{color:#f4d0a6}
+.compare-month-choice:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:2px}
+.compare-season-panel .compare-month-row{display:contents}
+.compare-season-panel .compare-months{grid-template-columns:minmax(74px,2.9fr) repeat(12,minmax(0,1fr));margin:12px 0;gap:3px}
+.compare-season-panel .compare-months .month-letter{font-size:clamp(7px,.8vw,11px);text-align:center;overflow:hidden}
+.compare-season-postcard{position:relative;isolation:isolate;min-height:235px;display:grid;align-items:end;overflow:hidden;background:#1a3b30;border-radius:13px;border:1px solid #fff3da35}
+.compare-season-art,.compare-season-art .art{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+.compare-season-art .art-index,.compare-season-art .tag{display:none}
+.compare-season-postcard::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 5%,#0d251f60 37%,#0c201bf9 86%);z-index:1}
+.compare-season-caption{position:relative;z-index:2;padding:clamp(14px,2vw,24px);color:#fff3dd}
+.compare-season-caption .eyebrow{color:#ffd4a5}
+.compare-season-caption h4,.compare-season-empty h4{font:400 clamp(23px,2.7vw,35px)/1.1 var(--atlas-serif);margin:7px 0;overflow-wrap:anywhere}
+.compare-season-caption .photo-credit,.compare-season-caption .fine{color:#ebdac4;margin-bottom:0}
+.compare-season-empty{display:grid;align-content:center;padding:clamp(14px,2vw,24px);border:1px dashed var(--line);border-radius:13px;background:var(--paper)}
+.compare-season-empty p{margin:4px 0 0;color:var(--muted)}
+@media(max-width:740px){.compare-season-workspace{grid-template-columns:minmax(0,1fr)}.compare-season-postcard{min-height:215px}}
+@media(max-width:455px){.compare-season-panel .compare-months .month-letter{font-size:8px;letter-spacing:-.15px}.compare-season-panel .compare-months .month-label{font-size:9px}}

@@ -362,7 +362,14 @@ const path = require('node:path');
    assert.equal(await page.locator('.compare-months .month-dot.is-current').count(),3);
    assert.ok(await page.locator('.compare-lowest').count()>=1);
    const defaultPrice=await page.locator('.compare-price').first().innerText();
-   await page.locator('#compareMonth').selectOption('December');
+   assert.equal(await page.getByRole('group',{name:'Choose comparison month'}).getByRole('button').count(),12);
+   const december=page.locator('[data-compare-month="12"]');
+   await december.press('Enter');
+   assert.equal(await page.locator('#compareMonth').inputValue(),'December');
+   assert.equal(await december.getAttribute('aria-pressed'),'true');
+   assert.equal(await december.evaluate(el=>document.activeElement===el),true);
+   assert.match(await page.locator('.compare-season-status').innerText(),/^December · [0-3] of 3/);
+   assert.equal(await page.getByRole('table',{name:'Suggested months by country'}).getByRole('row').count(),4);
    assert.equal(await page.locator('.compare-price').first().innerText(),defaultPrice);
    await page.locator('#comparePeople').fill('4');
    await page.locator('#comparePeople').press('Tab');
@@ -383,6 +390,20 @@ const path = require('node:path');
    await page.keyboard.press('Escape');
    assert.equal(await coverButton.evaluate(el=>document.activeElement===el),true);
    assert.equal(await page.locator('.compare-illustration-note').count(),1);
+   const validation=await page.evaluate(()=>{
+    const r=comparisonData([0,1,2].map(i=>$('#compare'+i).value),+$('#compareDays').value,+$('#comparePeople').value,$('#compareTier').value);
+    const count=m=>r.filter(({c})=>c.months.includes(m)).length;
+    return {match:MONTHS.findIndex((_,i)=>count(i+1)>0)+1,empty:MONTHS.findIndex((_,i)=>count(i+1)===0)+1};
+   });
+   assert.ok(validation.match);
+   await page.locator('[data-compare-month="'+validation.match+'"]').press('Enter');
+   assert.ok(await page.locator('.compare-season-postcard').isVisible());
+   if(validation.empty){
+    await page.locator('[data-compare-month="'+validation.empty+'"]').press('Enter');
+    assert.ok(await page.locator('.compare-season-empty').isVisible());
+   }
+   await page.locator('[data-compare-month="12"]').press('Enter');
+
    if(process.env.ATLAS_SCREENSHOTS){
     await japanCompare.evaluate(el=>el.scrollIntoView({block:'center'}));
     await page.screenshot({path:'/tmp/atlas319-compare-'+width+'.png'});
