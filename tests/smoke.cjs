@@ -750,7 +750,7 @@ const expectedPhotoCount=50;
     assert.ok(await guideModal.locator('.viewer-photo').evaluate(async img=>{await img.decode();return img.naturalWidth===1400}));
     await page.keyboard.press('Escape');
    }
-   await page.evaluate(()=>openPlace('0-1'));
+   await page.evaluate(()=>openPlace('0-3'));
    assert.equal(await page.locator('.place-art .atlas-photo').count(),0);
    assert.equal(await guidePhoto.count(),0);
    await fit();

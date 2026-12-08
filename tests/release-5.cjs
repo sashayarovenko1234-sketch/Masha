@@ -27,7 +27,7 @@ const cases = [
    for (const {country, city, category, place, id, tip} of cases) {
     await page.goto(url, {waitUntil:'domcontentloaded'});
     await checkScreen();
-    assert.match(await page.locator('footer').innerText(), /ATLAS TRAVEL 5\.0/);
+    assert.match(await page.locator('footer').innerText(), /ATLAS TRAVEL 5\.\d+/);
     assert.match(await page.locator('h1').innerText(), /the world is closer\s+than you think/i);
     const lead = page.getByRole('region', {name:'Featured destinations'}).locator('img').first();
     assert.ok(await lead.evaluate(async img => { await img.decode(); return img.naturalWidth; }));

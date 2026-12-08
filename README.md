@@ -64,3 +64,7 @@ Click a pin or use the keyboard-accessible Locate button in the country director
 - [Arashiyama Bamboo Grove](https://commons.wikimedia.org/wiki/File:Bamboo_Grove,_Arashiyama,_Kyoto,_Japan.jpg), Basile Morin, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 The photos are resized WebP derivatives under the same licenses. Map markers for Sensō-ji, Shibuya Crossing, Fushimi Inari and Arashiyama reference published geotagged viewpoints on or by the site. They are not street or trail navigation. The packing and visit notes are separate from the photographic sources.
+
+## City editions in 5.1
+
+The city lead pairs a real cover with a direct place-guide link. In the unfiltered city list, a small contact sheet highlights other credited photographs from the same city. Exact pin counts reflect the same filter as the list and map. Starting an itinerary from the cover carries the selected city and category into the planner, and back navigation returns to that cover action.
