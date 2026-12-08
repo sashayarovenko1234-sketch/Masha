@@ -82,3 +82,27 @@ test('route round trips cover primary pages, countries and destinations', () => 
  for(const hash of ['','#','#/broken','#/budget/123','#/planner/18/extra','#/country','#/place/%GG','#/place/a/extra'])
   assert.deepEqual(router.decode(hash),{page:'Home'});
 });
+
+test('ready routes prefer a fitting estimate, retain duration and avoid unsupported long hops', () => {
+ const {itineraryOptions}=require('../src/atlas-itinerary.js');
+ const request={country:{months:[5],places:[
+  {id:'a',city:'Base',lat:0,lon:0,category:'nature'},
+  {id:'b',city:'Base',lat:0,lon:0,category:'food'},
+  {id:'c',city:'Far',lat:0,lon:10,category:'culture'}
+ ]},hub:'Base',days:7,mode:'multi',maxHubs:2,focus:'all',month:1,people:1,peoplePerRoom:1,reservePercent:0,
+ transferAllowance:200,ratesByTier:{economy:{food:100,airfare:99_999},comfort:{food:200},premium:{food:300}}};
+ const fits=itineraryOptions(request,{tier:'comfort',limit:700});
+ assert.equal(fits.fits,true);
+ assert.equal(fits.season,false);
+ assert.equal(fits.options[0].id,'single:economy');
+ assert.equal(fits.options[0].total,700);
+ assert.equal(fits.options[0].plan.route.schedule.length,7);
+ assert.equal(fits.options[0].plan.route.schedule[0].items[0].id,'b');
+ assert.ok(fits.options.every(o=>o.mode==='single'));
+ const impossible=itineraryOptions(request,{tier:'comfort',limit:699});
+ assert.equal(impossible.fits,false);
+ assert.equal(impossible.options[0].total,700);
+ assert.ok(impossible.options.every(o=>o.fit===false));
+ assert.equal(itineraryOptions(request,{tier:'comfort',limit:0}).options[0].fit,null);
+ assert.equal(planItinerary({...request,mode:'single',anchor:'a'}).route.schedule[0].items[0].id,'a');
+});
