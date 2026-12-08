@@ -7,7 +7,7 @@ const AtlasRouter = (() => {
  });
  const pages = new Map(Object.entries(slugs).map(([page, slug])=>[slug,page]));
  const isGuide = page=>page==='Country'||page==='Place';
- const hasScope = page=>isGuide(page)||page==='Trip Planner';
+ const hasScope = page=>isGuide(page)||page==='Trip Planner'||page==='Essentials';
  function encode({page,id}) {
   if(!Object.hasOwn(slugs,page)||isGuide(page)&&!id) return '#/';
   return '#/'+slugs[page]+(hasScope(page)&&id?'/'+encodeURIComponent(id):'');

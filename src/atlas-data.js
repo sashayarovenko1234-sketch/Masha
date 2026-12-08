@@ -29,3 +29,14 @@ const PLACE_FIELD_NOTES={
   source:'https://global.kyoto.travel/en/comfort/fushimi/',label:'Kyoto Tourism · Fushimi crowd forecast'
  }
 };
+
+// Travel-health links verified against the CDC destination directory on 2026-12-08.
+const CDC_DESTINATIONS = Object.freeze({"0":"japan","1":"russia","2":"thailand","3":"vietnam","4":"indonesia","5":"china","6":"south-korea","7":"malaysia","8":"singapore","9":"india","10":"turkey","11":"georgia","12":"armenia","13":"kazakhstan","14":"united-arab-emirates","15":"egypt","16":"morocco","17":"south-africa","18":"france","19":"italy","20":"spain","21":"portugal","22":"greece","23":"germany","24":"switzerland","25":"norway","26":"united-kingdom","27":"united-states","28":"mexico","29":"brazil","30":"australia","31":"canada","32":"new-zealand","33":"austria","34":"czechia","35":"netherlands","36":"iceland","37":"croatia","38":"philippines","39":"sri-lanka"});
+const ENTRY_RESOURCES = Object.freeze({
+ '0':['https://www.mofa.go.jp/j_info/visit/visa/system/index.html','Japan Ministry of Foreign Affairs'],
+ '17':['https://www.gov.za/services/temporary-residence/visa','South African Government'],
+ '20':['https://www.interior.gob.es/opencms/en/servicios-al-ciudadano/tramites-y-gestiones/extranjeria/regimen-general/entrada-requisitos-y-condiciones/','Spain Ministry of the Interior']
+});
+const ROUTE_PREPARATION = Object.freeze({
+ '17-9':{pack:['Insect repellent','Lightweight clothing that covers exposed skin'],note:'Check the park operator’s mosquito precautions before a Kruger visit. Ask a travel-health professional what applies to your itinerary.',source:'https://www.sanparks.org/parks/kruger/useful-information/malaria',label:'SANParks · Kruger National Park'}
+});
