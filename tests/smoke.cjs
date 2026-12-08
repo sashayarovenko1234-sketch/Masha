@@ -77,7 +77,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,34);
+    assert.equal(count,36);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -560,7 +560,9 @@ const path = require('node:path');
     ['29','29-1','Sugarloaf Mountain and Guanabara Bay, Rio de Janeiro','Fwellisch','CC BY-SA 3.0',1400],
     ['14','14-9','Jebel Hafeet above Al Ain, United Arab Emirates','Nicolascornet','CC BY-SA 4.0',1400],
     ['28','28-4','Pyramid of the Sun, Teotihuacán, Mexico','Mariordo (Mario Roberto Durán Ortiz)','CC BY-SA 4.0',1600],
-    ['6','6-0','Geunjeongjeon Hall, Gyeongbokgung Palace, Seoul','kallerna','CC BY-SA 4.0',1400]
+    ['6','6-0','Geunjeongjeon Hall, Gyeongbokgung Palace, Seoul','kallerna','CC BY-SA 4.0',1400],
+    ['23','23-0','Brandenburg Gate at sunrise, Berlin','Daniel Cox','CC BY-SA 4.0',1400],
+    ['26','26-5','Edinburgh Castle from Princes Street, Scotland','Jdforrester','CC BY 4.0',1400]
    ]){
     await page.evaluate(id=>openCountry(id),countryId);
     const coverImg=page.locator('.profile-art .atlas-photo');
@@ -637,8 +639,8 @@ const path = require('node:path');
    await gallery.getByRole('button',{name:'View full photograph'}).click();
    assert.equal(await filteredViewer.getByRole('button',{name:'Next photograph'}).count(),0);
    await page.keyboard.press('Escape');
-   await gallery.getByRole('button',{name:'All regions, 34 postcards'}).click();
-   assert.equal(await gallery.locator('.gallery-thumb').count(),34);
+   await gallery.getByRole('button',{name:'All regions, 36 postcards'}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),36);
    await fit();
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');

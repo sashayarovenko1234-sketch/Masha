@@ -521,6 +521,8 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 
 /* The Gergeti church sits on the low right of the original composition. */
 .atlas-photo[data-photo-id="11-5"]:not(.viewer-photo){object-position:72% 72%}
+/* Keep the silhouettes in view when guide or tile media uses a wide crop. */
+.atlas-photo:is([data-photo-id="23-0"],[data-photo-id="26-5"]):not(.viewer-photo){object-position:50% 28%}
 
 /* Map-based illustrations are a separate visual mode, not a substitute photograph. */
 .catalog-results .art:not(:has(.atlas-photo)) .catalog-photo-open{display:none}
