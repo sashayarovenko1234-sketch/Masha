@@ -908,3 +908,40 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
  .ready-routes-grid[data-count="1"] .ready-route{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media(max-width:850px){.ready-routes{scroll-margin-top:112px}}
+
+/* Same editorial language for category index, photographed guides and trip handoff. */
+.country-interest{padding:clamp(16px,3vw,40px);border:1px solid var(--line);border-radius:24px;background:var(--paper);color:var(--ink);scroll-margin-top:12px}
+.country-interest-head{display:grid;grid-template-columns:1.55fr minmax(0,1fr);align-items:end;gap:12px 26px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.country-interest-head h2{margin:5px 0 0;font:500 clamp(31px,4.6vw,65px)/1 var(--atlas-serif);letter-spacing:-.04em}
+.country-interest-head p{margin:0;color:var(--muted);max-width:38ch;justify-self:end}
+.country-interest-categories{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:14px 0}
+.country-interest-categories button{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;text-align:left;gap:6px;min-height:44px;padding:8px;font-size:.81rem;border-radius:10px;overflow-wrap:anywhere}
+.country-interest-categories svg,.country-interest-actions svg{width:16px;height:16px;flex-shrink:0}
+.country-interest-categories button[aria-pressed=true]{background:#244a3e;border-color:#244a3e;color:#fff4dd}
+.country-interest-categories button:disabled{opacity:.52;cursor:default}
+.country-interest-categories b{font-size:.77rem;font-variant-numeric:tabular-nums}
+.country-interest-body{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);gap:clamp(15px,3.8vw,50px)}
+.country-interest-lead{margin:0;min-width:0}
+.country-interest button.country-interest-image{display:flex;width:100%;position:relative;align-items:end;justify-content:space-between;overflow:hidden;isolation:isolate;border:0;text-align:left;aspect-ratio:1.58;border-radius:15px;background:#28483d;color:#fff8e9;padding:clamp(13px,3vw,34px);gap:8px}
+.country-interest-image::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 35%,rgba(12,26,23,.94) 100%)}
+.country-interest-art,.country-interest-art>svg,.country-interest-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.country-interest-art{z-index:-2}
+.country-interest-art img{transition:transform .35s ease}
+.country-interest-image:hover .country-interest-art img{transform:scale(1.035)}
+.country-interest-caption{display:grid;gap:3px}
+.country-interest-caption strong{font:500 clamp(23px,3.5vw,47px)/1.08 var(--atlas-serif)}
+.country-interest-caption small{font-weight:750;color:#fff1d2}
+.country-interest-credit{margin-top:5px}
+.country-interest-reading{padding:clamp(4px,1.6vw,22px) 0}
+.country-interest-reading h3{margin:6px 0 8px;font:500 clamp(23px,3vw,39px)/1.08 var(--atlas-serif);letter-spacing:-.025em}
+.country-interest-reading p{color:var(--muted);margin:0 0 12px}
+.country-interest-index{list-style:none;padding:0;margin:13px 0 0}
+.country-interest-index button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;width:100%;min-height:44px;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:7px 0;color:inherit}
+.country-interest-index span{display:grid;gap:2px}
+.country-interest-index small{color:var(--muted)}
+.country-interest-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:13px;margin-top:12px;border-top:1px solid var(--line)}
+.country-interest-actions>span{margin-right:auto}
+.country-interest-actions button{display:inline-flex;align-items:center;gap:7px;min-height:44px}
+@media(max-width:1100px){.country-interest-categories{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){.country-interest{border-radius:17px;scroll-margin-top:110px}.country-interest-body,.country-interest-head{grid-template-columns:minmax(0,1fr)}.country-interest-head p{justify-self:start}.country-interest-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.country-interest button.country-interest-image{aspect-ratio:1.44}.country-interest-actions{justify-content:flex-start}.country-interest-actions>span{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.country-interest-art img{transition:none}.country-interest-image:hover .country-interest-art img{transform:none}}
