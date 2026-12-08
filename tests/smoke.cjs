@@ -77,7 +77,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,32);
+    assert.equal(count,34);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -202,11 +202,11 @@ const path = require('node:path');
    await page.locator('#homeQuery').fill('Japan');
    await page.locator('#homeQuery').press('Enter');
    await page.locator('#region').selectOption('Asia');
-   await page.locator('#q').fill('South Korea');
+   await page.locator('#q').fill('Malaysia');
    await page.locator('#results .catalog-guide-open').waitFor();
-   const koreaSketch=page.locator('#results .atlas-map-sketch');
-   assert.ok(await koreaSketch.isVisible());
-   assert.match(await koreaSketch.textContent(),/37\.57° N.*126\.98° E/s);
+   const malaysiaSketch=page.locator('#results .atlas-map-sketch');
+   assert.ok(await malaysiaSketch.isVisible());
+   assert.match(await malaysiaSketch.textContent(),/3\.14° N.*101\.69° E/s);
    assert.equal(await page.locator('#results .catalog-photo-open').count(),0);
    await page.locator('#q').fill('Japan');
    await page.locator('#catalogMedia').selectOption('photos');
@@ -558,7 +558,9 @@ const path = require('node:path');
     ['16','16-6','Blue Medina of Chefchaouen, Morocco','Fbrandao.1963','CC BY-SA 4.0',1400],
     ['17','17-0','Table Mountain from Bloubergstrand, South Africa','Danie van der Merwe','CC BY 2.0',1400],
     ['29','29-1','Sugarloaf Mountain and Guanabara Bay, Rio de Janeiro','Fwellisch','CC BY-SA 3.0',1400],
-    ['14','14-9','Jebel Hafeet above Al Ain, United Arab Emirates','Nicolascornet','CC BY-SA 4.0',1400]
+    ['14','14-9','Jebel Hafeet above Al Ain, United Arab Emirates','Nicolascornet','CC BY-SA 4.0',1400],
+    ['28','28-4','Pyramid of the Sun, Teotihuacán, Mexico','Mariordo (Mario Roberto Durán Ortiz)','CC BY-SA 4.0',1600],
+    ['6','6-0','Geunjeongjeon Hall, Gyeongbokgung Palace, Seoul','kallerna','CC BY-SA 4.0',1400]
    ]){
     await page.evaluate(id=>openCountry(id),countryId);
     const coverImg=page.locator('.profile-art .atlas-photo');
@@ -624,8 +626,8 @@ const path = require('node:path');
    await gallery.getByRole('button',{name:'View full photograph'}).click();
    assert.equal(await filteredViewer.getByRole('button',{name:'Next photograph'}).count(),0);
    await page.keyboard.press('Escape');
-   await gallery.getByRole('button',{name:'All regions, 32 postcards'}).click();
-   assert.equal(await gallery.locator('.gallery-thumb').count(),32);
+   await gallery.getByRole('button',{name:'All regions, 34 postcards'}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),34);
    await fit();
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');
