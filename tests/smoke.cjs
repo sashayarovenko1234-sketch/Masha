@@ -195,7 +195,8 @@ const path = require('node:path');
    await page.locator('#q').fill('Japan');
    await page.locator('#catalogMedia').selectOption('photos');
    assert.equal(await page.locator('#results .tile').count(),1);
-   assert.ok(await page.locator('#results .tile .atlas-photo').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+   await page.locator('#results .tile .atlas-photo').scrollIntoViewIfNeeded();
+   assert.ok(await page.locator('#results .tile .atlas-photo[src]').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
    const preview=await page.locator('#results .tile .atlas-photo').getAttribute('src');
    assert.match(preview,/^(data:image\/webp;base64,|\.\.?\/(?:public\/)?media\/thumbs\/atlas-)/);
    if(url.startsWith('http')&&!url.includes('offline.html')){

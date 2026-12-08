@@ -152,25 +152,29 @@ function galleryStrip(indices){
   return `<button class="gallery-thumb ${active?'active':''}" data-photo-id="${esc(p.place)}" aria-label="View ${esc(p.title)}" aria-pressed="${active}" onclick="galleryIndex=${i};showGallery()">${profileArt(c,place,false)}${photoImage(p,'',true,true)}<span class="thumb-label">${esc(place?.name||c.name)}</span></button>`;
  }).join('')+'</div>';
 }
-let galleryThumbObserver=null;
-function stopGalleryThumbs(){
- galleryThumbObserver?.disconnect();
- galleryThumbObserver=null;
-}
-function observeGalleryThumbs(rail){
- const images=rail?.querySelectorAll('img[data-deferred-src]');
- if(!images?.length)return;
- // The viewport observer also clips to the rail's horizontal scroll area.
- // Preload just before the user reaches the rail, not the hidden cards beside it.
- galleryThumbObserver=new IntersectionObserver((entries,observer)=>{
+function observeDeferredPhotos(container){
+ const images=container?.querySelectorAll('img[data-deferred-src]');
+ if(!images?.length)return null;
+ // Also clips the gallery to its horizontally scrollable rail.
+ const observer=new IntersectionObserver((entries,seen)=>{
   for(const {isIntersecting,target:img} of entries){
    if(!isIntersecting||!img.isConnected)continue;
    img.src=img.dataset.deferredSrc;
    delete img.dataset.deferredSrc;
-   observer.unobserve(img);
+   seen.unobserve(img);
   }
  },{rootMargin:'160px 0px'});
- images.forEach(img=>galleryThumbObserver.observe(img));
+ images.forEach(img=>observer.observe(img));
+ return observer;
+}
+let galleryThumbObserver=null,catalogThumbObserver=null;
+function stopGalleryThumbs(){
+ galleryThumbObserver?.disconnect();
+ galleryThumbObserver=null;
+}
+function stopCatalogThumbs(){
+ catalogThumbObserver?.disconnect();
+ catalogThumbObserver=null;
 }
 function galleryDepth(){if(!matchMedia('(min-width:1180px) and (hover:hover) and (prefers-reduced-motion:no-preference)').matches)return;const el=$('#atlasGallery .gallery-scene'),img=el?.querySelector('.gallery-photo');if(!img)return;el.onpointermove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;img.style.transform='scale(1.035) translate('+(-x*10)+'px,'+(-y*8)+'px)'};el.onpointerleave=()=>{img.style.transform=''}}
 
@@ -196,7 +200,7 @@ function showGallery(filterChanged=false){
   const box=rail.getBoundingClientRect(),card=active.getBoundingClientRect();
   if(card.left<box.left||card.right>box.right)rail.scrollLeft+=card.left-box.left-(box.width-card.width)/2;
  }
- observeGalleryThumbs(rail);galleryDepth();
+ galleryThumbObserver=observeDeferredPhotos(rail);galleryDepth();
 }
 
 const atlasCountrySketches=new Map();
@@ -251,7 +255,7 @@ function art(c,p,includePhoto=true,thumbnail=true,catalog=false){
  const preview=catalog&&atlasPhotosEnabled&&photo
   ?`<button class="catalog-photo-open" type="button" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${atlasActionIcon('expand')}</button>`
   :'';
- return `<div class="art" style="--art:${palette[0]}">${illustration}${photoImage(photo,'',thumbnail)}<span class="art-index">ATLAS / ${p?catName(cat).toUpperCase():c.currency}</span><span class="tag">${esc(p?.city||c.region)}</span><button aria-label="Toggle saved destination" class="heart" data-save="${id}" onclick="event.stopPropagation();save('${id}')">${saved.includes(id)?'♥':'♡'}</button>${preview}</div>`;
+ return `<div class="art" style="--art:${palette[0]}">${illustration}${photoImage(photo,'',thumbnail,catalog)}<span class="art-index">ATLAS / ${p?catName(cat).toUpperCase():c.currency}</span><span class="tag">${esc(p?.city||c.region)}</span><button aria-label="Toggle saved destination" class="heart" data-save="${id}" onclick="event.stopPropagation();save('${id}')">${saved.includes(id)?'♥':'♡'}</button>${preview}</div>`;
 }
 function destinationTile(c,p,options={}){
  const catalog=Boolean(options.catalog), usePhoto=options.usePhoto!==false;
@@ -426,7 +430,7 @@ function navMarkup(){
  }).join('')).join('');
 }
 
-function render(){stopGalleryThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(){stopGalleryThumbs();stopCatalogThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
@@ -474,12 +478,14 @@ function explore(){
  catalogLimit=24;results();
 }
 function results(){
+ stopCatalogThumbs();
  const v=+$('#catalogBudget').value,budget=v===20000?0:v===0?1:v;
  $('#budgetLabel').textContent=v===20000?'Any budget':'Up to '+rub(v);
  const data=catalogData(search,$('#region').value,$('#catalogType').value,budget,$('#sort').value,cat,$('#catalogMedia').value==='photos'),items=data.items,shown=items.slice(0,catalogLimit);
  $('#count').textContent='Showing '+shown.length+' of '+items.length+' '+(data.placeMode?'places':'countries');
  $('#results').className='catalog-results'+(catalogView==='list'?' list':'');
  $('#results').innerHTML=shown.map(item=>(data.placeMode?placeCard:countryCard)(item,{catalog:true})).join('')||'<div class="catalog-empty">No destinations match. Try resetting filters or increasing your budget.</div>';
+ catalogThumbObserver=observeDeferredPhotos($('#results'));
  $('#catalogMore').innerHTML=items.length>shown.length?'<button onclick="catalogLimit+=24;results()">Show more · '+(items.length-shown.length)+' remaining</button>':'';
  ['grid','list'].forEach(v=>{const b=$('#'+v+'View');b.classList.toggle('active',catalogView===v);b.setAttribute('aria-pressed',String(catalogView===v))});
  document.querySelectorAll('.category-filter').forEach(b=>{b.classList.toggle('active',b.dataset.cat===cat);b.setAttribute('aria-pressed',String(b.dataset.cat===cat))});
