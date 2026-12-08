@@ -1217,6 +1217,12 @@ function pickReadyItinerary(key){
  h?.scrollIntoView({block:'start',behavior:'instant'});
  storeNavigation();
 }
+function readyDayBreakdown(count){
+ const labels=[['explore','days with stops','day with stops'],['transfer','transfer days','transfer day'],['flexible','flexible days','flexible day']];
+ const text=labels.map(([key,many,one])=>count[key]+' '+(count[key]===1?one:many)).join(', ');
+ return `<div class="ready-days" role="img" aria-label="${text}"><div class="ready-days-bar" aria-hidden="true">${labels.filter(([k])=>count[k]).map(([k])=>`<i class="ready-days-${k}" style="flex:${count[k]}"></i>`).join('')}</div>
+ <div class="ready-days-label">${labels.filter(([k])=>count[k]).map(([k,many,one])=>`<span>${count[k]} ${count[k]===1?one:many}</span>`).join('')}</div></div>`;
+}
 function readyItineraries(c,choices,month,d,p,limit,tier,mode){
  const season=choices.season;
  const monthName=MONTHS[month-1];
@@ -1232,18 +1238,19 @@ function readyItineraries(c,choices,month,d,p,limit,tier,mode){
   const photo=pictured&&atlasPhoto(c,pictured);
   shownPaths.add(path);
   if(photo)shownPhotos.add(photo.place);
-  const details=samePath?'Same route, different travel style':o.mode==='multi'?path:primary.slice(0,2).map(p=>p.name).join(' · ')||'Open days to explore';
+  const details=samePath?'Same route, different travel style':o.mode==='rail'?path:primary.slice(0,2).map(p=>p.name).join(' · ')||'Open days to explore';
   const selected=o.tier===tier&&o.mode===mode?' aria-current="true"':'';
   return `<article class="card ready-route" data-choice="${esc(o.id)}" data-fit="${o.fit===null?'uncapped':o.fit?'yes':'no'}"${selected}>
-  <div class="ready-route-art" data-photo="${Boolean(photo)}">${profileArt(c,pictured||undefined,false)}${photoImage(photo,'',true)}<span>${i===0?(choices.fits===false?'Lowest estimate':'Suggested option'):o.mode==='single'?'One base':'City hops'}</span></div>
-  <div class="ready-route-info"><div class="eyebrow">${catName(o.tier)} · ${o.mode==='multi'?'Multiple cities':'Single hub'}</div><h3>${esc(hub.city)}${o.plan.route.stops.length>1?' + '+(o.plan.route.stops.length-1):''}</h3>
-  <p>${esc(details)}</p><strong class="ready-route-total">${rub(o.total)}</strong>
+  <div class="ready-route-art" data-photo="${Boolean(photo)}">${profileArt(c,pictured||undefined,false)}${photoImage(photo,'',true)}<span>${i===0?(choices.fits===false?'Lowest estimate':'Suggested option'):o.mode==='single'?'One base':'Rail route'}</span></div>
+  <div class="ready-route-info"><div class="eyebrow">${catName(o.tier)} · ${o.mode==='rail'?'Connected by rail':'Single hub'}</div><h3>${esc(hub.city)}${o.plan.route.stops.length>1?' + '+(o.plan.route.stops.length-1):''}</h3>
+  <p>${esc(details)}</p>${readyDayBreakdown(o.dayCounts)}
+  ${o.mode==='rail'?'<p class="fine ready-rail-note">Rail links verified. Fares and schedules are not included as live data.</p>':''}<strong class="ready-route-total">${rub(o.total)}</strong>
   <span class="ready-route-fit">${tripCapLabel(o.total,limit)}</span>
   ${photo?photoCredit(photo):''}
   <button type="button" class="${i===0?'rust':''}" onclick="pickReadyItinerary('${esc(o.id)}')">${selected?'View this itinerary':'Use this itinerary'} ${atlasActionIcon('diagonal')}</button></div></article>`;
  }).join('');
  const summary=`${d} ${d===1?'day':'days'} · ${p} ${p===1?'traveller':'travellers'}${limit?' · '+rub(limit)+' cap':''}`;
- return `<section class="ready-routes" aria-labelledby="readyRoutesTitle"><div class="ready-routes-head"><div><div class="eyebrow">From budget to route</div><h2 id="readyRoutesTitle">Ready-to-use itineraries</h2></div><div class="ready-routes-scope">${summary}</div></div><div class="ready-season"><span>${atlasIcon('calendar')} ${esc(monthName)} · ${note}</span><p>Broad country guidance, not a local forecast.${seasonalDetail}</p></div><p class="fine" id="readyRouteStatus" role="status">${result} Estimates cover spending inside ${esc(c.name)} only. No airfare.</p><div class="ready-routes-grid" data-count="${choices.options.length}">${cards}</div></section>`;
+ return `<section class="ready-routes" aria-labelledby="readyRoutesTitle"><div class="ready-routes-head"><div><div class="eyebrow">From budget to route</div><h2 id="readyRoutesTitle">Ready-to-use itineraries</h2></div><div class="ready-routes-scope">${summary}</div></div><div class="ready-season"><span>${atlasIcon('calendar')} ${esc(monthName)} · ${note}</span><p>Broad country guidance, not a local forecast.${seasonalDetail}</p></div><p class="fine" id="readyRouteStatus" role="status">${result} Estimates cover spending inside ${esc(c.name)} only. No airfare. Flexible days have no scheduled atlas stops.</p><div class="ready-routes-grid" data-count="${choices.options.length}">${cards}</div></section>`;
 }
 
 function planDay(c,day,index){
@@ -1251,7 +1258,8 @@ function planDay(c,day,index){
  const header=`<div class="plan-day-head"><span class="plan-day-number" aria-hidden="true">${number}</span><div class="eyebrow">${label} · ${day.transfer?'Between hubs':day.items.length?'Explore':'At your pace'}</div></div>`;
  let content,media='';
  if(day.transfer){
-  content=`<h3>Transfer day</h3><div class="plan-day-transfer">${atlasIcon('route')}<span>${esc(day.transfer.from)}</span><span aria-hidden="true">→</span><strong>${esc(day.transfer.to)}</strong></div><p class="fine">Approx. ${day.transfer.km.toLocaleString('en-GB')} km straight-line distance. Confirm actual connection and duration.</p>`;
+  content=`<h3>Transfer day</h3><div class="plan-day-transfer">${atlasIcon('route')}<span>${esc(day.transfer.from)}</span><span aria-hidden="true">→</span><strong>${esc(day.transfer.to)}</strong></div><p class="fine">Approx. ${day.transfer.km.toLocaleString('en-GB')} km straight-line distance. ${day.transfer.ground?'Confirm dates, fares and seats with the operator.':'Ground transport not verified; confirm a connection before relying on this plan.'}</p>
+  ${day.transfer.ground?'<p class="plan-operator">'+fieldSource(day.transfer.ground.url,day.transfer.ground.operator)+'</p>':''}`;
  }else{
   const pictured=atlasPhotosEnabled&&day.items.find(p=>atlasPhoto(c,p));
   if(pictured){
@@ -1272,7 +1280,7 @@ function planner(){
  '<div class="card pad ready-route-controls">'+costForm()+
  '<div class="toolbar"><span class="muted">Quick duration</span>'+[3,7,14,30].map(n=>btn(n+' days',"document.getElementById('days').value="+n+";makePlan()")).join('')+'</div>'+
  '<div class="fields">'+num('limit','Group budget limit (₽)',150000,0)+
- '<label>Start city / hub<select id="hub"></select></label><label>Route style<select id="routeMode" onchange="makePlan()"><option value="single">Single hub</option><option value="multi">Multiple cities</option></select></label>'+
+ '<label>Start city / hub<select id="hub"></select></label><label>Route style<select id="routeMode" onchange="makePlan()"><option value="single">Single hub</option><option value="rail">Verified rail links only</option><option value="multi">Multiple cities · custom</option></select></label>'+
  '<label>Maximum hubs<select id="maxHubs" onchange="makePlan()"><option>2</option><option selected>3</option><option>4</option></select></label>'+
  '<label>Focus<select id="focus"><option value="all">All categories</option>'+allCats.map(x=>'<option value="'+x+'">'+catName(x)+'</option>').join('')+'</select></label>'+
  '<label>Travel month<select id="planMonth">'+MONTHS.map((m,i)=>'<option value="'+(i+1)+'" '+(i+1===month?'selected':'')+'>'+esc(m)+'</option>').join('')+'</select></label><input id="planAnchor" type="hidden" value="">'+
@@ -1300,7 +1308,7 @@ function makePlan(){
  const tiers=['economy','comfort','premium'];
  const mode=$('#routeMode').value, planMonth=readInt('planMonth',1,12), anchor=placeBy($('#planAnchor').value);
  const input={
-  country:c,hub,days:d,mode,maxHubs:+$('#maxHubs').value,focus,people:p,month:planMonth,
+  country:c,groundLinks:ATLAS_RAIL_CORRIDORS[c.id]||[],hub,days:d,mode,maxHubs:+$('#maxHubs').value,focus,people:p,month:planMonth,
   anchor:anchor?.city===hub&&anchor?.countryId===c.id?anchor.id:null,
   peoplePerRoom:readInt('room',1,10),reservePercent:readInt('reserve',0,100),transferAllowance:allowance,
   ratesByTier:Object.fromEntries(tiers.map(t=>[t,tierRates(c,t)]))
@@ -1311,9 +1319,11 @@ function makePlan(){
  $('#readyOptions').innerHTML=readyItineraries(c,shortlist,planMonth,d,p,limit,tier,mode);
  let r=costs[tier],alternatives=tiers.map(t=>({t,total:costs[t].total}));
  let name=route.stops.map(x=>x.city).join(' → ');
- latestPlanText=['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers',MONTHS[planMonth-1]+' · domestic spending only, no airfare','Domestic estimate: '+rub(r.total),'Extra intercity allowance: '+rub(transferTotal),'Planning estimates only; confirm actual routes and costs.',...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)':x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
+ latestPlanText=['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers',MONTHS[planMonth-1]+' · domestic spending only, no airfare','Domestic estimate: '+rub(r.total),'Extra intercity allowance: '+rub(transferTotal),'Planning estimates only; confirm actual routes and costs.',...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)'+(x.transfer.ground?' · '+x.transfer.ground.operator+' · '+x.transfer.ground.url:' · Ground transport not verified'):x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
+ const routeCheck=mode==='rail'&&!route.legs.length
+  ?'<p class="notice">No verified rail connection was found for this start city or duration. This itinerary stays in one hub.</p>':'';
  const daysHtml=route.schedule.map((day,index)=>planDay(c,day,index)).join('');
- $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div><div class="plan-overview" aria-label="Itinerary at a glance"><div><strong>'+route.stops.length+'</strong><span>Travel hubs</span></div><div><strong>'+route.schedule.reduce((n,x)=>n+x.items.length,0)+'</strong><span>Planned places</span></div><div><strong>'+route.legs.length+'</strong><span>Transfer days</span></div></div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p><div class="toolbar">'+btn('Export itinerary','exportPlan()','rust')+'<button type="button" onclick="saveReadyItinerary()">Save itinerary</button><button type="button" id="loadReadyItinerary" onclick="loadReadyItinerary()">Load saved</button><button type="button" id="plannerPrep" onclick="openPlanPreparation()">Prepare for this trip</button></div><p id="planSaveStatus" class="fine" role="status"></p><ol class="plan-timeline" aria-label="Day-by-day itinerary">'+daysHtml+'</ol></div><div class="result"><div class="eyebrow" style="color:#e5ccaa">Estimated group total</div><strong>'+rub(r.total)+'</strong><p>'+ tripCapLabel(r.total,limit)+'</p><div class="costrow"><span>Intercity allowance</span><b>'+rub(transferTotal)+'</b></div><div class="costrow"><span>Per person</span><b>'+rub(r.perPerson)+'</b></div><h3 style="margin-top:24px">Compare travel styles</h3>'+alternatives.map(x=>'<div class="costrow"><span>'+catName(x.t)+'<small style="display:block">'+(limit===0?'No cap':x.total<=limit?'Within budget':'Over budget')+'</small></span><b>'+rub(x.total)+'</b></div>').join('')+'</div></div>';
+ $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div><div class="plan-overview" aria-label="Itinerary at a glance"><div><strong>'+route.stops.length+'</strong><span>Travel hubs</span></div><div><strong>'+route.schedule.reduce((n,x)=>n+x.items.length,0)+'</strong><span>Planned places</span></div><div><strong>'+route.legs.length+'</strong><span>Transfer days</span></div></div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p>'+routeCheck+'<div class="toolbar">'+btn('Export itinerary','exportPlan()','rust')+'<button type="button" onclick="saveReadyItinerary()">Save itinerary</button><button type="button" id="loadReadyItinerary" onclick="loadReadyItinerary()">Load saved</button><button type="button" id="plannerPrep" onclick="openPlanPreparation()">Prepare for this trip</button></div><p id="planSaveStatus" class="fine" role="status"></p><ol class="plan-timeline" aria-label="Day-by-day itinerary">'+daysHtml+'</ol></div><div class="result"><div class="eyebrow" style="color:#e5ccaa">Estimated group total</div><strong>'+rub(r.total)+'</strong><p>'+ tripCapLabel(r.total,limit)+'</p><div class="costrow"><span>Intercity allowance</span><b>'+rub(transferTotal)+'</b></div><div class="costrow"><span>Per person</span><b>'+rub(r.perPerson)+'</b></div><h3 style="margin-top:24px">Compare travel styles</h3>'+alternatives.map(x=>'<div class="costrow"><span>'+catName(x.t)+'<small style="display:block">'+(limit===0?'No cap':x.total<=limit?'Within budget':'Over budget')+'</small></span><b>'+rub(x.total)+'</b></div>').join('')+'</div></div>';
  refreshSavedTripAction();
  if(!restoringHistory)storeNavigation();
 }

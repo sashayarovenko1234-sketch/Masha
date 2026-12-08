@@ -48,3 +48,13 @@ const ATLAS_SITE_PINS = Object.freeze({
  '20-1':{lat:41.412818,lon:2.152355,kind:'Carrer d’Olot approach; other entrances exist',source:'https://guia.barcelona.cat/en/detall/park-guell_92086011949.html',credit:'Barcelona City Council · destination map'},
  '20-3':{lat:41.382049,lon:2.172271,kind:'Municipal market destination',source:'https://guia.barcelona.cat/es/detall/mercat-boqueria-sant-josep_92086009447.html',credit:'Barcelona City Council · destination map'}
 });
+
+// Verified rail corridors, not timetables, fares or seat availability.
+// Sources checked 2026-12-08; readers must confirm their date with the operator.
+const ATLAS_RAIL_CORRIDORS = Object.freeze({
+ '0':[{from:'Tokyo',to:'Kyoto',operator:'JR Central · Tokaido Shinkansen',url:'https://global.jr-central.co.jp/en/info/timetable/',reverseUrl:'https://global.jr-central.co.jp/en/info/timetable/'}],
+ '20':[
+  {from:'Barcelona',to:'Madrid',operator:'Renfe · Barcelona–Madrid',url:'https://www.renfe.com/es/en/inspirate/rutas/barcelona-madrid',reverseUrl:'https://www.renfe.com/es/en/inspirate/rutas/madrid-barcelona'},
+  {from:'Madrid',to:'Granada',operator:'Renfe · Madrid–Granada',url:'https://www.renfe.com/es/es/inspirate/rutas/madrid-granada',reverseUrl:'https://www.renfe.com/es/es/inspirate/rutas/granada-madrid'}
+ ]
+});

@@ -106,3 +106,22 @@ test('ready routes prefer a fitting estimate, retain duration and avoid unsuppor
  assert.equal(itineraryOptions(request,{tier:'comfort',limit:0}).options[0].fit,null);
  assert.equal(planItinerary({...request,mode:'single',anchor:'a'}).route.schedule[0].items[0].id,'a');
 });
+
+test('rail shortlists use sourced corridors, keep totals, and disclose flexible days',()=>{
+ const {itineraryOptions,countRouteDays}=require('../src/atlas-itinerary.js');
+ const request={...defaults,hub:'Base',days:7,mode:'multi',maxHubs:2,
+  groundLinks:[{from:'Base',to:'Farther',operator:'Operator',url:'https://example.com/forward',reverseUrl:'https://example.com/back'}]};
+ assert.equal(planItinerary(request).route.stops[1].city,'Nearby','custom mode retains the original distance ordering');
+ const result=itineraryOptions(request,{tier:'economy',limit:0});
+ const rail=result.options.find(o=>o.mode==='rail');
+ assert.ok(rail);
+ assert.deepEqual(rail.plan.route.stops.map(x=>x.city),['Base','Farther']);
+ assert.equal(rail.plan.route.legs[0].ground.url,'https://example.com/forward');
+ assert.equal(rail.plan.transferTotal,request.transferAllowance*request.people);
+ assert.deepEqual(rail.dayCounts,countRouteDays(rail.plan.route));
+ assert.equal(Object.values(rail.dayCounts).reduce((a,b)=>a+b),7);
+ assert.equal(rail.dayCounts.transfer,1);
+ assert.ok(rail.dayCounts.flexible>0);
+ assert.equal(planItinerary({...request,hub:'Farther',mode:'rail'}).route.legs[0].ground.url,'https://example.com/back');
+ assert.equal(planItinerary({...request,hub:'Farther',mode:'rail',groundLinks:[{...request.groundLinks[0],reverseUrl:null}]}).route.legs.length,0);
+});

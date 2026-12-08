@@ -6,7 +6,20 @@ const AtlasItinerary = (({calculateBudget, integer, money}) => {
     if(!Array.isArray(country.months)||!country.months.length||!Number.isInteger(month)||month<1||month>12)return null;
     return country.months.includes(month);
   }
-  function buildRoute(country,hub,days,mode,cap,focus,month,anchor){
+  function groundConnection(links,from,to){
+    for(const entry of links){
+      if(entry.from===from&&entry.to===to&&entry.url)return {operator:entry.operator,url:entry.url};
+      if(entry.to===from&&entry.from===to&&entry.reverseUrl)return {operator:entry.operator,url:entry.reverseUrl};
+    }
+    return null;
+  }
+  function countRouteDays(route){
+    const count={explore:0,transfer:0,flexible:0};
+    for(const day of route.schedule)count[day.transfer?'transfer':day.items.length?'explore':'flexible']++;
+    return count;
+  }
+  function buildRoute(country,hub,days,mode,cap,focus,month,anchor,groundLinks){
+
     const inSeason=seasonFit(country,month);
     const score=p=>Number(p.id!=null&&p.id===anchor)*100+Number(p.category===focus)*10+Number(focus==='all'&&inSeason===false&&sheltered.has(p.category));
     const groups=[...new Set(country.places.map(p=>p.city))].map(city=>{
@@ -16,20 +29,29 @@ const AtlasItinerary = (({calculateBudget, integer, money}) => {
       return {city,lat,lon,items};
     });
     const first=groups.find(g=>g.city===hub)||groups[0];if(!first)return {stops:[],schedule:[],legs:[]};
-    const stops=[first],remaining=groups.filter(g=>g!==first),max=mode==="multi"?Math.min(cap,groups.length,Math.floor((days+1)/3)||1):1;
-    while(stops.length<max&&remaining.length){const previous=stops[stops.length-1];remaining.sort((a,b)=>distanceKm(previous,a)-distanceKm(previous,b));stops.push(remaining.shift())}
-    const legs=stops.slice(1).map((g,i)=>({from:stops[i].city,to:g.city,km:distanceKm(stops[i],g)}));
+    const stops=[first],remaining=groups.filter(g=>g!==first),max=['multi','rail'].includes(mode)?Math.min(cap,groups.length,Math.floor((days+1)/3)||1):1;
+    while(stops.length<max&&remaining.length){
+      const previous=stops[stops.length-1];
+      const next=remaining.filter(g=>mode!=='rail'||groundConnection(groundLinks,previous.city,g.city))
+        .sort((a,b)=>distanceKm(previous,a)-distanceKm(previous,b))[0];
+      if(!next)break;
+      stops.push(next);remaining.splice(remaining.indexOf(next),1);
+    }
+    const legs=stops.slice(1).map((g,i)=>{
+      const from=stops[i].city,to=g.city,ground=groundConnection(groundLinks,from,to);
+      return {from,to,km:distanceKm(stops[i],g),...(ground?{ground}:{})};
+    });
     const usable=days-legs.length,base=Math.floor(usable/stops.length),extra=usable%stops.length,schedule=[];
     stops.forEach((g,i)=>{if(i)schedule.push({city:g.city,transfer:legs[i-1],items:[]});for(let j=0;j<base+(i<extra?1:0);j++)schedule.push({city:g.city,items:g.items.slice(j*2,j*2+2)})});
     return {stops,schedule,legs};
   }
 
   // Adds domestic intercity allowances without mutating the proposed cost rates.
-  function planItinerary({country, hub, days, mode, maxHubs, focus, month, anchor, people, peoplePerRoom, reservePercent, transferAllowance, ratesByTier}) {
+  function planItinerary({country, hub, days, mode, maxHubs, focus, month, anchor, people, peoplePerRoom, reservePercent, transferAllowance, ratesByTier, groundLinks=[]}) {
     integer(days, 'days', 1, 365);
     integer(maxHubs, 'maxHubs', 1, 100);
     money(transferAllowance, 'transferAllowance');
-    const route = buildRoute(country, hub, days, mode, maxHubs, focus, month, anchor);
+    const route = buildRoute(country, hub, days, mode, maxHubs, focus, month, anchor, groundLinks);
     const transferPerPerson = transferAllowance * route.legs.length;
     const costs = Object.fromEntries(Object.entries(ratesByTier).map(([tier, rates]) => [
       tier, calculateBudget({days, people, peoplePerRoom, reservePercent, rates: {
@@ -43,22 +65,21 @@ const AtlasItinerary = (({calculateBudget, integer, money}) => {
   function itineraryOptions(input,{tier,limit,selectedPlan}){
     money(limit,'limit');
     const order=['economy','comfort','premium'],options=[];
-    const modes=['single','multi'];
+    const modes=['single','rail'];
     const ids=new Set();
     for(const mode of modes){
       const plan=mode===input.mode&&selectedPlan?selectedPlan:planItinerary({...input,mode});
-      // Don't propose long hops as ready-made routes: we don't have verified
-      // transport timetables. Manual mode remains available with a disclaimer.
-      if(!plan.route.stops.length||mode==='multi'&&(!plan.route.legs.length||plan.route.legs.some(l=>l.km>650)))continue;
+      // A straight-line distance does not establish a ground connection.
+      if(!plan.route.stops.length||mode==='rail'&&(!plan.route.legs.length||plan.route.legs.some(l=>!l.ground)))continue;
       for(const style of order){
         const cost=plan.costs[style];
         if(!cost)continue;
-        const id=mode+':'+style;
+        const id=(mode==='rail'?'multi':mode)+':'+style;
         if(ids.has(id))continue;
         ids.add(id);
         const matching=plan.route.schedule.reduce((n,day)=>n+day.items.filter(p=>p.category===input.focus).length,0);
-        options.push({id,mode,tier:style,total:cost.total,fit:limit>0?cost.total<=limit:null,plan,matching,
-          modePenalty:mode===input.mode?0:1,tierPenalty:Math.abs(order.indexOf(tier)-order.indexOf(style))});
+        options.push({id,mode,tier:style,total:cost.total,fit:limit>0?cost.total<=limit:null,plan,matching,dayCounts:countRouteDays(plan.route),
+          modePenalty:mode===input.mode||mode==='rail'&&input.mode==='multi'?0:1,tierPenalty:Math.abs(order.indexOf(tier)-order.indexOf(style))});
       }
     }
     const fitting=options.filter(o=>o.fit!==false);
@@ -71,6 +92,6 @@ const AtlasItinerary = (({calculateBudget, integer, money}) => {
     return {options:[...new Map([preferred,cheapest,different,next].filter(Boolean).map(o=>[o.id,o])).values()].slice(0,3),
       season:seasonFit(input.country,input.month),fits:limit>0?fitting.length>0:null};
   }
-  return Object.freeze({planItinerary,itineraryOptions,seasonFit});
+  return Object.freeze({planItinerary,itineraryOptions,seasonFit,countRouteDays});
 })(typeof module !== 'undefined' && module.exports ? require('./atlas-budget.js') : AtlasBudget);
 if (typeof module !== 'undefined' && module.exports) module.exports = AtlasItinerary;

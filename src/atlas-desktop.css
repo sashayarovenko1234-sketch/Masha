@@ -993,3 +993,15 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 #countryResultsTitle{scroll-margin-top:12px}
 .atlas-field-map .fine svg{width:13px;height:13px;vertical-align:middle}
 @media(max-width:850px){#countryResultsTitle{scroll-margin-top:114px}}
+
+.ready-days{margin:8px 0 12px}
+.ready-days-bar{display:flex;height:7px;gap:3px;overflow:hidden;border-radius:20px}
+.ready-days-bar i{min-width:3px}
+.ready-days-explore{background:#527d68}
+.ready-days-transfer{background:#ae664a}
+.ready-days-flexible{background:#acab9f}
+.ready-days-label{display:flex;flex-wrap:wrap;gap:3px 8px;padding-top:5px;color:var(--muted);font-size:.77rem;line-height:1.35}
+.ready-days-label span+span::before{content:'·';margin-right:8px}
+.ready-route .ready-rail-note{margin-top:-3px}
+.plan-operator a{display:inline-flex;align-items:center;gap:6px;min-height:33px}
+.plan-operator svg{width:15px;height:15px}
