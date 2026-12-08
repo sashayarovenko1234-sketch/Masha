@@ -568,3 +568,7 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 
 /* Keep the atlas illustration visible until the catalog photograph is requested. */
 .catalog-results img[data-deferred-src]{visibility:hidden}
+
+/* Keep the shoreline and reflected canal frontage visible in cropped previews. */
+.atlas-photo[data-photo-id="33-7"]:not(.viewer-photo){object-position:25% 63%}
+.atlas-photo[data-photo-id="35-2"]:not(.viewer-photo){object-position:50% 62%}
