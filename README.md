@@ -57,3 +57,10 @@ Click a pin or use the keyboard-accessible Locate button in the country director
 - Ready-to-use itineraries show seasonal guidance, planned stops and flexible days against a domestic budget in rubles, without airfare. Verified rail corridors link to operators; prices, schedules and seat availability are not live.
 - Place and route guides open a saved, activity-specific packing checklist and official references where available.
 - Run `node tests/release-5.cjs` for the integrated Vladivostok and Barcelona paths. Use `ATLAS_URL` to test the hosted build instead of the standalone file.
+
+## Tokyo–Kyoto field guide expansion
+
+- [Shibuya Crossing at night](https://commons.wikimedia.org/wiki/File:2025_Shibuya_Crossing_at_night.jpg), Kakidai, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Arashiyama Bamboo Grove](https://commons.wikimedia.org/wiki/File:Bamboo_Grove,_Arashiyama,_Kyoto,_Japan.jpg), Basile Morin, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The photos are resized WebP derivatives under the same licenses. Map markers for Sensō-ji, Shibuya Crossing, Fushimi Inari and Arashiyama reference published geotagged viewpoints on or by the site. They are not street or trail navigation. The packing and visit notes are separate from the photographic sources.
