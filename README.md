@@ -45,3 +45,7 @@ Both photographs were resized and converted to WebP under the same licenses; the
 ## Browse photo postcards by region in 3.21
 
 The home gallery groups postcards by atlas region, shows counts, and keeps the selected group in sync with the full-size viewer. Keyboard controls and the thumbnail rail work within the selected group; returning to all regions restores the full collection.
+
+## World map postcards in 3.22
+
+Click a pin or use the keyboard-accessible Locate button in the country directory to open its postcard below the map. Where available, the card includes a credited photograph and direct access to the pictured place. The same selection works in the globe and flat map, and Reset view clears it.
