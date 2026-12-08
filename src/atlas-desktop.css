@@ -429,6 +429,23 @@ html[data-theme="dark"] .compare-lowest{background:#3e3022;border-color:#ab825e;
  .season-month-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
+/* Lead with the cost per traveller and show exactly where the group limit sits. */
+#cost .budget-summary-grid{margin:14px 0 0}
+#cost .budget-summary-grid>div{min-width:0;background:#ffffff13;border-color:#e4eed645}
+#cost .budget-summary-grid b{color:#fff4df;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#cost .budget-cap{display:grid;gap:7px;min-width:0;background:#102b247d;--cap-color:#b9d8b8}
+#cost .budget-cap[data-budget-state="over"]{--cap-color:#ffc294;border-color:#f3b48993}
+#cost .budget-cap[data-budget-state="exact"]{--cap-color:#f5dcad}
+.budget-cap-head,.budget-cap-status,.budget-cap-scale{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.budget-cap-kicker{color:#e8d4b8;text-transform:uppercase;letter-spacing:.11em;font-size:10px;font-weight:650}
+.budget-cap-state{color:var(--cap-color);font-size:11px;font-weight:670}
+#cost .budget-cap-status strong{color:var(--cap-color);font:650 clamp(20px,2.4vw,27px)/1.1 var(--atlas-serif);font-variant-numeric:tabular-nums}
+.budget-cap-meter{height:8px;overflow:hidden;border-radius:20px;background:#ffffff2b}
+.budget-cap-meter i{display:block;height:100%;border-radius:inherit;background:var(--cap-color)}
+.budget-cap-scale{font-size:11px;color:#dce7dc}
+#cost .budget-breakdown-title{margin:19px 0 0;color:#fff4df;font:500 clamp(20px,2.3vw,27px)/1.1 var(--atlas-serif)}
+#cost .budget-legend button:focus-visible{outline:2px solid #fff3cc;outline-offset:1px}
+
 /* Itinerary journal: a readable sequence of photos, visits, and transfers. */
 .plan-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:11px;overflow:hidden}
 .plan-overview>div{display:grid;gap:3px;padding:12px clamp(8px,2.1vw,22px);background:var(--paper)}

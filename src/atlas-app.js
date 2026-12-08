@@ -826,14 +826,35 @@ function budget(){
 function loadRates(){if(!$('#lodging'))return;let r=tierRates(cBy($('#country').value),$('#tier').value);Object.keys(r).forEach(k=>$('#'+k).value=r[k]);calc()}
 function budgetParts(r){return [...Object.entries(r.breakdown).map(([k,v])=>({name:k.replace(/([A-Z])/g,' $1').replace(/^./,x=>x.toUpperCase()),value:v})),{name:'Reserve',value:r.reserve}]}
 function donutGradient(parts,total){if(!total)return '#ffffff20';let pos=0;return 'conic-gradient('+parts.map((p,i)=>{const start=pos;pos+=100*p.value/total;return costPalette[i]+' '+start+'% '+pos+'%'}).join(',')+')'}
-function selectBudgetPart(i){budgetSelected=budgetSelected===i?-1:i;renderBudgetResult()}
+function selectBudgetPart(i){
+ budgetSelected=budgetSelected===i?-1:i;
+ renderBudgetResult();
+ $('#cost [data-budget-part="'+i+'"]')?.focus({preventScroll:true});
+}
 function calc(){let days=readInt('days',1,60),people=readInt('people',1,20),rates=Object.fromEntries(['lodging','food','localTransport','activities','other'].map(k=>[k,readInt(k,0,1e8)]));const r=calculateBudget({days,people,peoplePerRoom:readInt('room',1,10),reservePercent:readInt('reserve',0,100),rates});lastBudget={r,c:cBy($('#country').value),cap:readInt('budgetCap',0,1e8)};saveBudgetDraft();renderBudgetResult()}
+function budgetCapPanel(total,cap){
+ if(!cap)return '';
+ const difference=cap-total,state=difference<0?'over':difference===0?'exact':'under';
+ const message=state==='over'?'Over budget by':state==='exact'?'At your limit':'Remaining budget';
+ const percent=Math.min(100,total/cap*100);
+ return `<section class="budget-cap" data-budget-state="${state}" aria-label="Group budget limit">
+  <div class="budget-cap-head"><span class="budget-cap-kicker">Budget limit</span><span class="budget-cap-state">${state==='over'?'Over limit':state==='exact'?'At limit':'Within limit'}</span></div>
+  <div class="budget-cap-status"><span>${message}</span><strong>${rub(Math.abs(difference))}</strong></div>
+  <div class="budget-cap-meter" role="meter" aria-label="Estimated spending against group limit" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${Math.min(cap,total)}" aria-valuetext="${rub(total)} estimated of ${rub(cap)} limit"><i style="width:${percent}%"></i></div>
+  <div class="budget-cap-scale"><span>${rub(total)} estimated</span><span>${rub(cap)} limit</span></div>
+ </section>`;
+}
 function renderBudgetResult(){
- if(!lastBudget)return;let {r,c,cap}=lastBudget,parts=budgetParts(r),focus=parts[budgetSelected],percent=focus?(r.total?Math.round(focus.value/r.total*100):0):100;
- $('#cost').innerHTML='<div class="budget-total-label">Estimated group total · '+esc(c.name)+'</div><strong>'+rub(r.total)+'</strong><p>'+r.days+' days · '+r.people+' travellers · '+r.rooms+' room(s) · '+r.nights+' nights</p>'+
- '<div class="budget-donut-wrap"><div class="budget-donut" role="img" aria-label="Budget distribution" style="background:'+donutGradient(parts,r.total)+'"><div class="budget-donut-center"><b>'+percent+'%</b><span>'+esc(focus?focus.name:'Total budget')+'</span></div></div><div class="budget-legend">'+parts.map((p,i)=>'<button class="'+(budgetSelected===i?'is-active':'')+'" aria-pressed="'+(budgetSelected===i)+'" onclick="selectBudgetPart('+i+')"><i style="--series:'+costPalette[i]+'"></i><span>'+esc(p.name)+'</span><b>'+rub(p.value)+'</b></button>').join('')+'</div></div>'+
- '<div class="budget-summary-grid"><div><small>Per person</small><b>'+rub(r.perPerson)+'</b></div><div><small>Per person / day</small><b>'+rub(r.perPersonPerDay)+'</b></div></div>'+
- (cap?'<div class="budget-cap">'+(r.total<=cap?'Remaining budget: ':'Over budget by: ')+'<strong>'+rub(Math.abs(cap-r.total))+'</strong></div>':'')+'<div class="budget-actions">'+btn('Export budget','exportBudget()')+btn('Build itinerary',"go('Trip Planner')")+'</div><p class="fine">Click an expense to inspect its share of total cost.</p>';
+ if(!lastBudget)return;
+ const {r,c,cap}=lastBudget,parts=budgetParts(r),focus=parts[budgetSelected],percent=r.total?(focus?Math.round(focus.value/r.total*100):100):0;
+ const share=focus?focus.name:'Total budget';
+ $('#cost').innerHTML=`<div class="budget-total-label">Estimated group total · ${esc(c.name)}</div><strong>${rub(r.total)}</strong><p>${r.days} days · ${r.people} travellers · ${r.rooms} room(s) · ${r.nights} nights</p>
+  <div class="budget-summary-grid"><div><small>Per person</small><b>${rub(r.perPerson)}</b></div><div><small>Per person / day</small><b>${rub(r.perPersonPerDay)}</b></div></div>
+  ${budgetCapPanel(r.total,cap)}
+  <h3 class="budget-breakdown-title">Expense breakdown</h3>
+  <div class="budget-donut-wrap"><div class="budget-donut" role="img" aria-label="${esc(share)}: ${percent}% of estimated group total" style="background:${donutGradient(parts,r.total)}"><div class="budget-donut-center"><b>${percent}%</b><span>${esc(share)}</span></div></div>
+  <div class="budget-legend">${parts.map((p,i)=>`<button type="button" class="${budgetSelected===i?'is-active':''}" data-budget-part="${i}" aria-pressed="${budgetSelected===i}" onclick="selectBudgetPart(${i})"><i aria-hidden="true" style="--series:${costPalette[i]}"></i><span>${esc(p.name)}</span><b>${rub(p.value)}</b></button>`).join('')}</div></div>
+  <div class="budget-actions">${btn('Export budget','exportBudget()')}${btn('Build itinerary',"go('Trip Planner')")}</div><p class="fine">Select an expense to inspect its share of total cost.</p>`;
 }
 function exportBudget(){if(!lastBudget)return;let {c,r,cap}=lastBudget;const lines=['ATLAS TRAVEL | '+c.name,r.days+' days · '+r.people+' travellers','Domestic costs only · estimates',...budgetParts(r).map(x=>x.name+': '+rub(x.value)),'Total: '+rub(r.total),'Per person: '+rub(r.perPerson),...(cap?['Group limit: '+rub(cap)]:[])];const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='ATLAS-TRAVEL-budget.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 
