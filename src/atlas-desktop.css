@@ -253,12 +253,21 @@ html[data-theme="dark"] .compare-lowest{background:#3e3022;border-color:#ab825e;
 .viewer-image .viewer-photo{position:absolute;inset:0;max-width:none;max-height:none;width:100%;height:100%;object-fit:contain}
 
 /* Use the room on a desktop, reserving rows for the credit and all controls. */
-@media(min-width:1000px) and (min-height:640px){
+@media(min-width:860px) and (min-height:480px){
  .photo-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(1232px,calc(100vw - 64px));height:min(92dvh,940px)}
  #photoViewerBody{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
  .photo-viewer .viewer-image{height:auto;min-height:0}
  .viewer-caption>div{min-width:0;overflow-wrap:anywhere}
  .viewer-count{white-space:nowrap;align-self:start}
+}
+
+/* Short laptop windows keep the caption and gallery controls in view. */
+@media(min-width:860px) and (480px <= height < 640px){
+ .photo-viewer[open]{width:min(1232px,calc(100vw - 40px))}
+ .viewer-toolbar{padding:6px 16px}
+ .viewer-caption,.photo-viewer:has(.viewer-actions[hidden]) .viewer-caption{padding:8px 16px}
+ .viewer-caption h2{font-size:20px;margin-bottom:3px}
+ .viewer-actions{padding:0 16px 10px}
 }
 
 .gallery-destinations{display:flex;flex-wrap:wrap;gap:8px}
