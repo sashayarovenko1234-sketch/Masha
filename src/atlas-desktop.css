@@ -740,3 +740,36 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
  .discover-match.discover-lead{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
  .discover-lead>.discover-cover{height:auto;min-height:0;aspect-ratio:16/10}
 }
+
+/* Country guide: editorial postcards and onward actions. */
+.country-editorial-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.country-editorial-head>span{font-size:.77rem;letter-spacing:.04em;color:var(--muted)}
+.country-editorial .country-spots-grid[data-count="3"]{grid-template-columns:1.55fr repeat(2,minmax(0,1fr))}
+.country-editorial .country-postcard{overflow:hidden;container-type:inline-size}
+.country-editorial .country-postcard .art{position:relative;background:#264d42}
+.country-editorial .country-postcard img{width:100%;height:100%;object-fit:cover}
+.country-postcard-image{display:block;width:100%;height:100%;position:relative;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden}
+.country-postcard-image::after{content:"";position:absolute;inset:auto 0 0;height:32%;background:linear-gradient(transparent,#112b24a1);pointer-events:none}
+.country-postcard-image:focus-visible{outline:2px solid #fff3da;outline-offset:-5px}
+.country-postcard-index,.country-postcard-expand{position:absolute;z-index:1;bottom:13px;left:14px;color:#fff4df;text-shadow:0 1px 5px #102b24;font:700 12px/1 system-ui;letter-spacing:.12em}
+.country-postcard-expand{left:auto;right:13px;bottom:12px;display:grid;place-items:center;width:34px;height:34px;border:1px solid #fff3da8c;border-radius:6px;background:#102b24bf}
+.country-postcard-caption{padding:clamp(14px,2.1vw,26px);align-self:center;min-width:0}
+.country-editorial .country-postcard h3{margin:4px 0 9px;font-size:clamp(21px,8cqw,38px)}
+.country-postcard-guide{display:inline;padding:0;min-height:44px;background:transparent;border:0;text-align:left;color:inherit;font:inherit;line-height:1.12;overflow-wrap:anywhere}
+.country-postcard-guide:hover{text-decoration:underline;text-underline-offset:.17em;background:transparent}
+.country-postcard-guide svg,.country-journey-action svg{width:1em;height:1em;vertical-align:baseline}
+.country-postcard-caption .photo-credit{line-height:1.45;overflow-wrap:anywhere}
+.country-journey{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.8fr);gap:clamp(15px,3vw,35px);margin:clamp(24px,4vw,48px) 0;padding:clamp(15px,3vw,34px);border:1px solid #648579;border-radius:15px;background:#17372e;color:#fff3dc;align-items:center}
+.country-journey .eyebrow{color:#edc498}.country-journey h2{color:inherit;margin:4px 0 0}
+.country-journey-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.country-journey-action{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;justify-items:start;align-items:center;padding:11px 12px;text-align:left;background:#254539;border:1px solid #a1b7a46e;border-radius:9px;color:#fff3dc;min-height:64px}
+.country-journey-action:hover{background:#34584a}.country-journey-action:focus-visible{outline:2px solid #ffe0ad;outline-offset:3px}
+.country-journey-action strong,.country-journey-action small{display:block;overflow-wrap:anywhere}.country-journey-action small{color:#e4d7bf;margin-top:3px}
+.country-journey-icon{padding:5px;border:1px solid #acbaa466;border-radius:5px;color:#f6cb9a}
+@media (prefers-reduced-motion:no-preference){.country-postcard-image img{transition:transform .35s ease}.country-postcard-image:hover img{transform:scale(1.035)}}
+@media (max-width:980px){.country-journey{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:680px){
+ .country-editorial .country-spots-grid[data-count]{grid-template-columns:minmax(0,1fr)}
+ .country-editorial .country-postcard .art{height:clamp(160px,54vw,290px)}
+}
+@media (max-width:540px){.country-journey-actions{grid-template-columns:minmax(0,1fr)}}

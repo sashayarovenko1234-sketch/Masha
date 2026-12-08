@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
-const expectedPhotoCount=45;
+const expectedPhotoCount=48;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
  try{
@@ -679,7 +679,7 @@ const expectedPhotoCount=45;
     const place=pictured.filter({has:page.locator('.atlas-photo[data-photo-id="'+placeId+'"]')});
     const thumb=place.locator('.atlas-photo');
     assert.ok(await thumb.evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},url.startsWith('http')?520:widthPx));
-    await place.press('Enter');
+    await place.getByRole('button',{name:/^Explore /}).press('Enter');
     assert.equal(new URL(page.url()).hash,'#/place/'+placeId);
     if(width===390)assert.ok(await page.locator('.place-hero').evaluate(el=>el.querySelector('.place-art').getBoundingClientRect().bottom<=el.querySelector('.profile-copy').getBoundingClientRect().top+1),'photo and place text must not overlap on narrow screens');
     await page.getByRole('button',{name:'View full photograph'}).click();
@@ -730,20 +730,23 @@ const expectedPhotoCount=45;
    const exactSubjects=[
     ['0-5','Torii at Fushimi Inari Taisha, Kyoto','Basile Morin'],
     ['18-1','Cour Carrée at the Louvre, Paris','Aliva Sahoo'],
-    ['26-1','White Tower at the Tower of London','Elena Marie Meyer']
+    ['26-1','White Tower at the Tower of London','Elena Marie Meyer'],
+    ['19-3','Trevi Fountain, Rome','Wilfredo Rodríguez (Wilfredor)','CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/'],
+    ['20-1','Entrance to Park Güell, Barcelona','Mstyslav Chernov','CC BY-SA 3.0','https://creativecommons.org/licenses/by-sa/3.0/'],
+    ['20-3','Entrance to La Boqueria, Barcelona','Didier Descouens']
    ];
    for(const [id,title] of exactSubjects){
     await gallery.getByRole('button',{name:'View '+title,exact:true}).click();
     assert.equal(await gallery.locator('.gallery-photo').getAttribute('data-photo-id'),id);
    }
-   for(const [id,title,author] of exactSubjects){
+   for(const [id,title,author,license='CC BY-SA 4.0',licenseUrl='https://creativecommons.org/licenses/by-sa/4.0/'] of exactSubjects){
     await page.evaluate(id=>openPlace(id),id);
     assert.equal(await page.locator('.place-art .atlas-photo').getAttribute('data-photo-id'),id);
     await guidePhoto.press('Enter');
     assert.equal(await guideModal.locator('h2').innerText(),title);
     const credit=guideModal.locator('.photo-credit');
     assert.ok((await credit.innerText()).includes(author));
-    assert.equal(await credit.getByRole('link',{name:'CC BY-SA 4.0'}).getAttribute('href'),'https://creativecommons.org/licenses/by-sa/4.0/');
+    assert.equal(await credit.getByRole('link',{name:license}).getAttribute('href'),licenseUrl);
     assert.ok(await guideModal.locator('.viewer-photo').evaluate(async img=>{await img.decode();return img.naturalWidth===1400}));
     await page.keyboard.press('Escape');
    }
