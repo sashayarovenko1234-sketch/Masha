@@ -844,3 +844,30 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 }
 .atlas-city-cover{scroll-margin-top:12px}
 @media(max-width:850px){.atlas-city-cover{scroll-margin-top:112px}}
+
+/* The field guide: readable at a glance, with evidence next to each scale. */
+.atlas-field-workspace{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-items:start;gap:15px}
+.atlas-field-main,.atlas-field-side{display:grid;gap:15px;min-width:0}
+.atlas-field-workspace h2,.atlas-field-map h2{font:500 clamp(26px,3.8vw,48px)/1.07 var(--atlas-serif);margin:7px 0 12px;letter-spacing:-.025em}
+.atlas-field-about p,.atlas-field-pack p,.atlas-field-season p,.atlas-field-budget p{line-height:1.55}
+.atlas-field-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.atlas-field-tags>span{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:.77rem;line-height:1.38}
+.atlas-field-tags svg,.atlas-field-pack>a svg,.atlas-field-scales small a svg{width:13px;height:13px;flex:none}
+.atlas-field-pack{border-left:3px solid var(--rust)}
+.atlas-field-pack li{margin:.35em 0;line-height:1.45}
+.atlas-field-pack>a,.atlas-field-scales small a{overflow-wrap:anywhere}
+.atlas-field-scales .metrics{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.atlas-field-scales .metric{margin:0;padding:11px 12px;border:1px solid var(--line);background:var(--bg);border-radius:9px}
+.atlas-field-scales .metric .row{justify-content:space-between;align-items:baseline;gap:8px}
+.atlas-field-scales .metric .row b:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.atlas-field-scales .metric .segments{gap:4px;margin:6px 0}
+.atlas-field-scales .metric .segments span{height:9px;border-radius:3px;background:var(--paper);border:1px solid var(--line)}
+.atlas-field-scales .metric .segments span.on{background:var(--color);border-color:transparent}
+.atlas-field-scales .metric small{display:block;color:var(--muted);line-height:1.4;margin-top:3px}
+.atlas-field-budget{background:#17372e;color:#fff4df;border-color:#446657}
+.atlas-field-budget :is(h2,p,small){color:inherit}.atlas-field-budget .eyebrow{color:#f5cca0}
+.atlas-field-budget small{display:inline-block;font:600 13px/1.35 system-ui}
+.atlas-field-budget button{min-height:44px}
+.atlas-field-map .mapbox{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.atlas-field-illustration{margin:.5rem 0 1rem}
+@media(max-width:820px){.atlas-field-workspace{grid-template-columns:minmax(0,1fr)}}
