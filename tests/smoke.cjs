@@ -77,7 +77,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,38);
+    assert.equal(count,40);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -202,11 +202,11 @@ const path = require('node:path');
    await page.locator('#homeQuery').fill('Japan');
    await page.locator('#homeQuery').press('Enter');
    await page.locator('#region').selectOption('Asia');
-   await page.locator('#q').fill('Malaysia');
+   await page.locator('#q').fill('Philippines');
    await page.locator('#results .catalog-guide-open').waitFor();
-   const malaysiaSketch=page.locator('#results .atlas-map-sketch');
-   assert.ok(await malaysiaSketch.isVisible());
-   assert.match(await malaysiaSketch.textContent(),/3\.14° N.*101\.69° E/s);
+   const philippinesSketch=page.locator('#results .atlas-map-sketch');
+   assert.ok(await philippinesSketch.isVisible());
+   assert.match(await philippinesSketch.textContent(),/14\.60° N.*120\.98° E/s);
    assert.equal(await page.locator('#results .catalog-photo-open').count(),0);
    await page.locator('#q').fill('Japan');
    await page.locator('#catalogMedia').selectOption('photos');
@@ -564,7 +564,9 @@ const path = require('node:path');
     ['23','23-0','Brandenburg Gate at sunrise, Berlin','Daniel Cox','CC BY-SA 4.0',1400],
     ['26','26-5','Edinburgh Castle from Princes Street, Scotland','Jdforrester','CC BY 4.0',1400],
     ['33','33-7','Hallstatt and its reflection, Austria','Gopavasanth','CC BY 4.0',1400],
-    ['35','35-2','Herengracht at blue hour, Amsterdam','Anne Dirkse (www.annedirkse.com)','CC BY-SA 4.0',1400]
+    ['35','35-2','Herengracht at blue hour, Amsterdam','Anne Dirkse (www.annedirkse.com)','CC BY-SA 4.0',1400],
+    ['7','7-7','Cenang Beach, Langkawi','NickLubushko','CC BY-SA 4.0',1400],
+    ['13','13-6','Charyn Canyon, Kazakhstan','Bgag','CC0 1.0',1400]
    ]){
     await page.evaluate(id=>openCountry(id),countryId);
     const coverImg=page.locator('.profile-art .atlas-photo');
@@ -641,8 +643,8 @@ const path = require('node:path');
    await gallery.getByRole('button',{name:'View full photograph'}).click();
    assert.equal(await filteredViewer.getByRole('button',{name:'Next photograph'}).count(),0);
    await page.keyboard.press('Escape');
-   await gallery.getByRole('button',{name:'All regions, 38 postcards'}).click();
-   assert.equal(await gallery.locator('.gallery-thumb').count(),38);
+   await gallery.getByRole('button',{name:'All regions, 40 postcards'}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),40);
    await fit();
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');
