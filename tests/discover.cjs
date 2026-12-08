@@ -48,9 +48,28 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
    assert.equal(await media.evaluate(el=>document.activeElement===el),true);
    const guide=lead.getByRole('button',{name:'View country',exact:true});
    const name=await lead.locator('h3').innerText();
-   await guide.click();
+   // An unapplied edit is kept separate from the last submitted shortlist.
+   await page.locator('#month').selectOption('9');
+   await page.locator('#people').fill('4');
+   await page.locator('#limit').fill('88000');
+   await page.locator('input[name="interest"][value="nature"]').check();
+   await guide.press('Enter');
    assert.equal(await page.locator('#app h1').innerText(),name);
    await page.goBack();
+   const checkRestored=async()=>{
+    assert.equal(await page.locator('#month').inputValue(),'9');
+    assert.equal(await page.locator('#people').inputValue(),'4');
+    assert.equal(await page.locator('#limit').inputValue(),'88000');
+    assert.equal(await page.locator('input[name="interest"][value="nature"]').isChecked(),true);
+    assert.deepEqual(await full.evaluateAll(cards=>cards.map(card=>card.dataset.countryId)),expected.map(x=>x.id));
+    assert.match(await matches.locator('.discover-results-head .eyebrow').innerText(),/April.*2 travellers/i);
+   };
+   await checkRestored();
+   assert.equal(await guide.evaluate(el=>document.activeElement===el),true);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await checkRestored();
+   await page.getByRole('button',{name:'Find destinations',exact:false}).click();
+   assert.match(await matches.locator('.discover-results-head .eyebrow').innerText(),/September.*4 travellers/i);
    await page.locator('#limit').fill('0');
    await page.getByRole('button',{name:'Find destinations',exact:false}).click();
    assert.equal(await full.count(),0);

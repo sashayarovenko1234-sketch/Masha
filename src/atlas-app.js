@@ -351,7 +351,7 @@ function galleryHistory(){
 }
 function storeNavigation(){
  if(!navigationReady)return;
- try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,catalog:catalogHistory(),planner:plannerHistory(),comparison:comparisonHistory(),gallery:galleryHistory()},'')}catch{}
+ try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,catalog:catalogHistory(),planner:plannerHistory(),comparison:comparisonHistory(),gallery:galleryHistory(),discover:discoverHistory()},'')}catch{}
 }
 function applyNavigation(route, previous={}, restore=false){
  page=route.page;search='';cat='all';city='all';profileTab='Overview';viewMode='list';
@@ -379,6 +379,7 @@ function applyNavigation(route, previous={}, restore=false){
  render();
  if(page==='Trip Planner'&&restore)restorePlannerHistory(previous.planner);
  if(page==='Compare'&&restore)restoreComparisonHistory(previous.comparison);
+ if(page==='Discover'&&restore)restoreDiscoverHistory(previous.discover);
  if(page==='Explore'&&filters){
   for(const [id,value] of Object.entries(filters.fields||{})){
    if(['region','catalogType','catalogBudget','catalogMedia','sort'].includes(id))$('#'+id).value=value;
@@ -390,6 +391,9 @@ function applyNavigation(route, previous={}, restore=false){
  document.title=($('#app h1')?.textContent?.trim()||page)+' | ATLAS TRAVEL';
  $('#app').focus({preventScroll:true});
  window.scrollTo({top:restore&&Number.isFinite(previous.scroll)?previous.scroll:0,left:0,behavior:'instant'});
+ if(page==='Discover'&&restore&&previous.discover?.focus){
+  [...document.querySelectorAll('#matches .discover-match')].find(card=>card.dataset.countryId===previous.discover.focus)?.querySelector('.discover-guide')?.focus({preventScroll:true});
+ }
  if(page==='Home'&&restore&&previous.gallery?.focus){
   [...document.querySelectorAll('#atlasGallery .gallery-grid-card')].find(card=>card.dataset.photoId===previous.gallery.focus)?.focus({preventScroll:true});
  }
@@ -732,7 +736,8 @@ function showWorld(){
  $('#mapFocusInfo').innerHTML=worldPostcard(focus);
 }
 
-const opts=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${String(x)===String(v)?'selected':''}>${esc(catName(String(x)))}</option>`).join('');const num=(id,label,v,min=1,max=100000000)=>`<label>${label}<input type="number" id="${id}" value="${v}" min="${min}" max="${max}" required></label>`;const readInt=(id,min,max)=>Math.max(min,Math.min(max,Math.floor(Number($('#'+id).value)||min)));const monthSelect=()=>MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===month?'selected':''}>${m}</option>`).join('');const tierSelect=()=>opts(['economy','comfort','premium'],'comfort');function discover(){$('#app').innerHTML=heading('Personal discovery','Find your next journey','Match country suggestions to your season, interests and group budget.')+`<div class="card pad"><div class="fields"><label>Travel month<select id="month">${monthSelect()}</select></label>${num('days','Days (including arrival and departure)',7,1,60)}${num('people','Travellers',2,1,20)}${num('limit','Total domestic budget (₽)',120000,0)}<label>Travel style<select id="tier">${tierSelect()}</select></label></div><h3 style="margin-top:20px">Your interests</h3><div class="chips">${allCats.map(x=>`<label><input type="checkbox" name="interest" value="${x}"> ${catName(x)}</label>`).join('')}</div><div class="toolbar">${btn('Find destinations →','findTrips()','rust')}</div></div><div id="matches" class="section"></div>`;findTrips()}function discoverMatch(x, rank){
+const opts=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${String(x)===String(v)?'selected':''}>${esc(catName(String(x)))}</option>`).join('');const num=(id,label,v,min=1,max=100000000)=>`<label>${label}<input type="number" id="${id}" value="${v}" min="${min}" max="${max}" required></label>`;const readInt=(id,min,max)=>Math.max(min,Math.min(max,Math.floor(Number($('#'+id).value)||min)));const monthSelect=()=>MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===month?'selected':''}>${m}</option>`).join('');const tierSelect=()=>opts(['economy','comfort','premium'],'comfort');function discover(){$('#app').innerHTML=heading('Personal discovery','Find your next journey','Match country suggestions to your season, interests and group budget.')+`<div class="card pad"><div class="fields"><label>Travel month<select id="month">${monthSelect()}</select></label>${num('days','Days (including arrival and departure)',7,1,60)}${num('people','Travellers',2,1,20)}${num('limit','Total domestic budget (₽)',120000,0)}<label>Travel style<select id="tier">${tierSelect()}</select></label></div><h3 style="margin-top:20px">Your interests</h3><div class="chips">${allCats.map(x=>`<label><input type="checkbox" name="interest" value="${x}"> ${catName(x)}</label>`).join('')}</div><div class="toolbar">${btn('Find destinations →','findTrips()','rust')}</div></div><div id="matches" class="section"></div>`;for(const field of document.querySelectorAll("#app input,#app select")){field.addEventListener("input",storeNavigation)}findTrips()}
+function discoverMatch(x, rank){
  const c=cBy(x.id),photo=atlasPhoto(c),lead=rank===0;
  const viewed=photo&&atlasPhotosEnabled;
  const art=profileArt(c,null,false);
@@ -748,11 +753,38 @@ const opts=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${String(x)===String(v
    ${viewed?photoCredit(photo):''}
   </div></article>`;
 }
-let discoverThumbObserver=null;
+let discoverThumbObserver=null,submittedDiscovery=null;
+const discoverFields=['month','days','people','limit','tier'];
+const checkedDiscoverInterests=()=>[...document.querySelectorAll('#app input[name=interest]:checked')].map(e=>e.value);
 function stopDiscoverThumbs(){discoverThumbObserver?.disconnect();discoverThumbObserver=null}
+function discoverHistory(){
+ if(page!=='Discover'||!$('#matches'))return null;
+ const focus=document.activeElement?.closest('#matches .discover-guide')?.closest('.discover-match')?.dataset.countryId;
+ return {draft:Object.fromEntries(discoverFields.map(id=>[id,$('#'+id).value])),interests:checkedDiscoverInterests(),submitted:submittedDiscovery,focus};
+}
+function restoreDiscoverHistory(snapshot){
+ if(!snapshot)return;
+ for(const id of discoverFields){
+  const field=$('#'+id),value=snapshot.draft?.[id];
+  if(typeof value==='string'&&(field.tagName!=='SELECT'||[...field.options].some(o=>o.value===value)))field.value=value;
+ }
+ if(Array.isArray(snapshot.interests)){
+  document.querySelectorAll('#app input[name=interest]').forEach(field=>{field.checked=snapshot.interests.includes(field.value)});
+ }
+ const p=snapshot.submitted;
+ const bounded=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+ if(p&&bounded(p.m,1,12)&&bounded(p.days,1,60)&&bounded(p.people,1,20)&&bounded(p.limit,0,1e8)&&
+    ['economy','comfort','premium'].includes(p.tier)&&Array.isArray(p.interests)){
+  submittedDiscovery={m:p.m,days:p.days,people:p.people,limit:p.limit,tier:p.tier,interests:p.interests.filter(x=>allCats.includes(x))};
+  renderDiscoverMatches(submittedDiscovery);
+ }
+}
 function findTrips(){
- const m=+$('#month').value,days=readInt('days',1,60),people=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value;
- const interests=[...document.querySelectorAll('input[name=interest]:checked')].map(e=>e.value);
+ submittedDiscovery={m:+$('#month').value,days:readInt('days',1,60),people:readInt('people',1,20),limit:readInt('limit',0,1e8),tier:$('#tier').value,interests:checkedDiscoverInterests()};
+ renderDiscoverMatches(submittedDiscovery);
+ if(!restoringHistory)storeNavigation();
+}
+function renderDiscoverMatches({m,days,people,limit,tier,interests}){
  const ds=DATA.map(c=>({...c,budgetTiers:{[tier]:tierRates(c,tier)},seasons:MONTHS.map((_,i)=>({suitability:c.months.includes(i+1)?9:5})),categories:[...new Set(c.places.map(p=>p.category))]}));
  const {matches}=recommendDestinations(ds,{month:m,days,people,budget:limit,tier,interests});
  stopDiscoverThumbs();
