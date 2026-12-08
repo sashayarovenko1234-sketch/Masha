@@ -61,7 +61,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,26);
+    assert.equal(count,28);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -535,7 +535,9 @@ const path = require('node:path');
     ['27','27-4','Golden Gate Bridge above the fog','Dongmin03','CC BY 4.0',1400],
     ['39','39-2','Sigiriya Rock Fortress from Pidurangala','C.J.Hatton','CC BY-SA 4.0',1400],
     ['11','11-5','Gergeti Trinity Church and the Kuru Range','Vyacheslav Argenberg','CC BY 4.0',1400],
-    ['12','12-5','Garni Temple, Armenia','Armguapa','CC BY-SA 4.0',1400]
+    ['12','12-5','Garni Temple, Armenia','Armguapa','CC BY-SA 4.0',1400],
+    ['32','32-7','Milford Sound / Piopiotahi and Mitre Peak','MurielBendel','CC BY-SA 4.0',1400],
+    ['34','34-1','Charles Bridge over the Vltava at dusk','MichaelOpdenacker','CC BY-SA 4.0',1400]
    ]){
     await page.evaluate(id=>openCountry(id),countryId);
     const coverImg=page.locator('.profile-art .atlas-photo');
@@ -596,8 +598,8 @@ const path = require('node:path');
    await gallery.getByRole('button',{name:'View full photograph'}).click();
    assert.equal(await filteredViewer.getByRole('button',{name:'Next photograph'}).count(),0);
    await page.keyboard.press('Escape');
-   await gallery.getByRole('button',{name:'All regions, 26 postcards'}).click();
-   assert.equal(await gallery.locator('.gallery-thumb').count(),26);
+   await gallery.getByRole('button',{name:'All regions, 28 postcards'}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),28);
    await fit();
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');
