@@ -54,6 +54,22 @@ const path = require('node:path');
    const photoDialog=page.getByRole('dialog',{name:'Photograph viewer'});
    await svgControl(photoDialog.getByRole('button',{name:'Close photograph',exact:true}),44);
    await svgControl(photoDialog.getByRole('button',{name:'Previous photograph',exact:true}),44);
+   const framing=await photoDialog.evaluate(dialog=>{
+    const img=dialog.querySelector('.viewer-photo'),stage=dialog.querySelector('.viewer-image');
+    const actions=dialog.querySelector('.viewer-actions'),caption=dialog.querySelector('.viewer-caption');
+    const box=dialog.getBoundingClientRect(),r=stage.getBoundingClientRect();
+    const nav=actions.getBoundingClientRect(),label=caption.getBoundingClientRect();
+    return {fitting:getComputedStyle(img).objectFit,stageHeight:r.height,stageWidth:r.width,top:box.top,
+     captionAfterPhoto:label.top>=r.bottom-.5,navAfterCaption:nav.top>=label.bottom-.5,
+     visible:nav.bottom<=innerHeight+1&&dialog.scrollHeight<=dialog.clientHeight+1};
+   });
+   assert.equal(framing.fitting,'contain');
+   assert.ok(framing.top>=0&&framing.captionAfterPhoto&&framing.navAfterCaption&&framing.visible,'whole frame, caption and controls must fit without scrolling');
+   if(width>=1000){
+    assert.ok(framing.stageWidth>1150);
+    assert.ok(framing.stageHeight>Math.min(height*.6,620)+25,'desktop stage must be taller than the former frame');
+   }
+
    await page.keyboard.press('Escape');
    assert.equal(await expand.evaluate(el=>document.activeElement===el),true);
    if(width===1366){
