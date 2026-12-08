@@ -457,3 +457,12 @@ html[data-theme="dark"] .compare-lowest{background:#3e3022;border-color:#ab825e;
 .world-postcard-copy .row button{padding:7px 10px;overflow-wrap:anywhere;max-width:100%}
 .map-country-row .map-focus[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 @media(max-width:650px){.world-postcard{grid-template-columns:minmax(0,1fr)}.world-postcard-media{min-height:0;aspect-ratio:16/9}}
+
+/* Photo navigation stays readable over both bright and shadowed imagery. */
+.atlas-action-icon{width:1.15em;height:1.15em;flex:none;vertical-align:-.18em}
+button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls button,.viewer-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:.45em}
+.gallery-controls button,.viewer-toolbar button{width:44px;height:44px;min-width:44px;min-height:44px;color:#fff4df;background:#102b24f5;border:1px solid #f5e1b5b3;font-size:18px}
+.gallery-controls button:hover,.viewer-toolbar button:hover{background:#285245;color:#fff}
+.viewer-actions button{min-height:44px}
+.gallery-controls button:focus-visible,.gallery-destinations button:focus-visible,.viewer-toolbar button:focus-visible,.viewer-actions button:focus-visible{outline:2px solid #fff3cc;outline-offset:3px;box-shadow:0 0 0 4px #0e2921}
+.plan-day-stop>.atlas-action-icon{width:17px;height:17px;color:var(--rust)}

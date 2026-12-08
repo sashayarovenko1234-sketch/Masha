@@ -31,6 +31,31 @@ const path = require('node:path');
     assert.ok(await last.locator('img[src]').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
     await page.reload({waitUntil:'domcontentloaded'});
    }
+   const svgControl=async (button,min=0)=>{
+    assert.ok(await button.isVisible());
+    const icon=button.locator('svg.atlas-action-icon[aria-hidden="true"]');
+    assert.equal(await icon.count(),1);
+    const dimensions=await icon.boundingBox();
+    assert.ok(dimensions.width>=12&&dimensions.height>=12,'action icon must render');
+    const box=await button.boundingBox();
+    assert.ok(box.width>=min&&box.height>=min,'photo controls must be at least 44 CSS px');
+   };
+   const galleryControls=page.locator('#atlasGallery');
+   const expand=galleryControls.getByRole('button',{name:'View full photograph',exact:true});
+   const explore=galleryControls.getByRole('button',{name:'Explore this place',exact:true});
+   await svgControl(expand,44);
+   await svgControl(explore,44);
+   await svgControl(galleryControls.getByRole('button',{name:'Next photograph',exact:true}),44);
+   await expand.focus();
+   await page.keyboard.press('Shift+Tab');
+   await page.keyboard.press('Tab');
+   assert.equal(await expand.evaluate(el=>document.activeElement===el&&getComputedStyle(el).outlineStyle==='solid'),true);
+   await expand.press('Enter');
+   const photoDialog=page.getByRole('dialog',{name:'Photograph viewer'});
+   await svgControl(photoDialog.getByRole('button',{name:'Close photograph',exact:true}),44);
+   await svgControl(photoDialog.getByRole('button',{name:'Previous photograph',exact:true}),44);
+   await page.keyboard.press('Escape');
+   assert.equal(await expand.evaluate(el=>document.activeElement===el),true);
    if(width===1366){
     const deck=page.locator('#atlasGallery');
     const next=deck.getByRole('button',{name:'Next photograph'});
