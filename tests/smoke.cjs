@@ -36,7 +36,7 @@ const path = require('node:path');
     const next=deck.getByRole('button',{name:'Next photograph'});
     await next.focus();
     const count=await deck.locator('.gallery-thumb').count();
-    assert.equal(count,20);
+    assert.equal(count,22);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
@@ -426,7 +426,9 @@ const path = require('node:path');
    for(const [countryId,placeId,cover,author,license,widthPx] of [
     ['3','3-3','Hạ Long Bay, Vietnam','Mustang Joe','CC0 1.0',1680],
     ['4','4-3','Cliffs at Uluwatu Temple, Bali','Emma THERY','CC BY-SA 4.0',1400],
-    ['37','37-0','Dubrovnik Old Town and City Walls, Croatia','kallerna','CC BY-SA 4.0',1400]
+    ['37','37-0','Dubrovnik Old Town and City Walls, Croatia','kallerna','CC BY-SA 4.0',1400],
+    ['5','5-1','Great Wall at Mutianyu, China','Lloyd Tudor','CC BY-SA 4.0',1400],
+    ['15','15-3','Pyramids of Giza, Egypt','3del s3d','CC BY-SA 4.0',1400]
    ]){
     await page.evaluate(id=>openCountry(id),countryId);
     const coverImg=page.locator('.profile-art .atlas-photo');
@@ -443,6 +445,7 @@ const path = require('node:path');
     assert.equal(await modal.locator('h2').innerText(),cover);
     assert.ok((await modal.locator('.photo-credit').innerText()).includes(author));
     assert.ok((await modal.locator('.photo-credit').innerText()).includes(license));
+    assert.ok(await modal.locator('.viewer-photo').evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},widthPx));
     await fit();
     if(process.env.ATLAS_SCREENSHOTS&&width===1366)await page.screenshot({path:'/tmp/atlas316-'+placeId+'.png'});
     await page.keyboard.press('Escape');

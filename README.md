@@ -34,3 +34,10 @@ The planner shows a count of hubs, visits and transfer days. Day cards distingui
 ## Destination comparison covers in 3.19
 
 Comparison cards show credited destination photographs where available, with an illustration otherwise. The selected month highlights seasonal guidance, while editorial crowd scores use a separate ten-part scale and do not change with the month. Opening a guide and going back restores the comparison inputs.
+
+## China and Egypt photographs in 3.20
+
+- [Great Wall at Mutianyu, China](https://commons.wikimedia.org/wiki/File:The_Mutianyu_section_of_the_Great_Wall_of_China.jpg) by Lloyd Tudor, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Pyramids of Giza, Egypt](https://commons.wikimedia.org/wiki/File:The_Great_Pyramids_of_Giza_in_Egypt.jpg) by 3del s3d, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Both photographs were resized and converted to WebP under the same licenses; the gallery can crop on display, but its full viewer shows the original framing.
