@@ -1313,17 +1313,50 @@ function plannerHero(c){
  const count=new Set(c.places.map(p=>p.city)).size;
  return `<section class="plan-hero card"><div class="plan-hero-copy"><div class="eyebrow">Itinerary studio · ${esc(c.region)}</div><h1>Plan a trip to ${esc(c.name)}</h1><p>Start in one hub or connect several. This itinerary and its budget cover travel within ${esc(c.name)}.</p><div class="row"><span class="plan-hub-count">${count} ${count===1?'hub':'hubs'} in the atlas</span>${btn('← Country guide',`openCountry('${c.id}')`)}</div></div><div class="plan-hero-media"><div aria-hidden="true">${profileArt(c,undefined,true,true)}</div>${atlasPhotosEnabled?photoCredit(atlasPhoto(c)):''}</div></section>`;
 }
+function jumpToPlannerSection(which){
+ const target=which==='options'?$('#readyRoutesTitle'):which==='settings'?$('#plannerInputTitle'):$('#plan h2');
+ if(!target)return;
+ target.setAttribute('tabindex','-1');
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start',behavior:'instant'});
+ storeNavigation();
+}
+function studioQuote(c,r,limit,monthIndex,hub,focus){
+ const category=focus==='all'?'All interests':catName(focus);
+ return `<div class="studio-quote-inner">
+ <div class="eyebrow">01 / Trip estimate</div>
+ <h2 id="studioQuoteTitle">The trip at a glance</h2>
+ <div class="studio-quote-path"><div>${atlasIcon('map')}<span>${esc(hub)}<small>Start city</small></span></div><div>${atlasIcon('calendar')}<span>${esc(MONTHS[monthIndex-1])}<small>${r.days} ${r.days===1?'day':'days'} · ${r.people} ${r.people===1?'traveller':'travellers'}</small></span></div></div>
+ <p class="studio-quote-interest">${esc(category)} · Domestic travel in ${esc(c.name)}</p>
+ <div class="studio-quote-price"><span>Estimated group total</span><strong>${rub(r.total)}</strong><small>${rub(r.perPerson)} per person · no airfare</small></div>
+ ${limit?budgetCapPanel(r.total,limit):'<div class="studio-quote-uncapped">No budget cap set</div>'}
+ <div class="studio-quote-actions"><button type="button" class="rust" onclick="jumpToPlannerSection('options')">Compare itineraries ${atlasActionIcon('diagonal')}</button><button type="button" onclick="jumpToPlannerSection('plan')">View your day plan ${atlasActionIcon('diagonal')}</button></div>
+ </div>`;
+}
 function planner(){
- $('#app').innerHTML='<div id="plannerHero">'+plannerHero(cBy(selected))+'</div>'+
- '<div class="card pad ready-route-controls">'+costForm()+
- '<div class="toolbar"><span class="muted">Quick duration</span>'+[3,7,14,30].map(n=>btn(n+' days',"document.getElementById('days').value="+n+";makePlan()")).join('')+'</div>'+
- '<div class="fields">'+num('limit','Group budget limit (₽)',150000,0)+
- '<label>Start city / hub<select id="hub"></select></label><label>Route style<select id="routeMode" onchange="makePlan()"><option value="single">Single hub</option><option value="rail">Verified rail links only</option><option value="multi">Multiple cities · custom</option></select></label>'+
- '<label>Maximum hubs<select id="maxHubs" onchange="makePlan()"><option>2</option><option selected>3</option><option>4</option></select></label>'+
- '<label>Focus<select id="focus"><option value="all">All categories</option>'+allCats.map(x=>'<option value="'+x+'">'+catName(x)+'</option>').join('')+'</select></label>'+
- '<label>Travel month<select id="planMonth">'+MONTHS.map((m,i)=>'<option value="'+(i+1)+'" '+(i+1===month?'selected':'')+'>'+esc(m)+'</option>').join('')+'</select></label><input id="planAnchor" type="hidden" value="">'+
- num('transfer','Extra ground transfer allowance / person / leg (₽)',3000,0)+
- '</div><div class="toolbar">'+btn('Build itinerary →','makePlan()','rust')+'</div><p class="fine">Transfer allowance is an editable planning assumption, not a ticket quote. Travel days are placeholders, not verified journey times. A zero cap means no limit.</p></div><div id="readyOptions"></div><div id="plan" class="section"></div>';
+ $('#app').innerHTML=`<div id="plannerHero">${plannerHero(cBy(selected))}</div>
+ <div class="studio-workspace"><section class="card studio-controls ready-route-controls" aria-labelledby="plannerInputTitle">
+ <div class="studio-controls-intro"><div class="eyebrow">01 / Trip brief</div><h2 id="plannerInputTitle">Shape your trip</h2><p>Choose your base, timing and budget. The estimate updates as you edit.</p></div>
+ <fieldset class="studio-input-section"><legend>Where and when</legend><div class="studio-fields studio-fields-destination">
+ <label>Country<select id="country">${selectCountry()}</select></label>
+ <label>Start city / hub<select id="hub"></select></label>
+ <label>Travel month<select id="planMonth">${MONTHS.map((m,i)=>'<option value="'+(i+1)+'" '+(i+1===month?'selected':'')+'>'+esc(m)+'</option>').join('')}</select></label>
+ ${num('days','Days',7,1,60)}${num('people','Travellers',2,1,20)}
+ </div><div class="studio-durations" role="group" aria-label="Quick duration"><span>Quick duration</span>${[3,7,14,30].map(n=>`<button type="button" data-studio-duration="${n}" onclick="$('#days').value=${n};makePlan()">${n} days</button>`).join('')}</div></fieldset>
+ <fieldset class="studio-input-section"><legend>Route and budget</legend><div class="studio-fields">
+ <label>Focus<select id="focus"><option value="all">All categories</option>${allCats.map(x=>'<option value="'+x+'">'+catName(x)+'</option>').join('')}</select></label>
+ <label>Route style<select id="routeMode"><option value="single">Single hub</option><option value="rail">Verified rail links only</option><option value="multi">Multiple cities · custom</option></select></label>
+ <label>Travel style<select id="tier">${tierSelect()}</select></label>
+ ${num('limit','Group budget limit (₽)',150000,0)}
+ </div><p class="fine">A zero cap means no limit. All prices are domestic estimates.</p></fieldset>
+ <fieldset class="studio-input-section studio-assumptions"><legend>Estimate assumptions</legend><div class="studio-fields">
+ ${num('room','People per room',2,1,10)}${num('reserve','Reserve (%)',10,0,100)}
+ <label>Maximum hubs<select id="maxHubs"><option>2</option><option selected>3</option><option>4</option></select></label>
+ ${num('transfer','Ground allowance / person / leg (₽)',3000,0)}
+ </div><p class="fine">A transfer allowance is not a fare quote. Travel days are placeholders, not verified journey times.</p></fieldset>
+ <input id="planAnchor" type="hidden" value=""></section>
+ <aside id="studioQuote" class="studio-quote" aria-labelledby="studioQuoteTitle"></aside></div>
+ <div id="readyOptions"></div><div id="plan" class="section"></div>`;
  $('#country').onchange=()=>{
   selected=$('#country').value;
   const hash=AtlasRouter.encode({page:'Trip Planner',id:selected});
@@ -1356,6 +1389,8 @@ function makePlan(){
  readyPlanChoices=shortlist.options;
  $('#readyOptions').innerHTML=readyItineraries(c,shortlist,planMonth,d,p,limit,tier,mode);
  let r=costs[tier],alternatives=tiers.map(t=>({t,total:costs[t].total}));
+ $('#studioQuote').innerHTML=studioQuote(c,r,limit,planMonth,hub,focus);
+ for(const button of document.querySelectorAll('[data-studio-duration]'))button.setAttribute('aria-pressed',String(+button.dataset.studioDuration===d));
  let name=route.stops.map(x=>x.city).join(' → ');
  latestPlanText=['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers',MONTHS[planMonth-1]+' · domestic spending only, no airfare','Domestic estimate: '+rub(r.total),'Extra intercity allowance: '+rub(transferTotal),'Planning estimates only; confirm actual routes and costs.',...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)'+(x.transfer.ground?' · '+x.transfer.ground.operator+' · '+x.transfer.ground.url:' · Ground transport not verified'):x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
  const routeCheck=mode==='rail'&&!route.legs.length

@@ -68,3 +68,7 @@ The photos are resized WebP derivatives under the same licenses. Map markers for
 ## City editions in 5.1
 
 The city lead pairs a real cover with a direct place-guide link. In the unfiltered city list, a small contact sheet highlights other credited photographs from the same city. Exact pin counts reflect the same filter as the list and map. Starting an itinerary from the cover carries the selected city and category into the planner, and back navigation returns to that cover action.
+
+## Itinerary studio
+
+The trip brief groups timing, route, budget and estimate assumptions. The live quote uses the same calculated total as the selected itinerary (domestic expenses only). Its comparison and day-plan buttons focus their destination headings without changing the saved route or page URL.

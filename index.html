@@ -1220,6 +1220,45 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
  .atlas-city-lead .atlas-city-photo-link{min-height:188px}
  .atlas-city-photo-link{padding:9px}
 }
+
+/* Itinerary studio: form and estimate share the same composition and trip state. */
+.studio-workspace{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);align-items:start;gap:clamp(12px,2.4vw,25px);margin-bottom:26px}
+.studio-controls{padding:clamp(14px,2.5vw,29px);min-width:0}
+.studio-controls h2,.studio-quote h2{margin:5px 0 7px;font:500 clamp(26px,3.8vw,48px)/1.07 var(--atlas-serif)}
+.studio-controls-intro p{margin:0;color:var(--muted)}
+.studio-input-section{border:0;border-bottom:1px solid var(--line);margin:18px 0 0;padding:0 0 14px;min-inline-size:0}
+.studio-input-section:last-of-type{border-bottom:0;padding-bottom:0}
+.studio-input-section legend{padding:0 0 7px;font-weight:700;color:var(--ink);font-size:.87rem}
+.studio-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.studio-fields label{display:grid;gap:4px;min-width:0;align-content:start;color:var(--muted);font-size:.76rem;line-height:1.3}
+.studio-fields :is(input,select){width:100%;min-height:44px}
+.studio-fields-destination{grid-template-columns:repeat(3,minmax(0,1fr))}
+.studio-fields-destination label:nth-child(4),.studio-fields-destination label:nth-child(5){max-width:100%}
+.studio-input-section .fine{margin:7px 0 0;line-height:1.4}
+.studio-durations{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.studio-durations>span{font-size:.73rem;color:var(--muted);margin-right:4px}
+.studio-durations>button{padding:6px 9px;min-height:36px;font-size:.75rem}
+.studio-durations>button[aria-pressed=true]{background:#214438;color:#fff4db;border-color:#214438}
+.studio-quote{min-width:0;position:sticky;top:17px;border-radius:17px;overflow:hidden;border:1px solid #537365;background:radial-gradient(ellipse at 2% 2%,#366250,#15372e 64%);color:#fff3dd}
+.studio-quote-inner{padding:clamp(13px,2.4vw,27px)}
+.studio-quote .eyebrow{color:#f4cba3}
+.studio-quote h2{font-size:clamp(23px,3vw,39px);color:inherit}
+.studio-quote-path{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.studio-quote-path>div{display:flex;align-items:start;gap:7px;background:#102d25a8;border:1px solid #8eaf9d55;border-radius:9px;padding:8px;color:#fff3dd;min-width:0}
+.studio-quote-path svg,.studio-quote-actions svg{width:16px;height:16px;flex:none}
+.studio-quote-path span{overflow-wrap:anywhere;line-height:1.18;font-weight:650}
+.studio-quote-path small{display:block;color:#e0e6d3;font-size:.68rem;margin-top:4px}
+.studio-quote-interest{font-size:.77rem;line-height:1.35;color:#e1e9d8;margin:9px 0 0}
+.studio-quote-price{margin:14px 0 11px;padding-top:12px;border-top:1px solid #a1b9ab75;display:grid;gap:1px}
+.studio-quote-price span,.studio-quote-price small,.studio-quote-uncapped{font-size:.77rem;color:#efe9d7}
+.studio-quote-price strong{color:#fff1d2;font:600 clamp(29px,4.6vw,58px)/1.1 var(--atlas-serif);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.studio-quote .budget-cap{margin:10px 0 12px}
+.studio-quote-actions{display:grid;gap:6px;margin-top:12px}
+.studio-quote-actions button{display:flex;justify-content:space-between;align-items:center;min-height:44px;text-align:left}
+.studio-quote-actions button:not(.rust){background:#112e26;color:#fff3dd;border-color:#8fafa184}
+#plannerInputTitle,#readyRoutesTitle{scroll-margin:20px 0}
+@media(max-width:850px){.studio-quote{position:static}#plannerInputTitle,#readyRoutesTitle{scroll-margin-top:114px}}
+@media(max-width:690px){.studio-workspace{grid-template-columns:minmax(0,1fr)}.studio-fields-destination{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><header><div class="brand-row"><div class="logo" role="button" tabindex="0" onclick="go('Home')" onkeydown="if(event.key==='Enter')go('Home')"><b>✧</b> ATLAS <small>TRAVEL</small></div><button id="themeSwitch" class="theme-switch" aria-label="Toggle color theme" onclick="toggleAtlasTheme()"></button></div><nav id="nav" aria-label="Main navigation"></nav><div class="desktop-nav-note"><b>Independent travel atlas</b>40 countries · 400 places<br>Desktop workspace · 5.1</div></header><main id="app" class="wrap" tabindex="-1"></main><div id="mobileNav" class="mobile-nav" aria-label="Quick navigation"></div><dialog id="photoViewer" class="photo-viewer" aria-label="Photograph viewer"><div class="viewer-toolbar"><span>ATLAS / PHOTOGRAPHY</span><div class="viewer-toolbar-actions"><button type="button" class="viewer-guide" id="viewerGuide" onclick="openViewerGuide()" hidden>Place guide</button><button id="photoClose" onclick="closePhotoViewer()" aria-label="Close photograph"><svg class="atlas-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><div id="photoViewerBody"></div><div class="viewer-actions"><button onclick="viewerStep(-1)" aria-label="Previous photograph"><svg class="atlas-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Previous</span></button><button onclick="viewerStep(1)" aria-label="Next photograph"><span>Next</span><svg class="atlas-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button></div></dialog><footer><span>✧ ATLAS TRAVEL 5.1 · Independent travel atlas</span><span>Local catalog · Illustrative budget estimates · EPI 2026 · Natural Earth map data</span><span><a href="./offline.html" download="ATLAS-TRAVEL.html">Download offline edition</a></span></footer><script>
 // Local travel catalog, Natural Earth polygons, and credited destination photography.
 // Loaded before the app as a classic script to support opening index.html locally.
@@ -2773,17 +2812,50 @@ function plannerHero(c){
  const count=new Set(c.places.map(p=>p.city)).size;
  return `<section class="plan-hero card"><div class="plan-hero-copy"><div class="eyebrow">Itinerary studio · ${esc(c.region)}</div><h1>Plan a trip to ${esc(c.name)}</h1><p>Start in one hub or connect several. This itinerary and its budget cover travel within ${esc(c.name)}.</p><div class="row"><span class="plan-hub-count">${count} ${count===1?'hub':'hubs'} in the atlas</span>${btn('← Country guide',`openCountry('${c.id}')`)}</div></div><div class="plan-hero-media"><div aria-hidden="true">${profileArt(c,undefined,true,true)}</div>${atlasPhotosEnabled?photoCredit(atlasPhoto(c)):''}</div></section>`;
 }
+function jumpToPlannerSection(which){
+ const target=which==='options'?$('#readyRoutesTitle'):which==='settings'?$('#plannerInputTitle'):$('#plan h2');
+ if(!target)return;
+ target.setAttribute('tabindex','-1');
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start',behavior:'instant'});
+ storeNavigation();
+}
+function studioQuote(c,r,limit,monthIndex,hub,focus){
+ const category=focus==='all'?'All interests':catName(focus);
+ return `<div class="studio-quote-inner">
+ <div class="eyebrow">01 / Trip estimate</div>
+ <h2 id="studioQuoteTitle">The trip at a glance</h2>
+ <div class="studio-quote-path"><div>${atlasIcon('map')}<span>${esc(hub)}<small>Start city</small></span></div><div>${atlasIcon('calendar')}<span>${esc(MONTHS[monthIndex-1])}<small>${r.days} ${r.days===1?'day':'days'} · ${r.people} ${r.people===1?'traveller':'travellers'}</small></span></div></div>
+ <p class="studio-quote-interest">${esc(category)} · Domestic travel in ${esc(c.name)}</p>
+ <div class="studio-quote-price"><span>Estimated group total</span><strong>${rub(r.total)}</strong><small>${rub(r.perPerson)} per person · no airfare</small></div>
+ ${limit?budgetCapPanel(r.total,limit):'<div class="studio-quote-uncapped">No budget cap set</div>'}
+ <div class="studio-quote-actions"><button type="button" class="rust" onclick="jumpToPlannerSection('options')">Compare itineraries ${atlasActionIcon('diagonal')}</button><button type="button" onclick="jumpToPlannerSection('plan')">View your day plan ${atlasActionIcon('diagonal')}</button></div>
+ </div>`;
+}
 function planner(){
- $('#app').innerHTML='<div id="plannerHero">'+plannerHero(cBy(selected))+'</div>'+
- '<div class="card pad ready-route-controls">'+costForm()+
- '<div class="toolbar"><span class="muted">Quick duration</span>'+[3,7,14,30].map(n=>btn(n+' days',"document.getElementById('days').value="+n+";makePlan()")).join('')+'</div>'+
- '<div class="fields">'+num('limit','Group budget limit (₽)',150000,0)+
- '<label>Start city / hub<select id="hub"></select></label><label>Route style<select id="routeMode" onchange="makePlan()"><option value="single">Single hub</option><option value="rail">Verified rail links only</option><option value="multi">Multiple cities · custom</option></select></label>'+
- '<label>Maximum hubs<select id="maxHubs" onchange="makePlan()"><option>2</option><option selected>3</option><option>4</option></select></label>'+
- '<label>Focus<select id="focus"><option value="all">All categories</option>'+allCats.map(x=>'<option value="'+x+'">'+catName(x)+'</option>').join('')+'</select></label>'+
- '<label>Travel month<select id="planMonth">'+MONTHS.map((m,i)=>'<option value="'+(i+1)+'" '+(i+1===month?'selected':'')+'>'+esc(m)+'</option>').join('')+'</select></label><input id="planAnchor" type="hidden" value="">'+
- num('transfer','Extra ground transfer allowance / person / leg (₽)',3000,0)+
- '</div><div class="toolbar">'+btn('Build itinerary →','makePlan()','rust')+'</div><p class="fine">Transfer allowance is an editable planning assumption, not a ticket quote. Travel days are placeholders, not verified journey times. A zero cap means no limit.</p></div><div id="readyOptions"></div><div id="plan" class="section"></div>';
+ $('#app').innerHTML=`<div id="plannerHero">${plannerHero(cBy(selected))}</div>
+ <div class="studio-workspace"><section class="card studio-controls ready-route-controls" aria-labelledby="plannerInputTitle">
+ <div class="studio-controls-intro"><div class="eyebrow">01 / Trip brief</div><h2 id="plannerInputTitle">Shape your trip</h2><p>Choose your base, timing and budget. The estimate updates as you edit.</p></div>
+ <fieldset class="studio-input-section"><legend>Where and when</legend><div class="studio-fields studio-fields-destination">
+ <label>Country<select id="country">${selectCountry()}</select></label>
+ <label>Start city / hub<select id="hub"></select></label>
+ <label>Travel month<select id="planMonth">${MONTHS.map((m,i)=>'<option value="'+(i+1)+'" '+(i+1===month?'selected':'')+'>'+esc(m)+'</option>').join('')}</select></label>
+ ${num('days','Days',7,1,60)}${num('people','Travellers',2,1,20)}
+ </div><div class="studio-durations" role="group" aria-label="Quick duration"><span>Quick duration</span>${[3,7,14,30].map(n=>`<button type="button" data-studio-duration="${n}" onclick="$('#days').value=${n};makePlan()">${n} days</button>`).join('')}</div></fieldset>
+ <fieldset class="studio-input-section"><legend>Route and budget</legend><div class="studio-fields">
+ <label>Focus<select id="focus"><option value="all">All categories</option>${allCats.map(x=>'<option value="'+x+'">'+catName(x)+'</option>').join('')}</select></label>
+ <label>Route style<select id="routeMode"><option value="single">Single hub</option><option value="rail">Verified rail links only</option><option value="multi">Multiple cities · custom</option></select></label>
+ <label>Travel style<select id="tier">${tierSelect()}</select></label>
+ ${num('limit','Group budget limit (₽)',150000,0)}
+ </div><p class="fine">A zero cap means no limit. All prices are domestic estimates.</p></fieldset>
+ <fieldset class="studio-input-section studio-assumptions"><legend>Estimate assumptions</legend><div class="studio-fields">
+ ${num('room','People per room',2,1,10)}${num('reserve','Reserve (%)',10,0,100)}
+ <label>Maximum hubs<select id="maxHubs"><option>2</option><option selected>3</option><option>4</option></select></label>
+ ${num('transfer','Ground allowance / person / leg (₽)',3000,0)}
+ </div><p class="fine">A transfer allowance is not a fare quote. Travel days are placeholders, not verified journey times.</p></fieldset>
+ <input id="planAnchor" type="hidden" value=""></section>
+ <aside id="studioQuote" class="studio-quote" aria-labelledby="studioQuoteTitle"></aside></div>
+ <div id="readyOptions"></div><div id="plan" class="section"></div>`;
  $('#country').onchange=()=>{
   selected=$('#country').value;
   const hash=AtlasRouter.encode({page:'Trip Planner',id:selected});
@@ -2816,6 +2888,8 @@ function makePlan(){
  readyPlanChoices=shortlist.options;
  $('#readyOptions').innerHTML=readyItineraries(c,shortlist,planMonth,d,p,limit,tier,mode);
  let r=costs[tier],alternatives=tiers.map(t=>({t,total:costs[t].total}));
+ $('#studioQuote').innerHTML=studioQuote(c,r,limit,planMonth,hub,focus);
+ for(const button of document.querySelectorAll('[data-studio-duration]'))button.setAttribute('aria-pressed',String(+button.dataset.studioDuration===d));
  let name=route.stops.map(x=>x.city).join(' → ');
  latestPlanText=['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers',MONTHS[planMonth-1]+' · domestic spending only, no airfare','Domestic estimate: '+rub(r.total),'Extra intercity allowance: '+rub(transferTotal),'Planning estimates only; confirm actual routes and costs.',...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)'+(x.transfer.ground?' · '+x.transfer.ground.operator+' · '+x.transfer.ground.url:' · Ground transport not verified'):x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
  const routeCheck=mode==='rail'&&!route.legs.length
