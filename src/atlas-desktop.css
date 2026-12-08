@@ -977,3 +977,19 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 @media(max-width:850px){.atlas-prep-controls .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.atlas-prep-hero,.atlas-prep-workspace{grid-template-columns:minmax(0,1fr)}.atlas-prep-hero{border-radius:16px}}
 @media(max-width:380px){.atlas-prep-controls .fields{grid-template-columns:minmax(0,1fr)}}
+
+/* Exact place points and approximate area fallback share the filtered catalog. */
+.country-map-legend{display:flex;flex-wrap:wrap;gap:7px 15px;margin-top:12px}
+.country-map-legend span{display:inline-flex;align-items:center;gap:7px;font-size:.81rem;font-weight:700}
+.country-map-legend i,.country-map-pin-row i{width:9px;height:9px;display:inline-block;flex-shrink:0}
+.country-map-legend .is-site,.country-map-pin-row .is-site{transform:rotate(45deg);background:#a4472f;border:1px solid #fff9e9;outline:1px solid #a4472f}
+.country-map-legend .is-hub{border-radius:50%;border:2px solid #4b6759;background:#f9efcc}
+.country-map-pin-index{border-top:1px solid var(--line);padding:10px 12px 12px;margin-top:12px;min-width:0}
+.country-map-pin-row{padding:7px 0;border-bottom:1px solid var(--line)}
+.country-map-pin-row button{display:flex;align-items:center;text-align:left;gap:8px;width:100%;padding:5px 0;background:none;border:0;min-height:44px}
+.country-map-pin-row button span{display:grid;gap:2px;flex:1}
+.country-map-pin-row button small{color:var(--muted)}
+.country-map-pin-row a{display:inline-block;font-size:.74rem;margin:0 0 4px 17px}
+#countryResultsTitle{scroll-margin-top:12px}
+.atlas-field-map .fine svg{width:13px;height:13px;vertical-align:middle}
+@media(max-width:850px){#countryResultsTitle{scroll-margin-top:114px}}

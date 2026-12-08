@@ -40,3 +40,11 @@ const ENTRY_RESOURCES = Object.freeze({
 const ROUTE_PREPARATION = Object.freeze({
  '17-9':{pack:['Insect repellent','Lightweight clothing that covers exposed skin'],note:'Check the park operator’s mosquito precautions before a Kruger visit. Ask a travel-health professional what applies to your itinerary.',source:'https://www.sanparks.org/parks/kruger/useful-information/malaria',label:'SANParks · Kruger National Park'}
 });
+
+// Verified map locations only. Keep catalog lat/lon as hub points for route calculations.
+const ATLAS_SITE_PINS = Object.freeze({
+ '1-0':{lat:42.945000,lon:131.870000,kind:'Cape landmark, not the trailhead',source:'https://www.plantarium.ru/lang/en/page/landscape/id/79306.html',credit:'Plantarium · georeferenced field record'},
+ '1-1':{lat:43.0730556,lon:131.8430556,kind:'Lighthouse landmark',source:'https://rgo.ru/activity/project-list/mayak-tokarevskogo/',credit:'Russian Geographical Society'},
+ '20-1':{lat:41.412818,lon:2.152355,kind:'Carrer d’Olot approach; other entrances exist',source:'https://guia.barcelona.cat/en/detall/park-guell_92086011949.html',credit:'Barcelona City Council · destination map'},
+ '20-3':{lat:41.382049,lon:2.172271,kind:'Municipal market destination',source:'https://guia.barcelona.cat/es/detall/mercat-boqueria-sant-josep_92086009447.html',credit:'Barcelona City Council · destination map'}
+});

@@ -1158,6 +1158,22 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 @media(max-width:850px){.atlas-prep-controls .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.atlas-prep-hero,.atlas-prep-workspace{grid-template-columns:minmax(0,1fr)}.atlas-prep-hero{border-radius:16px}}
 @media(max-width:380px){.atlas-prep-controls .fields{grid-template-columns:minmax(0,1fr)}}
+
+/* Exact place points and approximate area fallback share the filtered catalog. */
+.country-map-legend{display:flex;flex-wrap:wrap;gap:7px 15px;margin-top:12px}
+.country-map-legend span{display:inline-flex;align-items:center;gap:7px;font-size:.81rem;font-weight:700}
+.country-map-legend i,.country-map-pin-row i{width:9px;height:9px;display:inline-block;flex-shrink:0}
+.country-map-legend .is-site,.country-map-pin-row .is-site{transform:rotate(45deg);background:#a4472f;border:1px solid #fff9e9;outline:1px solid #a4472f}
+.country-map-legend .is-hub{border-radius:50%;border:2px solid #4b6759;background:#f9efcc}
+.country-map-pin-index{border-top:1px solid var(--line);padding:10px 12px 12px;margin-top:12px;min-width:0}
+.country-map-pin-row{padding:7px 0;border-bottom:1px solid var(--line)}
+.country-map-pin-row button{display:flex;align-items:center;text-align:left;gap:8px;width:100%;padding:5px 0;background:none;border:0;min-height:44px}
+.country-map-pin-row button span{display:grid;gap:2px;flex:1}
+.country-map-pin-row button small{color:var(--muted)}
+.country-map-pin-row a{display:inline-block;font-size:.74rem;margin:0 0 4px 17px}
+#countryResultsTitle{scroll-margin-top:12px}
+.atlas-field-map .fine svg{width:13px;height:13px;vertical-align:middle}
+@media(max-width:850px){#countryResultsTitle{scroll-margin-top:114px}}
 </style></head><body><header><div class="brand-row"><div class="logo" role="button" tabindex="0" onclick="go('Home')" onkeydown="if(event.key==='Enter')go('Home')"><b>✧</b> ATLAS <small>TRAVEL</small></div><button id="themeSwitch" class="theme-switch" aria-label="Toggle color theme" onclick="toggleAtlasTheme()"></button></div><nav id="nav" aria-label="Main navigation"></nav><div class="desktop-nav-note"><b>Independent travel atlas</b>40 countries · 400 places<br>Desktop workspace · 3.54</div></header><main id="app" class="wrap" tabindex="-1"></main><div id="mobileNav" class="mobile-nav" aria-label="Quick navigation"></div><dialog id="photoViewer" class="photo-viewer" aria-label="Photograph viewer"><div class="viewer-toolbar"><span>ATLAS / PHOTOGRAPHY</span><div class="viewer-toolbar-actions"><button type="button" class="viewer-guide" id="viewerGuide" onclick="openViewerGuide()" hidden>Place guide</button><button id="photoClose" onclick="closePhotoViewer()" aria-label="Close photograph"><svg class="atlas-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><div id="photoViewerBody"></div><div class="viewer-actions"><button onclick="viewerStep(-1)" aria-label="Previous photograph"><svg class="atlas-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Previous</span></button><button onclick="viewerStep(1)" aria-label="Next photograph"><span>Next</span><svg class="atlas-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button></div></dialog><footer><span>✧ ATLAS TRAVEL 3.54 · Independent travel atlas</span><span>Local catalog · Illustrative budget estimates · EPI 2026 · Natural Earth map data</span></footer><script>
 // Local travel catalog, Natural Earth polygons, and credited destination photography.
 // Loaded before the app as a classic script to support opening index.html locally.
@@ -1200,6 +1216,14 @@ const ENTRY_RESOURCES = Object.freeze({
 });
 const ROUTE_PREPARATION = Object.freeze({
  '17-9':{pack:['Insect repellent','Lightweight clothing that covers exposed skin'],note:'Check the park operator’s mosquito precautions before a Kruger visit. Ask a travel-health professional what applies to your itinerary.',source:'https://www.sanparks.org/parks/kruger/useful-information/malaria',label:'SANParks · Kruger National Park'}
+});
+
+// Verified map locations only. Keep catalog lat/lon as hub points for route calculations.
+const ATLAS_SITE_PINS = Object.freeze({
+ '1-0':{lat:42.945000,lon:131.870000,kind:'Cape landmark, not the trailhead',source:'https://www.plantarium.ru/lang/en/page/landscape/id/79306.html',credit:'Plantarium · georeferenced field record'},
+ '1-1':{lat:43.0730556,lon:131.8430556,kind:'Lighthouse landmark',source:'https://rgo.ru/activity/project-list/mayak-tokarevskogo/',credit:'Russian Geographical Society'},
+ '20-1':{lat:41.412818,lon:2.152355,kind:'Carrer d’Olot approach; other entrances exist',source:'https://guia.barcelona.cat/en/detall/park-guell_92086011949.html',credit:'Barcelona City Council · destination map'},
+ '20-3':{lat:41.382049,lon:2.172271,kind:'Municipal market destination',source:'https://guia.barcelona.cat/es/detall/mercat-boqueria-sant-josep_92086009447.html',credit:'Barcelona City Council · destination map'}
 });
 </script>
 <script>
@@ -1693,6 +1717,8 @@ function countryGuideFocus(){
  if(node?.id==='countryInterestPlan')return [null,'interest-plan'];
  const result=node?.closest('[data-browse-place]');
  if(result)return [result.dataset.browsePlace,node.classList.contains('catalog-photo-open')?'browse-photo':'browse-guide'];
+ if(node?.matches('[data-site-pin]'))return [node.dataset.sitePin,'site-pin'];
+ if(node?.id==='map')return [null,'map-canvas'];
  if(node?.id==='countryMapFeaturedGuide')return [null,'map-guide'];
  return node?.id==='guideJourneyPlan'?[null,'plan']:null;
 }
@@ -1745,7 +1771,7 @@ function applyNavigation(route, previous={}, restore=false){
   const button=kind==='plan'?$('#guideJourneyPlan'):[...document.querySelectorAll('.country-postcard')].find(card=>card.dataset.guidePlace===id)?.querySelector(kind==='photo'?'.country-postcard-image':'.country-postcard-guide');
   const browse=[...document.querySelectorAll('[data-browse-place]')].find(card=>card.dataset.browsePlace===id);
   const interest=[...document.querySelectorAll('[data-interest-place]')].find(card=>card.dataset.interestPlace===id)?.querySelector('button');
-  (kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
+  (kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-canvas'?$('#map'):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
  }
  if(page==='Discover'&&restore&&previous.discover?.focus){
   [...document.querySelectorAll('#matches .discover-match')].find(card=>card.dataset.countryId===previous.discover.focus)?.querySelector('.discover-guide')?.focus({preventScroll:true});
@@ -1999,11 +2025,18 @@ function countryBrowse(c,entries){
  const categoryEntries=entries.filter(p=>cat==='all'||p.category===cat);
  const results=local.filter(p=>cat==='all'||p.category===cat);
  const scope=cat==='all'?'All categories':catName(cat);
- $('#profile').innerHTML=countryBrowseCover(c,local)+countryBrowseTools(entries,local)+(profileTab==='Map'?countryMapPanel(categoryEntries,results):'')+
- `<div class="atlas-city-results-heading"><h3>${esc(scope)}</h3><p class="muted" id="countryPlacesCount" role="status">${results.length} ${results.length===1?'place':'places'}</p></div><div class="atlas-city-results" id="countryPlacesResults">${results.map(cityResultCard).join('')||'<div class="empty atlas-city-empty">No places in this category for the selected area. Try another category or city.</div>'}</div>`;
- if(profileTab==='Map'){
-  const target=city==='all'?null:local[0];
-  mountMap($('#map'),false,categoryEntries,false,countryMapViewport(c,categoryEntries,target),{selectedHub:city,onSelect:p=>selectCountryMapHub(p.city,'map')});
+ const mapData=profileTab==='Map'?countryMapData(c,results):null;
+ $('#profile').innerHTML=countryBrowseCover(c,local)+countryBrowseTools(entries,local)+(mapData?countryMapPanel(categoryEntries,results,mapData):'')+
+ `<div class="atlas-city-results-heading"><h3 id="countryResultsTitle" tabindex="-1">${esc(scope)}</h3><p class="muted" id="countryPlacesCount" role="status">${results.length} ${results.length===1?'place':'places'}</p></div><div class="atlas-city-results" id="countryPlacesResults">${results.map(cityResultCard).join('')||'<div class="empty atlas-city-empty">No places in this category for the selected area. Try another category or city.</div>'}</div>`;
+ if(mapData){
+  mountMap($('#map'),false,mapData.points,false,mapData.focus,{
+   selectedHub:city,local:mapData.local,label:mapData.local?'Filtered map of verified sites and approximate areas':'Overview map of filtered areas',
+   onSelect:p=>{
+    if(p.pinKind==='site')openPlace(p.id,null);
+    else if(city!==p.city)selectCountryMapHub(p.city,'map');
+    else showCountryMapResults();
+   }
+  });
  }
 }
 function countryHubCards(entries){
@@ -2111,13 +2144,44 @@ function selectCountryMapHub(hub,from){
  const target=from==='map'?$('#map'):[...document.querySelectorAll('.country-map-hub')].find(x=>x.dataset.hub===hub);
  target?.focus({preventScroll:true});
 }
-function countryMapPanel(entries,results){
+function countryMapData(c,results){
+ const local=city!=='all';
+ const verified=local?results.filter(p=>ATLAS_SITE_PINS[p.id]):[];
+ const hubs=new Set(verified.map(p=>p.id));
+ const regional=results.filter(p=>!hubs.has(p.id));
+ const precise=verified.map(p=>({...p,...ATLAS_SITE_PINS[p.id],pinKind:'site',pinKey:p.id}));
+ const points=[...regional.map(p=>({...p,pinKind:'area',pinKey:p.city})),...precise];
+ if(!precise.length)return {points,verified,regional,local:false,focus:countryMapViewport(c,results,local?results[0]:null)};
+ const lats=points.map(p=>p.lat),lons=points.map(p=>p.lon);
+ const minLat=Math.min(...lats),maxLat=Math.max(...lats),minLon=Math.min(...lons),maxLon=Math.max(...lons);
+ return {points,verified,regional,local:true,focus:{
+  lat:(minLat+maxLat)/2,lon:(minLon+maxLon)/2,
+  zoom:Math.min(1800,240/Math.max(.05,maxLon-minLon),125/Math.max(.05,maxLat-minLat))
+ }};
+}
+function showCountryMapResults(){
+ const title=$('#countryResultsTitle');
+ title?.focus({preventScroll:true});
+ title?.scrollIntoView({block:'start',behavior:'instant'});
+}
+function countryMapLegend(data){
+ return `<div class="country-map-legend"><span><i class="is-site"></i> Verified site</span><span><i class="is-hub"></i> Approximate area</span></div>
+ <p class="fine">${city==='all'?'Choose a city or region to see any verified site pins. Overview pins are not exact places.':'Verified pins open the site guide. An approximate area pin is not an exact place.'} ${data.local?'Local coordinate grid; streets and trails are not shown.':'Offline overview; no street or trail navigation.'}</p>
+ ${!data.points.length?'<p class="notice">There are no map pins for these filters.</p>':''}`;
+}
+function countryMapPinIndex(data){
+ if(city==='all')return '';
+ return `<div class="country-map-pin-index"><div class="eyebrow">Places on this map</div>
+ ${data.verified.map(p=>{const pin=ATLAS_SITE_PINS[p.id];return `<div class="country-map-pin-row"><button type="button" data-site-pin="${esc(p.id)}" onclick="openPlace(this.dataset.sitePin,this)"><i class="is-site"></i><span><strong>${esc(p.name)}</strong><small>${esc(pin.kind)}</small></span>${atlasActionIcon('diagonal')}</button><a href="${esc(pin.source)}" target="_blank" rel="noopener">${esc(pin.credit)}</a></div>`}).join('')}
+ ${data.regional.length?`<p class="fine"><strong>${data.regional.length}</strong> ${data.regional.length===1?'place has':'places have'} no verified point. All remain in the filtered list.</p><button type="button" onclick="showCountryMapResults()">See all filtered places ↓</button>`:''}</div>`;
+}
+function countryMapPanel(entries,results,mapData){
  const hubs=countryHubs(entries),focused=city==='all'?'':city;
  const p=atlasPhotosEnabled&&results.find(p=>atlasPhoto(cBy(p.countryId),p));
  const photo=p&&atlasPhoto(cBy(p.countryId),p),resultCount=results.length+' '+(results.length===1?'place':'places');
  const side=`<aside class="card country-map-aside" aria-label="Map destinations"><div class="country-map-aside-heading"><div class="eyebrow">Area navigator</div><h3>${esc(focused||'All areas')}</h3><span class="fine">${resultCount} in this view</span></div><div class="country-map-hubs" aria-label="Choose an area">${[['all',entries.length],...hubs].map(([hub,n])=>`<button class="country-map-hub" data-hub="${esc(hub)}" aria-pressed="${city===hub}" onclick="selectCountryMapHub(this.dataset.hub,'list')"><span>${esc(hub==='all'?'All areas':hub)}</span><b>${n}</b></button>`).join('')}</div>`+
- (photo?`<div class="country-map-feature tile"><div class="art">${photoImage(photo,'',true)}</div><div class="country-map-feature-copy"><div class="eyebrow">From the photo atlas</div><strong>${esc(p.name)}</strong>${photoCredit(photo)}<button type="button" id="countryMapFeaturedGuide" class="rust" onclick="openPlace('${p.id}',this)">${actionLabel('Open place guide')}</button></div></div>`:'')+'</aside>';
- return `<div class="country-map-workspace"><div class="country-map-main"><div class="mapbox"><canvas id="map" width="1000" height="500"></canvas></div><p class="fine">Pins mark approximate city or regional hubs, not exact places. Select a pin or an area to filter the cards below.</p></div>${side}</div>`;
+ countryMapPinIndex(mapData)+(photo?`<div class="country-map-feature tile"><div class="art">${photoImage(photo,'',true)}</div><div class="country-map-feature-copy"><div class="eyebrow">From the photo atlas</div><strong>${esc(p.name)}</strong>${photoCredit(photo)}<button type="button" id="countryMapFeaturedGuide" class="rust" onclick="openPlace('${p.id}',this)">${actionLabel('Open place guide')}</button></div></div>`:'')+'</aside>';
+ return `<div class="country-map-workspace"><div class="country-map-main"><div class="mapbox"><canvas id="map" width="1000" height="500"></canvas></div>${countryMapLegend(mapData)}</div>${side}</div>`;
 }
 function country(){const c=cBy(selected),entries=places.filter(p=>p.countryId===c.id);
  const browsing=['Places','Map'].includes(profileTab);
@@ -2160,7 +2224,7 @@ function openPlacePlan(id){
 }
 function place(){
  const p=placeBy(currentPlace),c=cBy(p.countryId),note=PLACE_FIELD_NOTES[p.id]||{};
- const photo=atlasPhotosEnabled&&atlasPhoto(c,p);
+ const photo=atlasPhotosEnabled&&atlasPhoto(c,p),pin=ATLAS_SITE_PINS[p.id];
  const nearby=places.filter(x=>x.countryId===c.id&&x.city===p.city&&x.id!==p.id).sort((a,b)=>Number(b.category===p.category)-Number(a.category===p.category)).slice(0,3);
  $('#app').innerHTML=`${btn('← '+esc(c.name),`openCountry('${c.id}')`)}
  <div class="profile-head place-hero atlas-field-hero section" style="margin-top:14px"><div class="profile-copy"><div class="eyebrow">${esc(c.name)} / ${esc(p.city)} / ${esc(catName(p.category))}</div><h1>${esc(p.name)}</h1><p>${esc(note.bestFor||interestLabels[p.category])}</p>
@@ -2178,9 +2242,11 @@ function place(){
   <section class="atlas-field-budget card pad"><div class="eyebrow">Budget reference · ${esc(c.name)}</div><h2>${rub(estimate(c,7,2).perPersonPerDay)} <small>/ person / day</small></h2><p>Country-level Comfort estimate for two travellers sharing a room. Not an entry fee or live quote. No flights included.</p>${btn('Plan the domestic trip',`openPlacePlan('${p.id}')`,'rust')}</section>
  </aside></div>
  ${preparationSources(c,p)}
- <section class="atlas-field-map section" aria-labelledby="fieldMapTitle"><div class="eyebrow">On the map</div><h2 id="fieldMapTitle">${esc(p.city)}</h2><div class="mapbox"><canvas id="map" width="1000" height="460"></canvas></div><p class="fine">Approximate city / regional hub, not a precise site location.</p></section>
+ <section class="atlas-field-map section" aria-labelledby="fieldMapTitle"><div class="eyebrow">On the map</div><h2 id="fieldMapTitle">${esc(p.city)}</h2><div class="mapbox"><canvas id="map" width="1000" height="460"></canvas></div><p class="fine">${pin?esc(pin.kind)+' · '+fieldSource(pin.source,pin.credit)+'. Offline reference, not street or trail navigation.':'Approximate city / regional hub, not a precise site location.'}</p></section>
  ${nearby.length?`<section class="section" aria-labelledby="fieldNearbyTitle"><div class="eyebrow">More within the same area</div><h2 id="fieldNearbyTitle">Also in ${esc(p.city)}</h2><div class="atlas-city-results">${nearby.map(cityResultCard).join('')}</div></section>`:''}`;
- mountMap($('#map'),false,[p],false,{lon:p.lon,lat:p.lat,zoom:4.7},{label:'Approximate area map for '+p.city});
+ const point=pin?{...p,...pin,pinKind:'site'}:p;
+ mountMap($('#map'),false,[point],false,{lon:point.lon,lat:point.lat,zoom:pin?130:4.7},
+  {local:!!pin,label:pin?'Verified site map for '+p.name:'Approximate area map for '+p.city});
 }
 
 const DEG=Math.PI/180;
@@ -2220,7 +2286,7 @@ function mountMap(canvas,globe,points,hero=false,focus=null,options={}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let w=canvas.width,h=canvas.height,lon=focus?.lon??30,lat=focus?.lat??18,zoom=focus?.zoom??(focus?(globe?1:2.5):1),drag=null,hit=[],frame=0,stopped=false,tools=null,tip=null,hint=null,observer=null,resize=null,visible=true,dirty=true,last=0,velocityX=0,velocityY=0,auto=hero&&!reduced,hover=false,dpr=1;
  const sphere=document.createElement('canvas');let sphereCtx=null,samples=null,out=null,n=0;
- const grouped=new Map();for(const p of points){let key=p.city||p.name,entry=grouped.get(key);if(entry)entry.items.push(p);else grouped.set(key,{...p,items:[p]})}
+ const grouped=new Map();for(const p of points){let key=p.pinKey||p.city||p.name,entry=grouped.get(key);if(entry)entry.items.push(p);else grouped.set(key,{...p,items:[p]})}
  const radius=()=>Math.min(w,h)*.43*zoom;
  function project(x,y){return globe?globeProject(x,y,lon,lat,radius(),w,h):mapProject(x,y,lon,lat,zoom,w,h)}
  function syncSize(){let rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const ratio=Math.min(2,window.devicePixelRatio||1);const nw=Math.max(1,Math.round(rect.width*ratio)),nh=Math.max(1,Math.round(rect.height*ratio));if(canvas.width!==nw||canvas.height!==nh){canvas.width=nw;canvas.height=nh}w=rect.width;h=rect.height;dpr=ratio;ctx.setTransform(dpr,0,0,dpr,0,0);dirty=true}
@@ -2238,23 +2304,59 @@ function mountMap(canvas,globe,points,hero=false,focus=null,options={}){
    paintSphere(getAtlasTexture(),samples,out,lon,lat);sphereCtx.putImageData(out,0,0);
    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(sphere,cx-r,cy-r,r*2,r*2);
    ctx.strokeStyle=hero?'#d8e6d3aa':'#dce8df';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.stroke();
+  }else if(options.local&&zoom>40){
+   // Coastlines in the offline atlas are simplified for the world view, not for streets.
+   const backdrop=ctx.createLinearGradient(0,0,w,h);
+   const dark=atlasTheme==='dark';
+   backdrop.addColorStop(0,dark?'#253f36':'#e7ece1');
+   backdrop.addColorStop(1,dark?'#34584b':'#d1e1dc');
+   ctx.fillStyle=backdrop;ctx.fillRect(0,0,w,h);
+   const span=360/zoom,step=span>.8?.2:span>.24?.05:.02;
+   const fromX=Math.floor((lon-span/2)/step)*step,fromY=Math.floor((lat-span*h/w/2)/step)*step;
+   ctx.strokeStyle=dark?'#839d855f':'#708b7c55';ctx.lineWidth=1;
+   ctx.beginPath();
+   for(let x=fromX;x<lon+span/2+step;x+=step){const q=project(x,lat);ctx.moveTo(q[0],0);ctx.lineTo(q[0],h);}
+   for(let y=fromY;y<lat+span*h/w/2+step;y+=step){const q=project(lon,y);ctx.moveTo(0,q[1]);ctx.lineTo(w,q[1]);}
+   ctx.stroke();
   }else{
    ctx.fillStyle=atlasTheme==='dark'?'#53776c':'#dce7e2';ctx.fillRect(0,0,w,h);const tex=getAtlasTexture(),tw=w*zoom,th=tw/2,base=w/2-(lon+180)/360*tw,top=h/2-(90-lat)/360*tw;
    for(let k=-Math.ceil(w/tw)-1;k<=Math.ceil(w/tw)+1;k++)ctx.drawImage(tex.canvas,base+k*tw,top,tw,th);
   }
   function line(arr){ctx.beginPath();let prev=null;for(const [x,y] of arr){const a=project(x,y);if(!a[2]){prev=null;continue}if(!prev||Math.abs(a[0]-prev[0])>w/2)ctx.moveTo(a[0],a[1]);else ctx.lineTo(a[0],a[1]);prev=a}ctx.stroke()}
   ctx.strokeStyle=hero?'#e4e6d12f':'#e5e9dd45';ctx.lineWidth=.65;for(let x=-180;x<180;x+=30)line(Array.from({length:61},(_,i)=>[x,-90+i*3]));for(let y=-60;y<=60;y+=30)line(Array.from({length:121},(_,i)=>[-180+i*3,y]));
-  for(const p of grouped.values()){const [x,y,seen]=project(p.lon,p.lat);if(!seen||x<0||x>w||y<0||y>h)continue;const size=hero?3.5:Math.min(8,4.5+Math.log2(p.items.length+1));const marked=(p.city&&p.city===options.selectedHub)||p.id===options.selectedId;ctx.fillStyle=marked?'#fff1c3bd':'#f6d5aa40';ctx.beginPath();ctx.arc(x,y,size+(marked?7:4),0,2*Math.PI);ctx.fill();ctx.fillStyle=marked?'#663c1a':'#a44b32';ctx.strokeStyle='#fff9e9';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,size,0,2*Math.PI);ctx.fill();ctx.stroke();hit.push({x,y,p});if(!hero&&(focus||points.length<12)){ctx.font='11px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#e6ece2';ctx.strokeText(p.city||p.name,x+9,y-7);ctx.fillStyle='#243a32';ctx.fillText(p.city||p.name,x+9,y-7)}}
+  for(const p of grouped.values()){
+   const [x,y,seen]=project(p.lon,p.lat);
+   if(!seen||x<0||x>w||y<0||y>h)continue;
+   const dpr=w/Math.max(1,canvas.clientWidth),site=p.pinKind==='site',area=p.pinKind==='area';
+   const size=(hero?3.5:Math.min(8,4.5+Math.log2(p.items.length+1)))*dpr;
+   const marked=(!site&&p.city&&p.city===options.selectedHub)||p.id===options.selectedId;
+   const label=site?p.name:p.city||p.name;
+   ctx.fillStyle=site?'#f8e4baaf':marked?'#fff1c3bd':'#f6d5aa40';
+   ctx.beginPath();ctx.arc(x,y,size+(marked?7:4)*dpr,0,2*Math.PI);ctx.fill();
+   ctx.fillStyle=site?'#a4472f':area?'#f9efcc':marked?'#663c1a':'#a44b32';
+   ctx.strokeStyle=area?'#4b6759':'#fff9e9';ctx.lineWidth=(area?2:1.3)*dpr;
+   ctx.beginPath();
+   if(site){ctx.moveTo(x,y-size-2*dpr);ctx.lineTo(x+size+2*dpr,y);ctx.lineTo(x,y+size+2*dpr);ctx.lineTo(x-size-2*dpr,y);ctx.closePath();}
+   else ctx.arc(x,y,size,0,2*Math.PI);
+   ctx.fill();ctx.stroke();hit.push({x,y,p});
+   if(!hero&&(focus||points.length<12)){
+    ctx.font=(site?'650 ':'')+11*dpr+'px system-ui';ctx.lineWidth=3*dpr;
+    ctx.strokeStyle='#e6ece2';ctx.fillStyle='#243a32';
+    const offset=ctx.measureText(label).width+14*dpr;
+    const labelX=x+offset>w?Math.max(3*dpr,x-offset):x+11*dpr;
+    ctx.strokeText(label,labelX,y-9*dpr);ctx.fillText(label,labelX,y-9*dpr);
+   }
+  }
  }
- function matchPin(e){let rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;return hit.map(t=>({...t,d:Math.hypot(x-t.x,y-t.y)})).sort((a,b)=>a.d-b.d)[0]}
+ function matchPin(e){const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;return hit.map(t=>({...t,d:Math.hypot(x-t.x*rect.width/w,y-t.y*rect.height/h)})).sort((a,b)=>a.d-b.d)[0]}
  function requestDraw(){dirty=true;if(!frame&&!stopped&&visible)frame=requestAnimationFrame(tick)}
  function tick(t){frame=0;if(stopped||!visible)return;let dt=last?Math.min(50,t-last):16;last=t;const moving=!drag&&!reduced&&(Math.abs(velocityX)+Math.abs(velocityY)>.012);if(moving){lon=wrapLongitude(lon+velocityX*dt/16);lat=Math.max(-85,Math.min(85,lat+velocityY*dt/16));const f=Math.pow(.91,dt/16);velocityX*=f;velocityY*=f;dirty=true}else if(auto&&!drag&&!hover){lon=wrapLongitude(lon+dt*.007);dirty=true}if(dirty)draw();if(moving||auto&&!hover||dirty)frame=requestAnimationFrame(tick)}
  function reset(){lon=focus?.lon??30;lat=focus?.lat??18;zoom=focus?.zoom??(focus?(globe?1:2.5):1);velocityX=velocityY=0;requestDraw()}
- function scale(f){zoom=Math.max(.65,Math.min(globe?2.8:8,zoom*f));requestDraw()}
+ function scale(f){zoom=Math.max(.65,Math.min(globe?2.8:options.local?2400:8,zoom*f));requestDraw()}
  canvas.tabIndex=0;canvas.setAttribute('aria-label',(options.label||(options.onSelect?'Map of city and regional hubs':globe?'Rotating globe':'World map'))+'. Arrow keys to move, plus and minus to zoom, Home to reset.');
- canvas.onkeydown=e=>{const key=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(key))return;e.preventDefault();auto=false;velocityX=velocityY=0;if(key==='Home')reset();else if(key==='+'||key==='=')scale(1.2);else if(key==='-')scale(.83);else{lon=wrapLongitude(lon+(key==='ArrowLeft'?-8:key==='ArrowRight'?8:0));lat=Math.max(-85,Math.min(85,lat+(key==='ArrowUp'?8:key==='ArrowDown'?-8:0)));requestDraw()}};
+ canvas.onkeydown=e=>{const key=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(key))return;e.preventDefault();auto=false;velocityX=velocityY=0;if(key==='Home')reset();else if(key==='+'||key==='=')scale(1.2);else if(key==='-')scale(.83);else{const step=options.local?30/zoom:8;lon=wrapLongitude(lon+(key==='ArrowLeft'?-step:key==='ArrowRight'?step:0));lat=Math.max(-85,Math.min(85,lat+(key==='ArrowUp'?step:key==='ArrowDown'?-step:0)));requestDraw()}};
  canvas.onpointerenter=()=>{hover=true};canvas.onpointerdown=e=>{if(e.button!==0&&e.pointerType!=='touch')return;velocityX=velocityY=0;drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(!drag){if(tip&&e.pointerType!=='touch'){let m=matchPin(e);if(m&&m.d<16){tip.hidden=false;tip.textContent=(m.p.city||m.p.name)+(m.p.items.length>1?' · '+m.p.items.length+' places':'');tip.style.left=Math.max(4,Math.min(canvas.clientWidth-tip.offsetWidth-5,e.offsetX+12))+'px';tip.style.top=Math.max(5,e.offsetY-35)+'px';canvas.style.cursor='pointer'}else{tip.hidden=true;canvas.style.cursor='grab'}}return}if(tip)tip.hidden=true;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>4;velocityX=-dx*(globe?.45:360/Math.max(1,w))/zoom;velocityY=dy*(globe?.38:360/Math.max(1,w))/zoom;lon=wrapLongitude(lon+velocityX);lat=Math.max(-85,Math.min(85,lat+velocityY));drag.x=e.clientX;drag.y=e.clientY;requestDraw()};
+ canvas.onpointermove=e=>{if(!drag){if(tip&&e.pointerType!=='touch'){let m=matchPin(e);if(m&&m.d<16){tip.hidden=false;tip.textContent=(m.p.pinKind==='site'?m.p.name:m.p.city||m.p.name)+(m.p.items.length>1?' · '+m.p.items.length+' places':'');tip.style.left=Math.max(4,Math.min(canvas.clientWidth-tip.offsetWidth-5,e.offsetX+12))+'px';tip.style.top=Math.max(5,e.offsetY-35)+'px';canvas.style.cursor='pointer'}else{tip.hidden=true;canvas.style.cursor='grab'}}return}if(tip)tip.hidden=true;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>4;velocityX=-dx*(globe?.45:360/Math.max(1,canvas.clientWidth))/zoom;velocityY=dy*(globe?.38:360/Math.max(1,canvas.clientWidth))/zoom;lon=wrapLongitude(lon+velocityX);lat=Math.max(-85,Math.min(85,lat+velocityY));drag.x=e.clientX;drag.y=e.clientY;requestDraw()};
  canvas.onpointerup=e=>{const moved=drag?.moved;drag=null;if(moved){requestDraw();return}velocityX=velocityY=0;let m=matchPin(e);if(m&&m.d<16){let p=m.p;if(options.onSelect)options.onSelect(p);else if(p.countryId){if(page==='Country'){city=p.city;profileTab='Places';render()}else openPlace(p.id)}else openCountry(p.id)}};
  canvas.onpointercancel=()=>{drag=null;velocityX=velocityY=0;if(tip)tip.hidden=true};canvas.onpointerleave=()=>{hover=false;if(tip)tip.hidden=true;requestDraw()};
  canvas.onwheel=e=>{if(hero)return;e.preventDefault();scale(e.deltaY>0?.9:1.1)};
