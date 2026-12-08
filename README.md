@@ -41,3 +41,7 @@ Comparison cards show credited destination photographs where available, with an 
 - [Pyramids of Giza, Egypt](https://commons.wikimedia.org/wiki/File:The_Great_Pyramids_of_Giza_in_Egypt.jpg) by 3del s3d, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 Both photographs were resized and converted to WebP under the same licenses; the gallery can crop on display, but its full viewer shows the original framing.
+
+## Browse photo postcards by region in 3.21
+
+The home gallery groups postcards by atlas region, shows counts, and keeps the selected group in sync with the full-size viewer. Keyboard controls and the thumbnail rail work within the selected group; returning to all regions restores the full collection.

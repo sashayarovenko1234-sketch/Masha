@@ -427,3 +427,18 @@ html[data-theme="dark"] .compare-lowest{background:#3e3022;border-color:#ab825e;
  .compare-cover .atlas-photo{transition:transform .65s cubic-bezier(.2,.7,.25,1)}
  .compare-country:hover .compare-cover .atlas-photo{transform:scale(1.035)}
 }
+
+/* Passport tabs keep the growing postcard collection easy to browse. */
+.gallery-filters{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
+.gallery-filters .eyebrow{white-space:nowrap;letter-spacing:.13em}
+.gallery-filters .eyebrow::before{display:none}
+.gallery-filters .eyebrow svg{width:17px;height:17px;flex:none}
+.gallery-filter-list{display:flex;flex-wrap:wrap;gap:5px}
+.gallery-filter{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:650;line-height:1.2}
+.gallery-filter b{min-width:16px;text-align:center;padding:2px 3px;border-radius:5px;background:var(--bg);color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.gallery-filter[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.gallery-filter[aria-pressed="true"] b{background:var(--paper);color:var(--ink)}
+@media(max-width:550px){
+ .gallery-filters{padding:9px 10px}
+ .gallery-filter{min-height:38px}
+}

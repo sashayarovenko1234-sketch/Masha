@@ -450,6 +450,37 @@ const path = require('node:path');
     if(process.env.ATLAS_SCREENSHOTS&&width===1366)await page.screenshot({path:'/tmp/atlas316-'+placeId+'.png'});
     await page.keyboard.press('Escape');
    }
+   await page.evaluate(()=>go('Home'));
+   const gallery=page.locator('#atlasGallery');
+   const asia=gallery.getByRole('button',{name:/^Asia, /});
+   await asia.press('Enter');
+   assert.equal(await asia.getAttribute('aria-pressed'),'true');
+   assert.equal(await asia.evaluate(el=>document.activeElement===el),true);
+   const titles=await page.evaluate(()=>ATLAS_PHOTOS.filter(p=>cBy(p.country).region==='Asia').map(p=>p.title));
+   assert.equal(await gallery.locator('.gallery-thumb').count(),titles.length);
+   await gallery.getByRole('button',{name:'View full photograph'}).click();
+   const filteredViewer=page.getByRole('dialog',{name:'Photograph viewer'});
+   const filteredTitle=await filteredViewer.locator('h2').innerText();
+   assert.ok(titles.includes(filteredTitle));
+   await page.keyboard.press('ArrowLeft');
+   assert.equal(await filteredViewer.locator('h2').innerText(),titles[(titles.indexOf(filteredTitle)-1+titles.length)%titles.length]);
+   await page.keyboard.press('Escape');
+   assert.equal(await gallery.getByRole('button',{name:'View full photograph'}).evaluate(el=>document.activeElement===el),true);
+   if(process.env.ATLAS_SCREENSHOTS){
+    await gallery.locator('.gallery-filters').evaluate(el=>el.scrollIntoView({block:'center'}));
+    await page.screenshot({path:'/tmp/atlas321-regions-'+width+'.png'});
+   }
+   const africa=gallery.getByRole('button',{name:'Africa, 1 postcard'});
+   await africa.click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),1);
+   assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Pyramids of Giza, Egypt');
+   assert.equal(await gallery.getByRole('button',{name:'Next photograph'}).count(),0);
+   await gallery.getByRole('button',{name:'View full photograph'}).click();
+   assert.equal(await filteredViewer.getByRole('button',{name:'Next photograph'}).count(),0);
+   await page.keyboard.press('Escape');
+   await gallery.getByRole('button',{name:'All regions, 22 postcards'}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),22);
+   await fit();
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');
    if(process.env.ATLAS_SCREENSHOTS){await page.evaluate(()=>go('Home'));await page.screenshot({path:'/tmp/atlas-home-'+width+'.png'});}
