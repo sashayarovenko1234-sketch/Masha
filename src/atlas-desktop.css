@@ -605,3 +605,37 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .viewer-toolbar .viewer-guide{width:auto;padding:0 12px;border-radius:8px;font-size:12px;font-weight:650;letter-spacing:0;background:#f5ddaf;color:#18342a}
 .viewer-toolbar .viewer-guide:hover{background:#ffedc8;color:#18342a}
 .viewer-toolbar .viewer-guide[hidden]{display:none}
+
+/* Discovery reads as an editorial shortlist while retaining the original estimates. */
+.discover-results-head{margin:0 0 17px}
+.discover-results-head h2{margin:6px 0}
+.discover-results-head p{margin:0}
+.discover-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.discover-match{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:var(--paper)}
+.discover-match.discover-lead{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto}
+.discover-match>.discover-cover{position:relative;display:block;width:100%;min-width:0;min-height:145px;aspect-ratio:16/10;padding:0;border:0;border-radius:0;overflow:hidden;background:#1a3b30}
+.discover-lead>.discover-cover{height:100%;min-height:290px;aspect-ratio:auto}
+.discover-cover .art,.discover-cover .atlas-photo{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;object-fit:cover}
+.discover-cover .art-index,.discover-cover .tag{display:none}
+.discover-cover img[data-deferred-src]{visibility:hidden}
+.discover-cover>.atlas-action-icon{position:absolute;right:10px;bottom:10px;width:32px;height:32px;padding:7px;border-radius:7px;background:#102b24ed;color:#fff4df}
+.discover-cover:focus-visible{outline:2px solid #fff4df;outline-offset:-5px}
+.discover-copy{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;padding:15px;min-width:0}
+.discover-lead .discover-copy{align-content:center;padding:clamp(18px,3vw,40px)}
+.discover-kicker{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;width:100%;font-size:11px;color:var(--muted)}
+.discover-kicker span{text-transform:uppercase;letter-spacing:.08em}
+.discover-kicker strong{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:750}
+.discover-copy h3{margin:13px 0 4px;font:650 clamp(20px,2.1vw,33px)/1.05 var(--atlas-serif);overflow-wrap:anywhere}
+.discover-lead h3{font-size:clamp(34px,4.6vw,67px)}
+.discover-season{margin:0;color:var(--muted);font-size:12px}
+.discover-cost{display:grid;gap:2px;margin:13px 0 10px}
+.discover-cost strong{font-size:19px;font-variant-numeric:tabular-nums}
+.discover-cost span{font-size:11px;color:var(--muted)}
+.discover-guide{min-height:44px}
+.discover-copy .photo-credit{margin:8px 0 0;overflow-wrap:anywhere}
+@media(max-width:850px){.discover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:610px){
+ .discover-grid{grid-template-columns:minmax(0,1fr)}
+ .discover-match.discover-lead{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+ .discover-lead>.discover-cover{height:auto;min-height:0;aspect-ratio:16/10}
+}

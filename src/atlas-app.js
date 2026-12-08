@@ -445,7 +445,7 @@ function openGuide(page,id,trigger){
  const route={page,id:String(id)};
  const place=page==='Place'?placeBy(id):null,c=cBy(place?.countryId??id);
  const photo=c&&atlasPhoto(c,place);
- const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.compare-country,.world-postcard')?.querySelector('.atlas-photo');
+ const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.discover-match,.compare-country,.world-postcard')?.querySelector('.atlas-photo');
  if(!from||!photo||from.dataset.photoId!==photo.place||!from.complete||!from.naturalWidth||
     reducedGuideMotion.matches||typeof document.startViewTransition!=='function'||document.visibilityState!=='visible'){
   navigateAtlas(route);return;
@@ -489,7 +489,7 @@ function navMarkup(){
  }).join('')).join('');
 }
 
-function render(){stopGalleryThumbs();stopCatalogThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(){stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
@@ -732,7 +732,36 @@ function showWorld(){
  $('#mapFocusInfo').innerHTML=worldPostcard(focus);
 }
 
-const opts=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${String(x)===String(v)?'selected':''}>${esc(catName(String(x)))}</option>`).join('');const num=(id,label,v,min=1,max=100000000)=>`<label>${label}<input type="number" id="${id}" value="${v}" min="${min}" max="${max}" required></label>`;const readInt=(id,min,max)=>Math.max(min,Math.min(max,Math.floor(Number($('#'+id).value)||min)));const monthSelect=()=>MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===month?'selected':''}>${m}</option>`).join('');const tierSelect=()=>opts(['economy','comfort','premium'],'comfort');function discover(){$('#app').innerHTML=heading('Personal discovery','Find your next journey','Match country suggestions to your season, interests and group budget.')+`<div class="card pad"><div class="fields"><label>Travel month<select id="month">${monthSelect()}</select></label>${num('days','Days (including arrival and departure)',7,1,60)}${num('people','Travellers',2,1,20)}${num('limit','Total domestic budget (₽)',120000,0)}<label>Travel style<select id="tier">${tierSelect()}</select></label></div><h3 style="margin-top:20px">Your interests</h3><div class="chips">${allCats.map(x=>`<label><input type="checkbox" name="interest" value="${x}"> ${catName(x)}</label>`).join('')}</div><div class="toolbar">${btn('Find destinations →','findTrips()','rust')}</div></div><div id="matches" class="section"></div>`;findTrips()}function findTrips(){let m=+$('#month').value,days=readInt('days',1,60),people=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value,interests=[...document.querySelectorAll('input[name=interest]:checked')].map(e=>e.value);let ds=DATA.map(c=>({...c,budgetTiers:{[tier]:tierRates(c,tier)},seasons:MONTHS.map((_,i)=>({suitability:c.months.includes(i+1)?9:5})),categories:[...new Set(c.places.map(p=>p.category))]}));let r=recommendDestinations(ds,{month:m,days,people,budget:limit,tier,interests});$('#matches').innerHTML=`<h2>${r.matches.length} matches</h2><p class="fine">Match score: 55% broad seasonal suitability, 45% interest coverage. The domestic budget is an estimated hard limit.</p><div class="grid three">${r.matches.map(x=>`<div class="card pad"><div class="eyebrow">${x.score}% match</div><h3>${esc(cBy(x.id).name)}</h3><b>${rub(x.cost.total)}</b><p class="muted">Group estimate · ${x.seasonalSuitability>=9?'Suggested month':'Outside highlighted months'}</p>${btn('View country',`openCountry('${x.id}')`)}</div>`).join('')||'<div class="empty">No matches. Try a higher budget or fewer days.</div>'}</div>`}
+const opts=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${String(x)===String(v)?'selected':''}>${esc(catName(String(x)))}</option>`).join('');const num=(id,label,v,min=1,max=100000000)=>`<label>${label}<input type="number" id="${id}" value="${v}" min="${min}" max="${max}" required></label>`;const readInt=(id,min,max)=>Math.max(min,Math.min(max,Math.floor(Number($('#'+id).value)||min)));const monthSelect=()=>MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===month?'selected':''}>${m}</option>`).join('');const tierSelect=()=>opts(['economy','comfort','premium'],'comfort');function discover(){$('#app').innerHTML=heading('Personal discovery','Find your next journey','Match country suggestions to your season, interests and group budget.')+`<div class="card pad"><div class="fields"><label>Travel month<select id="month">${monthSelect()}</select></label>${num('days','Days (including arrival and departure)',7,1,60)}${num('people','Travellers',2,1,20)}${num('limit','Total domestic budget (₽)',120000,0)}<label>Travel style<select id="tier">${tierSelect()}</select></label></div><h3 style="margin-top:20px">Your interests</h3><div class="chips">${allCats.map(x=>`<label><input type="checkbox" name="interest" value="${x}"> ${catName(x)}</label>`).join('')}</div><div class="toolbar">${btn('Find destinations →','findTrips()','rust')}</div></div><div id="matches" class="section"></div>`;findTrips()}function discoverMatch(x, rank){
+ const c=cBy(x.id),photo=atlasPhoto(c),lead=rank===0;
+ const viewed=photo&&atlasPhotosEnabled;
+ const art=profileArt(c,null,false);
+ const media=viewed
+  ?`<button type="button" class="discover-cover" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${art}${photoImage(photo,'',!lead,!lead)}${atlasActionIcon('expand')}</button>`
+  :`<div class="discover-cover">${art}</div>`;
+ const season=x.seasonalSuitability>=9?'Suggested month':'Outside highlighted months';
+ return `<article class="discover-match ${lead?'discover-lead':''}" data-country-id="${esc(c.id)}">
+  ${media}<div class="discover-copy"><div class="discover-kicker"><span>${lead?'Top match':String(rank+1).padStart(2,'0')} · ${esc(c.region)}</span><strong>${x.score}% match</strong></div>
+   <h3>${esc(c.name)}</h3><p class="discover-season">${esc(season)}</p>
+   <div class="discover-cost"><strong>${rub(x.cost.total)}</strong><span>Estimated group total</span></div>
+   <button class="${lead?'rust':''} discover-guide" onclick="openCountry('${esc(c.id)}',this)">${actionLabel('View country')}</button>
+   ${viewed?photoCredit(photo):''}
+  </div></article>`;
+}
+let discoverThumbObserver=null;
+function stopDiscoverThumbs(){discoverThumbObserver?.disconnect();discoverThumbObserver=null}
+function findTrips(){
+ const m=+$('#month').value,days=readInt('days',1,60),people=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value;
+ const interests=[...document.querySelectorAll('input[name=interest]:checked')].map(e=>e.value);
+ const ds=DATA.map(c=>({...c,budgetTiers:{[tier]:tierRates(c,tier)},seasons:MONTHS.map((_,i)=>({suitability:c.months.includes(i+1)?9:5})),categories:[...new Set(c.places.map(p=>p.category))]}));
+ const {matches}=recommendDestinations(ds,{month:m,days,people,budget:limit,tier,interests});
+ stopDiscoverThumbs();
+ const results=$('#matches');
+ const details=matches.length?`${discoverMatch(matches[0],0)}${matches.length>1?`<div class="discover-grid">${matches.slice(1).map((x,i)=>discoverMatch(x,i+1)).join('')}</div>`:''}`
+  :'<div class="empty">No matches. Try a higher budget or fewer days.</div>';
+ results.innerHTML=`<header class="discover-results-head"><div class="eyebrow">${esc(MONTHS[m-1])} · ${days} ${days===1?'day':'days'} · ${people} ${people===1?'traveller':'travellers'}</div><h2 aria-live="polite">${matches.length} ${matches.length===1?'match':'matches'}</h2><p class="fine">Match score: 55% broad seasonal suitability, 45% interest coverage. The domestic budget is an estimated hard limit.</p></header>${details}`;
+ discoverThumbObserver=observeDeferredPhotos(results);
+}
 function costForm(label='Estimate trip'){return `<div class="fields"><label>Country<select id="country" onchange="selected=this.value;loadRates()">${selectCountry()}</select></label>${num('days','Days',7,1,60)}${num('people','Travellers',2,1,20)}<label>Travel style<select id="tier" onchange="loadRates()">${tierSelect()}</select></label>${num('room','People per room',2,1,10)}${num('reserve','Reserve (%)',10,0,100)}</div>`}
 const costPalette=['#d9b786','#a2c6af','#8fb8c8','#d68f73','#c2b9d1','#e6e2d0'];
 let budgetSelected=-1,lastBudget=null,budgetDraft=null;
