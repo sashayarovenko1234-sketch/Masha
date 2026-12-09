@@ -1799,3 +1799,19 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .home-chapter-image>.atlas-photo{z-index:1}
 .home-chapter-image:after{z-index:2}
 .home-chapter-image>.home-chapter-caption{z-index:3}
+.atlas-market-desk{margin:0 0 15px;padding:clamp(10px,2vw,20px);border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.atlas-market-head{display:flex;align-items:end;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.atlas-market-head h2{margin:4px 0 0;font:500 clamp(25px,3.8vw,48px)/1.04 var(--atlas-serif);letter-spacing:-.02em}
+.atlas-market-head p{margin:0;color:var(--muted);font-size:.84rem}
+.atlas-market-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
+.atlas-market-card{min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.atlas-market-guide{width:100%;display:flex;flex-direction:column;text-align:left;padding:0;border-radius:0;border:0;background:transparent}
+.atlas-market-guide:focus-visible{outline:2px solid var(--rust);outline-offset:-2px}
+.atlas-market-image{position:relative;display:block;width:100%;aspect-ratio:1.55;overflow:hidden;background:#36584f;color:#fff4df}
+.atlas-market-image>.atlas-photo,.atlas-market-image>.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0}
+.atlas-market-image>.atlas-photo{z-index:1}
+.atlas-market-image .art :is(.tag,.art-index){display:none}
+.atlas-market-place{position:absolute;z-index:2;bottom:0;left:0;right:0;padding:16px 7px 5px;background:linear-gradient(transparent,#112820ed);font-size:.72rem;line-height:1.2}
+.atlas-market-name{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px;overflow-wrap:anywhere}
+.atlas-market-name svg{flex:none;width:14px;height:14px}
+.atlas-market-credit{padding:0 6px 6px;line-height:1.2;overflow-wrap:anywhere}
