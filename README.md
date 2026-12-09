@@ -82,3 +82,9 @@ In 5.2, the budget ledger breaks down the estimate and separates the already-inc
 ### Local coastline layer
 
 The city and place maps for Vladivostok, Lisbon and Barcelona can show simplified offline land outlines. Source: [Natural Earth 1:10m Land, v5.1.1](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/), [public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/). The input is [the tagged GeoJSON](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.1/geojson/ne_10m_land.geojson). Run `python3 scripts/local-coastlines.py ne_10m_land.geojson` with Shapely and replace the generated constant in `src/atlas-data.js` before rebuilding. Maps outside the extract use the grid or world overview. Outlines are for orientation only, not for routes, streets, trails or navigation.
+
+### Growing the photographic catalog
+
+`node scripts/photo-coverage.cjs --json` lists the countries, regions and exact places that still need their own photos. Check each candidate against the place name and attribution source before adding it. Keep the 1280px-or-larger WebP and a small thumbnail where a source permits them; the downloadable atlas uses the original WebP bytes.
+
+When the standalone HTML reaches 16 MB, the build publishes a small download page at the same `/offline.html` address, plus content-addressed, checked parts in `public/offline-parts/`. The user prepares and saves one self-contained HTML file. The online site loads none of the parts during normal browsing. Commit the generated download page and current parts together; `--check` verifies every byte and rejects stale parts. To create the standalone HTML directly from a checkout, use `node scripts/build.cjs --standalone=/path/to/ATLAS-TRAVEL.html`. Neither the saved file nor the offline planner accesses the network to show photos.

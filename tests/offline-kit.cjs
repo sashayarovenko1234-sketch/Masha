@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const os=require('node:os');
-const {join,resolve}=require('node:path');
+const {join}=require('node:path');
+const {offlineFile}=require('./offline-fixture.cjs');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const url=process.env.ATLAS_URL;
@@ -10,7 +11,7 @@ if(!url)throw new Error('Set ATLAS_URL to a hosted build for the download check.
  const dir=await fs.mkdtemp(join(os.tmpdir(),'atlas-kit-test-'));
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
  try{
-  const expected=await fs.readFile(resolve(__dirname,'../public/offline.html'));
+  const expected=await fs.readFile(offlineFile());
   for(const [width,height] of [[1366,768],[390,844]]){
    const context=await browser.newContext({viewport:{width,height},acceptDownloads:true,reducedMotion:'reduce'});
    const page=await context.newPage(),errors=[];
@@ -23,9 +24,25 @@ if(!url)throw new Error('Set ATLAS_URL to a hosted build for the download check.
    assert.equal(await page.locator('body').getAttribute('data-atlas-offline-bytes'),String(expected.length));
    assert.match(await kit.innerText(),/Saved trips .* do not sync/);
    if(process.env.ATLAS_SCREENSHOTS)await kit.screenshot({path:'/tmp/atlas-offline-kit-'+width+'.png'});
-   const downloadPromise=page.waitForEvent('download');
-   await link.press('Enter');
-   const download=await downloadPromise;
+   const assembled=await page.locator('body').getAttribute('data-atlas-offline-assembled')==='true';
+   let download;
+   if(assembled){
+    await link.press('Enter');
+    await page.waitForURL(/\/offline.html$/);
+    const start=page.getByRole('button',{name:'Prepare offline atlas'}),save=page.getByRole('link',{name:'Save ATLAS-TRAVEL.html'});
+    await start.press('Enter');
+    await save.waitFor({state:'visible'});
+    assert.ok(await save.evaluate(el=>document.activeElement===el));
+    assert.match(await page.locator('#transferStatus').innerText(),/Ready/);
+    const downloadPromise=page.waitForEvent('download');
+    await save.press('Enter');
+    download=await downloadPromise;
+    await page.goBack();
+   }else{
+    const downloadPromise=page.waitForEvent('download');
+    await link.press('Enter');
+    download=await downloadPromise;
+   }
    assert.equal(download.suggestedFilename(),'ATLAS-TRAVEL.html');
    const file=join(dir,'atlas-'+width+'.html');
    await download.saveAs(file);

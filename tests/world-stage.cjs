@@ -1,10 +1,8 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { pathToFileURL } = require('node:url');
-const path = require('node:path');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
- const url=(process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href)+'#/map';
+ const url=(process.env.ATLAS_URL || require('./offline-fixture.cjs').offlineURL())+'#/map';
  try{
   for(const [width,height] of [[1366,768],[1920,1080],[390,844]]){
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});

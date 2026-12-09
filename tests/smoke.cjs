@@ -1,8 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { pathToFileURL } = require('node:url');
-const path = require('node:path');
-const expectedPhotoCount=70;
+const expectedPhotoCount=75;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
  try{
@@ -11,7 +9,7 @@ const expectedPhotoCount=70;
    const errors=[];
    page.on('pageerror',e=>errors.push(String(e)));
    if(!process.env.LIVE_PHOTOS)await page.route('https://**',route=>route.request().url().startsWith(process.env.ATLAS_URL||'file:')?route.continue():route.abort());
-   const url=process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
+   const url=process.env.ATLAS_URL || require('./offline-fixture.cjs').offlineURL();
    await page.goto(url,{waitUntil:'domcontentloaded'});
    assert.equal((await page.locator('h1').innerText()).replace(/\s+/g,' '),'The world is closer than you think.');
    assert.equal(await page.evaluate(()=>DATA.length),40);
@@ -224,7 +222,7 @@ const expectedPhotoCount=70;
    assert.match(preview,/^(blob:|data:image\/webp;base64,|\.\.?\/(?:public\/)?media\/thumbs\/atlas-)/);
    if(url.startsWith('http')&&!url.includes('offline.html')){
     const download=page.getByRole('link',{name:'Download offline edition'});
-    assert.equal(await download.getAttribute('download'),'ATLAS-TRAVEL.html');
+    assert.equal(await download.getAttribute('download'),await page.locator('body').getAttribute('data-atlas-offline-assembled')==='true'?null:'ATLAS-TRAVEL.html');
     assert.equal(await download.getAttribute('href'),'./offline.html');
    }
    const catalogCard=page.locator('#results .tile');
@@ -769,7 +767,7 @@ const expectedPhotoCount=70;
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'});
    const motionErrors=[];
    page.on('pageerror',e=>motionErrors.push(String(e)));
-   const url=process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
+   const url=process.env.ATLAS_URL || require('./offline-fixture.cjs').offlineURL();
    await page.addInitScript(()=>{
     window.guideTransitions={started:0,animated:0};
     const original=document.startViewTransition.bind(document);

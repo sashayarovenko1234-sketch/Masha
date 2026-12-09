@@ -1,8 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const {pathToFileURL}=require('node:url');
-const path=require('node:path');
-const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
+const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
 const cases=[
  ['0',['0-8','0-6'],'4',/Cherry blossom by the lake/,'Fujikawaguchiko','photo-spots'],
  ['21',['21-8','21-9'],'7',/A summer beach day/,'Lagos','beaches'],

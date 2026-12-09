@@ -4,7 +4,6 @@ const vm=require('node:vm');
 const crypto=require('node:crypto');
 const path=require('node:path');
 const {test}=require('node:test');
-const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const {packPhoto,browserPhotoReader}=require('../scripts/pack-photographs.cjs');
 const root=path.resolve(__dirname,'..');
@@ -35,7 +34,7 @@ test('a downloaded HTML serves every original photo byte-for-byte, with no netwo
   const errors=[],network=[];
   page.on('pageerror',err=>errors.push(String(err)));
   page.on('request',req=>{if(/^https?:/.test(req.url()))network.push(req.url())});
-  await page.goto(pathToFileURL(path.join(root,'public/offline.html')).href,{waitUntil:'domcontentloaded'});
+  await page.goto(require('./offline-fixture.cjs').offlineURL(),{waitUntil:'domcontentloaded'});
   assert.match(await page.locator('#app h1').innerText(),/The world is closer/);
   const photoPaths=(await fs.readdir(media)).filter(f=>/^atlas-\d+-\d+\.webp$/.test(f));
   const raw=await fs.readFile(path.join(root,'src/atlas-data.js'),'utf8');

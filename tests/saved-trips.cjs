@@ -1,9 +1,7 @@
 const assert=require('node:assert/strict');
 const { chromium }=require('playwright');
-const { pathToFileURL }=require('node:url');
-const path=require('node:path');
 const {readFile}=require('node:fs/promises');
-const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
+const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
  try{

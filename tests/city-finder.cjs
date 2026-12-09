@@ -1,8 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const {pathToFileURL}=require('node:url');
-const path=require('node:path');
-const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
+const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
 const viewportSizes=[[1366,768],[1920,1080],[390,844]];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});

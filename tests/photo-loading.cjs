@@ -1,8 +1,7 @@
 const assert=require('node:assert/strict');
 const { chromium }=require('playwright');
-const { pathToFileURL }=require('node:url');
 const path=require('node:path');
-const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
+const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
 const hosted=url.startsWith('http')&&!url.includes('/offline.html');
 const firstScreen=['/media/atlas-25-5.webp','/media/thumbs/atlas-0-5.webp','/media/thumbs/atlas-22-3.webp'].sort();
 (async()=>{

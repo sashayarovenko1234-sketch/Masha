@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Save the offline atlas | ATLAS TRAVEL</title>
+<style>
+:root{color-scheme:light dark;--paper:#fbf8ef;--ink:#203b32;--muted:#55665d;--rust:#8d3f2b;--stroke:#c8cab9}
+@media(prefers-color-scheme:dark){:root{--paper:#192e27;--ink:#f7ecd9;--muted:#c0cdbd;--rust:#f1b292;--stroke:#577267}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:16px;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,36rem);border:1px solid var(--stroke);border-radius:16px;padding:clamp(20px,6vw,48px)}
+h1{font:500 clamp(31px,7vw,48px)/1.08 Georgia,serif;margin:12px 0}
+a,button{color:inherit}a:focus-visible,button:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+.mark{font-size:.73rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}
+p{color:var(--muted)}progress{width:100%;accent-color:var(--rust)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.actions :is(button,a){display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid var(--stroke);border-radius:8px;background:var(--paper);font:inherit;font-weight:650;text-align:left}
+.actions a{background:var(--ink);color:var(--paper)}button:disabled{opacity:.55}
+</style></head>
+<body><main><a href="./" class="mark">ATLAS TRAVEL</a><h1>Take the atlas with you.</h1>
+<p>Prepare one HTML file with all available photographs, maps and the trip planner. Internet is needed for this download, not to open the saved atlas.</p>
+<p><strong><!-- ATLAS_SIZE --> MB</strong> · No sign-in required</p>
+<p id="transferStatus" role="status">Prepare the file, then save it.</p><progress id="transferProgress" aria-label="Download progress" hidden></progress>
+<div class="actions"><button id="transferStart" type="button">Prepare offline atlas</button><button type="button" id="transferCancel" hidden>Cancel</button><a id="transferSave" download="ATLAS-TRAVEL.html" hidden>Save ATLAS-TRAVEL.html</a></div>
+<noscript><p>JavaScript is required to prepare the offline atlas in this browser.</p></noscript>
+</main><script id="offlineParts" type="application/json"><!-- ATLAS_MANIFEST --></script><script><!-- ATLAS_TRANSFER --></script></body></html>

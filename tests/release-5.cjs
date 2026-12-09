@@ -1,8 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { pathToFileURL } = require('node:url');
-const path = require('node:path');
-const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../public/offline.html')).href;
+const url = process.env.ATLAS_URL || require('./offline-fixture.cjs').offlineURL();
 const cases = [
  { country: 'Russia', city: 'Vladivostok', category: 'nature', place: 'Cape Tobizina', id: '1-0', tip: /trousers/i },
  { country: 'Spain', city: 'Barcelona', category: 'food', place: 'La Boqueria', id: '20-3', tip: /dietary needs/i }

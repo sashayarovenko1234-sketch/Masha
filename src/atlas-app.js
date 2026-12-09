@@ -746,13 +746,13 @@ function homeAtlasEdition(){
  }).join('')}</div></section>`;
 }
 function offlineKitMarkup(){
- const {atlasEdition,atlasOfflineBytes}=document.body.dataset;
+ const {atlasEdition,atlasOfflineBytes,atlasOfflineAssembled}=document.body.dataset;
  if(!atlasEdition)return '';
  const local=atlasEdition==='offline',bytes=Number(atlasOfflineBytes);
  const size=Number.isSafeInteger(bytes)&&bytes>0?(bytes/1e6).toFixed(1)+' MB · ':'';
  return `<section class="section atlas-offline-kit" id="offlineKit" aria-labelledby="offlineKitTitle">
  <div class="atlas-offline-intro"><div class="eyebrow">${local?'This file / Offline edition':'Before you leave / Offline edition'}</div><h2 id="offlineKitTitle">${local?'Your atlas is ready offline.':'Take the atlas with you.'}</h2><p>${local?'This copy contains the atlas. You don’t need a connection to browse or plan in it.':'Download one HTML file while you’re online. Open it later in a browser to look up places or plan a trip without a connection.'}</p>
- ${local?'<span class="atlas-offline-ready">✓ No download needed</span>':`<div class="atlas-offline-download"><a href="./offline.html" download="ATLAS-TRAVEL.html">${actionLabel('Save the atlas for offline use','right')}</a><span>${size}One HTML file</span></div>`}</div>
+ ${local?'<span class="atlas-offline-ready">✓ No download needed</span>':`<div class="atlas-offline-download"><a href="./offline.html"${atlasOfflineAssembled?'':' download="ATLAS-TRAVEL.html"'}>${actionLabel('Save the atlas for offline use','right')}</a><span>${size}One HTML file</span></div>`}</div>
  <div class="atlas-offline-pass"><div class="atlas-offline-pass-grid"><span>${atlasIcon('map')} <strong>${DATA.length} countries</strong></span><span>${atlasIcon('sightseeing')} <strong>${places.length} places</strong></span><span>${atlasIcon('photo-spots')} <strong>${ATLAS_PHOTOS.length} photographs</strong></span><span>${atlasIcon('route')} <strong>Maps &amp; planner</strong></span></div><div class="atlas-offline-notes"><p>External links, tickets and bookings still need internet.</p><p>Saved trips on the website and in this file do not sync.</p></div></div></section>`;
 }
 function home(){

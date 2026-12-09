@@ -1,14 +1,12 @@
 const assert=require('node:assert/strict');
 const { chromium }=require('playwright');
-const { pathToFileURL }=require('node:url');
-const path=require('node:path');
 const sources=[
  ['17-1','Krigore','4.0','African_penguin_colony_at_Boulders_Beach.jpg'],
  ['17-9','LBM1948','4.0','Kruger_N.P._04.jpg'],
  ['29-3','Mteixeira62','3.0','Ipanema_e_o_Morro_Dois_Irm%C3%A3os.JPG'],
  ['30-1','Maksym Kozlenko','3.0','Bondi_Beach_from_above.jpg']
 ];
-const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
+const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
 const hosted=url.startsWith('http')&&!url.includes('/offline.html');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
