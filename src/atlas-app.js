@@ -1065,6 +1065,21 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '19':{
+  number:'04',
+  title:'Italy, from marble to mountain.',
+  intro:'Rome at dusk, light on the Amalfi coast, and the long ridges of the Dolomites. Compare these places as separate bases, then shortlist the ones you want to explore.',
+  scenes:[
+   ['19-8','At the waterline in Amalfi','Look back from the shingle beach at Marina Grande to the houses climbing the slope. This is Amalfi town, not the beach of the same name in Positano.'],
+   ['19-1','Stone and shadow in Rome','The portico of the Pantheon frames a sharp divide between the bright square and the dark colonnade.'],
+   ['19-2','Across the river at dusk','In Trastevere, streetlights come on along Via della Scala. Compare an evening walk here with a morning in central Rome.'],
+   ['19-4','A courtyard in Florence','From the Uffizi courtyard, look towards the tower of Palazzo Vecchio. The photograph shows the approach, not the museum galleries.'],
+   ['19-5','Florence from the hillside','From Piazzale Michelangelo, the dome and towers rise above the Arno. This is a separate stop on the south side of the river.'],
+   ['19-6','Venice from the basilica terrace','From above, the arcades of St Mark’s Square show the shape of the city’s famous open space.'],
+   ['19-7','A street through old Naples','Via San Biagio dei Librai is a stretch of Spaccanapoli. The tight street gives a different sense of scale from the open squares of Rome and Venice.'],
+   ['19-9','A separate Dolomites chapter','Faloria and Pomagagnon rise near Cortina d’Ampezzo. This is a landscape photograph, not a marked trail or a suggestion to cross from the coast in one day.']
+  ]
+ },
  '18':{
   number:'03',
   title:'France, beyond the boulevard.',
