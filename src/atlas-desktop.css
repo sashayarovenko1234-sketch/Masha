@@ -1321,3 +1321,15 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .atlas-prep-local p{margin:0 0 3px}
 @media(max-width:600px){.atlas-departure-scope strong{font-size:22px}.atlas-departure-hero .atlas-prep-hero-image{aspect-ratio:16/8}}
 #packing.section{margin-top:17px}
+.atlas-prep-route{margin-top:14px;border-radius:16px}
+.atlas-prep-route h2{margin:4px 0;font-size:clamp(23px,3vw,37px)}
+.atlas-prep-route p{margin:0 0 10px}
+.atlas-prep-route-stops{display:flex;flex-wrap:wrap;gap:7px;max-height:210px;overflow:auto;padding:3px}
+.atlas-prep-route-stops button{display:grid;align-content:center;min-height:44px;min-width:100px;max-width:100%;padding:7px 10px;overflow-wrap:anywhere;text-align:left;border-radius:8px;font-size:12px}
+.atlas-prep-route-stops button small{color:var(--muted);font-size:10px}
+.atlas-prep-route-stops button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.atlas-prep-route-stops button[aria-pressed=true] small{color:inherit}
+.atlas-pack-actions{display:flex;flex-wrap:wrap;gap:8px}
+.atlas-pack-actions button{min-height:44px}
+@media(max-width:550px){.atlas-prep-route-stops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-prep-route-stops button{width:100%;min-width:0}}
+@media(max-width:550px){.atlas-prep-route-stops{max-height:none;overflow:visible}}
