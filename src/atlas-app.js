@@ -318,7 +318,7 @@ function destinationTile(c,p,options={}){
  const footer=p
   ?`<span class="fine">Destination guide</span><span class="fine">View ${atlasActionIcon('diagonal')}</span>`
   :`<div><small>Comfort / person / day*</small><b>${rub(estimate(c,7,2).perPersonPerDay)}</b></div><span class="fine">Explore ${atlasActionIcon('diagonal')}</span>`;
- return `<article class="card tile" ${attrs}>${art(c,p,usePhoto,true,catalog)}<div class="pad"><div class="eyebrow">${eyebrow}</div><h3 style="margin-top:10px">${title}</h3>${details}<p class="place-summary">${esc(item.description)}</p>${atlasPhotosEnabled&&usePhoto?photoCredit(atlasPhoto(c,p)):''}<div class="card-bottom">${footer}</div></div></article>`;
+ return `<article class="card tile" ${attrs}>${art(c,p,usePhoto,true,catalog)}<div class="pad"><div class="eyebrow">${eyebrow}</div><h3 style="margin-top:10px">${title}</h3>${details}<p class="place-summary">${esc(item.description)}</p>${atlasPhotosEnabled&&usePhoto?photoCredit(atlasPhoto(c,p)):''}<div class="card-bottom">${footer}</div>${options.seasonAction&& !p?seasonPlanButton(c):''}</div></article>`;
 }
 function countryCard(c,options={}){return destinationTile(c,null,options)}
 function placeCard(p,options={}){return destinationTile(cBy(p.countryId),p,options)}
@@ -371,7 +371,7 @@ function countryGuideFocus(){
 }
 function storeNavigation(){
  if(!navigationReady)return;
- try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,countryInterest,catalog:catalogHistory(),countryFocus:countryGuideFocus(),planner:plannerHistory(),preparation:page==='Essentials'?prepContext:null,comparison:comparisonHistory(),gallery:galleryHistory(),discover:discoverHistory(),world:worldHistory()},'')}catch{}
+ try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,countryInterest,catalog:catalogHistory(),countryFocus:countryGuideFocus(),planner:plannerHistory(),preparation:page==='Essentials'?prepContext:null,comparison:comparisonHistory(),gallery:galleryHistory(),discover:discoverHistory(),world:worldHistory(),seasons:seasonHistory()},'')}catch{}
 }
 function applyNavigation(route, previous={}, restore=false){
  page=route.page;search='';cat='all';city='all';profileTab='Overview';viewMode='list';countryInterest='';
@@ -398,9 +398,11 @@ function applyNavigation(route, previous={}, restore=false){
   cat=allCats.includes(filters.cat)?filters.cat:'all';
  }
  if(page==='World Map'&&restore&&previous.world)loadWorldHistory(previous.world);
+ if(page==='Seasons'&&restore&&previous.seasons)loadSeasonHistory(previous.seasons);
  restoringHistory=true;
  render();
  if(page==='Trip Planner'&&restore)restorePlannerHistory(previous.planner);
+ if(page==='Trip Planner'&&!restore&&previous.seasonPlan)applySeasonPlan(previous.seasonPlan);
  if(page==='Compare'&&restore)restoreComparisonHistory(previous.comparison);
  if(page==='Discover'&&restore)restoreDiscoverHistory(previous.discover);
  if(page==='Explore'&&filters){
@@ -425,6 +427,7 @@ function applyNavigation(route, previous={}, restore=false){
   [...document.querySelectorAll('[data-plan-stop]')].find(el=>el.dataset.planStop===previous.planner.focusStop)?.focus({preventScroll:true});
  }
  if(page==='World Map'&&restore)restoreWorldFocus(previous.world);
+ if(page==='Seasons'&&restore)restoreSeasonFocus(previous.seasons);
  if(page==='Discover'&&restore&&previous.discover?.focus){
   [...document.querySelectorAll('#matches .discover-match')].find(card=>card.dataset.countryId===previous.discover.focus)?.querySelector('.discover-guide')?.focus({preventScroll:true});
  }
@@ -1555,27 +1558,62 @@ function makePlan(){
  if(!restoringHistory)storeNavigation();
 }
 function exportPlan(){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([latestPlanText],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='ATLAS-TRAVEL-itinerary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-let seasonFilterRegion='',seasonFilterCategory='all';
+let seasonFilterRegion='',seasonFilterCategory='all',seasonMonth=month;
+function seasonHistory(){
+ if(page!=='Seasons'||!$('#seasonResults'))return null;
+ const current=document.activeElement, card=current?.closest('.season-country-list .tile');
+ const action=current?.dataset.seasonAction||(card?.querySelector('[data-season-plan]')&&'guide-'+card.querySelector('[data-season-plan]').dataset.seasonPlan);
+ return {month:seasonMonth,region:seasonFilterRegion,category:seasonFilterCategory,action,monthFocus:current?.dataset.seasonMonth};
+}
+function loadSeasonHistory(snapshot){
+ if(Number.isInteger(snapshot.month)&&snapshot.month>=1&&snapshot.month<=12)seasonMonth=snapshot.month;
+ seasonFilterRegion=mapRegions().includes(snapshot.region)?snapshot.region:'';
+ seasonFilterCategory=allCats.includes(snapshot.category)?snapshot.category:'all';
+}
+function restoreSeasonFocus(snapshot){
+ if(!snapshot)return;
+ const key=snapshot.action;
+ const target=[...document.querySelectorAll('[data-season-action]')].find(x=>x.dataset.seasonAction===key)
+  ||[...document.querySelectorAll('[data-season-month]')].find(x=>x.dataset.seasonMonth===snapshot.monthFocus)
+  ||[...document.querySelectorAll('.season-country-list [data-season-plan]')].find(x=>'guide-'+x.dataset.seasonPlan===key)?.closest('.tile')?.querySelector('.catalog-guide-open');
+ target?.focus({preventScroll:true});
+}
 function seasonExplorer(){
- const regions=[...new Set(DATA.map(c=>c.region))].sort();
- $('#app').innerHTML=heading('Travel calendar','Where to go, month by month','Choose a month, then narrow the atlas to a region or an interest.')+
- `<section class="card pad season-workspace" aria-labelledby="seasonCalendarTitle"><div class="season-control-head"><div><div class="eyebrow">The year at a glance</div><h2 id="seasonCalendarTitle">Destination calendar</h2></div><div class="season-filters"><label>Region<select id="seasonRegion" onchange="seasonResults()"><option value="">All regions</option>${regions.map(r=>`<option value="${esc(r)}" ${r===seasonFilterRegion?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label>Interest<select id="seasonCat" onchange="seasonResults()"><option value="all">All categories</option>${allCats.map(x=>`<option value="${esc(x)}" ${x===seasonFilterCategory?'selected':''}>${catName(x)}</option>`).join('')}</select></label></div></div><div id="seasonMonthGrid" class="season-month-grid" role="group" aria-label="Travel month"></div><p class="fine season-explainer">The bars count atlas countries suggested for each month with these filters. They do not measure weather, demand or prices.</p></section><div id="seasonResults" class="section"></div>`;
+ $('#app').innerHTML=`<section class="season-studio" aria-labelledby="seasonHeroTitle">
+  <div class="season-masthead"><div class="season-masthead-photo" id="seasonMastheadPhoto" aria-hidden="true"></div><div class="season-masthead-copy"><div class="eyebrow">The atlas by month</div><h1 id="seasonHeroTitle">Where to go, month by month.</h1><p>Start with when you can travel. Find a destination, then turn the season into an itinerary.</p></div><div class="season-masthead-index" id="seasonMastheadIndex" aria-hidden="true"></div></div>
+  <section class="card pad season-workspace" aria-labelledby="seasonCalendarTitle"><div class="season-control-head"><div><div class="eyebrow">01 / Travel window</div><h2 id="seasonCalendarTitle">Destination calendar</h2></div><div class="season-filters"><label>Region<select id="seasonRegion" data-season-action="region" onchange="seasonResults()"><option value="">All regions</option>${mapRegions().map(r=>`<option value="${esc(r)}" ${r===seasonFilterRegion?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label>Interest<select id="seasonCat" data-season-action="interest" onchange="seasonResults()"><option value="all">All categories</option>${allCats.map(x=>`<option value="${esc(x)}" ${x===seasonFilterCategory?'selected':''}>${catName(x)}</option>`).join('')}</select></label></div></div><div id="seasonMonthGrid" class="season-month-grid" role="group" aria-label="Travel month"></div><p class="fine season-explainer">Bars count the countries suggested for each month with these filters. They do not measure weather, demand or prices.</p></section><div id="seasonResults" class="section"></div>
+ </section>`;
  seasonResults();
 }
 function selectSeasonMonth(index){
  if(index<1||index>12||!Number.isInteger(index))return;
- month=index;seasonResults(index);
+ seasonMonth=index;seasonResults(index);
 }
 function clearSeasonFilters(){
- $('#seasonRegion').value='';$('#seasonCat').value='all';seasonResults();$('#seasonRegion').focus();
+ $('#seasonRegion').value='';$('#seasonCat').value='all';seasonResults();$('#seasonRegion').focus();storeNavigation();
 }
 let seasonThumbObserver=null;
 function stopSeasonThumbs(){seasonThumbObserver?.disconnect();seasonThumbObserver=null}
+function applySeasonPlan(seed){
+ if(!Number.isInteger(seed.month)||seed.month<1||seed.month>12)return;
+ $('#planMonth').value=String(seed.month);
+ $('#focus').value=allCats.includes(seed.category)?seed.category:'all';
+ makePlan();
+}
+function startSeasonPlan(id,trigger){
+ if(page!=='Seasons'||!cBy(id)?.months.includes(seasonMonth))return;
+ trigger.focus({preventScroll:true});
+ navigateAtlas({page:'Trip Planner',id}, {seasonPlan:{month:seasonMonth,category:seasonFilterCategory}});
+}
+function seasonPlanButton(c){
+ const label='Plan '+MONTHS[seasonMonth-1]+' trip';
+ return `<button class="season-plan-action" type="button" data-season-plan="${esc(c.id)}" data-season-action="plan-${esc(c.id)}" aria-label="${esc(label+' in '+c.name)}" onclick="startSeasonPlan('${esc(c.id)}',this)">${actionLabel(esc(label))}</button>`;
+}
 function seasonPostcard(c){
- const photo=atlasPhoto(c);
+ const photo=atlasPhoto(c),category=seasonFilterCategory==='all'?'Any interest':catName(seasonFilterCategory);
  return `<section class="season-postcard tile" aria-label="Photographic highlight" data-season-country="${esc(c.id)}">
-  <button type="button" class="season-postcard-art" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${profileArt(c)}<span class="season-photo-action">${atlasActionIcon('expand')}<span>View photograph</span></span></button>
-  <div class="season-postcard-copy"><div class="eyebrow">In focus · ${esc(MONTHS[month-1])}</div><h3>${esc(c.name)}</h3><div class="season-postcard-region">${esc(c.region)}</div><p>${esc(c.seasonNote)}</p><button class="rust" type="button" onclick="openCountry('${esc(c.id)}',this)">${actionLabel('Open country guide')}</button>${photoCredit(photo)}</div>
+  <button type="button" class="season-postcard-art" data-season-action="photo" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${profileArt(c)}<span class="season-photo-action">${atlasActionIcon('expand')}<span>View photograph</span></span></button>
+  <div class="season-postcard-copy"><div class="eyebrow">Field notes · ${esc(MONTHS[seasonMonth-1])}</div><h3>${esc(c.name)}</h3><div class="season-postcard-region">${esc(c.region)}</div><p>${esc(c.seasonNote)}</p><dl class="season-highlight-facts"><div><dt>Trip interest</dt><dd>${esc(category)}</dd></div><div><dt>Comfort / person / day</dt><dd>${rub(estimate(c,7,2).perPersonPerDay)} <small>no flights</small></dd></div></dl><div class="season-postcard-actions">${seasonPlanButton(c)}<button type="button" data-season-action="highlight-guide" onclick="this.focus({preventScroll:true});openCountry('${esc(c.id)}',this)">${actionLabel('Open country guide')}</button></div>${photoCredit(photo)}</div>
  </section>`;
 }
 function seasonResults(focusMonth=0){
@@ -1584,19 +1622,27 @@ function seasonResults(focusMonth=0){
  const candidates=DATA.filter(c=>(!seasonFilterRegion||c.region===seasonFilterRegion)&&(seasonFilterCategory==='all'||c.places.some(p=>p.category===seasonFilterCategory)));
  const counts=MONTHS.map((_,i)=>candidates.filter(c=>c.months.includes(i+1)).length);
  const ceiling=Math.max(...counts,1);
+ $('#seasonMastheadIndex').innerHTML=`<span>Travel window</span><strong>${String(seasonMonth).padStart(2,'0')}</strong><span>${esc(MONTHS[seasonMonth-1])}</span>`;
  $('#seasonMonthGrid').innerHTML=MONTHS.map((m,i)=>{
   const n=counts[i],index=i+1,label=n+' '+(n===1?'suggestion':'suggestions');
-  return `<button data-season-month="${index}" data-season-count="${n}" aria-pressed="${index===month}" aria-label="${esc(m)}: ${label}" onclick="selectSeasonMonth(${index})"><span>${esc(m.slice(0,3))}</span><b>${n}</b><span class="season-bar" aria-hidden="true"><i style="width:${100*n/ceiling}%"></i></span></button>`;
+  return `<button data-season-month="${index}" data-season-count="${n}" aria-pressed="${index===seasonMonth}" aria-label="${esc(m)}: ${label}" onclick="selectSeasonMonth(${index})"><span>${esc(m.slice(0,3))}</span><b>${n}</b><span class="season-bar" aria-hidden="true"><i style="width:${100*n/ceiling}%"></i></span></button>`;
  }).join('');
- const matches=candidates.filter(c=>c.months.includes(month)).map(c=>({c,price:estimate(c,7,2).perPersonPerDay})).sort((a,b)=>a.price-b.price||a.c.name.localeCompare(b.c.name)).map(r=>r.c);
+ const matches=candidates.filter(c=>c.months.includes(seasonMonth)).map(c=>({c,price:estimate(c,7,2).perPersonPerDay})).sort((a,b)=>a.price-b.price||a.c.name.localeCompare(b.c.name)).map(r=>r.c);
  const highlight=atlasPhotosEnabled?matches.find(c=>atlasPhoto(c)):null;
+ const masthead=$('#seasonMastheadPhoto'),photo=highlight&&atlasPhoto(highlight);
+ if(masthead.dataset.cover!==(photo?.place||'')){
+  masthead.dataset.cover=photo?.place||'';
+  masthead.innerHTML=photoImage(photo,'',true,false,true);
+ }
  const other=matches.filter(c=>c!==highlight);
- $('#seasonResults').innerHTML=`<h2 class="season-results-title" role="status">${esc(MONTHS[month-1])} · ${matches.length} suggested ${matches.length===1?'country':'countries'}</h2><p class="fine">Broad editorial guidance, not a local weather forecast. Check conditions for the specific places and activities you choose.</p>`+
+ const scope=[seasonFilterRegion||'All regions',seasonFilterCategory==='all'?'All interests':catName(seasonFilterCategory)].join(' / ');
+ $('#seasonResults').innerHTML=`<div class="season-results-head"><div class="eyebrow">02 / Where to go</div><h2 class="season-results-title" role="status">${esc(MONTHS[seasonMonth-1])} · ${matches.length} suggested ${matches.length===1?'country':'countries'}</h2><p class="fine">${esc(scope)} · Ordered by estimated daily cost. Seasonal guidance is broad, not a local weather forecast.</p></div>`+
   (highlight?seasonPostcard(highlight):'')+
-  (other.length?`<div class="season-country-list">${highlight?'<h3>More suggestions this month</h3>':''}<div class="grid three">${other.map(c=>countryCard(c,{catalog:true})).join('')}</div></div>`:'')+
+  (other.length?`<div class="season-country-list">${highlight?'<h3>More suggestions this month</h3>':''}<div class="grid three">${other.map(c=>countryCard(c,{catalog:true,seasonAction:true})).join('')}</div></div>`:'')+
   (!matches.length?`<div class="card empty"><h3>No matching destinations this month</h3><p>Choose another month or broaden the filters.</p>${btn('Clear filters','clearSeasonFilters()')}</div>`:'');
  seasonThumbObserver=observeDeferredPhotos($('#seasonResults'));
  if(focusMonth)$('[data-season-month="'+focusMonth+'"]')?.focus({preventScroll:true});
+ if(!restoringHistory)storeNavigation();
 }
 
 let compareIds=['0','2','18'];
