@@ -776,7 +776,7 @@ function countryBrowse(c,entries){
  if(mapData){
   const canvas=$('#map');
   const selectMark=mountMap(canvas,false,mapData.points,false,mapData.focus,{
-   local:mapData.local,selectedPinKey:countryMapSubject?countryMapKey(placeBy(countryMapSubject)):null,
+   local:mapData.local,coast:mapData.local?ATLAS_LOCAL_COASTS[city]:null,selectedPinKey:countryMapSubject?countryMapKey(placeBy(countryMapSubject)):null,
    label:mapData.local?'Filtered map of verified sites and approximate areas':'Overview map of filtered areas',
    onSelect:p=>{
     if(city==='all'||city!==p.city){selectCountryMapHub(p.city,'map');return}
@@ -914,7 +914,7 @@ function showCountryMapResults(){
 }
 function countryMapLegend(data){
  return `<div class="country-map-legend"><span><i class="is-site"></i> Verified site</span><span><i class="is-hub"></i> Approximate area</span></div>
- <p class="fine">${city==='all'?'Choose a city or region to see any verified site pins. Overview pins are not exact places.':'Select a pin to preview its place. An approximate area pin is shared and does not locate an individual place.'} ${data.local?'Local coordinate grid; streets and trails are not shown.':'Offline overview; no street or trail navigation.'}</p>
+ <p class="fine">${city==='all'?'Choose a city or region to see any verified site pins. Overview pins are not exact places.':'Select a pin to preview its place. An approximate area pin is shared and does not locate an individual place.'}  ${data.local?(ATLAS_LOCAL_COASTS[city]?'Generalized coastline where covered; coordinate grid elsewhere. No streets or navigation.':'Local coordinate grid; streets and trails are not shown.'):'Offline overview; no street or trail navigation.'} ${data.local&&ATLAS_LOCAL_COASTS[city]?fieldSource('https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/','Natural Earth · 1:10m land'):''}</p>
  ${!data.points.length?'<p class="notice">There are no map pins for these filters.</p>':''}`;
 }
 function countryMapPinIndex(data){
@@ -1066,11 +1066,11 @@ function place(){
   <section class="atlas-field-budget card pad"><div class="eyebrow">Budget reference · ${esc(c.name)}</div><h2>${rub(estimate(c,7,2).perPersonPerDay)} <small>/ person / day</small></h2><p>Country-level Comfort estimate for two travellers sharing a room. Not an entry fee or live quote. No flights included.</p>${btn('Plan the domestic trip',`openPlacePlan('${p.id}')`,'rust')}</section>
  </aside></div>
  ${preparationSources(c,p)}
- <section class="atlas-field-map section" aria-labelledby="fieldMapTitle"><div class="eyebrow">On the map</div><h2 id="fieldMapTitle" tabindex="-1" data-place-focus="map">${esc(p.city)}</h2><div class="mapbox"><canvas id="map" width="1000" height="460"></canvas></div><p class="fine">${pin?esc(pin.kind)+' · '+fieldSource(pin.source,pin.credit)+'. Offline reference, not street or trail navigation.':'Approximate city / regional hub, not a precise site location.'}</p></section>
+ <section class="atlas-field-map section" aria-labelledby="fieldMapTitle"><div class="eyebrow">On the map</div><h2 id="fieldMapTitle" tabindex="-1" data-place-focus="map">${esc(p.city)}</h2><div class="mapbox"><canvas id="map" width="1000" height="460"></canvas></div><p class="fine">${pin?esc(pin.kind)+' · '+fieldSource(pin.source,pin.credit)+'. Offline reference, not street or trail navigation.':'Approximate city / regional hub, not a precise site location.'} ${pin&&ATLAS_LOCAL_COASTS[p.city]?'Generalized coastline: '+fieldSource('https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/','Natural Earth')+'.':''}</p></section>
  ${nearby.length?`<section class="section atlas-place-companions" aria-labelledby="fieldNearbyTitle"><div class="eyebrow">03 / More to explore</div><h2 id="fieldNearbyTitle" tabindex="-1" data-place-focus="nearby">Also in ${esc(p.city)}</h2><p class="fine">Ideas in the same city or wider area, not walking directions. Check transfers separately.</p><div class="atlas-city-results">${nearby.map(other=>placeCompanionCard(other,c,other.id===pair?.id?pair.label:null)).join('')}</div></section>`:''}`;
  const point=pin?{...p,...pin,pinKind:'site'}:p;
  mountMap($('#map'),false,[point],false,{lon:point.lon,lat:point.lat,zoom:pin?130:4.7},
-  {local:!!pin,label:pin?'Verified site map for '+p.name:'Approximate area map for '+p.city});
+  {local:!!pin,coast:pin?ATLAS_LOCAL_COASTS[p.city]:null,label:pin?'Verified site map for '+p.name:'Approximate area map for '+p.city});
 }
 
 const DEG=Math.PI/180;
@@ -1135,7 +1135,21 @@ function mountMap(canvas,globe,points,hero=false,focus=null,options={}){
    backdrop.addColorStop(0,dark?'#253f36':'#e7ece1');
    backdrop.addColorStop(1,dark?'#34584b':'#d1e1dc');
    ctx.fillStyle=backdrop;ctx.fillRect(0,0,w,h);
-   const span=360/zoom,step=span>.8?.2:span>.24?.05:.02;
+   const span=360/zoom,halfLat=span*h/w/2,coast=options.coast;
+   const usesCoast=coast&&lon-span/2>=coast.bounds[0]&&lon+span/2<=coast.bounds[2]&&lat-halfLat>=coast.bounds[1]&&lat+halfLat<=coast.bounds[3];
+   canvas.dataset.localBasemap=usesCoast?'coastline':'grid';
+   if(usesCoast){
+    // Avoid drawing synthetic boundary edges when the view is outside the clip.
+    ctx.beginPath();
+    for(const polygon of coast.polygons)for(const ring of polygon){
+     ring.forEach(([x,y],i)=>{const [px,py]=project(x,y);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+     ctx.closePath();
+    }
+    ctx.fillStyle=dark?'#495b45':'#e6e2c6';
+    ctx.fill('evenodd');
+    ctx.strokeStyle=dark?'#b3bda49c':'#6578629c';ctx.lineWidth=1.1;ctx.stroke();
+   }
+   const step=span>.8?.2:span>.24?.05:.02;
    const fromX=Math.floor((lon-span/2)/step)*step,fromY=Math.floor((lat-span*h/w/2)/step)*step;
    ctx.strokeStyle=dark?'#839d855f':'#708b7c55';ctx.lineWidth=1;
    ctx.beginPath();
@@ -1143,6 +1157,7 @@ function mountMap(canvas,globe,points,hero=false,focus=null,options={}){
    for(let y=fromY;y<lat+span*h/w/2+step;y+=step){const q=project(lon,y);ctx.moveTo(0,q[1]);ctx.lineTo(w,q[1]);}
    ctx.stroke();
   }else{
+   if(options.local)canvas.dataset.localBasemap='overview';
    ctx.fillStyle=atlasTheme==='dark'?'#53776c':'#dce7e2';ctx.fillRect(0,0,w,h);const tex=getAtlasTexture(),tw=w*zoom,th=tw/2,base=w/2-(lon+180)/360*tw,top=h/2-(90-lat)/360*tw;
    for(let k=-Math.ceil(w/tw)-1;k<=Math.ceil(w/tw)+1;k++)ctx.drawImage(tex.canvas,base+k*tw,top,tw,th);
   }

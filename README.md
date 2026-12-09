@@ -76,3 +76,7 @@ The trip brief groups timing, route, budget and estimate assumptions. The live q
 The travel journal includes a keyboardable day index for trips up to 60 days. Each photographed spread only uses a location scheduled for that day; transfer and flexible days have separate labels. The active day survives reload, and returning from a stop guide restores focus to that stop.
 
 In 5.2, the budget ledger breaks down the estimate and separates the already-included intercity allowance from other expenses. The style controls change the price assumptions without changing the route, and the budget can be opened directly from the trip brief.
+
+### Local coastline layer
+
+The city and place maps for Vladivostok, Lisbon and Barcelona can show simplified offline land outlines. Source: [Natural Earth 1:10m Land, v5.1.1](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/), [public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/). The input is [the tagged GeoJSON](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.1/geojson/ne_10m_land.geojson). Run `python3 scripts/local-coastlines.py ne_10m_land.geojson` with Shapely and replace the generated constant in `src/atlas-data.js` before rebuilding. Maps outside the extract use the grid or world overview. Outlines are for orientation only, not for routes, streets, trails or navigation.
