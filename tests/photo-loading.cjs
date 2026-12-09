@@ -33,11 +33,14 @@ const firstScreen=['/media/atlas-25-5.webp','/media/thumbs/atlas-0-5.webp','/med
    if(hosted)assert.ok((await requests()).some(x=>x.path==='/media/atlas-0-8.webp'));
    await page.goto(url+'#/place/17-9',{waitUntil:'load'});
    const lead=page.locator('.place-art .atlas-photo'),rail=page.locator('.guide-photo-thumb .atlas-photo');
-   for(const img of [lead,rail])assert.ok(await img.evaluate(async e=>{await e.decode();return e.naturalWidth>=1400}));
-   assert.equal(await lead.getAttribute('src'),await rail.getAttribute('src'));
+   const compact=hosted&&(width===375||width===1366);
+   for(const img of [lead,rail])assert.equal(await img.evaluate(async e=>{await e.decode();return e.naturalWidth}),compact?960:1400);
+   assert.equal(await lead.evaluate(e=>e.currentSrc),await rail.evaluate(e=>e.currentSrc));
+   assert.ok(await lead.evaluate(e=>{const b=e.getBoundingClientRect();return b.width*devicePixelRatio<=e.naturalWidth&&b.height*devicePixelRatio<=e.naturalHeight}),'Cover retains enough pixels for its visible box');
    if(hosted){
     const assets=(await requests()).filter(x=>x.path.includes('atlas-17-9.webp')&&x.bytes>0);
-    assert.deepEqual(assets.map(x=>x.path),['/media/atlas-17-9.webp']);
+    if(compact)assert.ok(assets[0]?.bytes<190000);
+    assert.deepEqual(assets.map(x=>x.path),[compact?'/media/covers/atlas-17-9.webp':'/media/atlas-17-9.webp']);
    }
    assert.deepEqual(errors,[]);
    console.log(width+'px: cold first-screen photo requests, deferred sections and shared guide image verified');

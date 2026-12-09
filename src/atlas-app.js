@@ -74,7 +74,14 @@ function photoImage(p,extra='',thumbnail=false,defer=false,eager=false){
  const pending=defer&&Boolean(p.thumbUrl)&&typeof IntersectionObserver==='function';
  return '<img class="atlas-photo '+extra+'" data-photo-id="'+esc(p.place)+'" '+(pending?'data-deferred-src':'src')+'="'+esc(src)+'" alt="'+esc(p.title)+'" loading="'+(pending||eager?'eager':'lazy')+'"'+(eager?' fetchpriority="high"':'')+' decoding="async" referrerpolicy="no-referrer" onerror="atlasPhotoError(this)" data-fallback="'+esc(thumbnail&&p.thumbUrl?p.url:'')+'">';
 }
-function atlasPhotoError(img){const fallback=img.dataset.fallback;if(fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;}else{const parent=img.parentElement;img.remove();if(parent&&parent.classList.contains('viewer-image'))parent.classList.add('photo-unavailable')}}
+// Hero and its small credit rail make the same selection, so one transfer serves both.
+function guideCoverImage(p,eager=false){
+ const image=photoImage(p,'',false,false,eager);
+ if(!image||!p.coverUrl)return image;
+ const compact='(max-width:420px) and (max-resolution:2dppx), (min-width:851px) and (max-width:1500px) and (max-resolution:1dppx)';
+ return '<picture><source media="'+compact+'" srcset="'+esc(p.coverUrl)+'">'+image+'</picture>';
+}
+function atlasPhotoError(img){const source=img.parentElement?.querySelector(':scope > source');if(source){source.remove();return;}const fallback=img.dataset.fallback;if(fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;}else{const parent=img.parentElement;img.remove();if(parent&&parent.classList.contains('viewer-image'))parent.classList.add('photo-unavailable')}}
 function photoCredit(p){return p?'<span class="photo-credit"><a href="'+esc(p.source)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.title)+' · '+esc(p.author)+'</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.license)+'</a> · resized for web · display may crop</span>':''}
 function photoSettings(){atlasPhotosEnabled=!atlasPhotosEnabled;try{localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off')}catch{}render()}
 
@@ -144,9 +151,9 @@ function initPhotoViewer(){
  el.addEventListener('pointerup',e=>{if(viewerStartX!==null){const delta=e.clientX-viewerStartX;viewerStartX=null;if(Math.abs(delta)>50)viewerStep(delta<0?1:-1)}});
  el.addEventListener('pointercancel',()=>viewerStartX=null);
 }
-function guidePhotoRail(p){
+function guidePhotoRail(p,placeCover=false){
  if(!p||!atlasPhotosEnabled)return '';
- return `<div class="guide-photo-rail"><div class="guide-photo-thumb" aria-hidden="true">${photoImage(p)}</div><div><div class="eyebrow">From the photo atlas</div><strong>${esc(p.title)}</strong>${photoCredit(p)}</div><button class="guide-photo-trigger" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(p)},this)">${atlasActionIcon('expand')} <span>View full photograph</span></button></div>`;
+ return `<div class="guide-photo-rail"><div class="guide-photo-thumb" aria-hidden="true">${placeCover?guideCoverImage(p):photoImage(p)}</div><div><div class="eyebrow">From the photo atlas</div><strong>${esc(p.title)}</strong>${photoCredit(p)}</div><button class="guide-photo-trigger" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(p)},this)">${atlasActionIcon('expand')} <span>View full photograph</span></button></div>`;
 }
 function updateMobileNav(){let el=$('#mobileNav');if(!el)return;let items=[['Home','map','Home'],['Explore','sightseeing','Explore'],['World Map','map','Map'],['Trip Planner','route','Plan'],['My Collection','photo-spots','Saved']];el.innerHTML=items.map(([target,icon,label])=>'<button class="'+(page===target||(target==='Explore'&&['Country','Place'].includes(page))?'active':'')+'" onclick="go(\''+target+'\')" aria-label="'+label+'">'+atlasIcon(icon)+'<span>'+label+'</span></button>').join('')}
 
@@ -301,7 +308,7 @@ function atlasCountrySketch(c){
  atlasCountrySketches.set(c.id,svg);
  return svg;
 }
-function art(c,p,includePhoto=true,thumbnail=true,catalog=false,deferPhoto=false){
+function art(c,p,includePhoto=true,thumbnail=true,catalog=false,deferPhoto=false,placeCover=false){
  const styles={beaches:['#6d9ba4','#c8d7ce','#34656d'],nature:['#527366','#b7c8a9','#284f42'],culture:['#a68b70','#e3c9a0','#705746'],food:['#b17c5d','#f1ce98','#795542'],nightlife:['#48546d','#d5b3b2','#253447'],'photo-spots':['#74868c','#d9c4a0','#435b65'],sightseeing:['#858574','#ded6bc','#4f6454']};
  const regions={'Asia':'culture','Europe':'sightseeing','Europe / Asia':'nature','North America':'photo-spots','South America':'nature','Africa':'beaches','Oceania':'beaches','Middle East':'culture'};
  const cat=p?.category||regions[c.region]||'nature',palette=styles[cat],id=p?.id||c.id,seed=[...id].reduce((a,x)=>a+x.charCodeAt(0),0),sunX=240+seed%100,shift=(seed%7-3)*9;
@@ -317,7 +324,7 @@ function art(c,p,includePhoto=true,thumbnail=true,catalog=false,deferPhoto=false
  const preview=catalog&&atlasPhotosEnabled&&photo
   ?`<button class="catalog-photo-open" type="button" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${atlasActionIcon('expand')}</button>`
   :'';
- return `<div class="art" style="--art:${palette[0]}">${illustration}${photoImage(photo,'',thumbnail,catalog||deferPhoto)}<span class="art-index">ATLAS / ${p?catName(cat).toUpperCase():c.currency}</span><span class="tag">${esc(p?.city||c.region)}</span><button aria-label="Toggle saved destination" class="heart" data-save="${id}" onclick="event.stopPropagation();save('${id}')">${saved.includes(id)?'♥':'♡'}</button>${preview}</div>`;
+ return `<div class="art" style="--art:${palette[0]}">${illustration}${placeCover?guideCoverImage(photo,true):photoImage(photo,'',thumbnail,catalog||deferPhoto)}<span class="art-index">ATLAS / ${p?catName(cat).toUpperCase():c.currency}</span><span class="tag">${esc(p?.city||c.region)}</span><button aria-label="Toggle saved destination" class="heart" data-save="${id}" onclick="event.stopPropagation();save('${id}')">${saved.includes(id)?'♥':'♡'}</button>${preview}</div>`;
 }
 function destinationTile(c,p,options={}){
  const catalog=Boolean(options.catalog), usePhoto=options.usePhoto!==false;
@@ -345,7 +352,7 @@ let atlasTheme='light';
 try{atlasTheme=localStorage.getItem('atlas.theme')==='dark'?'dark':'light'}catch{}
 function applyAtlasTheme(){document.documentElement.dataset.theme=atlasTheme;const b=$('#themeSwitch');if(b){b.innerHTML=atlasTheme==='dark'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>':atlasIcon('nightlife');b.setAttribute('aria-label',atlasTheme==='dark'?'Switch to light theme':'Switch to dark theme');b.setAttribute('aria-pressed',String(atlasTheme==='dark'));}}
 function toggleAtlasTheme(){atlasTheme=atlasTheme==='dark'?'light':'dark';try{localStorage.setItem('atlas.theme',atlasTheme)}catch{}applyAtlasTheme();}
-function profileArt(c,p,includePhoto=true,thumbnail=false){return art(c,p,includePhoto,thumbnail).replace(/<button[^>]*>[\s\S]*?<\/button>/g,'')}
+function profileArt(c,p,includePhoto=true,thumbnail=false){return art(c,p,includePhoto,thumbnail,false,false,Boolean(p)).replace(/<button[^>]*>[\s\S]*?<\/button>/g,'')}
 function countryFacts(c){
  const facts=[['Curated places',c.places.length],['Travel hubs',new Set(c.places.map(p=>p.city)).size],['Local currency',c.currency],['Comfort estimate / person / day',rub(estimate(c,7,2).perPersonPerDay)]];
  return '<dl class="country-facts" aria-label="Country at a glance">'+facts.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>';
@@ -942,7 +949,7 @@ function place(){
  <div class="profile-head place-hero atlas-field-hero section" style="margin-top:14px"><div class="profile-copy"><div class="eyebrow">${esc(c.name)} / ${esc(p.city)} / ${esc(catName(p.category))}</div><h1>${esc(p.name)}</h1><p>${esc(note.bestFor||interestLabels[p.category])}</p>
  <div class="row"><button id="placePlanAction" class="rust" type="button" onclick="openPlacePlan('${p.id}')">Plan from ${esc(p.city)}</button><button type="button" aria-pressed="${saved.includes(p.id)}" onclick="save('${p.id}');this.textContent=saved.includes('${p.id}')?'♥ Saved':'♡ Save';this.setAttribute('aria-pressed',String(saved.includes('${p.id}')))">${saved.includes(p.id)?'♥ Saved':'♡ Save'}</button></div></div>
  <div class="place-art" aria-hidden="true">${profileArt(c,p)}</div></div>
- ${guidePhotoRail(atlasPhoto(c,p))}
+ ${guidePhotoRail(atlasPhoto(c,p),true)}
  ${photo?'':'<p class="fine atlas-field-illustration">Illustration, not a photograph of this place.</p>'}
  <nav class="atlas-place-context" aria-label="Continue exploring this area"><div><div class="eyebrow">Explore the area</div><strong>${esc(p.city)}</strong></div><div>${btn(esc(p.city)+' places',`openPlaceCity('${p.id}','Places')`)}${btn('Open area map',`openPlaceCity('${p.id}','Map')`)}</div></nav>
  <div class="atlas-field-workspace section"><div class="atlas-field-main">

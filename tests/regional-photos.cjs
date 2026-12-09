@@ -9,6 +9,7 @@ const sources=[
  ['30-1','Maksym Kozlenko','3.0','Bondi_Beach_from_above.jpg']
 ];
 const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
+const hosted=url.startsWith('http')&&!url.includes('/offline.html');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
  try{
@@ -19,7 +20,7 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
     await page.goto(url+'#/place/'+id,{waitUntil:'domcontentloaded'});
     const hero=page.locator('.place-art .atlas-photo');
     assert.equal(await hero.getAttribute('data-photo-id'),id);
-    assert.ok(await hero.evaluate(async img=>{await img.decode();return img.naturalWidth===1400}));
+    assert.ok(await hero.evaluate(async img=>{await img.decode();return img.naturalWidth})===(hosted&&id.startsWith('17-')&&width!==1920?960:1400));
     await page.getByRole('button',{name:'View full photograph',exact:true}).press('Enter');
     const viewer=page.getByRole('dialog',{name:'Photograph viewer'});
     const credits=viewer.locator('.photo-credit');
@@ -33,7 +34,7 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    }
    assert.deepEqual(errors,[]);
-   console.log(width+'px: four full-resolution assets, destinations, photographer credits and licenses passed');
+   console.log(width+'px: responsive covers, full-size viewer images, photographers and licenses passed');
    await page.close();
   }
  }finally{await browser.close()}

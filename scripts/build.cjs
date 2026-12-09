@@ -6,10 +6,10 @@ const publicDir = path.join(root, 'public');
 const template = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
 const read = file => fs.readFileSync(path.join(source, file), 'utf8');
 function photoData(data, offline) {
- return data.replace(/"(url|thumbUrl)":"\.\.\/public\/(media\/(?:thumbs\/)?atlas-[0-9]+-[0-9]+\.webp)"/g, (_, key, name) => {
+ return data.replace(/"(url|thumbUrl|coverUrl)":"\.\.\/public\/(media\/(?:(?:thumbs|covers)\/)?atlas-[0-9]+-[0-9]+\.webp)"/g, (_, key, name) => {
   const local = path.join(publicDir, name);
   if (!fs.statSync(local).isFile()) throw new Error('Missing media file: ' + name);
-  const url = !offline ? './' + name : key === 'thumbUrl' ? '' : 'data:image/webp;base64,' + fs.readFileSync(local).toString('base64');
+  const url = !offline ? './' + name : key !== 'url' ? '' : 'data:image/webp;base64,' + fs.readFileSync(local).toString('base64');
   return JSON.stringify(key) + ':' + JSON.stringify(url);
  });
 }
