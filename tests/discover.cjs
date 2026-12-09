@@ -7,7 +7,7 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
  try{
-  for(const [width,height] of [[1366,768],[1920,1080],[390,844]]){
+  for(const [width,height] of [[1366,768],[1920,1080],[390,844],[375,667]]){
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
    const errors=[];
    page.on('pageerror',e=>errors.push(String(e)));
@@ -63,6 +63,8 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
     assert.equal(await page.locator('input[name="interest"][value="nature"]').isChecked(),true);
     assert.deepEqual(await full.evaluateAll(cards=>cards.map(card=>card.dataset.countryId)),expected.map(x=>x.id));
     assert.match(await matches.locator('.discover-results-head .eyebrow').innerText(),/April.*2 travellers/i);
+    assert.match(await page.locator('#discoverDraftBrief').innerText(),/Changes not applied/);
+    assert.ok(await page.locator('#discoverDraftResults').isVisible());
    };
    await checkRestored();
    assert.equal(await guide.evaluate(el=>document.activeElement===el),true);
@@ -73,6 +75,17 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
    await page.locator('#limit').fill('240000');
    await page.getByRole('button',{name:'Find destinations',exact:false}).click();
    assert.ok(await full.count()>0);
+   assert.equal(await page.locator('#discoverDraftBrief').innerText(),'');
+   assert.equal(await page.locator('#discoverDraftResults').isVisible(),false);
+   const sorting=page.locator('#discoverSort');
+   await sorting.selectOption('season');
+   const seasonStatuses=await full.evaluateAll(cards=>cards.map(card=>card.querySelector('.discover-reasons li').classList.contains('is-positive')));
+   assert.deepEqual(seasonStatuses,[...seasonStatuses].sort((a,b)=>Number(b)-Number(a)));
+   await sorting.selectOption('cost');
+   const totals=await full.evaluateAll(cards=>cards.map(card=>+card.querySelector('[data-discover-total]').dataset.discoverTotal));
+   assert.deepEqual(totals,[...totals].sort((a,b)=>a-b));
+   assert.match(await lead.locator('.discover-kicker').innerText(),/Lowest estimate/i);
+   assert.ok(await sorting.evaluate(el=>document.activeElement===el));
    const chosen=full.first(),id=await chosen.getAttribute('data-country-id');
    const plan=chosen.getByRole('button',{name:'Plan this trip'});
    const briefTotal=await chosen.locator('.discover-cost strong').innerText();
@@ -90,6 +103,11 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
    await page.goBack();
    assert.equal(await page.locator('#days').inputValue(),'5');
    assert.ok(await plan.evaluate(el=>document.activeElement===el));
+   assert.equal(await sorting.inputValue(),'cost');
+   assert.ok(await page.locator('#discoverDraftResults').isVisible());
+   await page.reload();
+   assert.equal(await sorting.inputValue(),'cost');
+   assert.equal(await page.locator('#days').inputValue(),'5');
    await page.locator('#limit').fill('0');
    await page.getByRole('button',{name:'Find destinations',exact:false}).click();
    assert.equal(await full.count(),0);
