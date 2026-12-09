@@ -1065,6 +1065,22 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '25':{
+  number:'08',
+  title:'Norway, from harbour to headland.',
+  intro:'Start with the wooden waterfront in Bergen, then follow Norway’s photographs from urban roofs and markets to a fjord railway and two very different northern shores. Choose one base, or leave time to travel between them.',
+  scenes:[
+   ['25-3','The painted waterfront','From the water’s edge, Bryggen’s rows of wooden buildings reflect across Bergen harbour. Head above the city for the next view from Fløyen.'],
+   ['25-4','Above Bergen harbour','From Mount Fløyen, the waterfront recedes into a wider sweep of roofs, hills and inlets. It is the same city from a different height.'],
+   ['25-0','A roof made for walking','On Oslo’s waterfront, people cross the Opera House’s sloping white roof. The photograph shows the roof itself rather than the view from the opposite bank.'],
+   ['25-1','Stone figures above the park','The Monolith crowns a sculpture-lined platform in Vigeland Park. This photograph shows the plateau and surrounding stone figures.'],
+   ['25-2','Through the brick gable','The south entrance to Mathallen opens beneath a brick gable in Oslo’s Vulkan district. It is a different stop from the waterfront and sculpture park.'],
+   ['25-6','A train in the valley','The photograph catches a Flåm Railway train between the valley slopes. It shows the railway, not a timetable or a promise of service.'],
+   ['25-7','The edge above Lysefjord','Preikestolen stands above the fjord as a flat shelf of rock. This is a view of the landmark, not a hiking route.'],
+   ['25-8','A triangle of light in Tromsø','The Arctic Cathedral’s lit façade rises above the snow. Compare this northern city stop with the open coastline at Haukland.'],
+   ['25-9','A bay between mountains','Sand and low waves curve beneath the hills at Haukland Beach in Lofoten. Keep the islands and Tromsø as separate plans unless your itinerary connects them.']
+  ]
+ },
  '8':{
   number:'07',
   title:'Singapore, from river to rainforest.',
