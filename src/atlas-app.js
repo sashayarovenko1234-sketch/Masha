@@ -83,7 +83,7 @@ function guideCoverImage(p,eager=false){
 }
 function atlasPhotoError(img){const source=img.parentElement?.querySelector(':scope > source');if(source){source.remove();return;}const fallback=img.dataset.fallback;if(fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;}else{const parent=img.parentElement;img.remove();if(parent&&parent.classList.contains('viewer-image'))parent.classList.add('photo-unavailable')}}
 function photoCredit(p){return p?'<span class="photo-credit"><a href="'+esc(p.source)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.title)+' · '+esc(p.author)+'</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.license)+'</a> · resized for web · display may crop</span>':''}
-function photoSettings(){atlasPhotosEnabled=!atlasPhotosEnabled;try{localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off')}catch{}render()}
+function photoSettings(){if(page==='Home')homeBrief=homeBriefHistory();atlasPhotosEnabled=!atlasPhotosEnabled;try{localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off')}catch{}render()}
 
 let viewerReturnFocus=null,viewerStartX=null,viewerSoloIndex=null,viewerGridIndex=null,viewerCountryIndices=null;
 function openPhotoViewer(index=galleryIndex, trigger=null, fromGrid=false, countryIndices=null){
@@ -413,7 +413,10 @@ function applyNavigation(route, previous={}, restore=false){
   if(allCats.includes(previous.countryInterest))countryInterest=previous.countryInterest;
   if(['list','grid'].includes(previous.viewMode))viewMode=previous.viewMode;
  }
- if(page==='Home')homeChapterId=restore&&homeChapters.some(x=>x.id===previous.homeChapter?.id)?previous.homeChapter.id:homeChapters[0].id;
+ if(page==='Home'){
+  homeChapterId=restore&&homeChapters.some(x=>x.id===previous.homeChapter?.id)?previous.homeChapter.id:homeChapters[0].id;
+  homeBrief=restore?previous.homeChapter?.brief:null;
+ }
  if(page==='Home'&&restore&&previous.gallery){
   const {region,theme,layout,index}=previous.gallery;
   galleryRegion=galleryRegions().includes(region)?region:'';
@@ -439,6 +442,15 @@ function applyNavigation(route, previous={}, restore=false){
  if(page==='Compare'&&restore)restoreComparisonHistory(previous.comparison);
  if(page==='Discover'&&restore)restoreDiscoverHistory(previous.discover);
  if(page==='Discover'&&!restore&&allCats.includes(previous.discoverInterest)){
+  const brief=previous.homeTrip, numericLimits={days:[1,60],people:[1,20],limit:[0,1e8]};
+  if(brief){
+   if(Number.isInteger(brief.month)&&brief.month>=1&&brief.month<=12)$('#month').value=brief.month;
+   if(['economy','comfort','premium'].includes(brief.tier))$('#tier').value=brief.tier;
+   for(const [key,[min,max]] of Object.entries(numericLimits)){
+    const value=brief[key];
+    if(Number.isInteger(value)&&value>=min&&value<=max)$('#'+key).value=value;
+   }
+  }
   for(const chip of document.querySelectorAll('#app input[name=interest]'))chip.checked=chip.value===previous.discoverInterest;
   findTrips();
  }
@@ -601,10 +613,44 @@ const homeChapters=[
  {id:'culture',category:'culture',browse:'Browse cultural places',label:'Culture and history',title:'Let one place tell the story.',text:'Follow temple gates in Kyoto or step into a former royal palace in Paris. Start with a guide, then build the rest of the trip.',places:['18-1','0-5']},
  {id:'photo',category:'photo-spots',browse:'Browse photo spots',label:'After the light changes',title:'See a city through the lens.',text:'Take in the pace of Tokyo’s crossing or the quieter glow along Amsterdam’s canals. Keep the places you want to photograph.',places:['0-1','35-2']}
 ];
-let homeChapterId=homeChapters[0].id;
+let homeChapterId=homeChapters[0].id,homeBrief=null;
+const homeBriefFields=['month','days','people','limit','tier'];
+function homeBriefHistory(){
+ const form=$('#homeTripForm');
+ if(!form)return null;
+ return {open:$('#homeTripBrief').open,values:Object.fromEntries(homeBriefFields.map(k=>[k,form.elements[k].value]))};
+}
+function restoreHomeBrief(){
+ const form=$('#homeTripForm');
+ if(homeBrief){
+  $('#homeTripBrief').open=homeBrief.open===true;
+  for(const key of homeBriefFields){
+   const el=form.elements[key],value=homeBrief.values?.[key];
+   if(typeof value==='string'&&(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===value)))el.value=value;
+  }
+ }
+ form.addEventListener('input',storeNavigation);
+ $('#homeTripBrief').addEventListener('toggle',()=>{if(page==='Home'&&form.isConnected)storeNavigation()});
+}
+function submitHomeBrief(form){
+ if(page!=='Home'||!form.reportValidity())return;
+ const [month,days,people,limit,tier]=homeBriefFields.map(k=>form.elements[k].value);
+ $('#homeTripSubmit').focus({preventScroll:true});
+ navigateAtlas({page:'Discover'},{discoverInterest:activeHomeChapter().category,homeTrip:{month:+month,days:+days,people:+people,limit:+limit,tier}});
+}
+function homeTripNumber(name,label,value,min,max){
+ return `<label>${label}<input type="number" name="${name}" value="${value}" min="${min}" max="${max}" step="1" required></label>`;
+}
+function homeTripMarkup(){
+ return `<details id="homeTripBrief" class="home-trip-brief"><summary data-home-chapter-focus="trip-brief"><span><small>02 / Make it yours</small><strong>Set your trip brief</strong></span><span id="homeTripInterest" class="home-trip-interest"></span></summary>
+  <form id="homeTripForm" onsubmit="event.preventDefault();submitHomeBrief(this)">
+   <div class="home-trip-fields"><label>Travel month<select name="month">${monthSelect()}</select></label>${homeTripNumber('days','Days',7,1,60)}${homeTripNumber('people','Travellers',2,1,20)}${homeTripNumber('limit','Total domestic budget (₽)',120000,0,1e8)}<label>Travel style<select name="tier">${tierSelect()}</select></label></div>
+   <div class="home-trip-submit"><p class="fine">Group estimate for costs inside the destination. Airfare and intercity fares are not included in this search.</p><button id="homeTripSubmit" data-home-chapter-focus="find-trips" type="submit" class="rust">${actionLabel('Find destinations')}</button></div>
+  </form></details>`;
+}
 function homeChapterHistory(){
  if(page!=='Home')return null;
- return {id:homeChapterId,focus:document.activeElement?.dataset?.homeChapterFocus};
+ return {id:homeChapterId,focus:document.activeElement?.dataset?.homeChapterFocus,brief:homeBriefHistory()};
 }
 function activeHomeChapter(){return homeChapters.find(x=>x.id===homeChapterId)||homeChapters[0];}
 function selectHomeChapter(id,button){
@@ -617,9 +663,17 @@ function selectHomeChapter(id,button){
 function homeChapterOpen(kind,button){
  if(page!=='Home')return;
  const category=activeHomeChapter().category;
- button.focus({preventScroll:true});
- if(kind==='budget')navigateAtlas({page:'Discover'},{discoverInterest:category});
- else homeCategory(category);
+ if(kind==='budget'){
+  const brief=$('#homeTripBrief');
+  brief.open=true;
+  const summary=brief.querySelector('summary');
+  summary.focus({preventScroll:true});
+  summary.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  storeNavigation();
+ }else{
+  button.focus({preventScroll:true});
+  homeCategory(category);
+ }
 }
 function homeChapterCard(id,index){
  const p=placeBy(id),c=cBy(p?.countryId);
@@ -636,7 +690,7 @@ function homeChapterCard(id,index){
 function homeChaptersMarkup(){
  return `<section class="section home-chapters" id="homeChapters" aria-labelledby="homeChaptersTitle"><div class="home-chapters-heading"><div><div class="eyebrow">01 / Travel by interest</div><h2 id="homeChaptersTitle">Pick a reason to go.</h2></div><p>Start with a scene you’d like to see in person. Then find places and trips that fit.</p></div>
  <div class="home-chapter-controls" role="group" aria-label="Choose a journey theme">${homeChapters.map((x,i)=>`<button type="button" data-home-chapter="${esc(x.id)}" data-home-chapter-focus="theme-${esc(x.id)}" aria-pressed="${x.id===homeChapterId}" aria-controls="homeChapterPanel" onclick="selectHomeChapter(this.dataset.homeChapter,this)"><small>${String(i+1).padStart(2,'0')}</small>${atlasIcon(x.category)}<span>${esc(x.label)}</span></button>`).join('')}</div>
- <p id="homeChapterStatus" class="atlas-visually-hidden" role="status"></p><div id="homeChapterPanel"></div></section>`;
+ <p id="homeChapterStatus" class="atlas-visually-hidden" role="status"></p><div id="homeChapterPanel"></div>${homeTripMarkup()}</section>`;
 }
 function renderHomeChapter(){
  const panel=$('#homeChapterPanel');
@@ -645,7 +699,8 @@ function renderHomeChapter(){
  homeChapterObserver?.disconnect();
  for(const button of document.querySelectorAll('[data-home-chapter]'))button.setAttribute('aria-pressed',String(button.dataset.homeChapter===x.id));
  $('#homeChapterStatus').textContent=x.label;
- panel.innerHTML=`<article class="home-chapter-spread" data-active-home-chapter="${esc(x.id)}"><div class="home-chapter-copy"><div class="eyebrow">${esc(x.label)}</div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p><div class="home-chapter-actions"><button type="button" class="rust" data-home-chapter-focus="budget" onclick="homeChapterOpen('budget',this)">Find trips by season and budget ${atlasActionIcon('diagonal')}</button><button type="button" data-home-chapter-focus="browse" onclick="homeChapterOpen('browse',this)">${esc(x.browse)}</button></div></div><div class="home-chapter-media">${x.places.map(homeChapterCard).join('')}</div></article>`;
+ $('#homeTripInterest').textContent=catName(x.category);
+ panel.innerHTML=`<article class="home-chapter-spread" data-active-home-chapter="${esc(x.id)}"><div class="home-chapter-copy"><div class="eyebrow">${esc(x.label)}</div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p><div class="home-chapter-actions"><button type="button" class="rust" aria-controls="homeTripBrief" data-home-chapter-focus="budget" onclick="homeChapterOpen('budget',this)">Find trips by season and budget ${atlasActionIcon('diagonal')}</button><button type="button" data-home-chapter-focus="browse" onclick="homeChapterOpen('browse',this)">${esc(x.browse)}</button></div></div><div class="home-chapter-media">${x.places.map(homeChapterCard).join('')}</div></article>`;
  homeChapterObserver=observeDeferredPhotos(panel);
 }
 function home(){
@@ -662,6 +717,7 @@ function home(){
  if(!photoDeck)mountMap($('#heroGlobe'),true,DATA,true);
  homeEditorialObserver=observeDeferredPhotos($('#homeEditorial'));
  renderHomeChapter();
+ restoreHomeBrief();
  showGallery();
 }
 
