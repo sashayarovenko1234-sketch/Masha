@@ -1065,6 +1065,22 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '8':{
+  number:'07',
+  title:'Singapore, from river to rainforest.',
+  intro:'Start with the indoor waterfall at Jewel Changi, then compare the city’s riverfront, hawker food and shaded gardens. Central stops cluster around the river; plan separate time for Changi and Sentosa.',
+  scenes:[
+   ['8-8','Rain beneath a glass roof','At Jewel Changi, the Rain Vortex drops through a canopy of steel and glass into terraced gardens. Keep this airport-side stop separate from a central waterfront walk.'],
+   ['8-1','A boardwalk along the bay','The steps and palms trace the edge of Marina Bay Sands. This photograph shows the promenade itself, not just the skyline from across the bay.'],
+   ['8-2','Across the water with the Merlion','From Merlion Park, the fountain frames the towers of Marina Bay Sands across the water. It is the opposite view from the boardwalk.'],
+   ['8-3','The columns of the old City Hall','The former City Hall is part of National Gallery Singapore. This view shows its colonnaded exterior, rather than the exhibition rooms.'],
+   ['8-4','Behind the hawker-centre sign','The low roof and front steps mark Maxwell Food Centre. Compare it with the narrow shopping streets of nearby Chinatown.'],
+   ['8-5','Along Pagoda Street','This 2009 view looks down the sheltered shopfronts of Pagoda Street. Treat it as a street portrait, not a list of businesses you will find there today.'],
+   ['8-6','Colour on the Singapore River','After dusk, Clarke Quay’s lights reflect across the river. Try the riverfront on its own rather than treating every waterfront stop as interchangeable.'],
+   ['8-7','The still water of Swan Lake','Trees cast their reflection over Swan Lake in the Singapore Botanic Gardens. This is a different garden from Gardens by the Bay.'],
+   ['8-9','Sand and palms on Sentosa','Palms frame the sand and water at Siloso Beach. Treat Sentosa as its own outing rather than the next stop on a city centre walk.']
+  ]
+ },
  '26':{
   number:'06',
   title:'Britain, beyond the city lights.',
