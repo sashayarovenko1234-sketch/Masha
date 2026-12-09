@@ -25,6 +25,8 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
      return {x,y};
     },id);
     await canvas.click({position:pos});
+    assert.equal(await page.locator('#countryMapPreview [data-map-preview]').getAttribute('data-map-preview'),id);
+    await page.locator('#countryMapFeaturedGuide').press('Enter');
     await page.waitForURL(new RegExp('#/place/'+id+'$'),{timeout:3500});
    };
    await page.goto(url+'#/country/1',{waitUntil:'domcontentloaded'});
@@ -47,7 +49,8 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    await clickPin('1-1');
    assert.match(await page.locator('.atlas-field-map .fine').innerText(),/Lighthouse landmark.*Russian Geographical Society/);
    await page.goBack();
-   assert.equal(await canvas.evaluate(e=>document.activeElement===e),true);
+   assert.equal(await page.locator('#countryMapFeaturedGuide').evaluate(e=>document.activeElement===e),true);
+   assert.equal(await page.locator('#countryMapPreview [data-map-preview]').getAttribute('data-map-preview'),'1-1');
    assert.deepEqual(await ids(),all);
    await cat.selectOption('nature');
    assert.deepEqual(await ids(),['1-0']);
@@ -63,7 +66,7 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    await page.goto(url+'#/country/20');
    await page.getByRole('button',{name:/^Barcelona 4 places/}).press('Enter');
    await page.locator('#countryViewMap').press('Enter');
-   assert.deepEqual(await pins.evaluateAll(x=>x.map(e=>e.dataset.sitePin)),['20-1','20-3']);
+   assert.deepEqual(await pins.evaluateAll(x=>x.map(e=>e.dataset.sitePin)),['20-0','20-1','20-2','20-3']);
    await cat.selectOption('food');
    assert.deepEqual(await ids(),['20-3']);
    await clickPin('20-3');

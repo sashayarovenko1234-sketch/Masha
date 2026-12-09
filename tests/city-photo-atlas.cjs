@@ -53,7 +53,7 @@ const records=[
     assert.ok(await page.locator('#map').evaluate(e=>e===document.activeElement));
     assert.equal(await page.locator('#countryHubFilter').inputValue(),city);
     const pins=page.locator('[data-site-pin]');
-    assert.equal(await pins.count(),country==='1'?3:2);
+    assert.equal(await pins.count(),3);
     await page.getByRole('button',{name:'Back to city places',exact:true}).press('Enter');
     assert.ok(await page.locator('#countryPlacesTitle').evaluate(e=>e===document.activeElement));
    }

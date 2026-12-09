@@ -5,7 +5,7 @@ const path = require('node:path');
 const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../public/offline.html')).href;
 const cases = [
  {city:'Tokyo',category:'photo-spots',id:'0-1',pins:['0-0','0-1'],imageCredit:/Kakidai/,guide:/GO TOKYO/},
- {city:'Kyoto',category:'nature',id:'0-6',pins:['0-5','0-6'],imageCredit:/Basile Morin/,guide:/Kyoto Travel/}
+ {city:'Kyoto',category:'nature',id:'0-6',pins:['0-5','0-6','0-7'],imageCredit:/Basile Morin/,guide:/Kyoto Travel/}
 ];
 (async () => {
  const browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
@@ -26,7 +26,9 @@ const cases = [
     await page.waitForURL(new RegExp('#/place/'+id+'$'));
     let img = page.locator('.place-art img');
     assert.equal(await img.getAttribute('data-photo-id'),id);
-    assert.ok(await img.evaluate(async e=>{await e.decode();return Math.max(e.naturalWidth,e.naturalHeight)>=1000}));
+    const cover=await img.evaluate(async e=>{await e.decode();return {size:Math.max(e.naturalWidth,e.naturalHeight),compact:e.currentSrc.includes('/covers/')}});
+    assert.ok(cover.compact?cover.size===960:cover.size>=1000);
+    if(cover.compact)assert.equal(id,'0-1');
     assert.match(await page.locator('.guide-photo-rail').innerText(),imageCredit);
     assert.match(await page.locator('.atlas-field-pack').innerText(),guide);
     assert.match(await page.locator('.atlas-field-map .fine').innerText(),/georeferenced field photograph/);

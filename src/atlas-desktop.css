@@ -1582,3 +1582,35 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  .atlas-place-access-head{grid-template-columns:minmax(0,1fr)}
  .atlas-place-access-head p{margin-top:7px;text-align:left}
 }
+
+/* Local atlas: selected-place postcard and accessible equivalents to canvas pins. */
+.country-map-preview{margin-top:8px;border-radius:12px}
+.country-map-preview-image{position:relative;overflow:hidden;aspect-ratio:16/10;background:#395c50}
+.country-map-preview-image>.atlas-photo,.country-map-preview-image>.art{position:absolute;inset:0;width:100%;height:100%;padding:0;object-fit:cover}
+.country-map-preview-image .art-index{display:none}
+.country-map-preview-pill{position:absolute;left:8px;bottom:8px;padding:5px 8px;max-width:calc(100% - 16px);border-radius:6px;background:#193b31;color:#fff4df;font-weight:650;font-size:.73rem}
+.country-map-preview .country-map-feature-copy{padding:12px}
+.country-map-preview h4{margin:5px 0 7px;font:500 clamp(23px,2.9vw,37px)/1.08 var(--atlas-serif);overflow-wrap:anywhere;scroll-margin-top:107px}
+.country-map-preview p{margin:6px 0;line-height:1.45;overflow-wrap:anywhere}
+.country-map-preview-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.country-map-preview-actions button{min-height:44px}
+.country-map-preview svg{width:13px;height:13px}
+.country-map-subjects{display:grid;gap:5px;margin:12px}
+.country-map-subjects button{display:grid;grid-template-columns:10px minmax(0,1fr) max-content;align-items:center;text-align:left;gap:8px;min-height:44px;padding:7px 9px}
+.country-map-subjects button span{overflow-wrap:anywhere}
+.country-map-subjects button[aria-pressed="true"]{border:2px solid var(--rust);padding:6px 8px}
+.country-map-subjects button small{color:var(--muted)}
+.country-map-subjects i{width:9px;height:9px;background:#a4472f;transform:rotate(45deg);border:1px solid #fff9e9;outline:1px solid #a4472f}
+.country-map-subjects .is-hub{transform:none;border-radius:50%;background:#f9efcc;outline-color:#4b6759}
+.atlas-city-result.is-map-selected{outline:2px solid var(--rust);outline-offset:-2px;scroll-margin-top:104px}
+.atlas-visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
+.country-map-other-areas{padding:5px 13px 0}
+.country-map-main .country-map-subjects{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
+.country-map-main .country-map-subjects .eyebrow{grid-column:1/-1}
+@media(min-width:1050px){.country-map-main .country-map-subjects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:770px){
+ .country-map-workspace:has(.country-map-preview){display:flex;flex-direction:column;gap:12px}
+ .country-map-workspace:has(.country-map-preview)>.country-map-main{display:contents}
+ .country-map-workspace:has(.country-map-preview)>.country-map-aside{order:1;width:100%}
+ .country-map-workspace:has(.country-map-preview) .country-map-options{order:2;width:100%}
+}

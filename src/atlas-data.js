@@ -94,12 +94,16 @@ const ATLAS_SITE_PINS = Object.freeze({
  '0-1':{lat:35.659615,lon:139.700431,kind:'Street-level reference by the crossing',source:'https://commons.wikimedia.org/wiki/File:Shibuya_Scramble_Crossing_(31000739560).jpg',credit:'Wikimedia Commons · georeferenced field photograph'},
  '0-5':{lat:34.967106,lon:135.772439,kind:'Main approach by the Rōmon gate, not the summit',source:'https://commons.wikimedia.org/wiki/File:Romon_gate_of_Fushimi_Inari_Grand_Shrine.jpg',credit:'Wikimedia Commons · georeferenced field photograph'},
  '0-6':{lat:35.017358,lon:135.672367,kind:'Reference point on the grove path, not a directional trail map',source:'https://commons.wikimedia.org/wiki/File:Bamboo_Grove,_Arashiyama,_Kyoto,_Japan.jpg',credit:'Basile Morin · georeferenced field photograph'},
+ '0-7':{lat:34.994789,lon:135.785442,kind:'Temple grounds reference from a georeferenced photograph, not the public entry route',source:'https://commons.wikimedia.org/wiki/File:JAP_Kyoto_Kiyomizu-dera.jpg',credit:'Wikimedia Commons · georeferenced field photograph'},
  '1-0':{lat:42.945000,lon:131.870000,kind:'Cape landmark, not the trailhead',source:'https://www.plantarium.ru/lang/en/page/landscape/id/79306.html',credit:'Plantarium · georeferenced field record'},
  '1-1':{lat:43.0730556,lon:131.8430556,kind:'Lighthouse landmark',source:'https://rgo.ru/activity/project-list/mayak-tokarevskogo/',credit:'Russian Geographical Society'},
  '1-3':{lat:43.013394,lon:131.930061,kind:'Forecourt reference, not the admission gate',source:'https://commons.wikimedia.org/wiki/File:20220813_Oceanarium_on_the_Russky_island.jpg',credit:'travelling_eidolon · georeferenced field photograph'},
+ '20-0':{lat:41.403953,lon:2.173926,kind:'Municipal basilica reference, not a ticket entrance',source:'https://guia.barcelona.cat/en/detall/temple-expiatori-de-la-sagrada-familia-basilica_92086004491.html',credit:'Barcelona City Council · destination map'},
  '20-1':{lat:41.412818,lon:2.152355,kind:'Carrer d’Olot approach; other entrances exist',source:'https://guia.barcelona.cat/en/detall/park-guell_92086011949.html',credit:'Barcelona City Council · destination map'},
+ '20-2':{lat:41.378614,lon:2.192222,kind:'One municipal beach reference, not a lifeguard point',source:'https://guia.barcelona.cat/es/detall/platja-de-la-barceloneta_92086030396.html',credit:'Barcelona City Council · destination map'},
  '20-3':{lat:41.382049,lon:2.172271,kind:'Municipal market destination',source:'https://guia.barcelona.cat/es/detall/mercat-boqueria-sant-josep_92086009447.html',credit:'Barcelona City Council · destination map'},
  '21-0':{lat:38.691610,lon:-9.215939,kind:'Heritage site position, not an entrance',source:'https://imovel.patrimoniocultural.gov.pt/detalhes.php?code=323060',credit:'Portugal’s built heritage inventory'},
+ '21-2':{lat:38.706962,lon:-9.145839,kind:'Food-hall reference from a georeferenced photograph, not an entrance',source:'https://commons.wikimedia.org/wiki/File:Mercado_da_Ribeira_(Time_Out_Market)_-_Lisboa_-_Portugal_(25853697817).jpg',credit:'Portuguese_eyes · georeferenced field photograph'},
  '21-4':{lat:38.697775,lon:-9.206580,kind:'Monastery complex, not a ticket entrance',source:'https://imovel.patrimoniocultural.gov.pt/detalhes.php?code=70631',credit:'Portugal’s built heritage inventory'}
 });
 
