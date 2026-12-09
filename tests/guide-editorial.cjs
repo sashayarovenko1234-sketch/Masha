@@ -22,11 +22,11 @@ const url=process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname,'../publ
    const dialog=page.getByRole('dialog',{name:'Photograph viewer'});
    assert.ok(await dialog.isVisible());
    assert.match(await dialog.locator('h2').innerText(),/Fushimi Inari/);
-   assert.equal(await dialog.locator('.viewer-count').innerText(),'2 / 3');
-   await page.keyboard.press('ArrowRight');
-   assert.match(await dialog.locator('h2').innerText(),/Mount Fuji/);
+   assert.equal(await dialog.locator('.viewer-count').innerText(),'3 / 3');
    await page.keyboard.press('ArrowRight');
    assert.match(await dialog.locator('h2').innerText(),/Sensō-ji/);
+   await page.keyboard.press('ArrowRight');
+   assert.match(await dialog.locator('h2').innerText(),/Shibuya Crossing/);
    await page.keyboard.press('Escape');
    assert.ok(await photo.evaluate(el=>document.activeElement===el));
    await card.getByRole('button',{name:/^Explore Fushimi/}).press('Enter');

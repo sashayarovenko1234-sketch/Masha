@@ -40,7 +40,7 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    assert.equal(await g.locator('.gallery-grid-card').count(),0);
    const clear=g.getByRole('button',{name:'Clear photo filters',exact:true});
    await clear.press('Enter');
-   assert.equal(await g.locator('.gallery-grid-card').count(),58);
+   assert.equal(await g.locator('.gallery-grid-card').count(),62);
    if(process.env.ATLAS_SCREENSHOTS){
     await scope.scrollIntoViewIfNeeded();
     await page.screenshot({path:'/tmp/atlas-gallery-themes-'+width+'.png'});

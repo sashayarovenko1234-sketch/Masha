@@ -23,7 +23,7 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
    await gridToggle.press('Enter');
    assert.equal(await gridToggle.getAttribute('aria-pressed'),'true');
    assert.equal(await gridToggle.evaluate(el=>document.activeElement===el),true);
-   assert.equal(await grid.locator('button').count(),58);
+   assert.equal(await grid.locator('button').count(),62);
    assert.equal(await deck.locator('.gallery-strip').count(),0);
    assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),columns);
    assert.ok(await grid.locator('button').first().evaluate(el=>{
