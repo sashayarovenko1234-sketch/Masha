@@ -123,3 +123,45 @@ const ATLAS_RAIL_CORRIDORS = Object.freeze({
   {from:'Madrid',to:'Granada',operator:'Renfe · Madrid–Granada',url:'https://www.renfe.com/es/es/inspirate/rutas/madrid-granada',reverseUrl:'https://www.renfe.com/es/es/inspirate/rutas/granada-madrid'}
  ]
 });
+
+// Qualitative regional field notes. An empty window is intentionally not a rating.
+const ATLAS_REGIONAL_SEASONS={
+ '0':{
+  title:'From Kyoto to the foot of Fuji.',
+  contrast:'A bamboo walk and an open view of Mount Fuji are different bets. Compare what you might see in the same month.',
+  scenes:[
+   {id:'0-8',area:'Fuji Five Lakes',source:'https://www.japan.travel/en/spot/1329/',label:'JNTO · Lake Kawaguchi',fallback:'Try a lakeside walk or one of the local museums. Keep the mountain view optional if clouds roll in.',windows:[
+    [[12,1,2],'Winter views of Fuji','Winter is usually the clearest time for a mountain view. Visibility still depends on the day.'],
+    [[4],'Cherry blossom by the lake','Look around the north shore for spring blossoms. Check the current bloom and festival dates before you plan around them.'],
+    [[6,7],'A short lavender window','The lake’s herb displays can colour parts of the shore from late June into mid-July. Check the dates rather than counting on the whole month.'],
+    [[11],'Maple leaves on the north shore','November is the usual autumn festival window. Colour and mountain visibility are not guaranteed.']
+   ]},
+   {id:'0-6',area:'Western Kyoto',source:'https://www.japan.travel/en/spot/1142/',label:'JNTO · Arashiyama',fallback:'The bamboo grove is the focus here. Treat nearby foliage or blossom as a bonus rather than the reason for a fixed date.',windows:[
+    [[4],'Spring scenery in Arashiyama','Cherry trees around Arashiyama are a spring attraction. Check the bloom before making it the centre of your trip.'],
+    [[11],'Autumn colour around Arashiyama','Walk by the river and explore Arashiyama’s autumn scenery. Foliage timing varies; the bamboo grove is a separate stop.']
+   ]}
+  ]
+ },
+ '21':{
+  title:'Cliff beach or island ridge?',
+  contrast:'Start on the Algarve coast or plan a separate base on Madeira. A beach day and a high trail need different checks.',
+  scenes:[
+   {id:'21-8',area:'Algarve coast',source:'https://www.visitportugal.com/en/NR/exeres/1DA0DBAD-63C6-4C88-824E-67A73820C647',label:'Visit Portugal · Praia Dona Ana',fallback:'Plan for the cliff and beach scenery rather than assuming swimming conditions. Check posted beach flags and local conditions.',windows:[
+    [[6,7,8],'A summer beach day','Portugal’s tourism board lists 20–22 °C as an average summer sea temperature here. Check beach flags and conditions on the day.']
+   ]},
+   {id:'21-9',area:'Madeira highlands',source:'https://visitmadeira.com/en/what-to-do/nature-seekers/activities/hiking/pr-1-vereda-do-areeiro/',label:'Visit Madeira · PR1 route and status',fallback:'Keep the ridge walk conditional. Check the official trail status and mountain forecast before setting off; plan a separate base on Madeira.',windows:[]}
+  ]
+ },
+ '17':{
+  title:'A safari and a penguin coast.',
+  contrast:'A dry-season game drive in the Lowveld is a different trip from the boardwalks on the Cape Peninsula. They are separate bases.',
+  scenes:[
+   {id:'17-9',area:'Lowveld / Skukuza',source:'https://www.sanparks.org/parks/kruger/explore/climate',label:'SANParks · Kruger climate',fallback:'This is generally Kruger’s wetter part of the year. Ask the park about access and conditions before booking a drive.',windows:[
+    [[4,5,6,7,8,9],'Kruger’s dry season','SANParks notes that sparse vegetation and fewer water sources can make wildlife easier to spot in the dry months. Sightings are never guaranteed.']
+   ]},
+   {id:'17-1',area:'Cape Peninsula / Simon’s Town',source:'https://www.sanparks.org/parks/table-mountain/what-to-do/attractions/boulders-penguin-colony',label:'SANParks · Boulders Penguin Colony',fallback:'The boardwalks around the penguin colony are the focus. Check park access and keep your distance from wildlife.',windows:[
+    [[12,1,2],'Busy summer on the Cape', 'Start with the penguin boardwalks. The park notes that parking is limited in peak summer and recommends arriving early.']
+   ]}
+  ]
+ }
+};

@@ -1996,6 +1996,55 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .atlas-market-name{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px;overflow-wrap:anywhere}
 .atlas-market-name svg{flex:none;width:14px;height:14px}
 .atlas-market-credit{padding:0 6px 6px;line-height:1.2;overflow-wrap:anywhere}
+
+/* A regional seasonal field guide; paired photographs stay put when the month changes. */
+.regional-season-book{margin:18px 0 25px;min-width:0}
+.regional-season-header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:18px;padding:clamp(20px,4vw,47px);border-radius:18px 18px 0 0;background:radial-gradient(ellipse at 93% 0%,#456b5c 0,transparent 58%),#162f28;color:#fff4de}
+.regional-season-header .eyebrow{color:#ecd1aa}
+.regional-season-header h2{color:inherit;margin:7px 0 10px;font-size:clamp(28px,4vw,52px);line-height:1.04}
+.regional-season-header p{margin:0;color:#e3e7d9;max-width:65ch}
+.regional-season-stamp{min-width:98px;padding:10px 12px;border:1px solid #fff3db5c;border-radius:11px;display:grid;grid-template-columns:22px 1fr;gap:4px 8px;align-items:center;text-align:center;color:#ecd1aa}
+.regional-season-stamp svg,.regional-season-area svg{width:18px;height:18px;flex:none}
+.regional-season-stamp b{font:600 1.65rem Georgia,serif}
+.regional-season-stamp span{grid-column:1/-1;color:#e3e7d9;font-size:.73rem}
+.regional-season-controls{display:flex;align-items:center;gap:18px;padding:12px clamp(14px,3.8vw,40px);margin-bottom:13px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--paper)}
+.regional-season-controls label{display:grid;gap:2px;flex:0 0 140px;font-weight:650;font-size:.78rem}
+.regional-season-controls select{width:100%;font-size:inherit;color:var(--ink);border-color:var(--line)}
+.regional-season-controls p{margin:3px 0}
+#regionalSeasonStatus{font-weight:750;color:var(--ink)}
+.regional-season-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.regional-season-card{min-width:0;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+.regional-season-photo{position:relative;display:grid;align-items:end;isolation:isolate;width:100%;aspect-ratio:1.85;background:#36584f;color:#fff6e6}
+.regional-season-zoom,.regional-season-photo>.art{position:absolute;inset:0;width:100%;height:100%;padding:0;overflow:hidden;border:0;border-radius:0}
+.regional-season-zoom{display:block;color:#fff6e6;background:#36584f}
+.regional-season-zoom:focus-visible{outline:2px solid #fff6db;outline-offset:-3px}
+.regional-season-zoom>.atlas-photo,.regional-season-zoom>.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0}
+.regional-season-zoom .art :is(.tag,.art-index),.regional-season-photo>.art :is(.tag,.art-index){display:none}
+.regional-season-zoom>.atlas-photo{z-index:1}
+.regional-season-zoom>span{display:grid;place-items:center;position:absolute;z-index:3;top:10px;right:10px;height:34px;width:34px;border:1px solid #fff7db78;border-radius:50%;background:#10271ac9}
+.regional-season-area{z-index:2;pointer-events:none;position:relative;padding:23px 15px 11px;background:linear-gradient(transparent,#0b201be8)}
+.regional-season-area span{display:flex;align-items:center;gap:5px;font-weight:650;font-size:.72rem;color:#ffe9c9}
+.regional-season-area h3{margin:3px 0 0;color:inherit;font-size:clamp(19px,2.1vw,30px)}
+.regional-season-copy{padding:clamp(12px,2vw,22px);display:flex;flex-direction:column;align-items:flex-start;overflow-wrap:anywhere;line-height:1.55}
+.regional-season-copy h4{margin:3px 0 2px;color:var(--ink);font:600 clamp(17px,1.8vw,23px)/1.16 Georgia,serif}
+.regional-season-copy p{margin:5px 0 8px}
+.regional-season-source{margin-top:auto!important;padding-top:5px}
+.regional-season-actions{width:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.regional-season-actions button{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.regional-season-actions svg,.regional-season-source svg{width:14px;height:14px;vertical-align:middle}
+.regional-season-credit{margin-top:7px;line-height:1.2}
+.regional-season-footer{padding:0 9px;margin:9px 0}
+.regional-season-overview{margin-top:13px}
+@media(max-width:620px){
+ .regional-season-grid{grid-template-columns:1fr}
+ .regional-season-header{align-items:center}
+ .regional-season-stamp{min-width:69px;grid-template-columns:1fr;padding:6px}
+ .regional-season-stamp svg{display:none}
+ .regional-season-controls{gap:9px;flex-wrap:wrap}
+ .regional-season-controls label{flex:1 1 105px}
+ .regional-season-controls>div{flex:2 1 145px}
+ .regional-season-controls select{font-size:16px}
+}
 </style></head><body data-atlas-edition="offline"><header><div class="brand-row"><div class="logo" role="button" tabindex="0" onclick="go('Home')" onkeydown="if(event.key==='Enter')go('Home')"><b>✧</b> ATLAS <small>TRAVEL</small></div><button id="themeSwitch" class="theme-switch" aria-label="Toggle color theme" onclick="toggleAtlasTheme()"></button></div><nav id="nav" aria-label="Main navigation"></nav><div class="desktop-nav-note"><b>Independent travel atlas</b>40 countries · 400 places<br>Desktop workspace · 5.19</div></header><main id="app" class="wrap" tabindex="-1"></main><div id="mobileNav" class="mobile-nav" aria-label="Quick navigation"></div><dialog id="photoViewer" class="photo-viewer" aria-label="Photograph viewer"><div class="viewer-toolbar"><span>ATLAS / PHOTOGRAPHY</span><div class="viewer-toolbar-actions"><button type="button" class="viewer-guide" id="viewerGuide" onclick="openViewerGuide()" hidden>Place guide</button><button id="photoClose" onclick="closePhotoViewer()" aria-label="Close photograph"><svg class="atlas-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><div id="photoViewerBody"></div><div class="viewer-actions"><button onclick="viewerStep(-1)" aria-label="Previous photograph"><svg class="atlas-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Previous</span></button><button onclick="viewerStep(1)" aria-label="Next photograph"><span>Next</span><svg class="atlas-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button></div></dialog><footer><span>✧ ATLAS TRAVEL 5.19 · Independent travel atlas</span><span>Local catalog · Illustrative budget estimates · EPI 2026 · Natural Earth map data</span></footer><script>
 // Local travel catalog, Natural Earth polygons, and credited destination photography.
 // Generated by scripts/local-coastlines.py from Natural Earth 1:10m land v5.1.1 (public domain).
@@ -2150,6 +2199,48 @@ const ATLAS_RAIL_CORRIDORS = Object.freeze({
   {from:'Madrid',to:'Granada',operator:'Renfe · Madrid–Granada',url:'https://www.renfe.com/es/es/inspirate/rutas/madrid-granada',reverseUrl:'https://www.renfe.com/es/es/inspirate/rutas/granada-madrid'}
  ]
 });
+
+// Qualitative regional field notes. An empty window is intentionally not a rating.
+const ATLAS_REGIONAL_SEASONS={
+ '0':{
+  title:'From Kyoto to the foot of Fuji.',
+  contrast:'A bamboo walk and an open view of Mount Fuji are different bets. Compare what you might see in the same month.',
+  scenes:[
+   {id:'0-8',area:'Fuji Five Lakes',source:'https://www.japan.travel/en/spot/1329/',label:'JNTO · Lake Kawaguchi',fallback:'Try a lakeside walk or one of the local museums. Keep the mountain view optional if clouds roll in.',windows:[
+    [[12,1,2],'Winter views of Fuji','Winter is usually the clearest time for a mountain view. Visibility still depends on the day.'],
+    [[4],'Cherry blossom by the lake','Look around the north shore for spring blossoms. Check the current bloom and festival dates before you plan around them.'],
+    [[6,7],'A short lavender window','The lake’s herb displays can colour parts of the shore from late June into mid-July. Check the dates rather than counting on the whole month.'],
+    [[11],'Maple leaves on the north shore','November is the usual autumn festival window. Colour and mountain visibility are not guaranteed.']
+   ]},
+   {id:'0-6',area:'Western Kyoto',source:'https://www.japan.travel/en/spot/1142/',label:'JNTO · Arashiyama',fallback:'The bamboo grove is the focus here. Treat nearby foliage or blossom as a bonus rather than the reason for a fixed date.',windows:[
+    [[4],'Spring scenery in Arashiyama','Cherry trees around Arashiyama are a spring attraction. Check the bloom before making it the centre of your trip.'],
+    [[11],'Autumn colour around Arashiyama','Walk by the river and explore Arashiyama’s autumn scenery. Foliage timing varies; the bamboo grove is a separate stop.']
+   ]}
+  ]
+ },
+ '21':{
+  title:'Cliff beach or island ridge?',
+  contrast:'Start on the Algarve coast or plan a separate base on Madeira. A beach day and a high trail need different checks.',
+  scenes:[
+   {id:'21-8',area:'Algarve coast',source:'https://www.visitportugal.com/en/NR/exeres/1DA0DBAD-63C6-4C88-824E-67A73820C647',label:'Visit Portugal · Praia Dona Ana',fallback:'Plan for the cliff and beach scenery rather than assuming swimming conditions. Check posted beach flags and local conditions.',windows:[
+    [[6,7,8],'A summer beach day','Portugal’s tourism board lists 20–22 °C as an average summer sea temperature here. Check beach flags and conditions on the day.']
+   ]},
+   {id:'21-9',area:'Madeira highlands',source:'https://visitmadeira.com/en/what-to-do/nature-seekers/activities/hiking/pr-1-vereda-do-areeiro/',label:'Visit Madeira · PR1 route and status',fallback:'Keep the ridge walk conditional. Check the official trail status and mountain forecast before setting off; plan a separate base on Madeira.',windows:[]}
+  ]
+ },
+ '17':{
+  title:'A safari and a penguin coast.',
+  contrast:'A dry-season game drive in the Lowveld is a different trip from the boardwalks on the Cape Peninsula. They are separate bases.',
+  scenes:[
+   {id:'17-9',area:'Lowveld / Skukuza',source:'https://www.sanparks.org/parks/kruger/explore/climate',label:'SANParks · Kruger climate',fallback:'This is generally Kruger’s wetter part of the year. Ask the park about access and conditions before booking a drive.',windows:[
+    [[4,5,6,7,8,9],'Kruger’s dry season','SANParks notes that sparse vegetation and fewer water sources can make wildlife easier to spot in the dry months. Sightings are never guaranteed.']
+   ]},
+   {id:'17-1',area:'Cape Peninsula / Simon’s Town',source:'https://www.sanparks.org/parks/table-mountain/what-to-do/attractions/boulders-penguin-colony',label:'SANParks · Boulders Penguin Colony',fallback:'The boardwalks around the penguin colony are the focus. Check park access and keep your distance from wildlife.',windows:[
+    [[12,1,2],'Busy summer on the Cape', 'Start with the penguin boardwalks. The park notes that parking is limited in peak summer and recommends arriving early.']
+   ]}
+  ]
+ }
+};
 </script>
 <script>
 // Pure budget calculations. No DOM, storage, network, or mutable state.
@@ -2716,10 +2807,11 @@ function galleryHistory(){
  const focus=document.activeElement?.closest('#atlasGallery :is(.gallery-grid-card,[data-gallery-guide])');
  return {region:galleryRegion,theme:galleryTheme,layout:galleryLayout,index:galleryIndex,focus:focus?.dataset.photoId||focus?.dataset.galleryGuide,focusGuide:!!focus?.dataset.galleryGuide};
 }
-let countryInterest='',countryMapSubject='';
+let countryInterest='',countryMapSubject='',regionalMonth=month,regionalTrip=null,regionalObserver=null;
 function countryGuideFocus(){
  if(page!=='Country')return null;
  const node=document.activeElement,card=node?.closest('.country-postcard');
+ if(node?.dataset?.regionalAction)return [node.dataset.regionalAction,'regional'];
  if(node?.dataset?.atlasEditionFocus)return [node.dataset.atlasEditionFocus,'edition'];
  if(node?.closest('#countryAtlasEdition')&&node.matches('[data-shortlist-launch]'))return [null,'edition-plan'];
  if(card)return [card.dataset.guidePlace,node.classList.contains('country-postcard-image')?'photo':'guide'];
@@ -2739,7 +2831,7 @@ function countryGuideFocus(){
 }
 function storeNavigation(){
  if(!navigationReady)return;
- try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,countryInterest,countryMapSubject,catalog:catalogHistory(),countryFocus:countryGuideFocus(),placeFocus:page==='Place'?(document.activeElement?.dataset?.placeFocus||(document.activeElement?.matches('[data-shortlist-launch]')?'shortlist':null)):null,planner:plannerHistory(),preparation:page==='Essentials'?prepContext:null,comparison:comparisonHistory(),gallery:galleryHistory(),homeChapter:homeChapterHistory(),discover:discoverHistory(),world:worldHistory(),seasons:seasonHistory(),collection:collectionHistory()},'')}catch{}
+ try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,countryInterest,countryMapSubject,regionalMonth,regionalTrip,catalog:catalogHistory(),countryFocus:countryGuideFocus(),placeFocus:page==='Place'?(document.activeElement?.dataset?.placeFocus||(document.activeElement?.matches('[data-shortlist-launch]')?'shortlist':null)):null,planner:plannerHistory(),preparation:page==='Essentials'?prepContext:null,comparison:comparisonHistory(),gallery:galleryHistory(),homeChapter:homeChapterHistory(),discover:discoverHistory(),world:worldHistory(),seasons:seasonHistory(),collection:collectionHistory()},'')}catch{}
 }
 function applyNavigation(route, previous={}, restore=false){
  page=route.page;search='';cat='all';city='all';profileTab='Overview';viewMode='list';countryInterest='';countryMapSubject='';
@@ -2747,6 +2839,11 @@ function applyNavigation(route, previous={}, restore=false){
  if(page==='Country'||['Trip Planner','Essentials'].includes(page)&&route.id)selected=route.id;
  if(page==='Essentials')prepContext=validPreparation(cBy(selected),previous.preparation);
  if(page==='Place'){currentPlace=route.id;selected=placeBy(currentPlace).countryId}
+ if(page==='Country'){
+  regionalMonth=Number.isInteger(previous.regionalMonth)&&previous.regionalMonth>=1&&previous.regionalMonth<=12?previous.regionalMonth:month;
+  regionalTrip=validSeasonTrip(previous.regionalTrip);
+  if(!restore&&previous.countrySeason===true&&ATLAS_REGIONAL_SEASONS[selected])profileTab='Seasons';
+ }
  if(page==='Country'&&restore){
   if(typeof previous.profileTab==='string')profileTab=previous.profileTab;
   if(typeof previous.city==='string')city=previous.city;
@@ -2812,7 +2909,7 @@ function applyNavigation(route, previous={}, restore=false){
   const button=kind==='plan'?$('#guideJourneyPlan'):[...document.querySelectorAll('.country-postcard')].find(card=>card.dataset.guidePlace===id)?.querySelector(kind==='photo'?'.country-postcard-image':'.country-postcard-guide');
   const browse=[...document.querySelectorAll('[data-browse-place]')].find(card=>card.dataset.browsePlace===id);
   const interest=[...document.querySelectorAll('[data-interest-place]')].find(card=>card.dataset.interestPlace===id)?.querySelector('button');
-  (kind==='edition'?[...document.querySelectorAll('[data-atlas-edition-focus]')].find(x=>x.dataset.atlasEditionFocus===id):kind==='edition-plan'?$('#countryAtlasEdition [data-shortlist-launch]'):kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-subject'?[...document.querySelectorAll('[data-map-subject]')].find(x=>x.dataset.mapSubject===id):kind==='map-canvas'?$('#map'):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='city-plan'?$('#cityPlanAction'):kind==='city-photo'?[...document.querySelectorAll('[data-city-photo]')].find(x=>x.dataset.cityPhoto===id):kind==='map-shortlist'?$('[data-shortlist-launch]'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
+  (kind==='regional'?[...document.querySelectorAll('[data-regional-action]')].find(x=>x.dataset.regionalAction===id):kind==='edition'?[...document.querySelectorAll('[data-atlas-edition-focus]')].find(x=>x.dataset.atlasEditionFocus===id):kind==='edition-plan'?$('#countryAtlasEdition [data-shortlist-launch]'):kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-subject'?[...document.querySelectorAll('[data-map-subject]')].find(x=>x.dataset.mapSubject===id):kind==='map-canvas'?$('#map'):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='city-plan'?$('#cityPlanAction'):kind==='city-photo'?[...document.querySelectorAll('[data-city-photo]')].find(x=>x.dataset.cityPhoto===id):kind==='map-shortlist'?$('[data-shortlist-launch]'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
  }
  if(page==='Place'&&restore&&previous.placeFocus){
   (previous.placeFocus==='shortlist'?$('[data-shortlist-launch]'):[...document.querySelectorAll('[data-place-focus]')].find(el=>el.dataset.placeFocus===previous.placeFocus))?.focus({preventScroll:true});
@@ -2891,7 +2988,7 @@ function openGuide(page,id,trigger){
  const route={page,id:String(id)};
  const place=page==='Place'?placeBy(id):null,c=cBy(place?.countryId??id);
  const photo=c&&atlasPhoto(c,place);
- const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.discover-match,.compare-country,.world-postcard,.season-postcard,.home-photo-card,.home-chapter-card,.country-interest-lead,.atlas-city-photo-card')?.querySelector('.atlas-photo');
+ const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.discover-match,.compare-country,.world-postcard,.season-postcard,.regional-season-card,.home-photo-card,.home-chapter-card,.country-interest-lead,.atlas-city-photo-card')?.querySelector('.atlas-photo');
  if(!from||!photo||from.dataset.photoId!==photo.place||!from.complete||!from.naturalWidth||
     reducedGuideMotion.matches||typeof document.startViewTransition!=='function'||document.visibilityState!=='visible'){
   navigateAtlas(route);return;
@@ -2935,7 +3032,7 @@ function navMarkup(){
  }).join('')).join('');
 }
 
-function render(){homeEditionObserver?.disconnect();homeEditionObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(){regionalObserver?.disconnect();regionalObserver=null;homeEditionObserver?.disconnect();homeEditionObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
@@ -3515,14 +3612,77 @@ function countryMapPanel(entries,results,mapData){
  (!focused&&photo?`<div class="country-map-feature tile"><div class="art">${photoImage(photo,'',true)}</div><div class="country-map-feature-copy"><div class="eyebrow">From the photo atlas</div><strong>${esc(p.name)}</strong>${photoCredit(photo)}<button type="button" id="countryMapFeaturedGuide" class="rust" onclick="openPlace('${p.id}',this)">${actionLabel('Open place guide')}</button></div></div>`:'')+'</aside>';
  return `<div class="country-map-workspace"><div class="country-map-main"><div class="mapbox"><canvas id="map" width="1000" height="500"></canvas></div>${countryMapLegend(mapData)}${focused?`<div class="country-map-options">${countryMapSelectors(results)}${countryMapPinIndex(mapData)}</div>`:""}</div>${side}</div>`;
 }
+function regionalSeasonRows(c){
+ const edition=ATLAS_REGIONAL_SEASONS[c.id];
+ return (edition?.scenes||[]).map(scene=>{
+  const p=placeBy(scene.id);
+  if(p?.countryId!==c.id)return '';
+  const note=scene.windows.find(([months])=>months.includes(regionalMonth));
+  return `<article class="card regional-season-card" data-regional-place="${esc(p.id)}">
+   <div class="regional-season-photo" data-regional-photo="${esc(p.id)}">${regionalSeasonPhoto(c,p)}<div class="regional-season-area"><span>${atlasIcon(p.category)} ${esc(scene.area)}</span><h3>${esc(p.name)}</h3></div></div>
+   <div class="regional-season-copy"><div class="eyebrow">Field note / ${esc(MONTHS[regionalMonth-1])}</div>
+    <h4>${esc(note?.[1]||'What to check before you go')}</h4><p>${esc(note?.[2]||scene.fallback)}</p>
+    <p class="regional-season-source fine">${fieldSource(scene.source,scene.label)}</p>
+    <div class="regional-season-actions"><button type="button" class="rust" data-regional-action="plan-${esc(p.id)}" onclick="startRegionalPlan('${esc(p.id)}',this)">${actionLabel('Plan from here')}</button>
+    <button type="button" data-regional-action="guide-${esc(p.id)}" onclick="this.focus({preventScroll:true});openPlace('${esc(p.id)}',this)">${actionLabel('Place guide')}</button></div>
+    <div class="regional-season-credit">${atlasPhotosEnabled&&atlasPhoto(c,p)?photoCredit(atlasPhoto(c,p)):'<span class="fine">Atlas illustration, not a photograph.</span>'}</div>
+   </div></article>`;
+ }).join('');
+}
+function regionalSeasonPhoto(c,p){
+ const photo=atlasPhotosEnabled?atlasPhoto(c,p):null;
+ if(!photo)return profileArt(c,p,false);
+ return `<button type="button" class="regional-season-zoom" data-regional-action="photo-${esc(p.id)}" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${profileArt(c,p,false)}${photoImage(photo,'',true,true)}<span>${atlasActionIcon('expand')}</span></button>`;
+}
+function regionalSeasonGuide(c){
+ const edition=ATLAS_REGIONAL_SEASONS[c.id];
+ if(!edition)return '';
+ const label=MONTHS[regionalMonth-1];
+ return `<section id="regionalSeasons" class="regional-season-book" aria-labelledby="regionalSeasonTitle">
+  <div class="regional-season-header"><div><div class="eyebrow">Atlas field guide / ${esc(c.name)}</div><h2 id="regionalSeasonTitle" tabindex="-1">${esc(edition.title)}</h2><p>${esc(edition.contrast)}</p></div>
+  <div class="regional-season-stamp" aria-hidden="true">${atlasIcon('calendar')}<b id="regionalSeasonNumber">${String(regionalMonth).padStart(2,'0')}</b><span id="regionalSeasonLabel">${esc(label)}</span></div></div>
+  <div class="regional-season-controls"><label>Travel month<select id="regionalSeasonMonth" data-regional-action="month" onchange="pickRegionalMonth(this.value)">${MONTHS.map((m,i)=>`<option value="${i+1}"${i+1===regionalMonth?' selected':''}>${esc(m)}</option>`).join('')}</select></label>
+  <div><p class="fine" id="regionalSeasonStatus" role="status">${esc(label)} · ${edition.scenes.length} regions to compare</p><p class="fine">Seasonal patterns, not a live forecast. Photos show the places, not necessarily this month.</p>${regionalTrip?`<p class="fine">Trip brief: ${esc(seasonTripLabel(regionalTrip))} · no flights</p>`:''}</div></div>
+  <div class="regional-season-grid" id="regionalSeasonRows">${regionalSeasonRows(c)}</div>
+  <p class="fine regional-season-footer">Each card starts a route in that area. Separate bases are not presented as a single trip.</p>
+ </section>`;
+}
+function pickRegionalMonth(value){
+ const next=Number(value),c=cBy(selected);
+ if(page!=='Country'||profileTab!=='Seasons'||!ATLAS_REGIONAL_SEASONS[c?.id]||!Number.isInteger(next)||next<1||next>12)return;
+ regionalMonth=next;
+ const label=MONTHS[next-1];
+ $('#regionalSeasonNumber').textContent=String(next).padStart(2,'0');
+ $('#regionalSeasonLabel').textContent=label;
+ $('#regionalSeasonStatus').textContent=label+' · '+ATLAS_REGIONAL_SEASONS[c.id].scenes.length+' regions to compare';
+ // Keep image nodes and controls alive; the same photo is used across months.
+ for(const scene of ATLAS_REGIONAL_SEASONS[c.id].scenes){
+  const copy=$('[data-regional-place="'+scene.id+'"] .regional-season-copy');
+  if(!copy)continue;
+  const note=scene.windows.find(([months])=>months.includes(next));
+  copy.querySelector('.eyebrow').textContent='Field note / '+label;
+  copy.querySelector('h4').textContent=note?.[1]||'What to check before you go';
+  copy.querySelector('p').textContent=note?.[2]||scene.fallback;
+ }
+ storeNavigation();
+}
+function startRegionalPlan(id,trigger){
+ const p=placeBy(id);
+ if(page!=='Country'||profileTab!=='Seasons'||p?.countryId!==selected||!ATLAS_REGIONAL_SEASONS[selected]?.scenes.some(scene=>scene.id===id))return;
+ trigger.focus({preventScroll:true});
+ navigateAtlas({page:'Trip Planner',id:p.countryId}, {tripSeed:{month:regionalMonth,category:p.category,anchor:p.id,trip:regionalTrip}});
+}
+function selectCountryTab(tab){
+ profileTab=tab;render();$('[data-country-tab="'+tab+'"]')?.focus({preventScroll:true});storeNavigation();
+}
 function country(){const c=cBy(selected),entries=places.filter(p=>p.countryId===c.id);
  const browsing=['Places','Map'].includes(profileTab);
  $('#app').classList.toggle('atlas-city-browsing',browsing);
- $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><span class="guide-illustration-note">Atlas illustration · regional map</span><div class="row">${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}${btn('Budget',"go('Budget')")}${btn(saved.includes(c.id)?'♥ Saved':'♡ Save',`save('${c.id}');event.target.textContent=saved.includes('${c.id}')?'♥ Saved':'♡ Save'`)}</div></div></div>${countryFacts(c)}${guidePhotoRail(atlasPhoto(c))}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>btn(t,`profileTab='${t}';render()`,profileTab===t?'active':'')).join('')}${btn('Collections ↓','showCountryInterest()')}${ATLAS_COUNTRY_EDITIONS[c.id]?btn('Photo edition ↓','jumpCountryAtlasEdition()'):''}</div><div id="profile"></div>`;let el=$('#profile');
+ $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><span class="guide-illustration-note">Atlas illustration · regional map</span><div class="row">${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}${btn('Budget',"go('Budget')")}${btn(saved.includes(c.id)?'♥ Saved':'♡ Save',`save('${c.id}');event.target.textContent=saved.includes('${c.id}')?'♥ Saved':'♡ Save'`)}</div></div></div>${countryFacts(c)}${guidePhotoRail(atlasPhoto(c))}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>`<button type="button" data-country-tab="${t}" aria-pressed="${profileTab===t}" class="${profileTab===t?'active':''}" onclick="selectCountryTab(this.dataset.countryTab)">${t}</button>`).join('')}${btn('Collections ↓','showCountryInterest()')}${ATLAS_COUNTRY_EDITIONS[c.id]?btn('Photo edition ↓','jumpCountryAtlasEdition()'):''}</div><div id="profile"></div>`;let el=$('#profile');
  if(profileTab==='Overview'){el.innerHTML=countryVisualPlaces(c,entries)+`<div class="split"><div class="card pad"><h2>About ${esc(c.name)}</h2><p>${esc(c.description)}</p><p><b>Best for:</b> ${allCats.filter(key=>entries.some(p=>p.category===key)).map(key=>esc(interestLabels[key])).join(' · ')}</p><p><b>Local currency:</b> ${c.currency}</p>${c.guideSource?`<p class="fine"><a href="${esc(c.guideSource)}" target="_blank" rel="noopener">Tourism guide · external reference</a></p>`:''}<h3>Best months to explore</h3>${months(c)}<p class="fine">${esc(c.seasonNote)}</p><h3>Estimated domestic budget</h3><div class="numbers">${['economy','comfort','premium'].map(t=>`<div><b style="font-size:23px">${rub(estimate(c,7,2,t).perPersonPerDay)}</b>${catName(t)}</div>`).join('')}</div><p class="fine">Per person per day, 2 travellers, 7 days, shared room, includes reserve; excludes international travel.</p></div>${atlasScalePanel('Country characteristics',countryMetrics(c),sourceNote)}</div>${preparationSources(c)}`;
  if($('#countryAtlasEdition'))countryEditionObserver=observeDeferredPhotos($('#countryAtlasEdition'));
 }else if(profileTab==='Places'||profileTab==='Map'){countryBrowse(c,entries);
-}else if(profileTab==='Seasons'){el.innerHTML=`<div class="card pad"><h2>Season explorer</h2>${months(c)}<p>Regional climate differs. Monthly temperature, rainfall and sea-temperature statistics have not yet been sourced.</p><p><b>Regional considerations:</b> ${esc(c.seasonNote)}</p></div>`}else{el.innerHTML=`<div class="split">${atlasScalePanel('Country characteristics',countryMetrics(c),sourceNote)}<div class="card pad"><h2>Local catalog statistics</h2><p>${c.places.length} entries in ${new Set(c.places.map(p=>p.city)).size} hubs</p>${categoryBars(c)}<p class="fine">Counts are calculated from the local catalog, not national totals.</p><p class="fine">${sourceNote}</p></div></div>`}}
+}else if(profileTab==='Seasons'){el.innerHTML=regionalSeasonGuide(c)+`<section class="card pad regional-season-overview"><div class="eyebrow">Country overview</div><h2>Suggested months for ${esc(c.name)}</h2>${months(c)}<p>${esc(c.seasonNote)}</p><p class="fine">This is broad planning guidance. Monthly temperature, rainfall and sea-temperature statistics are not included.</p>${!ATLAS_REGIONAL_SEASONS[c.id]?'<p class="fine">We do not have a sourced regional field guide for this country yet.</p>':''}</section>`;regionalObserver=observeDeferredPhotos($('#regionalSeasons'))}else{el.innerHTML=`<div class="split">${atlasScalePanel('Country characteristics',countryMetrics(c),sourceNote)}<div class="card pad"><h2>Local catalog statistics</h2><p>${c.places.length} entries in ${new Set(c.places.map(p=>p.city)).size} hubs</p>${categoryBars(c)}<p class="fine">Counts are calculated from the local catalog, not national totals.</p><p class="fine">${sourceNote}</p></div></div>`}}
 function countryMetrics(c){return `<div class="metrics">${metric('Expensiveness',c.metrics[0],colors[0],'Editorial estimate of relative domestic cost.')}${metric('Tourist popularity',c.metrics[1],colors[1],'Editorial estimate of international recognition.')}${metric('Crowdedness',c.metrics[2],colors[2],'Editorial estimate; varies by site and season.')}${metric('Environmental performance (EPI)',Math.max(1,Math.round(c.epi.score/10)),colors[3],'Yale EPI 2026: '+c.epi.score.toFixed(2)+'/100 · rank '+c.epi.rank+'/177. Rounded to 1–10; national index, not local cleanliness.')}${metric('Infrastructure',null,colors[1],'Comparable infrastructure data not yet sourced.')}</div><p class="fine"><a href="https://epi.envirocenter.yale.edu/indicator/2026/EPI" target="_blank" rel="noopener">Yale Environmental Performance Index 2026</a> · <a href="https://epi.envirocenter.yale.edu/2026-methodology" target="_blank" rel="noopener">Methodology</a>. EPI data stored locally.</p>`}
 const fieldPack={
  nature:['Grippy shoes and weather-appropriate layers','Water and an offline map'],
@@ -4579,6 +4739,10 @@ function applyTripSeed(seed){
  $('#planMonth').value=String(seed.month);
  $('#focus').value=allCats.includes(seed.category)?seed.category:'all';
  planInterests=validPlanInterests(seed.interests);
+ const anchor=placeBy(seed.anchor);
+ if(anchor?.countryId===selected&&[...$('#hub').options].some(o=>o.value===anchor.city)){
+  $('#hub').value=anchor.city;$('#planAnchor').value=anchor.id;planMustVisit=countryShortlist(anchor.countryId);
+ }
  const trip=validSeasonTrip(seed.trip);
  if(trip){
   for(const [id,value] of [['days',trip.days],['people',trip.people],['limit',trip.limit],['tier',trip.tier]])$('#'+id).value=value;
