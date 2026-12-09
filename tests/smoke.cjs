@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
-const expectedPhotoCount=66;
+const expectedPhotoCount=70;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
  try{
@@ -752,9 +752,13 @@ const expectedPhotoCount=66;
     assert.ok(await guideModal.locator('.viewer-photo').evaluate(async img=>{await img.decode();return img.naturalWidth===1400}));
     await page.keyboard.press('Escape');
    }
-   await page.evaluate(()=>openPlace('0-3'));
-   assert.equal(await page.locator('.place-art .atlas-photo').count(),0);
-   assert.equal(await guidePhoto.count(),0);
+   // Check the illustration fallback against an actually uncovered entry, if any remain.
+   const uncovered=await page.evaluate(()=>places.find(p=>!atlasPhoto(cBy(p.countryId),p))?.id);
+   if(uncovered){
+    await page.evaluate(id=>openPlace(id),uncovered);
+    assert.equal(await page.locator('.place-art .atlas-photo').count(),0);
+    assert.equal(await guidePhoto.count(),0);
+   }
    await fit();
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': catalog, budget, planner, comparison, map and viewport OK');

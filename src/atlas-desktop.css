@@ -1876,3 +1876,7 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .atlas-city-photo-map svg,#countryMapPlacePlan svg{width:15px;height:15px;vertical-align:middle}
 #countryMapPreviewTitle{scroll-margin-top:34px}
 @media(max-width:850px){#countryMapPreviewTitle{scroll-margin-top:108px}}
+/* Keep the subject in frame when the editorial landscape becomes a phone card. */
+.atlas-photo[data-photo-id="0-7"]{object-position:72% 45%}
+.atlas-photo[data-photo-id="0-9"]{object-position:63% 65%}
+.viewer-image .atlas-photo:is([data-photo-id="0-7"],[data-photo-id="0-9"]){object-position:center}

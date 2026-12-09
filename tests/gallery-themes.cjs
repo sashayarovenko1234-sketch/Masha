@@ -36,11 +36,15 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    assert.equal(await g.getByRole('button',{name:'Photo grid',exact:true}).getAttribute('aria-pressed'),'true');
    await page.reload({waitUntil:'domcontentloaded'});
    assert.equal(await guide.count(),1);
-   await scope.getByRole('button',{name:/^Nightlife, 0 postcards/}).press('Enter');
+   await scope.getByRole('button',{name:/^Nightlife, /}).press('Enter');
    assert.equal(await g.locator('.gallery-grid-card').count(),0);
-   const clear=g.getByRole('button',{name:'Clear photo filters',exact:true});
-   await clear.press('Enter');
-   assert.equal(await g.locator('.gallery-grid-card').count(),66);
+   await g.getByRole('button',{name:'Clear photo filters',exact:true}).press('Enter');
+   await scope.getByRole('button',{name:/^Nightlife, /}).press('Enter');
+   const nightlife=await page.evaluate(()=>ATLAS_PHOTOS.filter(p=>placeBy(p.place)?.category==='nightlife').map(p=>p.place));
+   assert.ok(nightlife.includes('0-3'));
+   assert.deepEqual(await g.locator('.gallery-grid-card').evaluateAll(cards=>cards.map(c=>c.dataset.photoId)),nightlife);
+   await scope.getByRole('button',{name:/^All interests, /}).press('Enter');
+   assert.equal(await g.locator('.gallery-grid-card').count(),await page.evaluate(()=>ATLAS_PHOTOS.length));
    if(process.env.ATLAS_SCREENSHOTS){
     await scope.scrollIntoViewIfNeeded();
     await page.screenshot({path:'/tmp/atlas-gallery-themes-'+width+'.png'});

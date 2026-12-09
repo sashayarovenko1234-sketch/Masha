@@ -237,7 +237,7 @@ function observeDeferredPhotos(container){
  images.forEach(img=>observer.observe(img));
  return observer;
 }
-let galleryThumbObserver=null,catalogThumbObserver=null,homeEditorialObserver=null,homeChapterObserver=null,countryEditionObserver=null,homeEditionObserver=null;
+let galleryThumbObserver=null,catalogThumbObserver=null,homeEditorialObserver=null,homeChapterObserver=null,countryEditionObserver=null,homeEditionObserver=null,cityDeskObserver=null;
 function stopGalleryThumbs(){
  galleryThumbObserver?.disconnect();
  galleryThumbObserver=null;
@@ -609,7 +609,7 @@ function navMarkup(){
  }).join('')).join('');
 }
 
-function render(){regionalObserver?.disconnect();regionalObserver=null;homeEditionObserver?.disconnect();homeEditionObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(){cityDeskObserver?.disconnect();cityDeskObserver=null;regionalObserver?.disconnect();regionalObserver=null;homeEditionObserver?.disconnect();homeEditionObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
@@ -876,7 +876,7 @@ function openCityPlan(){
 function cityPhotoCard(p,photo,cover=false){
  return `<figure class="atlas-city-photo-card ${cover?'atlas-city-lead':''}">
  <button type="button" class="atlas-city-photo-link" data-city-photo="${esc(p.id)}" aria-label="Open photo guide: ${esc(p.name)}" onclick="openPlace('${esc(p.id)}',this)">
- ${photoImage(photo,'',!cover,false,cover)}<span><small>${esc(catName(p.category))}</small><strong>${esc(p.name)}</strong></span>${atlasActionIcon('diagonal')}</button>
+ ${photoImage(photo,'',!cover,!cover,cover)}<span><small>${esc(catName(p.category))}</small><strong>${esc(p.name)}</strong></span>${atlasActionIcon('diagonal')}</button>
  <figcaption>${photoCredit(photo)}${profileTab==='Places'?`<button type="button" class="atlas-city-photo-map" data-city-photo-map="${esc(p.id)}" aria-label="Show on map: ${esc(p.name)}" onclick="openCityPhotoMap(this.dataset.cityPhotoMap,this)">${atlasIcon('map')} <span>On the map</span></button>`:''}</figcaption></figure>`;
 }
 function openCityPhotoMap(id,from){
@@ -970,6 +970,7 @@ function countryBrowse(c,entries){
  if(city==='all')countryMapSubject='';
  $('#profile').innerHTML=countryBrowseCover(c,local)+countryBrowseTools(entries,local)+(mapData?countryMapPanel(categoryEntries,results,mapData):'')+
  `<div class="atlas-city-results-heading"><h3 id="countryResultsTitle" tabindex="-1">${esc(scope)}</h3><p class="muted" id="countryPlacesCount" role="status">${results.length} ${results.length===1?'place':'places'}</p></div><div class="atlas-city-results" id="countryPlacesResults">${results.map(cityResultCard).join('')||'<div class="empty atlas-city-empty">No places in this category for the selected area. Try another category or city.</div>'}</div>`;
+ cityDeskObserver=observeDeferredPhotos($('.atlas-city-contact-sheet'));
  if(mapData){
   const canvas=$('#map');
   const selectMark=mountMap(canvas,false,mapData.points,false,mapData.focus,{
