@@ -688,10 +688,20 @@ function cityPhotoCard(p,photo,cover=false){
  ${photoImage(photo,'',!cover,false,cover)}<span><small>${esc(catName(p.category))}</small><strong>${esc(p.name)}</strong></span>${atlasActionIcon('diagonal')}</button>
  <figcaption>${photoCredit(photo)}</figcaption></figure>`;
 }
+function toggleCityPhotoMap(){
+ if(page!=='Country'||city==='all')return;
+ profileTab=profileTab==='Map'?'Places':'Map';
+ render();
+ const target=profileTab==='Map'?$('#map'):$('#countryPlacesTitle');
+ target?.focus({preventScroll:true});
+ target?.scrollIntoView({block:'start',behavior:'instant'});
+ storeNavigation();
+}
 function citySpread(c,local,featured,photo){
  const filtered=local.filter(p=>cat==='all'||p.category===cat);
  const exact=filtered.filter(p=>ATLAS_SITE_PINS[p.id]).length;
- const companions=cat==='all'&&profileTab==='Places'&&atlasPhotosEnabled?local.filter(p=>p.id!==featured?.id&&atlasPhoto(c,p)).slice(0,2):[];
+ const photos=atlasPhotosEnabled?filtered.filter(p=>atlasPhoto(c,p)):[];
+ const companions=cat==='all'&&profileTab==='Places'?photos.filter(p=>p.id!==featured?.id):[];
  const countWord=(n,w)=>n+' '+w+(n===1?'':'s');
  return `<section class="atlas-city-spread" aria-labelledby="countryPlacesTitle">
  <div class="atlas-city-cover atlas-city-edition ${photo?'has-photo':'is-illustration'}">
@@ -700,16 +710,16 @@ function citySpread(c,local,featured,photo){
  <div class="eyebrow">${esc(c.region)} / ${esc(c.name)} / City guide</div>
  <h2 id="countryPlacesTitle" tabindex="-1">${esc(city)}</h2>
  <p>${cat==='all'?'Find places to visit, explore the map, or start a trip here.':'Currently browsing '+esc(catName(cat))+'. Your itinerary starts here with that focus.'}</p>
- <div class="atlas-city-proof"><span>${countWord(filtered.length,'matching place')}</span><span>${countWord(exact,'verified pin')}</span></div>
- <button type="button" id="cityPlanAction" class="rust" onclick="openCityPlan()">${atlasIcon('route')} Plan from ${esc(city)} ${atlasActionIcon('diagonal')}</button>
+ <div class="atlas-city-proof"><span>${countWord(filtered.length,'matching place')}</span><span>${countWord(exact,'verified pin')}</span>${photos.length?`<span>${countWord(photos.length,'real photograph')}</span>`:''}</div>
+ <div class="atlas-city-actions"><button type="button" id="cityPlanAction" class="rust" onclick="openCityPlan()">${atlasIcon('route')} Plan from ${esc(city)} ${atlasActionIcon('diagonal')}</button><button type="button" id="cityViewAction" onclick="toggleCityPhotoMap()">${atlasIcon(profileTab==='Map'?'sightseeing':'map')} ${profileTab==='Map'?'Back to city places':'Open city map'}</button></div>
  </div>
  ${photo?cityPhotoCard(featured,photo,true):'<div class="atlas-city-cover-label">Atlas illustration · regional map</div>'}
  </div>
- ${companions.length?`<div class="atlas-city-photo-desk"><div><div class="eyebrow">On location</div><h3>${esc(city)} in photographs</h3></div><div class="atlas-city-contact-sheet">${companions.map(p=>cityPhotoCard(p,atlasPhoto(c,p))).join('')}</div></div>`:''}
+ ${companions.length?`<div class="atlas-city-photo-desk"><div class="atlas-city-photo-desk-head"><div><div class="eyebrow">On location</div><h3>${esc(city)} in photographs</h3></div><p class="fine">Choose a photograph to open that place’s guide.</p></div><div class="atlas-city-contact-sheet" data-city-photo-count="${companions.length}">${companions.map(p=>cityPhotoCard(p,atlasPhoto(c,p))).join('')}</div></div>`:''}
  </section>`;
 }
 function countryBrowseCover(c,local){
- const editorCover={'Barcelona':'20-1'}[city];
+ const editorCover={'Barcelona':'20-1','Lisbon':'21-1','Vladivostok':'1-0'}[city];
  const pool=city!=='all'&&cat!=='all'?local.filter(p=>p.category===cat):local;
  const featured=atlasPhotosEnabled&&(pool.find(p=>p.id===editorCover&&atlasPhoto(c,p))||pool.find(p=>atlasPhoto(c,p)));
  const photo=featured&&atlasPhoto(c,featured),activeCity=city!=='all';

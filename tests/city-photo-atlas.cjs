@@ -38,6 +38,25 @@ const records=[
      await page.goBack();
     }
    }
+   for(const [country,city,expected,lead] of [
+    ['1','Vladivostok',['1-0','1-1','1-2','1-3'],'1-0'],
+    ['21','Lisbon',['21-1','21-0','21-4'],'21-1']
+   ]){
+    await page.goto(url+'#/country/'+country);
+    await page.getByRole('button',{name:new RegExp('^'+city+' \\d+ places')}).press('Enter');
+    const card=page.locator('.atlas-city-edition');
+    assert.equal(await card.locator('[data-city-photo]').getAttribute('data-city-photo'),lead);
+    assert.deepEqual(await page.locator('.atlas-city-spread [data-city-photo]').evaluateAll(els=>els.map(e=>e.dataset.cityPhoto)),expected);
+    assert.match(await card.locator('.atlas-city-proof').innerText(),new RegExp(expected.length+' real photographs'));
+    if(process.env.ATLAS_SCREENSHOTS)await page.locator('.atlas-city-spread').screenshot({path:'/tmp/atlas-city-spread-'+country+'-'+width+'.png'});
+    await page.getByRole('button',{name:'Open city map',exact:true}).press('Enter');
+    assert.ok(await page.locator('#map').evaluate(e=>e===document.activeElement));
+    assert.equal(await page.locator('#countryHubFilter').inputValue(),city);
+    const pins=page.locator('[data-site-pin]');
+    assert.equal(await pins.count(),country==='1'?3:2);
+    await page.getByRole('button',{name:'Back to city places',exact:true}).press('Enter');
+    assert.ok(await page.locator('#countryPlacesTitle').evaluate(e=>e===document.activeElement));
+   }
    assert.deepEqual(errors,[]);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    console.log(width+'px: sourced Lisbon and Vladivostok photography, credits and verified map scope');

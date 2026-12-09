@@ -131,7 +131,7 @@ const expectedPhotoCount=58;
    }
    await page.evaluate(()=>openCountry('1'));
    assert.equal(await page.locator('.profile-art .atlas-photo').getAttribute('alt'),'Cape Tobizina, Vladivostok');
-   assert.equal(await page.locator('.country-spots .tile').count(),2);
+   assert.equal(await page.locator('.country-spots .tile').count(),3);
    assert.equal(await page.locator('.country-other-places [aria-label="Explore Cape Tobizina"]').count(),0);
    const vladHub=page.getByRole('button',{name:/^Vladivostok [0-9]+ places/});
    assert.equal(await vladHub.count(),1);
