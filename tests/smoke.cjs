@@ -83,6 +83,7 @@ const expectedPhotoCount=54;
     assert.equal(count,expectedPhotoCount);
     for(let i=0;i<count;i++){
      const photo=deck.locator('.gallery-photo');
+     await deck.locator('.gallery-photo[src]').waitFor({state:'attached'});
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
      const src=await photo.getAttribute('src');
      assert.match(src,/^(data:image\/webp;base64,|\.\.?\/(?:public\/)?media\/atlas-)/);
