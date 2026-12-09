@@ -32,8 +32,8 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    const all=await ids();assert.equal(all.length,7);
    await page.locator('#countryViewMap').press('Enter');
    assert.deepEqual(await ids(),all);
-   assert.deepEqual(await pins.evaluateAll(x=>x.map(e=>e.dataset.sitePin)),['1-0','1-1']);
-   assert.match(await page.locator('.country-map-pin-index').innerText(),/5 places have no verified point/);
+   assert.deepEqual(await pins.evaluateAll(x=>x.map(e=>e.dataset.sitePin)),['1-0','1-1','1-3']);
+   assert.match(await page.locator('.country-map-pin-index').innerText(),/4 places have no verified point/);
    assert.equal(await canvas.evaluate(el=>{
     const d=countryMapData(cBy(selected),places.filter(p=>p.countryId===selected&&p.city===city));
     const box=el.getBoundingClientRect();
