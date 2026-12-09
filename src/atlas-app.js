@@ -1065,6 +1065,20 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '18':{
+  number:'03',
+  title:'France, beyond the boulevard.',
+  intro:'From dawn on a Paris street to sea light in Nice and snow above Chamonix. Look through seven scenes, then choose a base rather than treating them as one route.',
+  scenes:[
+   ['18-9','A silhouette above the bay','The abbey rises above the stone houses of Mont Saint-Michel. This view is from the jetty, looking toward the island.'],
+   ['18-2','Before Paris wakes','At Place Dalida, a curve in Rue de l’Abreuvoir frames the slope of Montmartre.'],
+   ['18-3','Market colour in the city','Turn from the broad avenues to the outdoor displays on Rue Cler in the seventh arrondissement.'],
+   ['18-5','Along the garden façade','The palace façade meets the formal gardens at Versailles. This is a separate stop from the central Paris walks.'],
+   ['18-6','The Mediterranean curve','From the promenade in Nice, the curve of the beach leads towards Castle Hill.'],
+   ['18-7','The Alps above Chamonix','Mont Blanc and Mont Maudit rise beyond the Aiguille du Midi. The image is a mountain view, not a suggested hike.'],
+   ['18-8','Stone above the square','Seen at an angle from the square, the façade shows how the Palais des Papes rises above the street.']
+  ]
+ },
  '20':{
   number:'02',
   title:'Spain, from coast to caldera.',
