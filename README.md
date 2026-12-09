@@ -11,6 +11,8 @@ Desktop-first static travel atlas. The hosted version serves optimized photograp
 - `public/media`: credited WebP originals for guides and full-size gallery views, plus smaller images in `thumbs` for cards.
 - `node scripts/build.cjs` generates the root hosted `index.html` and `public/offline.html`. Commit both with the edited sources. The existing Render build copies the root HTML into `public/` and serves this directory; the other files under `public/` are already present.
 - `node scripts/build.cjs --check` checks that both bundles match the sources.
+- The build validates each photograph’s ID, credit and link metadata, all referenced WebP filenames, and their file headers. The hosted build keeps separate photo assets. The offline file packs the exact same full photo bytes in compact ASCII; it creates a local browser URL only when an image is needed. No picture is recompressed. The one-file copy does not fetch photos or other site assets from the network.
+- Run `CHROMIUM=/path/to/chromium node --test tests/offline-photographs.cjs` to check the codec, the catalogue/asset inventory and every photograph’s complete bytes in a browser with networking disabled (omit `CHROMIUM` to use Playwright’s default).
 
 ## Browser checks
 Run `node --test tests/domain.test.cjs` for the domain and routing tests (no dependencies).

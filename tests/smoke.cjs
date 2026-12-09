@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
-const expectedPhotoCount=58;
+const expectedPhotoCount=62;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
  try{
@@ -86,7 +86,7 @@ const expectedPhotoCount=58;
      await deck.locator('.gallery-photo[src]').waitFor({state:'attached'});
      assert.ok(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
      const src=await photo.getAttribute('src');
-     assert.match(src,/^(data:image\/webp;base64,|\.\.?\/(?:public\/)?media\/atlas-)/);
+     assert.match(src,/^(blob:|data:image\/webp;base64,|\.\.?\/(?:public\/)?media\/atlas-)/);
      await next.press('Enter');
      assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Next photograph');
     }
@@ -221,7 +221,7 @@ const expectedPhotoCount=58;
    await page.locator('#results .tile .atlas-photo').scrollIntoViewIfNeeded();
    assert.ok(await page.locator('#results .tile .atlas-photo[src]').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
    const preview=await page.locator('#results .tile .atlas-photo').getAttribute('src');
-   assert.match(preview,/^(data:image\/webp;base64,|\.\.?\/(?:public\/)?media\/thumbs\/atlas-)/);
+   assert.match(preview,/^(blob:|data:image\/webp;base64,|\.\.?\/(?:public\/)?media\/thumbs\/atlas-)/);
    if(url.startsWith('http')&&!url.includes('offline.html')){
     const download=page.getByRole('link',{name:'Download offline edition'});
     assert.equal(await download.getAttribute('download'),'ATLAS-TRAVEL.html');

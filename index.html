@@ -2327,9 +2327,11 @@ try{atlasPhotosEnabled=localStorage.getItem('atlas.photos')!=='off'}catch{}
 function atlasPhoto(c,p){return ATLAS_PHOTOS.find(x=>p?x.place===p.id:x.country===c.id)}
 function photoImage(p,extra='',thumbnail=false,defer=false,eager=false){
  if(!p||!atlasPhotosEnabled)return '';
- const src=thumbnail&&p.thumbUrl?p.thumbUrl:p.url;
- const pending=defer&&Boolean(p.thumbUrl)&&typeof IntersectionObserver==='function';
- return '<img class="atlas-photo '+extra+'" data-photo-id="'+esc(p.place)+'" '+(pending?'data-deferred-src':'src')+'="'+esc(src)+'" alt="'+esc(p.title)+'" loading="'+(pending||eager?'eager':'lazy')+'"'+(eager?' fetchpriority="high"':'')+' decoding="async" referrerpolicy="no-referrer" onerror="atlasPhotoError(this)" data-fallback="'+esc(thumbnail&&p.thumbUrl?p.url:'')+'">';
+ const local=typeof atlasOfflinePhotoURL==='function';
+ const pending=defer&&(Boolean(p.thumbUrl)||local)&&typeof IntersectionObserver==='function';
+ const src=pending&&local?'':thumbnail&&p.thumbUrl?p.thumbUrl:p.url;
+ const media=pending&&local?'data-offline-photo=""':(pending?'data-deferred-src':'src')+'="'+esc(src)+'"';
+ return '<img class="atlas-photo '+extra+'" data-photo-id="'+esc(p.place)+'" '+media+' alt="'+esc(p.title)+'" loading="'+(pending||eager?'eager':'lazy')+'"'+(eager?' fetchpriority="high"':'')+' decoding="async" referrerpolicy="no-referrer" onerror="atlasPhotoError(this)" data-fallback="'+esc(thumbnail&&p.thumbUrl?p.url:'')+'">';
 }
 // Hero and its small credit rail make the same selection, so one transfer serves both.
 function guideCoverImage(p,eager=false){
@@ -2474,14 +2476,18 @@ function galleryBrowse(indices){
  return controls+'<div class="gallery-grid" role="group" aria-label="Postcard photo grid">'+tiles+'</div>';
 }
 function observeDeferredPhotos(container){
- const images=container?.querySelectorAll('img[data-deferred-src]');
+ const images=container?.querySelectorAll('img[data-deferred-src],img[data-offline-photo]');
  if(!images?.length)return null;
  // Also clips the gallery to its horizontally scrollable rail.
  const observer=new IntersectionObserver((entries,seen)=>{
   for(const {isIntersecting,target:img} of entries){
    if(!isIntersecting||!img.isConnected)continue;
-   img.src=img.dataset.deferredSrc;
-   delete img.dataset.deferredSrc;
+   const src=img.hasAttribute('data-offline-photo')
+    ?ATLAS_PHOTOS.find(p=>p.place===img.dataset.photoId)?.url
+    :img.dataset.deferredSrc;
+   if(src)img.src=src;
+   img.removeAttribute('data-offline-photo');
+   img.removeAttribute('data-deferred-src');
    seen.unobserve(img);
   }
  },{rootMargin:'160px 0px'});

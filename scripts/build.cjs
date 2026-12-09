@@ -5,13 +5,41 @@ const source = path.join(root, 'src');
 const publicDir = path.join(root, 'public');
 const template = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
 const read = file => fs.readFileSync(path.join(source, file), 'utf8');
-function photoData(data, offline) {
- return data.replace(/"(url|thumbUrl|coverUrl)":"\.\.\/public\/(media\/(?:(?:thumbs|covers)\/)?atlas-[0-9]+-[0-9]+\.webp)"/g, (_, key, name) => {
-  const local = path.join(publicDir, name);
-  if (!fs.statSync(local).isFile()) throw new Error('Missing media file: ' + name);
-  const url = !offline ? './' + name : key !== 'url' ? '' : 'data:image/webp;base64,' + fs.readFileSync(local).toString('base64');
-  return JSON.stringify(key) + ':' + JSON.stringify(url);
- });
+const {packPhoto,browserPhotoReader}=require('./pack-photographs.cjs');
+const photoPath=/^\.\.\/public\/(media\/(?:(?:thumbs|covers)\/)?atlas-[0-9]+-[0-9]+\.webp)$/;
+function verifyPhoto(record,used,catalog){
+ const {country,place,title,author,license,licenseUrl,source}=record;
+ if(!catalog.get(country)?.has(place)||used.has(place))throw new Error('Invalid or duplicate photo ID: '+place);
+ used.add(place);
+ if(![title,author,license].every(x=>typeof x==='string'&&x.trim()))throw new Error('Missing credit: '+place);
+ for(const link of [licenseUrl,source])if(new URL(link).protocol!=='https:')throw new Error('Invalid credit link: '+place);
+ const paths={};
+ for(const [field,prefix] of [['url',''],['thumbUrl','thumbs/'],['coverUrl','covers/']]){
+  if(field!=='url'&&!record[field])continue;
+  const name=photoPath.exec(record[field])?.[1];
+  if(name!=='media/'+prefix+'atlas-'+place+'.webp')throw new Error('Wrong media path: '+place+' '+field);
+  const bytes=fs.readFileSync(path.join(publicDir,name));
+  if(bytes.length<20||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP'||bytes.readUInt32LE(4)!==bytes.length-8)throw new Error('Invalid WebP: '+name);
+  paths[field]={name,bytes};
+ }
+ return paths;
+}
+function photoData(data,offline) {
+ const match=/^const ATLAS_PHOTOS=(.+);$/m.exec(data);
+ if(!match)throw new Error('Missing photograph manifest');
+ const countries=/^const DATA=(.+);$/m.exec(data);
+ if(!countries)throw new Error('Missing local travel catalog');
+ const catalog=new Map(JSON.parse(countries[1]).map(c=>[c.id,new Set(c.places.map(p=>p.id))]));
+ const seen=new Set(),records=JSON.parse(match[1]);
+ const photoRows=records.map(record=>{
+  const assets=verifyPhoto(record,seen,catalog);
+  for(const [field,{name}] of Object.entries(assets))record[field]=offline?'':'./'+name;
+  if(!offline)return JSON.stringify(record);
+  const original=assets.url.bytes;
+  return 'atlasOfflinePhoto('+JSON.stringify(record)+','+JSON.stringify(packPhoto(original))+','+original.length+')';
+ }).join(',');
+ const manifest=(offline?browserPhotoReader():'')+'const ATLAS_PHOTOS=['+photoRows+'];';
+ return data.slice(0,match.index)+manifest+data.slice(match.index+match[0].length);
 }
 function render(offline) {
  const inline = (file, tag) => {
