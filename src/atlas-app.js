@@ -1065,6 +1065,21 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '17':{
+  number:'05',
+  title:'South Africa, from the Cape inland.',
+  intro:'Follow the painted streets and harbours of the Cape, then compare the historic streets of Stellenbosch with Johannesburg’s streets and the wildlife of Kruger. Start with one base rather than trying to fit every scene into the same trip.',
+  scenes:[
+   ['17-3','Colour beneath Lion’s Head','The bright houses on Wale Street look towards the slopes above Cape Town. Bo-Kaap is a living neighbourhood, not just a photo backdrop.'],
+   ['17-2','A working waterfront','Look across the water to the boats and cranes at the V&A Waterfront, a different Cape Town stop from the lanes of Bo-Kaap.'],
+   ['17-4','Across the bay','The photograph shows the former prison on Robben Island. Treat the island visit as its own stop, not part of a waterfront walk.'],
+   ['17-5','Above the Peninsula','The old lighthouse sits above the rocks at Cape Point. The image shows the landmark, not a trail or an entrance.'],
+   ['17-8','A garden on Dorp Street','The shutters and garden at 47 Dorp Street show a quieter side of Stellenbosch. The photograph is a streetscape detail, not an invitation to enter the cottage.'],
+   ['17-6','History at the threshold','The entrance exhibit depicts the racial segregation that the Apartheid Museum documents. The signage shown is part of the exhibit, not present-day visitor instructions.'],
+   ['17-7','Johannesburg at street level','A patterned façade faces Commissioner Street in Maboneng. Use Johannesburg as its own base for this neighbourhood and the museum.'],
+   ['17-9','A separate wildlife chapter','Elephants appear in Kruger National Park. Keep the park separate from a Cape Town or Johannesburg day out.']
+  ]
+ },
  '19':{
   number:'04',
   title:'Italy, from marble to mountain.',
