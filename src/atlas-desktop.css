@@ -1288,3 +1288,36 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .season-applied span{color:var(--muted);font-size:11px}
 @media(max-width:650px){.season-trip-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.season-trip summary i{transition:none}}
+
+/* Departure desk keeps destination imagery, gear and field notes in one workflow. */
+.atlas-departure-hero{overflow:hidden;background:radial-gradient(ellipse at 86% 16%,#3e6657,#173d31 56%,#102d24);border-color:#4b6c5e;color:#fff4db}
+.atlas-departure-hero h1{color:inherit}
+.atlas-departure-hero .eyebrow{color:#f3cf96}
+.atlas-departure-copy p{color:#dfeadf;margin:0 0 16px}
+.atlas-departure-scope{width:fit-content;display:grid;min-width:175px;max-width:100%;padding:8px 12px;border:1px solid #e5dfb750;border-radius:10px;background:#0e2d245f;gap:3px}
+.atlas-departure-scope>span{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#efd0a0}
+.atlas-departure-scope strong{font:500 clamp(20px,2.4vw,36px)/1.07 var(--atlas-serif);overflow-wrap:anywhere}
+.atlas-departure-scope>small{font-size:11px;color:#dde7dc}
+.atlas-departure-hero .atlas-prep-hero-image{aspect-ratio:16/10;border:1px solid #d5e5d295}
+.atlas-departure-hero .atlas-prep-hero-image .art{position:absolute;inset:0;height:100%;width:100%}
+.atlas-departure-hero .atlas-prep-hero-image .art :is(.tag,.art-index){display:none}
+.atlas-departure-hero .atlas-prep-hero-art :is(.photo-credit,.fine){color:#e5eee0}
+.atlas-prep-photo-caption{position:absolute;bottom:10px;left:11px;padding:4px 7px;background:#102d24ed;color:#fff4db;border-radius:5px;font-size:10px}
+.atlas-prep-control-head{margin-bottom:10px}
+.atlas-prep-control-head h2{margin:4px 0 0}
+.atlas-prep-workspace{align-items:start}
+.atlas-pack-progress{display:grid;gap:7px;margin:12px 0;padding:9px 11px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.atlas-pack-progress>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.atlas-pack-progress p{margin:0;color:var(--ink);font-weight:750}
+.atlas-pack-progress span{font-size:11px;color:var(--muted)}
+.atlas-pack-progress progress{width:100%;height:8px;border:0;border-radius:99px;background:var(--paper);overflow:hidden;accent-color:#5b896e}
+.atlas-pack-progress progress::-webkit-progress-bar{background:var(--paper)}
+.atlas-pack-progress progress::-webkit-progress-value{background:#5b896e}
+.atlas-pack-progress progress::-moz-progress-bar{background:#5b896e}
+.atlas-pack-complete .atlas-pack-progress{border-color:#5b896e}
+.atlas-pack-group{padding:0;border:0;margin:0 0 14px;min-width:0}
+.atlas-pack-group legend{color:var(--muted);font-size:11px;letter-spacing:.09em;text-transform:uppercase;padding:0 0 6px}
+.atlas-prep-local{padding:9px 11px;margin:8px 0;border-left:2px solid #8da597;background:var(--bg)}
+.atlas-prep-local p{margin:0 0 3px}
+@media(max-width:600px){.atlas-departure-scope strong{font-size:22px}.atlas-departure-hero .atlas-prep-hero-image{aspect-ratio:16/8}}
+#packing.section{margin-top:17px}

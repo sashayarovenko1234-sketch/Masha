@@ -426,6 +426,7 @@ function applyNavigation(route, previous={}, restore=false){
  if(page==='Trip Planner'&&restore&&previous.planner?.focusStop){
   [...document.querySelectorAll('[data-plan-stop]')].find(el=>el.dataset.planStop===previous.planner.focusStop)?.focus({preventScroll:true});
  }
+ if(page==='Trip Planner'&&restore&&previous.planner?.focusPreparation)$('#plannerPrep')?.focus({preventScroll:true});
  if(page==='World Map'&&restore)restoreWorldFocus(previous.world);
  if(page==='Seasons'&&restore)restoreSeasonFocus(previous.seasons);
  if(page==='Discover'&&restore&&previous.discover?.focus){
@@ -1305,7 +1306,7 @@ let planJournalDay=1;
 const plannerFields=['days','people','tier','room','reserve','limit','hub','routeMode','maxHubs','focus','transfer','planMonth','planAnchor'];
 function plannerHistory(){
  if(page!=='Trip Planner'||!$('#hub'))return null;
- return {country:$('#country').value,journalDay:planJournalDay,focusStop:document.activeElement?.dataset?.planStop,fields:Object.fromEntries(plannerFields.map(id=>[id,$('#'+id).value]))};
+ return {country:$('#country').value,journalDay:planJournalDay,focusStop:document.activeElement?.dataset?.planStop,focusPreparation:document.activeElement?.id==='plannerPrep',fields:Object.fromEntries(plannerFields.map(id=>[id,$('#'+id).value]))};
 }
 function restorePlannerHistory(snapshot){
  if(snapshot?.country!==$('#country')?.value||!snapshot?.fields)return;
@@ -1780,6 +1781,7 @@ function openPreparation(id,place='',travelMonth=month,category='nature'){
  navigateAtlas({page:'Essentials',id:c.id},{preparation:{place,month:travelMonth,category}});
 }
 function openPlanPreparation(){
+ $('#plannerPrep')?.focus({preventScroll:true});
  const c=cBy($('#country')?.value);
  if(!c)return;
  const anchor=placeBy($('#planAnchor')?.value);
@@ -1801,19 +1803,21 @@ function preparationSources(c,p,withButton=true){
  <p class="fine atlas-prep-foot">External references require internet access. Check the latest advice and rules before departure.</p></section>`;
 }
 function prepHero(c){
- const photo=atlasPhotosEnabled&&atlasPhoto(c);
- return `<section class="atlas-prep-hero"><div><div class="eyebrow">Travel essentials / ${esc(c.region)}</div><h1>Pack for your journey.</h1><p>Decide what to bring and what to verify for ${esc(c.name)}. Your checklist is saved on this device.</p></div><div class="atlas-prep-hero-art"><div class="atlas-prep-hero-image">${profileArt(c,undefined,false).match(/<svg[\s\S]*?<\/svg>/)?.[0]||''}${photoImage(photo,'',true)}</div>${photo?photoCredit(photo):'<p class="fine">Atlas illustration</p>'}</div></section>`;
+ const p=placeBy(prepContext.place),placePhoto=p&&atlasPhoto(c,p),photo=atlasPhotosEnabled&&(placePhoto||atlasPhoto(c));
+ const label=p?'Specific place':'Country checklist', placeLabel=p?p.name:c.name;
+ return `<section class="atlas-prep-hero atlas-departure-hero"><div class="atlas-departure-copy"><div class="eyebrow">Departure desk / ${esc(c.region)}</div><h1>Pack for your journey.</h1><p>Build a checklist for your destination and travel month. It stays on this device.</p><div class="atlas-departure-scope"><span>${esc(label)}</span><strong>${esc(placeLabel)}</strong><small>${esc(p?p.city+' · '+c.name:c.name)} · ${esc(MONTHS[prepContext.month-1])}</small></div></div><div class="atlas-prep-hero-art"><div class="atlas-prep-hero-image">${profileArt(c,p,false)}${photoImage(photo,'',false,false,true)}${photo?`<span class="atlas-prep-photo-caption">${p&&!placePhoto?'Country photograph':'Atlas photograph'}</span><button class="compare-photo-button" type="button" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${atlasActionIcon('expand')}</button>`:''}</div>${photo?photoCredit(photo):'<p class="fine">Atlas illustration</p>'}</div></section>`;
 }
 function essentials(){
  const c=cBy(selected);
- $('#app').innerHTML=`<div id="prepHero">${prepHero(c)}</div><div class="atlas-prep-controls card pad"><div class="fields">
+ $('#app').innerHTML=`<div id="prepHero">${prepHero(c)}</div><section class="atlas-prep-controls card pad" aria-labelledby="prepScopeTitle"><div class="atlas-prep-control-head"><div class="eyebrow">01 / Trip context</div><h2 id="prepScopeTitle">Where are you going?</h2></div><div class="fields">
  <label>Country<select id="country" onchange="changePreparation('country',this.value)">${selectCountry()}</select></label>
  <label>Travel month<select id="month" onchange="changePreparation('month',this.value)">${MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===prepContext.month?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
  <label>Activity<select id="activity" onchange="changePreparation('category',this.value)">${opts(['all',...allCats],prepContext.category).replace('>All</option>','>Any activity</option>')}</select></label>
  <label>Specific place <select id="prepPlace" onchange="changePreparation('place',this.value)"></select></label>
- </div></div><div id="packing" class="section"></div>`;
+ </div></section><div id="packing" class="section"></div>`;
  updatePreparationPlaces(c);pack();
 }
+
 function updatePreparationPlaces(c){
  $('#activity').value=prepContext.category;
  $('#prepPlace').innerHTML='<option value="">Country or activity only</option>'+c.places.map(p=>`<option value="${esc(p.id)}" ${p.id===prepContext.place?'selected':''}>${esc(p.name)} · ${esc(p.city)}</option>`).join('');
@@ -1825,22 +1829,23 @@ function changePreparation(field,value){
   prepContext=validPreparation(c,{...prepContext,place:''});
   const hash=AtlasRouter.encode({page:'Essentials',id:selected});
   try{history.replaceState({...history.state,atlasKey:hash},'',hash);activeRouteKey=hash;lastHandledHash=location.hash}catch{}
-  $('#prepHero').innerHTML=prepHero(c);
  }else{
   if(field==='month')prepContext.month=Number(value);
   if(field==='category'){prepContext.place='';prepContext.category=value;}
   if(field==='place')prepContext.place=value;
   prepContext=validPreparation(cBy(selected),prepContext);
  }
+ $('#prepHero').innerHTML=prepHero(cBy(selected));
  updatePreparationPlaces(cBy(selected));pack();storeNavigation();
 }
 function scopedPackingKey(){
  return [selected,prepContext.place||prepContext.category,prepContext.month].join(':');
 }
+const prepBasics=['Identification and travel insurance details','Offline maps and accommodation details','Charged phone and power bank'];
 function preparationItems(p,category){
  const gear=PLACE_FIELD_NOTES[p?.id]?.pack||fieldPack[category]||[];
  const site=ROUTE_PREPARATION[p?.id]?.pack||[];
- return [...new Set([...gear,...site,'Identification and travel insurance details','Offline maps and accommodation details','Charged phone and power bank'])];
+ return [...new Set([...gear,...site,...prepBasics])];
 }
 function markPacked(input){
  const key=scopedPackingKey(),set=new Set(Array.isArray(prepared[key])?prepared[key]:[]);
@@ -1850,8 +1855,11 @@ function markPacked(input){
  updatePackedCount();
 }
 function updatePackedCount(){
- const inputs=[...document.querySelectorAll('#packing input[type="checkbox"]')];
- $('#packCount').textContent=inputs.filter(i=>i.checked).length+' / '+inputs.length+' packed';
+ const inputs=[...document.querySelectorAll('#packing input[type="checkbox"]')],done=inputs.filter(i=>i.checked).length;
+ $('#packCount').textContent=done+' / '+inputs.length+' packed';
+ $('#packProgress').max=Math.max(inputs.length,1);$('#packProgress').value=done;
+ $('#packing').classList.toggle('atlas-pack-complete',done===inputs.length);
+ $('#packStatus').textContent=done===inputs.length?'Packing list complete':'Saved on this device';
 }
 function resetPacked(){
  delete prepared[scopedPackingKey()];
@@ -1863,15 +1871,18 @@ function pack(){
  const c=cBy(selected),{month,category,place}=prepContext,p=placeBy(place);
  const scoped=prepared[scopedPackingKey()],checked=Array.isArray(scoped)?scoped:[];
  const local=PLACE_FIELD_NOTES[p?.id],route=ROUTE_PREPARATION[p?.id];
- $('#packing').innerHTML=`<div class="atlas-prep-workspace"><section class="atlas-prep-check card pad" aria-labelledby="packTitle"><div class="eyebrow">Your packing list / ${esc(MONTHS[month-1])}</div><h2 id="packTitle">${esc(p?.name||(category==='all'?'Any activity':catName(category)))}</h2><p aria-live="polite" id="packCount" class="atlas-prep-count"></p>
- <div class="atlas-prep-items">${preparationItems(p,category).map(item=>`<label><input type="checkbox" value="${esc(item)}" ${checked.includes(item)?'checked':''} onchange="markPacked(this)"><span>${esc(item)}</span></label>`).join('')}</div>
+ const gear=preparationItems(p,category).filter(item=>!prepBasics.includes(item));
+ const group=(title,items)=>`<fieldset class="atlas-pack-group"><legend>${title}</legend>${items.map(item=>`<label><input type="checkbox" value="${esc(item)}" ${checked.includes(item)?'checked':''} onchange="markPacked(this)"><span>${esc(item)}</span></label>`).join('')}</fieldset>`;
+ $('#packing').innerHTML=`<div class="atlas-prep-workspace"><section class="atlas-prep-check card pad" aria-labelledby="packTitle"><div class="eyebrow">02 / Pack your bag</div><h2 id="packTitle">${esc(p?.name||(category==='all'?'Any activity':catName(category)))}</h2><div class="atlas-pack-progress"><div><p aria-live="polite" id="packCount" class="atlas-prep-count"></p><span id="packStatus"></span></div><progress id="packProgress" value="0" max="1" aria-label="Packing progress"></progress></div>
+ <div class="atlas-prep-items">${gear.length?group('For this destination',gear):''}${group('Trip basics',prepBasics)}</div>
  <button type="button" onclick="resetPacked()">Reset this list</button></section>
- <section class="atlas-prep-season card pad" aria-labelledby="prepSeasonTitle"><div class="eyebrow">${esc(c.name)} / Before you go</div><h2 id="prepSeasonTitle">${esc(MONTHS[month-1])}</h2>
+ <section class="atlas-prep-season card pad" aria-labelledby="prepSeasonTitle"><div class="eyebrow">03 / ${esc(c.name)} field notes</div><h2 id="prepSeasonTitle">${esc(MONTHS[month-1])}</h2>
  <p class="atlas-prep-season-status">${c.months.includes(month)?'Within the broadly suggested months':'Outside the broadly suggested months'}</p><p>${esc(c.seasonNote)}</p><p class="fine">Not a site forecast. Check local conditions and opening times close to departure.</p>
- ${local?.check?`<p><b>${esc(p.name)}:</b> ${esc(local.check)}</p>${fieldSource(local.source,local.label)}`:''}
- ${route?`<p>${esc(route.note)}</p>`:''}</section></div>${preparationSources(c,p,false)}`;
+ ${local?.check?`<div class="atlas-prep-local"><p><b>${esc(p.name)}:</b> ${esc(local.check)}</p>${fieldSource(local.source,local.label)}</div>`:''}
+ ${route?`<div class="atlas-prep-local"><p>${esc(route.note)}</p></div>`:''}</section></div>${preparationSources(c,p,false)}`;
  updatePackedCount();
 }
+
 let collectionScope='';
 function collectionGroups(){
  const groups=new Map();

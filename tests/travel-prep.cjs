@@ -22,9 +22,15 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    assert.equal(await page.locator('#prepPlace').inputValue(),'1-0');
    assert.equal(await page.locator('#activity').inputValue(),'nature');
    assert.equal(await packTitle.innerText(),'Cape Tobizina');
+   const prepPhoto=page.locator('.atlas-prep-hero-image .atlas-photo');
+   assert.equal(await prepPhoto.getAttribute('data-photo-id'),'1-0');
+   assert.match(await page.locator('.atlas-departure-scope').textContent(),/Specific place.*Cape Tobizina/s);
+   assert.deepEqual(await page.locator('.atlas-pack-group legend').allTextContents(),['For this destination','Trip basics']);
+   assert.equal(await page.locator('#packProgress').evaluate(el=>el.value),0);
    assert.equal(await sources.locator('a').first().getAttribute('href'),'https://wwwnc.cdc.gov/travel/destinations/traveler/none/russia');
    await inputs.first().press('Space');
    assert.match(await page.locator('#packCount').innerText(),/^1 \/ /);
+   assert.equal(await page.locator('#packProgress').evaluate(el=>el.value),1);
    await page.reload({waitUntil:'domcontentloaded'});
    assert.equal(await inputs.first().isChecked(),true);
    assert.equal(await page.locator('#prepPlace').inputValue(),'1-0');
@@ -37,12 +43,20 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    assert.equal(await page.getByLabel('Insect repellent',{exact:true}).count(),0);
    await page.locator('#prepPlace').selectOption('17-9');
    assert.equal(await packTitle.innerText(),'Kruger National Park');
+   assert.equal(await page.locator('.atlas-prep-photo-caption').textContent(),'Country photograph');
+   assert.notEqual(await prepPhoto.getAttribute('data-photo-id'),'17-9');
    assert.ok(await page.getByLabel('Insect repellent',{exact:true}).isVisible());
    assert.equal(await sources.getByRole('link',{name:/SANParks/}).getAttribute('href'),'https://www.sanparks.org/parks/kruger/useful-information/malaria');
    assert.equal(await sources.getByRole('link',{name:/South African Government/}).getAttribute('href'),'https://www.gov.za/services/temporary-residence/visa');
    assert.equal(await page.evaluate(()=>DATA.every(c=>!!CDC_DESTINATIONS[c.id])),true);
    await page.locator('#month').selectOption('7');
    assert.equal(await page.locator('#prepSeasonTitle').innerText(),'July');
+   assert.match(await page.locator('.atlas-departure-scope').textContent(),/July/);
+   for(const input of await inputs.all())await input.check();
+   assert.equal(await page.locator('#packStatus').textContent(),'Packing list complete');
+   assert.equal(await page.locator('#packProgress').evaluate(el=>el.value===el.max),true);
+   await page.getByRole('button',{name:'Reset this list',exact:true}).press('Enter');
+   assert.equal(await page.locator('#packProgress').evaluate(el=>el.value),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    if(process.env.ATLAS_SCREENSHOTS){
     await page.locator('#prepHero').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
@@ -59,6 +73,7 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    assert.equal(await page.locator('#prepPlace').inputValue(),'17-9');
    await page.goBack();
    assert.equal(await page.locator('#planMonth').inputValue(),'6');
+   assert.equal(await page.evaluate(()=>document.activeElement?.id),'plannerPrep');
    await page.goto(url+'#/planner/20');
    await page.locator('#plannerPrep').press('Enter');
    assert.equal(await page.locator('#activity').inputValue(),'all');
