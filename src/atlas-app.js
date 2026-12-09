@@ -1065,6 +1065,21 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '26':{
+  number:'06',
+  title:'Britain, beyond the city lights.',
+  intro:'Begin at a hillside above Windermere. Then compare Edinburgh’s volcanic skyline, the stone and water of Bath, the Brighton seafront and four ways to see London. Choose the places that suit one trip, or save the others for another.',
+  scenes:[
+   ['26-8','Evening above Windermere','From Orrest Head, the northern waters of Windermere narrow between dark hills. Start here for the Lake District, not a detour from a London day.'],
+   ['26-6','The hills inside Edinburgh','From Blackford, Salisbury Crags and Arthur’s Seat break the skyline above the city. This is a view of the hill, not a trail map.'],
+   ['26-7','Stone reflected in Bath','At the Roman Baths, the green water of the Great Bath reflects the surrounding stone. Bath Abbey rises behind the terrace.'],
+   ['26-9','Twilight on the Brighton shore','From Palace Pier, the shoreline curves towards the remains of the West Pier. Compare this open coast with the river scenes in London.'],
+   ['26-0','A colonnade in Bloomsbury','The British Museum’s front steps and columns frame the way in. The photograph shows the exterior, not the galleries.'],
+   ['26-2','Under the market canopy','The lettering and roofline identify Borough Market in Southwark. This is a food stop on the south side of the Thames.'],
+   ['26-3','Between the shopfronts in Soho','Early light looks down Old Compton Street between restaurants and shopfronts. The picture captures the street at a particular moment, not its current traffic rules.'],
+   ['26-4','A monochrome river crossing','Westminster Bridge and the Thames fill the frame. The photograph shows the bridge alongside the river, rather than a view from its deck.']
+  ]
+ },
  '17':{
   number:'05',
   title:'South Africa, from the Cape inland.',
