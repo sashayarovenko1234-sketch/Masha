@@ -50,6 +50,19 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    assert.match(await access.innerText(),/does not yet have verified arrival directions/);
    assert.equal(await access.getByRole('link').count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await page.goto(url+'#/place/20-1',{waitUntil:'domcontentloaded'});
+   assert.match(await access.innerText(),/Lesseps/);
+   assert.equal(await access.getByRole('link',{name:/entrances and transport/}).getAttribute('href'),'https://parkguell.barcelona/en/planning-your-visit/how-to-get-there');
+   await page.getByRole('button',{name:'Switch to dark theme'}).click();
+   assert.deepEqual(await access.locator('.atlas-place-jump').evaluate(e=>{
+    const css=getComputedStyle(e);return [css.color,css.backgroundColor];
+   }),['rgb(25, 59, 49)','rgb(255, 244, 223)']);
+   await page.evaluate(()=>localStorage.setItem('atlas.photos','off'));
+   await page.reload({waitUntil:'domcontentloaded'});
+   assert.equal(await companions.locator('.atlas-photo').count(),0);
+   assert.equal(await companions.getByText('Atlas illustration',{exact:true}).count(),3);
+   await page.goto(url+'#/place/0-6',{waitUntil:'domcontentloaded'});
+   assert.match(await access.innerText(),/Saga-Arashiyama Station/);
    assert.deepEqual(errors,[]);
    await page.close();
    console.log(width+'×'+height+': sourced approach, location precision, guide pairing, planner and Back focus passed');
