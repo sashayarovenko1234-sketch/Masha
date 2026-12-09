@@ -1078,3 +1078,28 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 #plannerInputTitle,#readyRoutesTitle{scroll-margin:20px 0}
 @media(max-width:850px){.studio-quote{position:static}#plannerInputTitle,#readyRoutesTitle{scroll-margin-top:114px}}
 @media(max-width:690px){.studio-workspace{grid-template-columns:minmax(0,1fr)}.studio-fields-destination{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Travel journal index and photographic day spreads. */
+.journal-index{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px 13px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,2.2vw,21px)}
+.journal-index-head h3{margin:4px 0 0;font:500 clamp(23px,3vw,39px)/1.02 var(--atlas-serif)}
+.journal-key{display:flex;flex-wrap:wrap;justify-content:end;gap:6px 9px;color:var(--muted);font-size:.68rem}
+.journal-key span{display:inline-flex;align-items:center;gap:3px}
+.journal-key span::before{content:"";width:8px;height:8px;border:1px solid var(--line);border-radius:2px;background:var(--journal-color)}
+.journal-index .is-explore{--journal-color:#75a58a}
+.journal-index .is-transfer{--journal-color:#cf9271}
+.journal-index .is-flexible{--journal-color:#b9b29a}
+.journal-days{display:flex;gap:5px;grid-column:1/-1;overflow-x:auto;padding:3px 3px 7px;scroll-padding-inline:6px;max-width:100%;min-width:0}
+.journal-days button{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;min-width:44px;min-height:44px;border-bottom:3px solid var(--journal-color);font-variant-numeric:tabular-nums;padding:6px 8px}
+.journal-days button[aria-current=step]{background:#214438;color:#fff4db}
+.journal-days button:focus-visible{outline-offset:1px}
+.plan-timeline [tabindex="-1"]{scroll-margin:20px 0}
+.plan-timeline .route-day.is-transfer{background:linear-gradient(100deg,#b97b492b,transparent 70%),var(--paper)}
+.plan-timeline .route-day.is-flexible{background:var(--bg)}
+.journal-day-content.has-photo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:clamp(10px,2.2vw,22px)}
+.journal-day-content.has-photo .plan-day-postcard{margin:0}
+.journal-day-content.has-photo .plan-day-photo{height:auto;aspect-ratio:1.55;border:1px solid var(--line)}
+.journal-day-content.has-photo .plan-stop-list{grid-template-columns:minmax(0,1fr)}
+.journal-day-actions{display:flex;justify-content:end;margin-top:8px}
+.journal-return{min-height:41px;background:transparent;padding:4px 8px;font-size:.73rem}
+@media(max-width:850px){.plan-timeline [tabindex="-1"],.journal-index{scroll-margin-top:114px}}
+@media(max-width:680px){.journal-day-content.has-photo{grid-template-columns:minmax(0,1fr)}.journal-key{grid-column:1/-1;justify-content:start}}

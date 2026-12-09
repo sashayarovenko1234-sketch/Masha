@@ -72,3 +72,5 @@ The city lead pairs a real cover with a direct place-guide link. In the unfilter
 ## Itinerary studio
 
 The trip brief groups timing, route, budget and estimate assumptions. The live quote uses the same calculated total as the selected itinerary (domestic expenses only). Its comparison and day-plan buttons focus their destination headings without changing the saved route or page URL.
+
+The travel journal includes a keyboardable day index for trips up to 60 days. Each photographed spread only uses a location scheduled for that day; transfer and flexible days have separate labels. The active day survives reload, and returning from a stop guide restores focus to that stop.

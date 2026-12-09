@@ -420,6 +420,9 @@ function applyNavigation(route, previous={}, restore=false){
   const interest=[...document.querySelectorAll('[data-interest-place]')].find(card=>card.dataset.interestPlace===id)?.querySelector('button');
   (kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-canvas'?$('#map'):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='city-plan'?$('#cityPlanAction'):kind==='city-photo'?[...document.querySelectorAll('[data-city-photo]')].find(x=>x.dataset.cityPhoto===id):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
  }
+ if(page==='Trip Planner'&&restore&&previous.planner?.focusStop){
+  [...document.querySelectorAll('[data-plan-stop]')].find(el=>el.dataset.planStop===previous.planner.focusStop)?.focus({preventScroll:true});
+ }
  if(page==='Discover'&&restore&&previous.discover?.focus){
   [...document.querySelectorAll('#matches .discover-match')].find(card=>card.dataset.countryId===previous.discover.focus)?.querySelector('.discover-guide')?.focus({preventScroll:true});
  }
@@ -1204,13 +1207,15 @@ function renderBudgetResult(){
 function exportBudget(){if(!lastBudget)return;let {c,r,cap}=lastBudget;const lines=['ATLAS TRAVEL | '+c.name,r.days+' days · '+r.people+' travellers','Domestic costs only · estimates',...budgetParts(r).map(x=>x.name+': '+rub(x.value)),'Total: '+rub(r.total),'Per person: '+rub(r.perPerson),...(cap?['Group limit: '+rub(cap)]:[])];const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='ATLAS-TRAVEL-budget.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 
 let latestPlanText='';
+let planJournalDay=1;
 const plannerFields=['days','people','tier','room','reserve','limit','hub','routeMode','maxHubs','focus','transfer','planMonth','planAnchor'];
 function plannerHistory(){
  if(page!=='Trip Planner'||!$('#hub'))return null;
- return {country:$('#country').value,fields:Object.fromEntries(plannerFields.map(id=>[id,$('#'+id).value]))};
+ return {country:$('#country').value,journalDay:planJournalDay,focusStop:document.activeElement?.dataset?.planStop,fields:Object.fromEntries(plannerFields.map(id=>[id,$('#'+id).value]))};
 }
 function restorePlannerHistory(snapshot){
  if(snapshot?.country!==$('#country')?.value||!snapshot?.fields)return;
+ planJournalDay=Number.isInteger(snapshot.journalDay)?snapshot.journalDay:1;
  for(const id of plannerFields){
   const field=$('#'+id), value=snapshot.fields[id];
   if(typeof value==='string'&&(field.type!=='select-one'||[...field.options].some(o=>o.value===value)))field.value=value;
@@ -1291,12 +1296,41 @@ function readyItineraries(c,choices,month,d,p,limit,tier,mode){
  return `<section class="ready-routes" aria-labelledby="readyRoutesTitle"><div class="ready-routes-head"><div><div class="eyebrow">From budget to route</div><h2 id="readyRoutesTitle">Ready-to-use itineraries</h2></div><div class="ready-routes-scope">${summary}</div></div><div class="ready-season"><span>${atlasIcon('calendar')} ${esc(monthName)} · ${note}</span><p>Broad country guidance, not a local forecast.${seasonalDetail}</p></div><p class="fine" id="readyRouteStatus" role="status">${result} Estimates cover spending inside ${esc(c.name)} only. No airfare. Flexible days have no scheduled atlas stops.</p><div class="ready-routes-grid" data-count="${choices.options.length}">${cards}</div></section>`;
 }
 
+const journalKind=day=>day.transfer?'transfer':day.items.length?'explore':'flexible';
+const journalKindLabel={transfer:'Transfer',explore:'Places to visit',flexible:'Flexible'};
+function chooseJournalDay(day){
+ const target=$('#journal-day-title-'+day);
+ if(!target||!Number.isInteger(day))return;
+ planJournalDay=day;
+ for(const button of document.querySelectorAll('[data-journal-day]')){
+  if(+button.dataset.journalDay===day)button.setAttribute('aria-current','step');
+  else button.removeAttribute('aria-current');
+ }
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start',behavior:'instant'});
+ storeNavigation();
+}
+function returnToJournalIndex(day){
+ const tab=$('[data-journal-day="'+day+'"]');
+ tab?.focus({preventScroll:true});
+ tab?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+}
+function journalIndex(schedule){
+ return `<nav id="atlasJournalIndex" class="journal-index" aria-label="Jump to an itinerary day">
+ <div class="journal-index-head"><div class="eyebrow">03 / Travel journal</div><h3>Day by day</h3></div>
+ <div class="journal-key"><span class="is-explore">Places</span><span class="is-transfer">Transfer</span><span class="is-flexible">Flexible</span></div>
+ <div class="journal-days">${schedule.map((day,i)=>{
+  const n=i+1,kind=journalKind(day);
+  const city=day.transfer?day.transfer.from+' to '+day.transfer.to:day.city;
+  return `<button type="button" class="is-${kind}" data-journal-day="${n}" ${n===planJournalDay?'aria-current="step"':''} aria-label="${esc('Day '+n+': '+journalKindLabel[kind]+' · '+city)}" aria-controls="journal-day-${n}" onclick="chooseJournalDay(${n})">${String(n).padStart(2,'0')}</button>`;
+ }).join('')}</div></nav>`;
+}
 function planDay(c,day,index){
- const label='Day '+(index+1), number=String(index+1).padStart(2,'0');
+ const n=index+1,label='Day '+n,number=String(n).padStart(2,'0'), titleAttrs='id="journal-day-title-'+n+'" tabindex="-1"';
  const header=`<div class="plan-day-head"><span class="plan-day-number" aria-hidden="true">${number}</span><div class="eyebrow">${label} · ${day.transfer?'Between hubs':day.items.length?'Explore':'At your pace'}</div></div>`;
  let content,media='';
  if(day.transfer){
-  content=`<h3>Transfer day</h3><div class="plan-day-transfer">${atlasIcon('route')}<span>${esc(day.transfer.from)}</span><span aria-hidden="true">→</span><strong>${esc(day.transfer.to)}</strong></div><p class="fine">Approx. ${day.transfer.km.toLocaleString('en-GB')} km straight-line distance. ${day.transfer.ground?'Confirm dates, fares and seats with the operator.':'Ground transport not verified; confirm a connection before relying on this plan.'}</p>
+  content=`<h3 ${titleAttrs}>Transfer day</h3><div class="plan-day-transfer">${atlasIcon('route')}<span>${esc(day.transfer.from)}</span><span aria-hidden="true">→</span><strong>${esc(day.transfer.to)}</strong></div><p class="fine">Approx. ${day.transfer.km.toLocaleString('en-GB')} km straight-line distance. ${day.transfer.ground?'Confirm dates, fares and seats with the operator.':'Ground transport not verified; confirm a connection before relying on this plan.'}</p>
   ${day.transfer.ground?'<p class="plan-operator">'+fieldSource(day.transfer.ground.url,day.transfer.ground.operator)+'</p>':''}`;
  }else{
   const pictured=atlasPhotosEnabled&&day.items.find(p=>atlasPhoto(c,p));
@@ -1304,10 +1338,10 @@ function planDay(c,day,index){
    const photo=atlasPhoto(c,pictured);
    media=`<figure class="plan-day-postcard"><button class="plan-day-photo" type="button" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${photoImage(photo,'',true)}<span aria-hidden="true">⛶</span></button><figcaption>${photoCredit(photo)}</figcaption></figure>`;
   }
-  const places=day.items.map(p=>`<li><button class="plan-day-stop" type="button" onclick="openPlace('${esc(p.id)}',this)"><span class="plan-stop-icon">${atlasIcon(p.category)}</span><span><b>${esc(p.name)}</b><small>${catName(p.category)}</small></span>${atlasActionIcon('diagonal')}</button></li>`).join('');
-  content=`<h3>${esc(day.city)}</h3>${media}${places?'<ul class="plan-stop-list" aria-label="Places to visit">'+places+'</ul>':'<p class="muted">Flexible day · explore the local area or rest.</p>'}`;
+  const places=day.items.map(p=>`<li><button class="plan-day-stop" type="button" data-plan-stop="${esc(p.id)}" onclick="openPlace('${esc(p.id)}',this)"><span class="plan-stop-icon">${atlasIcon(p.category)}</span><span><b>${esc(p.name)}</b><small>${catName(p.category)}</small></span>${atlasActionIcon('diagonal')}</button></li>`).join('');
+  content=`<h3 ${titleAttrs}>${esc(day.city)}</h3><div class="journal-day-content ${media?'has-photo':''}">${media}${places?'<ul class="plan-stop-list" aria-label="Places to visit">'+places+'</ul>':'<p class="muted">Flexible day · explore the local area or rest.</p>'}</div>`;
  }
- return `<li class="card pad route-day ${day.transfer?'is-transfer':day.items.length?'is-explore':'is-flexible'}">${header}${content}</li>`;
+ return `<li class="card pad route-day is-${journalKind(day)}" id="journal-day-${n}" aria-labelledby="journal-day-title-${n}">${header}${content}<div class="journal-day-actions"><button type="button" class="journal-return" onclick="returnToJournalIndex(${n})">Back to days ↑</button></div></li>`;
 }
 function plannerHero(c){
  const count=new Set(c.places.map(p=>p.city)).size;
@@ -1334,6 +1368,7 @@ function studioQuote(c,r,limit,monthIndex,hub,focus){
  </div>`;
 }
 function planner(){
+ planJournalDay=1;
  $('#app').innerHTML=`<div id="plannerHero">${plannerHero(cBy(selected))}</div>
  <div class="studio-workspace"><section class="card studio-controls ready-route-controls" aria-labelledby="plannerInputTitle">
  <div class="studio-controls-intro"><div class="eyebrow">01 / Trip brief</div><h2 id="plannerInputTitle">Shape your trip</h2><p>Choose your base, timing and budget. The estimate updates as you edit.</p></div>
@@ -1363,7 +1398,7 @@ function planner(){
   try{history.replaceState({...history.state,atlasKey:hash},'',hash);activeRouteKey=hash;lastHandledHash=location.hash}catch{}
   $('#plannerHero').innerHTML=plannerHero(cBy(selected));
   document.title=$('#app h1').textContent+' | ATLAS TRAVEL';
-  $('#planAnchor').value='';
+  $('#planAnchor').value='';planJournalDay=1;
   hubs();makePlan();storeNavigation();
  };
  for(const field of plannerFields){
@@ -1395,8 +1430,9 @@ function makePlan(){
  latestPlanText=['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers',MONTHS[planMonth-1]+' · domestic spending only, no airfare','Domestic estimate: '+rub(r.total),'Extra intercity allowance: '+rub(transferTotal),'Planning estimates only; confirm actual routes and costs.',...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)'+(x.transfer.ground?' · '+x.transfer.ground.operator+' · '+x.transfer.ground.url:' · Ground transport not verified'):x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
  const routeCheck=mode==='rail'&&!route.legs.length
   ?'<p class="notice">No verified rail connection was found for this start city or duration. This itinerary stays in one hub.</p>':'';
+ planJournalDay=Math.min(route.schedule.length,Math.max(1,planJournalDay));
  const daysHtml=route.schedule.map((day,index)=>planDay(c,day,index)).join('');
- $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div><div class="plan-overview" aria-label="Itinerary at a glance"><div><strong>'+route.stops.length+'</strong><span>Travel hubs</span></div><div><strong>'+route.schedule.reduce((n,x)=>n+x.items.length,0)+'</strong><span>Planned places</span></div><div><strong>'+route.legs.length+'</strong><span>Transfer days</span></div></div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p>'+routeCheck+'<div class="toolbar">'+btn('Export itinerary','exportPlan()','rust')+'<button type="button" onclick="saveReadyItinerary()">Save itinerary</button><button type="button" id="loadReadyItinerary" onclick="loadReadyItinerary()">Load saved</button><button type="button" id="plannerPrep" onclick="openPlanPreparation()">Prepare for this trip</button></div><p id="planSaveStatus" class="fine" role="status"></p><ol class="plan-timeline" aria-label="Day-by-day itinerary">'+daysHtml+'</ol></div><div class="result"><div class="eyebrow" style="color:#e5ccaa">Estimated group total</div><strong>'+rub(r.total)+'</strong><p>'+ tripCapLabel(r.total,limit)+'</p><div class="costrow"><span>Intercity allowance</span><b>'+rub(transferTotal)+'</b></div><div class="costrow"><span>Per person</span><b>'+rub(r.perPerson)+'</b></div><h3 style="margin-top:24px">Compare travel styles</h3>'+alternatives.map(x=>'<div class="costrow"><span>'+catName(x.t)+'<small style="display:block">'+(limit===0?'No cap':x.total<=limit?'Within budget':'Over budget')+'</small></span><b>'+rub(x.total)+'</b></div>').join('')+'</div></div>';
+ $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div><div class="plan-overview" aria-label="Itinerary at a glance"><div><strong>'+route.stops.length+'</strong><span>Travel hubs</span></div><div><strong>'+route.schedule.reduce((n,x)=>n+x.items.length,0)+'</strong><span>Planned places</span></div><div><strong>'+route.legs.length+'</strong><span>Transfer days</span></div></div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p>'+routeCheck+'<div class="toolbar">'+btn('Export itinerary','exportPlan()','rust')+'<button type="button" onclick="saveReadyItinerary()">Save itinerary</button><button type="button" id="loadReadyItinerary" onclick="loadReadyItinerary()">Load saved</button><button type="button" id="plannerPrep" onclick="openPlanPreparation()">Prepare for this trip</button></div><p id="planSaveStatus" class="fine" role="status"></p>'+journalIndex(route.schedule)+'<ol class="plan-timeline" aria-label="Day-by-day itinerary">'+daysHtml+'</ol></div><div class="result"><div class="eyebrow" style="color:#e5ccaa">Estimated group total</div><strong>'+rub(r.total)+'</strong><p>'+ tripCapLabel(r.total,limit)+'</p><div class="costrow"><span>Intercity allowance</span><b>'+rub(transferTotal)+'</b></div><div class="costrow"><span>Per person</span><b>'+rub(r.perPerson)+'</b></div><h3 style="margin-top:24px">Compare travel styles</h3>'+alternatives.map(x=>'<div class="costrow"><span>'+catName(x.t)+'<small style="display:block">'+(limit===0?'No cap':x.total<=limit?'Within budget':'Over budget')+'</small></span><b>'+rub(x.total)+'</b></div>').join('')+'</div></div>';
  refreshSavedTripAction();
  if(!restoringHistory)storeNavigation();
 }
