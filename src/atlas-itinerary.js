@@ -18,7 +18,7 @@ const AtlasItinerary = (({calculateBudget, integer, money}) => {
     for(const day of route.schedule)count[day.transfer?'transfer':day.items.length?'explore':'flexible']++;
     return count;
   }
-  function buildRoute(country,hub,days,mode,cap,focus,month,anchor,groundLinks){
+  function buildRoute(country,hub,days,mode,cap,focus,month,anchor,groundLinks,interests){
 
     const inSeason=seasonFit(country,month);
     const score=p=>Number(p.id!=null&&p.id===anchor)*100+Number(p.category===focus)*10+Number(focus==='all'&&inSeason===false&&sheltered.has(p.category));
@@ -42,16 +42,33 @@ const AtlasItinerary = (({calculateBudget, integer, money}) => {
       return {from,to,km:distanceKm(stops[i],g),...(ground?{ground}:{})};
     });
     const usable=days-legs.length,base=Math.floor(usable/stops.length),extra=usable%stops.length,schedule=[];
-    stops.forEach((g,i)=>{if(i)schedule.push({city:g.city,transfer:legs[i-1],items:[]});for(let j=0;j<base+(i<extra?1:0);j++)schedule.push({city:g.city,items:g.items.slice(j*2,j*2+2)})});
+    const requested=new Set(Array.isArray(interests)?interests:[]),covered=new Set();
+    function selectStops(items,count){
+      if(!requested.size)return items;
+      const available=items.slice(),ordered=[];
+      const priority=p=>score(p)+Number(requested.has(p.category))*(covered.has(p.category)?15:35);
+      while(available.length&&ordered.length<count){
+        let index=0;
+        for(let i=1;i<available.length;i++)if(priority(available[i])>priority(available[index]))index=i;
+        const [picked]=available.splice(index,1);
+        ordered.push(picked);covered.add(picked.category);
+      }
+      return ordered;
+    }
+    stops.forEach((g,i)=>{
+      if(i)schedule.push({city:g.city,transfer:legs[i-1],items:[]});
+      const stayDays=base+(i<extra?1:0),items=selectStops(g.items,stayDays*2);
+      for(let j=0;j<stayDays;j++)schedule.push({city:g.city,items:items.slice(j*2,j*2+2)});
+    });
     return {stops,schedule,legs};
   }
 
   // Adds domestic intercity allowances without mutating the proposed cost rates.
-  function planItinerary({country, hub, days, mode, maxHubs, focus, month, anchor, people, peoplePerRoom, reservePercent, transferAllowance, ratesByTier, groundLinks=[]}) {
+  function planItinerary({country, hub, days, mode, maxHubs, focus, month, anchor, people, peoplePerRoom, reservePercent, transferAllowance, ratesByTier, groundLinks=[], interests=[]}) {
     integer(days, 'days', 1, 365);
     integer(maxHubs, 'maxHubs', 1, 100);
     money(transferAllowance, 'transferAllowance');
-    const route = buildRoute(country, hub, days, mode, maxHubs, focus, month, anchor, groundLinks);
+    const route = buildRoute(country, hub, days, mode, maxHubs, focus, month, anchor, groundLinks, interests);
     const transferPerPerson = transferAllowance * route.legs.length;
     const costs = Object.fromEntries(Object.entries(ratesByTier).map(([tier, rates]) => [
       tier, calculateBudget({days, people, peoplePerRoom, reservePercent, rates: {

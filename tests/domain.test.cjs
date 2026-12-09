@@ -125,3 +125,13 @@ test('rail shortlists use sourced corridors, keep totals, and disclose flexible 
  assert.equal(planItinerary({...request,hub:'Farther',mode:'rail'}).route.legs[0].ground.url,'https://example.com/back');
  assert.equal(planItinerary({...request,hub:'Farther',mode:'rail',groundLinks:[{...request.groundLinks[0],reverseUrl:null}]}).route.legs.length,0);
 });
+
+test('multiple interests favour distinct stops without replacing a chosen anchor',()=>{
+ const places=['culture','culture','food','nature','nature'].map((category,i)=>({id:String(i),category,city:'A',lat:0,lon:0}));
+ const request={...defaults,country:{places},hub:'A',days:1,mode:'single',focus:'all',anchor:'0'};
+ const plan=planItinerary({...request,interests:['culture','nature']});
+ assert.deepEqual(plan.route.schedule[0].items.map(p=>p.id),['0','3']);
+ const defaultPlan=planItinerary(request);
+ assert.deepEqual(defaultPlan.route.schedule[0].items.map(p=>p.id),['0','1']);
+ assert.equal(plan.costs.comfort.total,defaultPlan.costs.comfort.total);
+});
