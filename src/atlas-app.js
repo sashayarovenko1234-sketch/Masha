@@ -1682,7 +1682,7 @@ function readyItineraries(c,choices,month,d,p,limit,tier,mode){
   return `<article class="card ready-route" data-choice="${esc(o.id)}" data-fit="${o.fit===null?'uncapped':o.fit?'yes':'no'}"${selected}>
   <div class="ready-route-art" data-photo="${Boolean(photo)}">${profileArt(c,pictured||undefined,false)}${photoImage(photo,'',true)}<span>${i===0?(choices.fits===false?'Lowest estimate':'Suggested option'):o.mode==='single'?'One base':'Rail route'}</span></div>
   <div class="ready-route-info"><div class="eyebrow">${catName(o.tier)} · ${o.mode==='rail'?'Connected by rail':'Single hub'}</div><h3>${esc(hub.city)}${o.plan.route.stops.length>1?' + '+(o.plan.route.stops.length-1):''}</h3>
-  <p>${esc(details)}</p>${readyDayBreakdown(o.dayCounts)}
+  <p>${esc(details)}</p>${readyDayBreakdown(o.dayCounts)}${shortlistRouteSummary(c,o.plan.route)}
   ${o.mode==='rail'?'<p class="fine ready-rail-note">Rail links verified. Fares and schedules are not included as live data.</p>':''}<strong class="ready-route-total">${rub(o.total)}</strong>
   <span class="ready-route-fit">${tripCapLabel(o.total,limit)}</span>
   ${photo?photoCredit(photo):''}
@@ -1849,6 +1849,12 @@ function chooseComparedItinerary(mode){
  $(`[data-compare-route-choice="${mode}"]`)?.focus({preventScroll:true});
  storeNavigation();
 }
+function shortlistRouteSummary(c,route){
+ const rows=AtlasItinerary.shortlistCoverage(c,route,planMustVisit);
+ if(!rows.length)return '';
+ const remaining=rows.filter(x=>x.status!=='scheduled');
+ return `<p class="fine route-mode-shortlist"><b>${rows.length-remaining.length} of ${rows.length} must-visit places scheduled</b>${remaining.length?'<br>Not scheduled: '+esc(remaining.map(x=>placeBy(x.id).name).join(', ')):''}</p>`;
+}
 function compareItineraryModes(c,cases,monthIndex,days,people,limit,tier,mode){
  const single=cases.find(x=>x.mode==='single'),rail=cases.find(x=>x.mode==='rail');
  if(!single||!rail)return '';
@@ -1863,7 +1869,7 @@ function compareItineraryModes(c,cases,monthIndex,days,people,limit,tier,mode){
   const endpoints=path.join(' → ');
   const cap=tripCapLabel(entry.total,limit);
   const coverage=planInterests.length?`<p class="fine route-mode-coverage"><b>${scope.scheduled.length} of ${planInterests.length} interests scheduled</b><br>${scope.unscheduled.length||scope.notInCatalog.length?'Not scheduled: '+esc([...scope.unscheduled,...scope.notInCatalog].map(catName).join(', ')):'All selected interests scheduled'}</p>`:'';
-  return `<article class="card route-mode-card" data-compare-route-mode="${entry.mode}" data-same-style-total="${entry.total}"><div class="route-mode-media" aria-hidden="true">${photoImage(photo,'',true)||profileArt(c,pictured||null,false)}<span>${atlasIcon('route')} ${label}</span></div><div class="route-mode-copy"><h3>${esc(endpoints)}</h3><div class="route-mode-amount">${rub(entry.total)}</div><p class="route-mode-cap ${entry.fit===false?'is-over':entry.fit?'is-fit':''}">${esc(cap)}</p>${readyDayBreakdown(entry.dayCounts)}${coverage}
+  return `<article class="card route-mode-card" data-compare-route-mode="${entry.mode}" data-same-style-total="${entry.total}"><div class="route-mode-media" aria-hidden="true">${photoImage(photo,'',true)||profileArt(c,pictured||null,false)}<span>${atlasIcon('route')} ${label}</span></div><div class="route-mode-copy"><h3>${esc(endpoints)}</h3><div class="route-mode-amount">${rub(entry.total)}</div><p class="route-mode-cap ${entry.fit===false?'is-over':entry.fit?'is-fit':''}">${esc(cap)}</p>${readyDayBreakdown(entry.dayCounts)}${coverage}${shortlistRouteSummary(c,route)}
   ${railMode?`<p class="fine route-mode-fare-note">${rub(transferTotal)} group allowance before reserve, already included. Estimate only, not a fare or timetable.</p><div class="route-mode-operators">${route.legs.map(leg=>fieldSource(leg.ground.url,leg.ground.operator)).join(' ')}</div>`:''}${photo?photoCredit(photo):'<p class="fine">Atlas illustration</p>'}
   <button type="button" class="${picked?'':'rust'}" data-compare-route-choice="${entry.mode}" aria-pressed="${picked}" onclick="chooseComparedItinerary('${entry.mode}')">${picked?'Current route':railMode?'Use rail route':'Use one base'}${atlasActionIcon('diagonal')}</button></div></article>`;
  }).join('');
@@ -1878,18 +1884,27 @@ function changePlanShortlist(add,id){
  makePlan();
  ($('#addPlanShortlist')||$('#plannerShortlistTitle'))?.focus({preventScroll:true});
 }
+function prioritizePlanPlace(id){
+ if(page!=='Trip Planner'||!planMustVisit.includes(id)||planMustVisit[0]===id)return;
+ planMustVisit=[id,...planMustVisit.filter(x=>x!==id)];
+ makePlan();
+ const control=[...document.querySelectorAll('[data-must-visit-priority]')].find(x=>x.dataset.mustVisitPriority===id);
+ control?.focus({preventScroll:true});
+ $('#plannerShortlistNotice').textContent=placeBy(id).name+' moved to the top of your trip shortlist.';
+ storeNavigation();
+}
 function renderPlannerShortlist(c,route){
  const el=$('#plannerMustVisit');
  if(!el)return;
  const rows=AtlasItinerary.shortlistCoverage(c,route,planMustVisit),count=rows.filter(x=>x.status==='scheduled').length;
  const options=c.places.filter(p=>!planMustVisit.includes(p.id));
- const scores=rows.map(({id,day,status})=>{
+ const scores=rows.map(({id,day,status},i)=>{
   const p=placeBy(id),photo=atlasPhotosEnabled&&atlasPhoto(c,p);
-  return `<li data-shortlist-row="${esc(id)}" data-shortlist-state="${status}">${photo?photoImage(photo,'',true):'<span class="shortlist-row-icon">'+atlasIcon(p.category)+'</span>'}<div><strong>${esc(p.name)}</strong><small>${esc(p.city)} · ${status==='scheduled'?'Day '+day:status==='other-hub'?'Not on this route':'No room in this trip'}</small></div><button type="button" aria-label="Remove ${esc(p.name)} from trip" onclick="changePlanShortlist(false,'${esc(id)}')">Remove</button></li>`;
+  return `<li data-shortlist-row="${esc(id)}" data-shortlist-state="${status}">${photo?photoImage(photo,'',true):'<span class="shortlist-row-icon">'+atlasIcon(p.category)+'</span>'}<div><strong>${esc(p.name)}</strong><small>${esc(p.city)} · ${status==='scheduled'?'Day '+day:status==='other-hub'?'Not on this route':'No room in this trip'}</small></div><div class="shortlist-row-actions"><button type="button" data-must-visit-priority="${esc(id)}" aria-disabled="${i===0}" aria-label="${i===0?'Top priority: ':'Prioritize '}${esc(p.name)}" onclick="prioritizePlanPlace(this.dataset.mustVisitPriority)">${i===0?'First':'↑ First'}</button><button type="button" aria-label="Remove ${esc(p.name)} from trip" onclick="changePlanShortlist(false,'${esc(id)}')">Remove</button></div></li>`;
  }).join('');
  const canAdd=options.length&&rows.length<AtlasItinerary.SHORTLIST_LIMIT;
  const existing=countryShortlist(c.id).filter(id=>!planMustVisit.includes(id));
- el.innerHTML=`<section class="studio-input-section planner-shortlist" aria-labelledby="plannerShortlistTitle"><div class="eyebrow">Start with the places you picked</div><h3 id="plannerShortlistTitle" tabindex="-1">Must-visit places</h3><p class="fine">${rows.length?count+' of '+rows.length+' shortlisted places fit this route.':'Add places to put them ahead of suggestions.'} Your hubs and estimate only change when you adjust the trip settings.</p>
+ el.innerHTML=`<section class="studio-input-section planner-shortlist" aria-labelledby="plannerShortlistTitle"><div class="eyebrow">Start with the places you picked</div><h3 id="plannerShortlistTitle" tabindex="-1">Must-visit places</h3><p id="plannerShortlistNotice" class="atlas-visually-hidden" role="status"></p><p class="fine">${rows.length?count+' of '+rows.length+' shortlisted places fit this route.':'Add places to put them ahead of suggestions.'} The list sets visit priority within each hub, not travel order between cities.</p>
  ${scores?'<ul class="shortlist-rows">'+scores+'</ul>':''}
  ${canAdd?`<div class="plan-shortlist-add"><label for="addPlanShortlist">Add a place<select id="addPlanShortlist">${options.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.city)}</option>`).join('')}</select></label><button type="button" onclick="changePlanShortlist(true)">Add</button></div>`:''}
  ${existing.length&&rows.length<AtlasItinerary.SHORTLIST_LIMIT?'<button type="button" id="importPlanShortlist" onclick="importPlanShortlist()">Use saved shortlist</button>':''}</section>`;

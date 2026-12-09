@@ -38,6 +38,10 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
     await page.screenshot({path:'/tmp/atlas-shortlist-'+width+'.png'});
    }
    const total=await page.locator('.studio-quote-price strong').innerText();
+   await row('1-0').getByRole('button',{name:'Prioritize Cape Tobizina'}).press('Enter');
+   assert.equal(await row('1-0').getByRole('button',{name:'Top priority: Cape Tobizina'}).evaluate(e=>e===document.activeElement),true);
+   assert.deepEqual(await page.locator('.plan-stop-list [data-plan-stop]').evaluateAll(items=>items.map(x=>x.dataset.planStop)),['1-0','1-2']);
+   assert.equal(await row('1-3').getAttribute('data-shortlist-state'),'no-room');
    await row('1-3').getByRole('button',{name:'Remove Primorsky Aquarium from trip'}).press('Enter');
    assert.equal(await row('1-0').getAttribute('data-shortlist-state'),'scheduled');
    assert.equal(await page.locator('.studio-quote-price strong').innerText(),total);
@@ -52,6 +56,24 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    await page.getByRole('button',{name:'Resume trip in Russia'}).press('Enter');
    assert.equal(await row('1-0').getAttribute('data-shortlist-state'),'scheduled');
    assert.equal(await row('1-3').count(),0);
+   assert.equal(await row('1-0').getByRole('button',{name:'Top priority: Cape Tobizina'}).count(),1);
+   if(width===1366){
+    const fs=require('node:fs/promises');
+    const downloadPromise=page.waitForEvent('download');
+    await page.getByRole('button',{name:'Export itinerary',exact:true}).press('Enter');
+    const file=await downloadPromise;
+    const exported=await fs.readFile(await file.path(),'utf8');
+    assert.match(exported,/Cape Tobizina: Day 1/);
+    assert.match(exported,/Red Square: Not on this route/);
+   }
+   await page.goto(url+'#/planner/0',{waitUntil:'domcontentloaded'});
+   for(const id of ['0-1','0-5']){
+    await page.locator('#addPlanShortlist').selectOption(id);
+    await add.getByRole('button',{name:'Add',exact:true}).press('Enter');
+   }
+   const one=page.locator('[data-compare-route-mode="single"] .route-mode-shortlist'),rail=page.locator('[data-compare-route-mode="rail"] .route-mode-shortlist');
+   assert.match(await one.innerText(),/1 of 2 must-visit places scheduled[\s\S]*Not scheduled: Fushimi Inari/);
+   assert.match(await rail.innerText(),/2 of 2 must-visit places scheduled/);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.deepEqual(errors,[]);
    console.log(width+'×'+height+': map and place pickup, saved shortlist, day capacity, independent budget and resume passed');

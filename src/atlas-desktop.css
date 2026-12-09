@@ -1646,3 +1646,10 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .collection-shortlist-card ul{list-style:none;padding:0}
 .collection-shortlist-card li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
 .shortlist-collection-guide{padding:3px 0;border:none;background:none;text-align:left;overflow-wrap:anywhere}
+.shortlist-row-actions{display:flex;flex-wrap:wrap;justify-content:end;gap:4px}
+.shortlist-row-actions [aria-disabled="true"]{border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:default}
+.route-mode-shortlist{padding:7px 9px;border-left:2px solid var(--rust);background:var(--bg);overflow-wrap:anywhere}
+@media(max-width:550px){
+ .shortlist-rows li{grid-template-columns:52px minmax(0,1fr)}
+ .shortlist-row-actions{grid-column:2;justify-content:start}
+}
