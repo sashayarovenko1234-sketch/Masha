@@ -54,6 +54,24 @@ const PLACE_FIELD_NOTES={
  }
 };
 
+// Practical access is sourced separately from approximate catalogue hubs.
+const PLACE_VISIT_ACCESS = Object.freeze({
+ '0-5':{where:'Fushimi, southern Kyoto',getting:'Kyoto Travel recommends the JR Nara Line from Kyoto Station to Inari Station.',check:'Check the recommended rail approach and Kyoto’s crowd forecast before leaving.',source:'https://kyoto.travel/en/getting-around/comfortable-access-to-fushimi-fushimi-inari-taisha-shrine',label:'Kyoto Travel · rail access'},
+ '1-0':{where:'Russky Island · coastal headland',getting:'Use the tourism guide for the hiking approach. The atlas pin marks the cape itself, not the trailhead.',check:'Check recent trail and weather conditions before setting off.',source:'https://visit-primorye.ru/what-to-do/mys-tobizina',label:'Visit Primorye · hiking approach'},
+ '1-1':{where:'Tokarevskaya Koshka · Vladivostok',getting:'The lighthouse stands at the end of the spit. The atlas marker identifies the landmark, not a recommended crossing.',check:'Check water levels and weather before walking out; views from the shore are an alternative.',source:'https://rgo.ru/activity/project-list/mayak-tokarevskogo/',label:'Russian Geographical Society · lighthouse'},
+ '1-3':{where:'25 Akademika Kasyanova Street · Russky Island',getting:'The aquarium publishes bus and transfer details. The site marker is a forecourt reference; use visitor directions for the entrance.',check:'Check the aquarium’s current admission and programme for your date.',source:'https://primocean.ru/en/aquarium/kopiya-kak-dobratsya/',label:'Primorsky Aquarium · visitor directions',entry:'https://primocean.ru/en/tickets/',entryLabel:'Primorsky Aquarium · ticket information'},
+ '21-0':{where:'Avenida Brasília · Belém',getting:'The tower is on the Belém waterfront. The atlas pin locates the monument, not the ticket entrance.',check:'Confirm that interior visits are available on your date and reserve a time if required.',source:'https://www.visitlisboa.com/en/places/torre-de-belem/',label:'Visit Lisboa · tower access and tickets'},
+ '21-1':{where:'Alfama · historic Lisbon',getting:'Explore on foot if the terrain suits you. Streets can be steep and cobbled; Portas do Sol is a useful landmark, not a pin for the whole district.',check:'Plan breaks on the slopes and check the accessibility of any specific venue with its operator.',source:'https://www.visitlisboa.com/en/places/alfama',label:'Visit Lisboa · Alfama'},
+ '21-4':{where:'Praça do Império · Belém',getting:'The monastery complex faces Praça do Império. The atlas marker is for the complex, not the queue or entry gate.',check:'Check the official booking instructions for the part of the complex you want to visit.',source:'https://www.visitlisboa.com/en/places/jeronimos-monastery',label:'Visit Lisboa · monastery access and tickets'}
+});
+// Editorial pairs share a named district or island; they are not timed or walkable route claims.
+const PLACE_AREA_PAIR = Object.freeze({
+ '1-0':{id:'1-3',label:'Also on Russky Island'},
+ '1-3':{id:'1-0',label:'Also on Russky Island'},
+ '21-0':{id:'21-4',label:'Also in Belém'},
+ '21-4':{id:'21-0',label:'Also in Belém'}
+});
+
 // Travel-health links verified against the CDC destination directory on 2026-12-08.
 const CDC_DESTINATIONS = Object.freeze({"0":"japan","1":"russia","2":"thailand","3":"vietnam","4":"indonesia","5":"china","6":"south-korea","7":"malaysia","8":"singapore","9":"india","10":"turkey","11":"georgia","12":"armenia","13":"kazakhstan","14":"united-arab-emirates","15":"egypt","16":"morocco","17":"south-africa","18":"france","19":"italy","20":"spain","21":"portugal","22":"greece","23":"germany","24":"switzerland","25":"norway","26":"united-kingdom","27":"united-states","28":"mexico","29":"brazil","30":"australia","31":"canada","32":"new-zealand","33":"austria","34":"czechia","35":"netherlands","36":"iceland","37":"croatia","38":"philippines","39":"sri-lanka"});
 const ENTRY_RESOURCES = Object.freeze({
