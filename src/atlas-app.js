@@ -619,7 +619,8 @@ const homeChapters=[
  {id:'nature',category:'nature',browse:'Browse nature spots',label:'Wild landscapes',title:'Go where the land opens up.',text:'Start with a canyon walk or a wildlife reserve. Open a place guide for the details, or see what fits your travel month and budget.',places:['13-6','17-9']},
  {id:'coast',category:'beaches',browse:'Browse beaches',label:'Life by the water',title:'Choose a coast, not just a country.',text:'Two classic city beaches, with very different backdrops. Compare destinations for your month before settling on a shore.',places:['29-3','30-1']},
  {id:'culture',category:'culture',browse:'Browse cultural places',label:'Culture and history',title:'Let one place tell the story.',text:'Follow temple gates in Kyoto or step into a former royal palace in Paris. Start with a guide, then build the rest of the trip.',places:['18-1','0-5']},
- {id:'photo',category:'photo-spots',browse:'Browse photo spots',label:'After the light changes',title:'See a city through the lens.',text:'Take in the pace of Tokyo’s crossing or the quieter glow along Amsterdam’s canals. Keep the places you want to photograph.',places:['0-1','35-2']}
+ {id:'photo',category:'photo-spots',browse:'Browse photo spots',label:'After the light changes',title:'See a city through the lens.',text:'Take in the pace of Tokyo’s crossing or the quieter glow along Amsterdam’s canals. Keep the places you want to photograph.',places:['0-1','35-2']},
+ {id:'food',category:'food',browse:'Browse food spots',label:'Market tables',title:'Follow the market stalls.',text:'Start in Tokyo or Mexico City. Open a market guide for the details, or choose when and how much you want to spend on a food-focused trip.',places:['28-2','0-2']}
 ];
 let homeChapterId=homeChapters[0].id,homeBrief=null;
 const homeBriefFields=['month','days','people','limit','tier'];
@@ -1059,7 +1060,9 @@ function countryAtlasEdition(c){
  <div class="country-edition-footer"><div><strong>Keep the places you’d make time for.</strong><p class="fine">This is a photo collection, not a single itinerary. Routes and transfers are separate.</p></div>${shortlistLaunchMarkup(c)}${shortlistStatusMarkup()}</div></section>`;
 }
 function countryVisualPlaces(c,entries){
- const pictured=atlasPhotosEnabled&&!ATLAS_COUNTRY_EDITIONS[c.id]?entries.filter(p=>atlasPhoto(c,p)).slice(0,3):[];
+ // Keep Japan’s overview balanced between Tokyo and Kyoto; Tsukiji appears in Food and the Tokyo guide.
+ const overview=c.id==='0'?['0-0','0-1','0-5'].map(placeBy):entries;
+ const pictured=atlasPhotosEnabled&&!ATLAS_COUNTRY_EDITIONS[c.id]?overview.filter(p=>atlasPhoto(c,p)).slice(0,3):[];
  const main=pictured.length?`<section class="country-spots country-editorial" aria-labelledby="countrySpotsTitle"><div class="country-editorial-head"><div><div class="eyebrow">Through the lens</div><h2 id="countrySpotsTitle">Places in photographs</h2></div><span>${pictured.length} ${pictured.length===1?'postcard':'postcards'} from ${esc(c.name)}</span></div><div class="country-spots-grid" data-count="${pictured.length}">${pictured.map((p,i)=>countryEditorialPhoto(c,p,i)).join('')}</div></section>`:'';
  const collections=`<section class="country-other-places country-interest" id="countryInterest" aria-labelledby="countryInterestTitle">${countryInterestMarkup(c,entries)}</section>`;
  return countryAtlasEdition(c)+main+collections+countryHubCards(entries)+countryJourney(c,entries);

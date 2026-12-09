@@ -1792,3 +1792,10 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  .atlas-offline-kit{grid-template-columns:minmax(0,1fr)}
  .atlas-offline-pass{border-left:0;border-top:1px solid #aec5a736}
 }
+.home-chapter-spread[data-active-home-chapter="food"]{--chapter-accent:#a5653d}
+@media(min-width:951px){.home-chapter-controls{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:950px){.home-chapter-controls{grid-template-columns:repeat(6,minmax(0,1fr))}.home-chapter-controls button{grid-column:span 2}.home-chapter-controls button:nth-child(n+4){grid-column:span 3}}
+.home-chapter-image>.art :is(.art-index,.tag){display:none}
+.home-chapter-image>.atlas-photo{z-index:1}
+.home-chapter-image:after{z-index:2}
+.home-chapter-image>.home-chapter-caption{z-index:3}
