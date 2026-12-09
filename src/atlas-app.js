@@ -348,7 +348,7 @@ function destinationTile(c,p,options={}){
  const footer=p
   ?`<span class="fine">Destination guide</span><span class="fine">View ${atlasActionIcon('diagonal')}</span>`
   :`<div><small>${options.seasonQuote?'Estimated group total':'Comfort / person / day*'}</small><b${options.seasonQuote?' data-season-total="'+options.seasonQuote.total+'"':''}>${rub(options.seasonQuote?.total??estimate(c,7,2).perPersonPerDay)}</b></div><span class="fine">Explore ${atlasActionIcon('diagonal')}</span>`;
- return `<article class="card tile" ${attrs}>${art(c,p,usePhoto,true,catalog,options.deferPhoto)}<div class="pad"><div class="eyebrow">${eyebrow}</div><h3 style="margin-top:10px">${title}</h3>${details}<p class="place-summary">${esc(item.description)}</p>${atlasPhotosEnabled&&usePhoto?photoCredit(atlasPhoto(c,p)):''}<div class="card-bottom">${footer}</div>${options.seasonAction&& !p?seasonPlanButton(c):''}</div></article>`;
+ return `<article class="card tile" ${attrs}>${art(c,p,usePhoto,true,catalog,options.deferPhoto)}<div class="pad"><div class="eyebrow">${eyebrow}</div><h3 style="margin-top:10px">${title}</h3>${details}<p class="place-summary">${esc(item.description)}</p>${atlasPhotosEnabled&&usePhoto?photoCredit(atlasPhoto(c,p)):''}<div class="card-bottom">${footer}</div>${options.seasonAction&&!p?`<div class="season-card-actions">${seasonPlanButton(c)}${regionalSeasonButton(c)}</div>`:''}</div></article>`;
 }
 function countryCard(c,options={}){return destinationTile(c,null,options)}
 function placeCard(p,options={}){return destinationTile(cBy(p.countryId),p,options)}
@@ -1187,6 +1187,9 @@ function countryMapPanel(entries,results,mapData){
  (!focused&&photo?`<div class="country-map-feature tile"><div class="art">${photoImage(photo,'',true)}</div><div class="country-map-feature-copy"><div class="eyebrow">From the photo atlas</div><strong>${esc(p.name)}</strong>${photoCredit(photo)}<button type="button" id="countryMapFeaturedGuide" class="rust" onclick="openPlace('${p.id}',this)">${actionLabel('Open place guide')}</button></div></div>`:'')+'</aside>';
  return `<div class="country-map-workspace"><div class="country-map-main"><div class="mapbox"><canvas id="map" width="1000" height="500"></canvas></div>${countryMapLegend(mapData)}${focused?`<div class="country-map-options">${countryMapSelectors(results)}${countryMapPinIndex(mapData)}</div>`:""}</div>${side}</div>`;
 }
+function regionalSeasonSource(scene,note){
+ return fieldSource(note?.[3]||scene.source,note?.[4]||scene.label);
+}
 function regionalSeasonRows(c){
  const edition=ATLAS_REGIONAL_SEASONS[c.id];
  return (edition?.scenes||[]).map(scene=>{
@@ -1197,7 +1200,7 @@ function regionalSeasonRows(c){
    <div class="regional-season-photo" data-regional-photo="${esc(p.id)}">${regionalSeasonPhoto(c,p)}<div class="regional-season-area"><span>${atlasIcon(p.category)} ${esc(scene.area)}</span><h3>${esc(p.name)}</h3></div></div>
    <div class="regional-season-copy"><div class="eyebrow">Field note / ${esc(MONTHS[regionalMonth-1])}</div>
     <h4>${esc(note?.[1]||'What to check before you go')}</h4><p>${esc(note?.[2]||scene.fallback)}</p>
-    <p class="regional-season-source fine">${fieldSource(scene.source,scene.label)}</p>
+    <p class="regional-season-source fine">${regionalSeasonSource(scene,note)}</p>
     <div class="regional-season-actions"><button type="button" class="rust" data-regional-action="plan-${esc(p.id)}" onclick="startRegionalPlan('${esc(p.id)}',this)">${actionLabel('Plan from here')}</button>
     <button type="button" data-regional-action="guide-${esc(p.id)}" onclick="this.focus({preventScroll:true});openPlace('${esc(p.id)}',this)">${actionLabel('Place guide')}</button></div>
     <div class="regional-season-credit">${atlasPhotosEnabled&&atlasPhoto(c,p)?photoCredit(atlasPhoto(c,p)):'<span class="fine">Atlas illustration, not a photograph.</span>'}</div>
@@ -1217,7 +1220,7 @@ function regionalSeasonGuide(c){
   <div class="regional-season-header"><div><div class="eyebrow">Atlas field guide / ${esc(c.name)}</div><h2 id="regionalSeasonTitle" tabindex="-1">${esc(edition.title)}</h2><p>${esc(edition.contrast)}</p></div>
   <div class="regional-season-stamp" aria-hidden="true">${atlasIcon('calendar')}<b id="regionalSeasonNumber">${String(regionalMonth).padStart(2,'0')}</b><span id="regionalSeasonLabel">${esc(label)}</span></div></div>
   <div class="regional-season-controls"><label>Travel month<select id="regionalSeasonMonth" data-regional-action="month" onchange="pickRegionalMonth(this.value)">${MONTHS.map((m,i)=>`<option value="${i+1}"${i+1===regionalMonth?' selected':''}>${esc(m)}</option>`).join('')}</select></label>
-  <div><p class="fine" id="regionalSeasonStatus" role="status">${esc(label)} · ${edition.scenes.length} regions to compare</p><p class="fine">Seasonal patterns, not a live forecast. Photos show the places, not necessarily this month.</p>${regionalTrip?`<p class="fine">Trip brief: ${esc(seasonTripLabel(regionalTrip))} · no flights</p>`:''}</div></div>
+  <div><p class="fine" id="regionalSeasonStatus" role="status">${esc(label)} · ${edition.scenes.length} regions to compare</p><p class="fine">Seasonal patterns, not a live forecast. Photos show the places, not necessarily this month.</p>${regionalTrip?`<p class="fine">Trip brief: ${esc(seasonTripLabel(regionalTrip))} · no flights. The planner recalculates for the chosen base.</p>`:''}</div></div>
   <div class="regional-season-grid" id="regionalSeasonRows">${regionalSeasonRows(c)}</div>
   <p class="fine regional-season-footer">Each card starts a route in that area. Separate bases are not presented as a single trip.</p>
  </section>`;
@@ -1238,6 +1241,7 @@ function pickRegionalMonth(value){
   copy.querySelector('.eyebrow').textContent='Field note / '+label;
   copy.querySelector('h4').textContent=note?.[1]||'What to check before you go';
   copy.querySelector('p').textContent=note?.[2]||scene.fallback;
+  copy.querySelector('.regional-season-source').innerHTML=regionalSeasonSource(scene,note);
  }
  storeNavigation();
 }
@@ -1254,7 +1258,7 @@ function country(){const c=cBy(selected),entries=places.filter(p=>p.countryId===
  const browsing=['Places','Map'].includes(profileTab);
  $('#app').classList.toggle('atlas-city-browsing',browsing);
  $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><span class="guide-illustration-note">Atlas illustration · regional map</span><div class="row">${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}${btn('Budget',"go('Budget')")}${btn(saved.includes(c.id)?'♥ Saved':'♡ Save',`save('${c.id}');event.target.textContent=saved.includes('${c.id}')?'♥ Saved':'♡ Save'`)}</div></div></div>${countryFacts(c)}${guidePhotoRail(atlasPhoto(c))}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>`<button type="button" data-country-tab="${t}" aria-pressed="${profileTab===t}" class="${profileTab===t?'active':''}" onclick="selectCountryTab(this.dataset.countryTab)">${t}</button>`).join('')}${btn('Collections ↓','showCountryInterest()')}${ATLAS_COUNTRY_EDITIONS[c.id]?btn('Photo edition ↓','jumpCountryAtlasEdition()'):''}</div><div id="profile"></div>`;let el=$('#profile');
- if(profileTab==='Overview'){el.innerHTML=countryVisualPlaces(c,entries)+`<div class="split"><div class="card pad"><h2>About ${esc(c.name)}</h2><p>${esc(c.description)}</p><p><b>Best for:</b> ${allCats.filter(key=>entries.some(p=>p.category===key)).map(key=>esc(interestLabels[key])).join(' · ')}</p><p><b>Local currency:</b> ${c.currency}</p>${c.guideSource?`<p class="fine"><a href="${esc(c.guideSource)}" target="_blank" rel="noopener">Tourism guide · external reference</a></p>`:''}<h3>Best months to explore</h3>${months(c)}<p class="fine">${esc(c.seasonNote)}</p><h3>Estimated domestic budget</h3><div class="numbers">${['economy','comfort','premium'].map(t=>`<div><b style="font-size:23px">${rub(estimate(c,7,2,t).perPersonPerDay)}</b>${catName(t)}</div>`).join('')}</div><p class="fine">Per person per day, 2 travellers, 7 days, shared room, includes reserve; excludes international travel.</p></div>${atlasScalePanel('Country characteristics',countryMetrics(c),sourceNote)}</div>${preparationSources(c)}`;
+ if(profileTab==='Overview'){el.innerHTML=countryVisualPlaces(c,entries)+`<div class="split"><div class="card pad"><h2>About ${esc(c.name)}</h2><p>${esc(c.description)}</p><p><b>Best for:</b> ${allCats.filter(key=>entries.some(p=>p.category===key)).map(key=>esc(interestLabels[key])).join(' · ')}</p><p><b>Local currency:</b> ${c.currency}</p>${c.guideSource?`<p class="fine"><a href="${esc(c.guideSource)}" target="_blank" rel="noopener">Tourism guide · external reference</a></p>`:''}<h3>Best months to explore</h3>${months(c)}<p class="fine">${esc(c.seasonNote)}</p>${ATLAS_REGIONAL_SEASONS[c.id]?`<button type="button" class="country-season-action" onclick="jumpRegionalGuide()">${atlasIcon('calendar')}${actionLabel('Compare regional seasons')}</button>`:''}<h3>Estimated domestic budget</h3><div class="numbers">${['economy','comfort','premium'].map(t=>`<div><b style="font-size:23px">${rub(estimate(c,7,2,t).perPersonPerDay)}</b>${catName(t)}</div>`).join('')}</div><p class="fine">Per person per day, 2 travellers, 7 days, shared room, includes reserve; excludes international travel.</p></div>${atlasScalePanel('Country characteristics',countryMetrics(c),sourceNote)}</div>${preparationSources(c)}`;
  if($('#countryAtlasEdition'))countryEditionObserver=observeDeferredPhotos($('#countryAtlasEdition'));
 }else if(profileTab==='Places'||profileTab==='Map'){countryBrowse(c,entries);
 }else if(profileTab==='Seasons'){el.innerHTML=regionalSeasonGuide(c)+`<section class="card pad regional-season-overview"><div class="eyebrow">Country overview</div><h2>Suggested months for ${esc(c.name)}</h2>${months(c)}<p>${esc(c.seasonNote)}</p><p class="fine">This is broad planning guidance. Monthly temperature, rainfall and sea-temperature statistics are not included.</p>${!ATLAS_REGIONAL_SEASONS[c.id]?'<p class="fine">We do not have a sourced regional field guide for this country yet.</p>':''}</section>`;regionalObserver=observeDeferredPhotos($('#regionalSeasons'))}else{el.innerHTML=`<div class="split">${atlasScalePanel('Country characteristics',countryMetrics(c),sourceNote)}<div class="card pad"><h2>Local catalog statistics</h2><p>${c.places.length} entries in ${new Set(c.places.map(p=>p.city)).size} hubs</p>${categoryBars(c)}<p class="fine">Counts are calculated from the local catalog, not national totals.</p><p class="fine">${sourceNote}</p></div></div>`}}
@@ -2329,6 +2333,25 @@ function startSeasonPlan(id,trigger){
  trigger.focus({preventScroll:true});
  navigateAtlas({page:'Trip Planner',id}, {tripSeed:{month:seasonMonth,category:seasonFilterCategory,trip:seasonTrip}});
 }
+function regionalSeasonButton(c){
+ if(!Object.hasOwn(ATLAS_REGIONAL_SEASONS,c.id))return '';
+ return `<button class="season-region-action" type="button" data-season-action="regional-${esc(c.id)}" aria-label="Regional field guide: ${esc(c.name)}" onclick="startRegionalGuide('${esc(c.id)}',this)">${atlasIcon('calendar')}${actionLabel('Regional field guide')}</button>`;
+}
+function startRegionalGuide(id,trigger){
+ const c=cBy(id),root=$('#seasonResults');
+ if(page!=='Seasons'||!c||!ATLAS_REGIONAL_SEASONS[id]||!root?.contains(trigger)||trigger.dataset.seasonAction!=='regional-'+id)return;
+ trigger.focus({preventScroll:true});
+ navigateAtlas({page:'Country',id},{countrySeason:true,regionalMonth:seasonMonth,regionalTrip:seasonTrip});
+ jumpRegionalGuide();
+}
+function jumpRegionalGuide(){
+ if(page!=='Country'||!ATLAS_REGIONAL_SEASONS[selected])return;
+ if(profileTab!=='Seasons'){profileTab='Seasons';render()}
+ const title=$('#regionalSeasonTitle');
+ title?.focus({preventScroll:true});
+ title?.scrollIntoView({block:'start',behavior:'instant'});
+ storeNavigation();
+}
 function seasonPlanButton(c){
  const label='Plan '+MONTHS[seasonMonth-1]+' trip';
  return `<button class="season-plan-action" type="button" data-season-plan="${esc(c.id)}" data-season-action="plan-${esc(c.id)}" aria-label="${esc(label+' in '+c.name)}" onclick="startSeasonPlan('${esc(c.id)}',this)">${actionLabel(esc(label))}</button>`;
@@ -2337,7 +2360,7 @@ function seasonPostcard(c,cost){
  const photo=atlasPhoto(c),category=seasonFilterCategory==='all'?'Any interest':catName(seasonFilterCategory);
  return `<section class="season-postcard tile" aria-label="Photographic highlight" data-season-country="${esc(c.id)}">
   <button type="button" class="season-postcard-art" data-season-action="photo" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${profileArt(c)}<span class="season-photo-action">${atlasActionIcon('expand')}<span>View photograph</span></span></button>
-  <div class="season-postcard-copy"><div class="eyebrow">Field notes · ${esc(MONTHS[seasonMonth-1])}</div><h3>${esc(c.name)}</h3><div class="season-postcard-region">${esc(c.region)}</div><p>${esc(c.seasonNote)}</p><dl class="season-highlight-facts"><div><dt>Trip interest</dt><dd>${esc(category)}</dd></div><div><dt>${seasonTrip?'Estimated group total':'Comfort / person / day'}</dt><dd${seasonTrip?' data-season-total="'+cost.total+'"':''}>${rub(seasonTrip?cost.total:cost.perPersonPerDay)} <small>no flights</small></dd></div></dl><div class="season-postcard-actions">${seasonPlanButton(c)}<button type="button" data-season-action="highlight-guide" onclick="this.focus({preventScroll:true});openCountry('${esc(c.id)}',this)">${actionLabel('Open country guide')}</button></div>${photoCredit(photo)}</div>
+  <div class="season-postcard-copy"><div class="eyebrow">Field notes · ${esc(MONTHS[seasonMonth-1])}</div><h3>${esc(c.name)}</h3><div class="season-postcard-region">${esc(c.region)}</div><p>${esc(c.seasonNote)}</p><dl class="season-highlight-facts"><div><dt>Trip interest</dt><dd>${esc(category)}</dd></div><div><dt>${seasonTrip?'Estimated group total':'Comfort / person / day'}</dt><dd${seasonTrip?' data-season-total="'+cost.total+'"':''}>${rub(seasonTrip?cost.total:cost.perPersonPerDay)} <small>no flights</small></dd></div></dl><div class="season-postcard-actions">${seasonPlanButton(c)}<button type="button" data-season-action="highlight-guide" onclick="this.focus({preventScroll:true});openCountry('${esc(c.id)}',this)">${actionLabel('Open country guide')}</button>${regionalSeasonButton(c)}</div>${photoCredit(photo)}</div>
  </section>`;
 }
 function seasonResults(focusMonth=0){

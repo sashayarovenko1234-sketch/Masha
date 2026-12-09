@@ -137,8 +137,8 @@ const ATLAS_REGIONAL_SEASONS={
     [[11],'Maple leaves on the north shore','November is the usual autumn festival window. Colour and mountain visibility are not guaranteed.']
    ]},
    {id:'0-6',area:'Western Kyoto',source:'https://www.japan.travel/en/spot/1142/',label:'JNTO · Arashiyama',fallback:'The bamboo grove is the focus here. Treat nearby foliage or blossom as a bonus rather than the reason for a fixed date.',windows:[
-    [[4],'Spring scenery in Arashiyama','Cherry trees around Arashiyama are a spring attraction. Check the bloom before making it the centre of your trip.'],
-    [[11],'Autumn colour around Arashiyama','Walk by the river and explore Arashiyama’s autumn scenery. Foliage timing varies; the bamboo grove is a separate stop.']
+    [[4],'Spring scenery in Arashiyama','Kyoto’s tourism office lists early April as the usual bloom window at Arashiyama. Check the current bloom before making it the centre of your trip.','https://ja.kyoto.travel/flower/sakura/single.php?flower_id=1122','Kyoto City · Arashiyama blossom calendar (Japanese)'],
+    [[11],'Autumn colour around Arashiyama','The city lists mid-to-late November as Arashiyama’s usual foliage window. Walk by the river for autumn colour; the bamboo grove is a separate stop.','https://ja.kyoto.travel/flower/momiji/single.php?flower_id=1222','Kyoto City · Arashiyama autumn calendar (Japanese)']
    ]}
   ]
  },

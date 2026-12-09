@@ -61,6 +61,49 @@ const cases=[
     if(process.env.ATLAS_SCREENSHOTS&&id==='21')await book.screenshot({path:'/tmp/atlas-region-'+width+'.png'});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    }
+   // Global calendar → regional edition → a specific single-hub plan.
+   await page.goto(url+'#/seasons',{waitUntil:'domcontentloaded'});
+   await page.locator('#seasonRegion').selectOption('Asia');
+   await page.locator('#seasonCat').selectOption('nature');
+   await page.locator('[data-season-month="4"]').press('Enter');
+   await page.locator('#seasonTripPanel summary').press('Enter');
+   for(const [id,value] of [['seasonDays','8'],['seasonPeople','3'],['seasonLimit','180000']]){
+    await page.locator('#'+id).fill(value);
+   }
+   await page.locator('#seasonTier').selectOption('economy');
+   await page.locator('#seasonSubmit').press('Enter');
+   const regionButton=page.getByRole('button',{name:'Regional field guide: Japan'});
+   const originalCount=await page.locator('.season-results-title').innerText();
+   assert.equal(await page.locator('[data-season-action^="regional-"]').count(),1);
+   await regionButton.press('Enter');
+   await page.waitForURL(/#\/country\/0$/);
+   const title=book.locator('#regionalSeasonTitle');
+   assert.ok(await title.evaluate(e=>document.activeElement===e));
+   assert.ok(await title.evaluate(e=>e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().bottom<=innerHeight));
+   assert.equal(await picker.inputValue(),'4');
+   assert.match(await book.innerText(),/8 days · 3 travellers · Economy.*no flights/);
+   const kyoto=book.locator('[data-regional-place="0-6"]');
+   assert.match(await kyoto.locator('.regional-season-source a').getAttribute('href'),/1122/);
+   await picker.selectOption('11');
+   assert.match(await kyoto.locator('.regional-season-source a').getAttribute('href'),/1222/);
+   const fuji=book.locator('[data-regional-action="plan-0-8"]');
+   await fuji.press('Enter');
+   const expectedFields={hub:'Fujikawaguchiko',planAnchor:'0-8',planMonth:'11',focus:'photo-spots',days:'8',people:'3',tier:'economy',limit:'180000',routeMode:'single'};
+   for(const [id,value] of Object.entries(expectedFields))assert.equal(await page.locator('#'+id).inputValue(),value);
+   assert.equal(Number((await page.locator('.plan-budget>strong').textContent()).replace(/\D/g,'')),await page.evaluate(()=>estimate(cBy('0'),8,3,'economy').total));
+   await page.goBack();
+   assert.ok(await fuji.evaluate(e=>document.activeElement===e));
+   assert.equal(await picker.inputValue(),'11');
+   await page.reload({waitUntil:'domcontentloaded'});
+   assert.equal(await picker.inputValue(),'11');
+   await page.goBack();
+   assert.ok(await regionButton.evaluate(e=>document.activeElement===e));
+   assert.equal(await page.locator('.season-results-title').innerText(),originalCount);
+   assert.equal(await page.locator('[data-season-month="4"]').getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#seasonLimit').inputValue(),'180000');
+   await page.locator('#seasonLimit').fill('1');
+   await page.locator('#seasonSubmit').press('Enter');
+   assert.equal(await regionButton.count(),0);
    await openCountry('1');
    assert.equal(await book.count(),0);
    assert.match(await page.locator('#profile').innerText(),/do not have a sourced regional field guide/);
