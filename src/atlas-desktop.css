@@ -1507,3 +1507,28 @@ html[data-theme="dark"] :is(.studio-interest-choices button[aria-pressed="true"]
 .plan-interest-coverage dt{font-size:11px;font-weight:650;color:var(--muted)}
 .plan-interest-coverage dd{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 0;font-size:12px}
 .plan-interest-coverage dd span{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid var(--line);border-radius:5px}
+
+/* Comparable routes use one brief and make the intercity allowance explicit. */
+.route-mode-compare{margin:clamp(20px,3vw,40px) 0}
+.route-mode-heading h2{margin:5px 0 7px;font:400 clamp(29px,3.8vw,56px)/1.07 var(--atlas-serif);letter-spacing:-.04em}
+.route-mode-heading p{margin:0 0 7px}
+.route-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 0}
+.route-mode-card{overflow:hidden;min-width:0;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:12px}
+.route-mode-media{position:relative;isolation:isolate;min-height:145px;aspect-ratio:3/1;background:#18392e;color:#fff4df;overflow:hidden}
+.route-mode-media :is(.atlas-photo,.art){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0!important}
+.route-mode-media :is(.art-index,.tag){display:none}
+.route-mode-media span{display:inline-flex;align-items:center;gap:6px;position:absolute;z-index:2;bottom:10px;left:10px;padding:5px 8px;border:1px solid #fff4df6b;border-radius:6px;background:#102d27f0;font-weight:650;font-size:12px}
+.route-mode-media svg{width:17px;height:17px}
+.route-mode-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding:clamp(14px,1.8vw,25px)}
+.route-mode-copy h3{margin:0;font:550 clamp(25px,3vw,43px)/1.04 var(--atlas-serif);overflow-wrap:anywhere}
+.route-mode-copy p,.route-mode-copy .photo-credit{margin:0}
+.route-mode-amount{font-weight:750;font-size:22px;font-variant-numeric:tabular-nums}
+.route-mode-cap{padding:4px 8px;border-radius:6px;font-size:12px;font-weight:650;background:var(--bg);color:var(--ink)}
+.route-mode-cap.is-fit{background:#e2f0e2;color:#234635}
+.route-mode-cap.is-over{background:#fff0dd;color:#75431e}
+html[data-theme="dark"] .route-mode-cap.is-fit{background:#274639;color:#eff8ed}
+html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9}
+.route-mode-operators{font-size:12px}
+.route-mode-copy .ready-days{width:100%}
+.route-mode-copy button{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:auto}
+@media(max-width:620px){.route-mode-grid{grid-template-columns:minmax(0,1fr)}}

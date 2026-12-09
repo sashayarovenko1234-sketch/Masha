@@ -27,6 +27,26 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    assert.deepEqual(await coverage.locator('.is-unscheduled span').allTextContents(),['Beaches','Nature']);
    assert.match(await page.locator('#studioQuote .studio-quote-price strong').innerText(),/128,700 ₽/);
    assert.equal(await page.locator('#limit').inputValue(),'130000');
+   const routes=page.getByRole('region',{name:'One base or travel by rail?'});
+   const rail=routes.locator('[data-compare-route-mode="rail"]'),base=routes.locator('[data-compare-route-mode="single"]');
+   assert.equal(await base.getAttribute('data-same-style-total'),'128700');
+   assert.equal(await rail.getAttribute('data-same-style-total'),'135300');
+   assert.match(await routes.innerText(),/6,600 ₽ more/);
+   assert.match(await base.locator('.route-mode-cap').innerText(),/Within your budget by 1,300 ₽/);
+   assert.match(await rail.locator('.route-mode-cap').innerText(),/Over budget by 5,300 ₽/);
+   assert.match(await rail.locator('.route-mode-fare-note').innerText(),/6,000 ₽ group allowance before reserve/);
+   assert.ok(await rail.locator('.route-mode-operators a').count()>0);
+   await rail.getByRole('button',{name:'Use rail route'}).press('Enter');
+   assert.equal(await page.locator('#routeMode').inputValue(),'rail');
+   assert.equal(await page.locator('#tier').inputValue(),'comfort');
+   assert.equal(await page.locator('#limit').inputValue(),'130000');
+   assert.equal(await picked.count(),7);
+   assert.match(await page.locator('#studioQuote .studio-quote-price strong').innerText(),/135,300 ₽/);
+   assert.ok(await rail.getByRole('button',{name:'Current route'}).evaluate(el=>document.activeElement===el));
+   await page.reload();
+   assert.equal(await page.locator('#routeMode').inputValue(),'rail');
+   await base.getByRole('button',{name:'Use one base'}).press('Enter');
+   assert.equal(await page.locator('#routeMode').inputValue(),'single');
    const journal=page.locator('.route-day.is-flexible');
    assert.equal(await journal.count(),4);
    const budgets=await page.evaluate(()=>{

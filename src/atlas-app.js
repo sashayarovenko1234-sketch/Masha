@@ -1659,6 +1659,34 @@ function plannerTripInput(c,{hub,days,mode,maxHubs,focus,people,month,anchor,peo
   peoplePerRoom,reservePercent,transferAllowance,ratesByTier:Object.fromEntries(plannerTiers.map(t=>[t,tierRates(c,t)]))};
 }
 function itineraryStops(route){return route.schedule.flatMap((day,i)=>day.transfer?[]:day.items.map(item=>({id:item.id,day:i+1})))}
+function chooseComparedItinerary(mode){
+ if(page!=='Trip Planner'||!['single','rail'].includes(mode)||!document.querySelector(`[data-compare-route-mode="${mode}"]`))return;
+ $('#routeMode').value=mode;
+ makePlan();
+ $(`[data-compare-route-choice="${mode}"]`)?.focus({preventScroll:true});
+ storeNavigation();
+}
+function compareItineraryModes(c,cases,monthIndex,days,people,limit,tier,mode){
+ const single=cases.find(x=>x.mode==='single'),rail=cases.find(x=>x.mode==='rail');
+ if(!single||!rail)return '';
+ const columns=[single,rail].map(entry=>{
+  const {route,transferTotal}=entry.plan,path=route.stops.map(x=>x.city),railMode=entry.mode==='rail';
+  const baseCity=railMode?path.at(-1):path[0];
+  const pictured=atlasPhotosEnabled&&route.schedule.filter(day=>day.city===baseCity&&!day.transfer).flatMap(day=>day.items).find(place=>atlasPhoto(c,place));
+  const photo=pictured&&atlasPhoto(c,pictured);
+  const scope=routeInterestCoverage(c,route,planInterests);
+  const picked=entry.mode===mode;
+  const label=railMode?'Verified rail links':'Single hub';
+  const endpoints=path.join(' → ');
+  const cap=tripCapLabel(entry.total,limit);
+  const coverage=planInterests.length?`<p class="fine route-mode-coverage"><b>${scope.scheduled.length} of ${planInterests.length} interests scheduled</b><br>${scope.unscheduled.length||scope.notInCatalog.length?'Not scheduled: '+esc([...scope.unscheduled,...scope.notInCatalog].map(catName).join(', ')):'All selected interests scheduled'}</p>`:'';
+  return `<article class="card route-mode-card" data-compare-route-mode="${entry.mode}" data-same-style-total="${entry.total}"><div class="route-mode-media" aria-hidden="true">${photoImage(photo,'',true)||profileArt(c,pictured||null,false)}<span>${atlasIcon('route')} ${label}</span></div><div class="route-mode-copy"><h3>${esc(endpoints)}</h3><div class="route-mode-amount">${rub(entry.total)}</div><p class="route-mode-cap ${entry.fit===false?'is-over':entry.fit?'is-fit':''}">${esc(cap)}</p>${readyDayBreakdown(entry.dayCounts)}${coverage}
+  ${railMode?`<p class="fine route-mode-fare-note">${rub(transferTotal)} group allowance before reserve, already included. Estimate only, not a fare or timetable.</p><div class="route-mode-operators">${route.legs.map(leg=>fieldSource(leg.ground.url,leg.ground.operator)).join(' ')}</div>`:''}${photo?photoCredit(photo):'<p class="fine">Atlas illustration</p>'}
+  <button type="button" class="${picked?'':'rust'}" data-compare-route-choice="${entry.mode}" aria-pressed="${picked}" onclick="chooseComparedItinerary('${entry.mode}')">${picked?'Current route':railMode?'Use rail route':'Use one base'}${atlasActionIcon('diagonal')}</button></div></article>`;
+ }).join('');
+ const difference=rail.total-single.total;
+ return `<section class="route-mode-compare" aria-labelledby="routeModeCompareTitle"><div class="route-mode-heading"><div class="eyebrow">02 / Same trip, different route</div><h2 id="routeModeCompareTitle">One base or travel by rail?</h2><p>${esc(MONTHS[monthIndex-1])} · ${days} ${days===1?'day':'days'} · ${people} ${people===1?'traveller':'travellers'} · ${catName(tier)}${limit?' · '+rub(limit)+' cap':''} · No airfare</p><p class="fine">${difference>0?rub(difference)+' more for the rail option, including the reserve on the allowance.':'Same estimated group total at the current allowance.'}</p></div><div class="route-mode-grid">${columns}</div></section>`;
+}
 function makePlan(){
  const c=cBy($('#country').value),d=readInt('days',1,60),p=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value,hub=$('#hub').value,focus=$('#focus').value;
  const mode=$('#routeMode').value,planMonth=readInt('planMonth',1,12);
@@ -1668,7 +1696,7 @@ function makePlan(){
  latestPlanStops=itineraryStops(route);
  const shortlist=AtlasItinerary.itineraryOptions(input,{tier,limit,selectedPlan});
  readyPlanChoices=shortlist.options;
- $('#readyOptions').innerHTML=readyItineraries(c,shortlist,planMonth,d,p,limit,tier,mode);
+ $('#readyOptions').innerHTML=compareItineraryModes(c,shortlist.sameStyleModes,planMonth,d,p,limit,tier,mode)+readyItineraries(c,shortlist,planMonth,d,p,limit,tier,mode);
  let r=costs[tier],alternatives=plannerTiers.map(t=>({t,total:costs[t].total}));
  latestPlanTotal=r.total;
  $('#studioQuote').innerHTML=studioQuote(c,r,limit,planMonth,hub,focus);

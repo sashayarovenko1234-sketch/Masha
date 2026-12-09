@@ -107,7 +107,7 @@ const AtlasItinerary = (({calculateBudget, integer, money}) => {
     const different=options.filter(o=>o.mode!==preferred?.mode).sort((a,b)=>Number(b.fit===true)-Number(a.fit===true)||a.tierPenalty-b.tierPenalty||a.total-b.total)[0];
     const next=options.filter(o=>o.id!==preferred?.id&&o.id!==cheapest?.id).sort((a,b)=>Number(b.fit===true)-Number(a.fit===true)||a.tierPenalty-b.tierPenalty||a.total-b.total)[0];
     return {options:[...new Map([preferred,cheapest,different,next].filter(Boolean).map(o=>[o.id,o])).values()].slice(0,3),
-      season:seasonFit(input.country,input.month),fits:limit>0?fitting.length>0:null};
+      sameStyleModes:options.filter(o=>o.tier===tier),season:seasonFit(input.country,input.month),fits:limit>0?fitting.length>0:null};
   }
   return Object.freeze({planItinerary,itineraryOptions,seasonFit,countRouteDays});
 })(typeof module !== 'undefined' && module.exports ? require('./atlas-budget.js') : AtlasBudget);
