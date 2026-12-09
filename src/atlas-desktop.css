@@ -1269,3 +1269,22 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .season-masthead-index{text-shadow:0 1px 5px #10271f}
 @media(max-width:550px){.season-masthead-photo{left:10%}.season-masthead-photo img{opacity:.42}.season-masthead-photo:not(:empty)::after{background:linear-gradient(90deg,#15352b,#15352b96 45%,#15352b39)}}
 .season-masthead-photo{mask-image:linear-gradient(90deg,transparent 0%,#000 29%)}
+.season-trip{margin-top:14px;border:1px solid var(--line);border-radius:13px;background:var(--bg);overflow:hidden}
+.season-trip summary{list-style:none;padding:9px 13px;min-height:54px;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;color:var(--ink);cursor:pointer}
+.season-trip summary::-webkit-details-marker{display:none}
+.season-trip summary:focus-visible{outline:2px solid var(--rust);outline-offset:-3px}
+.season-trip summary small{display:block;color:var(--muted);font-size:11px}
+.season-trip summary i{font-style:normal;font-size:20px;transition:rotate .2s ease}
+.season-trip[open] summary i{rotate:45deg}
+.season-trip-icon{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--line);border-radius:50%;background:var(--paper)}
+.season-trip-icon svg{width:15px;height:15px}
+.season-trip form{padding:10px 13px 13px;border-top:1px solid var(--line)}
+.season-trip-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.season-trip-fields label{min-width:0;font-size:11px;font-weight:650}
+.season-trip-fields :is(input,select){min-width:0;width:100%;margin-top:3px}
+.season-trip button{min-height:44px}
+.season-trip button[hidden]{display:none}
+.season-applied{display:flex;align-items:baseline;gap:4px 11px;flex-wrap:wrap;width:fit-content;margin-top:9px!important;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:12px}
+.season-applied span{color:var(--muted);font-size:11px}
+@media(max-width:650px){.season-trip-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.season-trip summary i{transition:none}}
