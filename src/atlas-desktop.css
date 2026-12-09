@@ -1447,3 +1447,11 @@ html[data-theme="dark"] .compare-cap-chip.over{color:#ffe0b9;background:#463122;
  .collection-trips-grid[data-count="1"] .collection-trip-content{padding:clamp(18px,2.4vw,36px);justify-content:center}
  .collection-trips-grid[data-count="1"] .collection-trip-credit{margin-top:9px}
 }
+.collection-trip-actions{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.collection-trip-actions button{padding-inline:11px;font-size:12px}
+.collection-trip-actions .collection-trip-remove{border-color:transparent;background:transparent;color:var(--muted)}
+.collection-trip-actions .collection-trip-remove:hover,.collection-trip-actions .collection-trip-remove:focus-visible{text-decoration:underline;color:var(--ink)}
+.collection-trip-notice{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 13px;margin:12px 0;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.collection-trip-notice p{margin:0;font-size:13px;font-weight:650}
+.collection-trip-notice button{min-height:44px}
+#collectionTripStatus:empty{margin:0}

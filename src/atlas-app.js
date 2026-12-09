@@ -1594,27 +1594,28 @@ function itineraryBudget(r,limit,tier,alternatives,transferTotal){
  <div class="plan-budget-tiers" role="group" aria-label="Compare travel styles">${alternatives.map(({t,total})=>`<button type="button" data-plan-tier="${esc(t)}" aria-pressed="${tier===t}" onclick="choosePlanTier('${esc(t)}')"><span>${catName(t)}<small>${tier===t?'Current travel style':tripCapLabel(total,limit)}</small></span><b>${rub(total)}</b></button>`).join('')}</div>
  <button type="button" class="plan-budget-edit" onclick="jumpToPlannerSection('settings')">Edit trip brief ↑</button></aside>`;
 }
+const plannerTiers=['economy','comfort','premium'];
+function plannerTripInput(c,{hub,days,mode,maxHubs,focus,people,month,anchor,peoplePerRoom,reservePercent,transferAllowance}){
+ const place=placeBy(anchor);
+ return {country:c,groundLinks:ATLAS_RAIL_CORRIDORS[c.id]||[],hub,days,mode,maxHubs,focus,people,month,
+  anchor:place?.city===hub&&place?.countryId===c.id?place.id:null,
+  peoplePerRoom,reservePercent,transferAllowance,ratesByTier:Object.fromEntries(plannerTiers.map(t=>[t,tierRates(c,t)]))};
+}
+function itineraryStops(route){return route.schedule.flatMap((day,i)=>day.transfer?[]:day.items.map(item=>({id:item.id,day:i+1})))}
 function makePlan(){
- let c=cBy($('#country').value),d=readInt('days',1,60),p=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value,hub=$('#hub').value,focus=$('#focus').value,allowance=readInt('transfer',0,1e8);
- const tiers=['economy','comfort','premium'];
- const mode=$('#routeMode').value, planMonth=readInt('planMonth',1,12), anchor=placeBy($('#planAnchor').value);
- const input={
-  country:c,groundLinks:ATLAS_RAIL_CORRIDORS[c.id]||[],hub,days:d,mode,maxHubs:+$('#maxHubs').value,focus,people:p,month:planMonth,
-  anchor:anchor?.city===hub&&anchor?.countryId===c.id?anchor.id:null,
-  peoplePerRoom:readInt('room',1,10),reservePercent:readInt('reserve',0,100),transferAllowance:allowance,
-  ratesByTier:Object.fromEntries(tiers.map(t=>[t,tierRates(c,t)]))
- };
+ const c=cBy($('#country').value),d=readInt('days',1,60),p=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value,hub=$('#hub').value,focus=$('#focus').value;
+ const mode=$('#routeMode').value,planMonth=readInt('planMonth',1,12);
+ const input=plannerTripInput(c,{hub,days:d,mode,maxHubs:+$('#maxHubs').value,focus,people:p,month:planMonth,anchor:$('#planAnchor').value,peoplePerRoom:readInt('room',1,10),reservePercent:readInt('reserve',0,100),transferAllowance:readInt('transfer',0,1e8)});
  const selectedPlan=AtlasItinerary.planItinerary(input), {route,costs,transferTotal}=selectedPlan;
- latestPlanStops=route.schedule.flatMap((day,i)=>day.transfer?[]:day.items.map(item=>({id:item.id,day:i+1})));
+ latestPlanStops=itineraryStops(route);
  const shortlist=AtlasItinerary.itineraryOptions(input,{tier,limit,selectedPlan});
  readyPlanChoices=shortlist.options;
  $('#readyOptions').innerHTML=readyItineraries(c,shortlist,planMonth,d,p,limit,tier,mode);
- let r=costs[tier],alternatives=tiers.map(t=>({t,total:costs[t].total}));
+ let r=costs[tier],alternatives=plannerTiers.map(t=>({t,total:costs[t].total}));
  latestPlanTotal=r.total;
  $('#studioQuote').innerHTML=studioQuote(c,r,limit,planMonth,hub,focus);
  for(const button of document.querySelectorAll('[data-studio-duration]'))button.setAttribute('aria-pressed',String(+button.dataset.studioDuration===d));
- let name=route.stops.map(x=>x.city).join(' → ');
- latestPlanText=['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers',MONTHS[planMonth-1]+' · domestic spending only, no airfare','Domestic estimate: '+rub(r.total),'Extra intercity allowance: '+rub(transferTotal),'Planning estimates only; confirm actual routes and costs.',...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)'+(x.transfer.ground?' · '+x.transfer.ground.operator+' · '+x.transfer.ground.url:' · Ground transport not verified'):x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
+ latestPlanText=formatItinerary(c,route,d,p,planMonth,r.total,transferTotal);
  const routeCheck=mode==='rail'&&!route.legs.length
   ?'<p class="notice">No verified rail connection was found for this start city or duration. This itinerary stays in one hub.</p>':'';
  planJournalDay=Math.min(route.schedule.length,Math.max(1,planJournalDay));
@@ -1623,7 +1624,12 @@ function makePlan(){
  refreshSavedTripAction();
  if(!restoringHistory)storeNavigation();
 }
-function exportPlan(){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([latestPlanText],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='ATLAS-TRAVEL-itinerary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function formatItinerary(c,route,d,p,planMonth,estimate,transferTotal){
+ const name=route.stops.map(x=>x.city).join(' → ');
+ return ['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers',MONTHS[planMonth-1]+' · domestic spending only, no airfare','Domestic estimate: '+rub(estimate),'Extra intercity allowance: '+rub(transferTotal),'Planning estimates only; confirm actual routes and costs.',...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)'+(x.transfer.ground?' · '+x.transfer.ground.operator+' · '+x.transfer.ground.url:' · Ground transport not verified'):x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
+}
+function downloadItinerary(text){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='ATLAS-TRAVEL-itinerary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function exportPlan(){downloadItinerary(latestPlanText)}
 let seasonFilterRegion='',seasonFilterCategory='all',seasonMonth=month,seasonTrip=null;
 const seasonTripDefaults={days:7,people:2,limit:0,tier:'comfort'};
 function validSeasonTrip(trip){
@@ -2050,16 +2056,64 @@ function resumeCollectionTrip(id,trigger){
  trigger.focus({preventScroll:true});
  navigateAtlas({page:'Trip Planner',id},{savedTrip:id});
 }
+function calculateSavedRoute(saved){
+ const c=cBy(saved.country),f=saved.fields;
+ const input=plannerTripInput(c,{hub:f.hub,days:+f.days,mode:f.routeMode,maxHubs:+f.maxHubs,focus:f.focus,people:+f.people,month:+f.planMonth,anchor:f.planAnchor,peoplePerRoom:+f.room,reservePercent:+f.reserve,transferAllowance:+f.transfer});
+ return AtlasItinerary.planItinerary(input);
+}
+function downloadCollectionTrip(id){
+ if(page!=='My Collection')return;
+ const saved=readSavedItinerary(id);
+ if(!saved)return;
+ const {route,costs,transferTotal}=calculateSavedRoute(saved),f=saved.fields;
+ downloadItinerary(formatItinerary(cBy(id),route,+f.days,+f.people,+f.planMonth,costs[f.tier].total,transferTotal));
+}
+function prepareCollectionTrip(id,trigger){
+ if(page!=='My Collection')return;
+ const saved=readSavedItinerary(id);
+ if(!saved)return;
+ const {route}=calculateSavedRoute(saved),f=saved.fields,stops=itineraryStops(route);
+ trigger.focus({preventScroll:true});
+ openPreparation(id,'',+f.planMonth,f.focus,stops);
+}
+let removedTrip=null;
+function removeCollectionTrip(id){
+ if(page!=='My Collection')return;
+ const saved=readSavedItinerary(id);
+ if(!saved)return;
+ try{
+  localStorage.removeItem(planStateKey+id);
+  removedTrip=saved;
+  collection();
+  $('#undoCollectionTrip')?.focus({preventScroll:true});
+  storeNavigation();
+ }catch{const status=$('#collectionTripStatus');if(status)status.textContent='This browser could not remove the saved trip.';}
+}
+function undoCollectionTrip(){
+ if(page!=='My Collection'||!removedTrip)return;
+ const trip=removedTrip,id=trip.country;
+ try{
+  if(!readSavedItinerary(id))localStorage.setItem(planStateKey+id,JSON.stringify(trip));
+  removedTrip=null;
+  collection();
+  restoreCollectionFocus({focus:id});
+  storeNavigation();
+ }catch{const status=$('#collectionTripStatus');if(status)status.textContent='This browser could not restore the saved trip.';}
+}
+function collectionTripNotice(){
+ const id=removedTrip?.country, c=cBy(id);
+ return c?`<div class="collection-trip-notice"><p id="collectionTripStatus" role="status">${esc(c.name)} trip removed from this browser.</p><button id="undoCollectionTrip" type="button" onclick="undoCollectionTrip()">Undo removal</button></div>`:'<p id="collectionTripStatus" role="status"></p>';
+}
 function savedTripsShelf(){
  const trips=DATA.map(({id})=>readSavedItinerary(id)).filter(Boolean).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)||cBy(a.country).name.localeCompare(cBy(b.country).name));
- if(!trips.length)return '';
+ if(!trips.length)return removedTrip?collectionTripNotice():'';
  const tiles=trips.map(({country,fields,estimate})=>{
   const c=cBy(country), exact=ATLAS_PHOTOS.find(x=>x.country===country&&placeBy(x.place)?.city===fields.hub),photo=atlasPhotosEnabled&&(exact||atlasPhoto(c));
   const media=photo?photoImage(photo,'',trips.length!==1,true):profileArt(c,null,false);
   const title=fields.hub||c.name,timing=MONTHS[+fields.planMonth-1]+' · '+fields.days+' '+(+fields.days===1?'day':'days')+' · '+fields.people+' '+(+fields.people===1?'traveller':'travellers');
-  return `<article class="card collection-trip" data-collection-trip="${esc(country)}"><div class="collection-trip-cover"><div class="collection-trip-image" aria-hidden="true">${media}</div>${photo&&!exact?'<span class="collection-trip-photo-kind">Country photo</span>':''}<div class="collection-trip-destination"><div class="eyebrow">${esc(c.name)} · Saved itinerary</div><h3>${esc(title)}</h3></div></div><div class="collection-trip-content"><div class="collection-trip-timing">${atlasIcon('calendar')}${esc(timing)}</div><p class="fine">${esc(catName(fields.tier))} · ${fields.routeMode==='single'?'Single hub':fields.routeMode==='rail'?'Verified rail links only':'Multiple cities · custom'}</p>${estimate===null?'':`<div class="collection-trip-quote"><small>Group estimate when saved · no airfare</small><strong>${rub(estimate)}</strong></div>`}<button type="button" class="rust" data-saved-trip-focus="${esc(country)}" aria-label="Resume trip in ${esc(c.name)}" onclick="resumeCollectionTrip('${esc(country)}',this)">${actionLabel('Resume trip')}</button>${photo?`<div class="collection-trip-credit">${exact?'Base city photograph':'Country photograph · not the base city'}<br>${photoCredit(photo)}</div>`:'<div class="collection-trip-credit">Atlas illustration</div>'}</div></article>`;
+  return `<article class="card collection-trip" data-collection-trip="${esc(country)}"><div class="collection-trip-cover"><div class="collection-trip-image" aria-hidden="true">${media}</div>${photo&&!exact?'<span class="collection-trip-photo-kind">Country photo</span>':''}<div class="collection-trip-destination"><div class="eyebrow">${esc(c.name)} · Saved itinerary</div><h3>${esc(title)}</h3></div></div><div class="collection-trip-content"><div class="collection-trip-timing">${atlasIcon('calendar')}${esc(timing)}</div><p class="fine">${esc(catName(fields.tier))} · ${fields.routeMode==='single'?'Single hub':fields.routeMode==='rail'?'Verified rail links only':'Multiple cities · custom'}</p>${estimate===null?'':`<div class="collection-trip-quote"><small>Group estimate when saved · no airfare</small><strong>${rub(estimate)}</strong></div>`}<div class="collection-trip-actions"><button type="button" class="rust" data-saved-trip-focus="${esc(country)}" aria-label="Resume trip in ${esc(c.name)}" onclick="resumeCollectionTrip('${esc(country)}',this)">${actionLabel('Resume trip')}</button><button type="button" aria-label="Prepare trip in ${esc(c.name)}" data-saved-trip-focus="prepare-${esc(country)}" onclick="prepareCollectionTrip('${esc(country)}',this)">Packing list</button><button type="button" aria-label="Download trip in ${esc(c.name)}" onclick="downloadCollectionTrip('${esc(country)}')">Download</button><button type="button" class="collection-trip-remove" aria-label="Remove trip in ${esc(c.name)}" onclick="removeCollectionTrip('${esc(country)}')">Remove</button></div>${photo?`<div class="collection-trip-credit">${exact?'Base city photograph':'Country photograph · not the base city'}<br>${photoCredit(photo)}</div>`:'<div class="collection-trip-credit">Atlas illustration</div>'}</div></article>`;
  });
- return `<section class="collection-trips section" aria-labelledby="collectionTripsTitle"><div class="collection-trips-head"><div class="eyebrow">01 / Saved itineraries</div><h2 id="collectionTripsTitle">Your planned trips</h2><p>Pick up where you left off. Trip settings stay in this browser.</p></div><div class="collection-trips-grid" data-count="${trips.length}">${tiles.join('')}</div></section>`;
+ return `<section class="collection-trips section" aria-labelledby="collectionTripsTitle"><div class="collection-trips-head"><div class="eyebrow">01 / Saved itineraries</div><h2 id="collectionTripsTitle">Your planned trips</h2><p>Resume, pack or take an itinerary with you. One trip per country stays in this browser.</p></div>${collectionTripNotice()}<div class="collection-trips-grid" data-count="${trips.length}">${tiles.join('')}</div></section>`;
 }
 
 function collectionGroups(){

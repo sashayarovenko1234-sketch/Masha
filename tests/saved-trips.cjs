@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const { chromium }=require('playwright');
 const { pathToFileURL }=require('node:url');
 const path=require('node:path');
+const {readFile}=require('node:fs/promises');
 const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public/offline.html')).href;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
@@ -47,6 +48,21 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    assert.match(await legacy.innerText(),/November · 5 days · 2 travellers/);
    assert.equal(await legacy.locator('.collection-trip-quote').count(),0);
    assert.equal(await shelf.locator('[data-collection-trip="1"]').count(),0);
+   assert.ok(await legacy.getByText('Country photo',{exact:true}).isVisible());
+   const exportAction=tokyo.getByRole('button',{name:'Download trip in Japan'});
+   const downloaded=page.waitForEvent('download');
+   await exportAction.press('Enter');
+   const exportText=await readFile(await (await downloaded).path(),'utf8');
+   assert.match(exportText,/ATLAS TRAVEL \| Japan\nTokyo/);
+   assert.match(exportText,/8 days \/ 3 travellers/);
+   assert.ok(exportText.includes('Domestic estimate: '+quote));
+   const prepare=tokyo.getByRole('button',{name:'Prepare trip in Japan'});
+   await prepare.press('Enter');
+   await page.waitForURL(/#\/essentials\/0$/);
+   assert.match(await page.locator('#app').innerText(),/April/);
+   assert.ok(await page.evaluate(()=>prepContext.itinerary&&prepContext.stops.length>0&&prepContext.stops.every(x=>placeBy(x.id).city==='Tokyo')));
+   await page.goBack();
+   assert.ok(await prepare.evaluate(el=>document.activeElement===el));
    const resume=tokyo.getByRole('button',{name:'Resume trip in Japan'});
    await resume.press('Enter');
    await page.waitForURL(/#\/planner\/0$/);
@@ -55,6 +71,17 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    await page.goBack();
    assert.ok(await resume.evaluate(el=>document.activeElement===el));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   const remove=tokyo.getByRole('button',{name:'Remove trip in Japan'});
+   await remove.press('Enter');
+   const undo=page.getByRole('button',{name:'Undo removal'});
+   assert.equal(await tokyo.count(),0);
+   assert.equal(await legacy.count(),1);
+   assert.ok(await undo.evaluate(el=>document.activeElement===el));
+   await undo.press('Enter');
+   assert.equal(await tokyo.count(),1);
+   assert.ok(await resume.evaluate(el=>document.activeElement===el));
+   const count=await page.evaluate(()=>JSON.parse(localStorage.getItem('atlas.savedPlan.0')).fields.days);
+   assert.equal(count,'8');
    assert.deepEqual(errors,[]);
    if(process.env.ATLAS_SCREENSHOTS){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'/tmp/saved-trips-'+width+'.png'});}
    console.log(width+'px: save, photo shelf, legacy data, exact restored quote and back focus passed');
