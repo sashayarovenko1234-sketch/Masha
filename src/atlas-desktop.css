@@ -1653,3 +1653,51 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  .shortlist-rows li{grid-template-columns:52px minmax(0,1fr)}
  .shortlist-row-actions{grid-column:2;justify-content:start}
 }
+
+/* Home editorial chapters: date/budget-aware journeys, not an autoplay carousel. */
+.home-chapters{--chapter-accent:#a24a32}
+.home-chapters-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.home-chapters-heading h2{margin:4px 0 0;font:500 clamp(31px,4.5vw,63px)/1.01 var(--atlas-serif);letter-spacing:-.03em}
+.home-chapters-heading p{margin:0;max-width:31ch;color:var(--muted);line-height:1.45}
+.home-chapter-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:9px}
+.home-chapter-controls button{display:flex;align-items:center;text-align:left;gap:7px;min-width:0;min-height:48px;padding:7px 10px}
+.home-chapter-controls button svg{width:18px;height:18px;flex:none}
+.home-chapter-controls button small{color:var(--muted);font-variant-numeric:tabular-nums}
+.home-chapter-controls button[aria-pressed="true"]{background:#193b31;color:#fff4df;border-color:#193b31}
+.home-chapter-controls button[aria-pressed="true"] small{color:#f3d9b2}
+.home-chapter-controls button span{overflow-wrap:anywhere}
+.home-chapter-spread{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.56fr);gap:clamp(12px,2.1vw,25px);align-items:center;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden;padding:clamp(12px,2vw,24px)}
+.home-chapter-spread[data-active-home-chapter="coast"]{--chapter-accent:#457e83}
+.home-chapter-spread[data-active-home-chapter="culture"]{--chapter-accent:#aa6745}
+.home-chapter-spread[data-active-home-chapter="photo"]{--chapter-accent:#666786}
+.home-chapter-copy{padding:9px 0 9px clamp(4px,1vw,13px);border-left:3px solid var(--chapter-accent)}
+.home-chapter-copy h3{margin:7px 0;font:500 clamp(27px,4vw,55px)/1.03 var(--atlas-serif);letter-spacing:-.027em}
+.home-chapter-copy p{margin:11px 0;line-height:1.52;color:var(--muted)}
+.home-chapter-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.home-chapter-actions button{min-height:44px;text-align:left}
+.home-chapter-actions svg{width:14px;height:14px;vertical-align:middle}
+.home-chapter-media{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:end;gap:10px}
+.home-chapter-card{min-width:0;margin:0}
+.home-chapter-card figcaption{min-height:28px;margin-top:4px;line-height:1.2;overflow-wrap:anywhere}
+.home-chapter-image{position:relative;display:block;width:100%;aspect-ratio:1/1.05;min-height:140px;padding:0;overflow:hidden;border:0;border-radius:10px;background:#395c50;color:#fff4df;text-align:left}
+.home-chapter-lead .home-chapter-image{aspect-ratio:1.13}
+.home-chapter-image>.atlas-photo,.home-chapter-image>.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0}
+.home-chapter-image>.art .art-index{display:none}
+.home-chapter-image:after{content:"";position:absolute;inset:22% 0 0;background:linear-gradient(transparent,#112820ee);pointer-events:none}
+.home-chapter-image .atlas-photo{transition:transform .35s ease}
+.home-chapter-image:hover .atlas-photo{transform:scale(1.035)}
+.home-chapter-image:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+.home-chapter-caption{position:absolute;left:8px;right:8px;bottom:9px;display:flex;justify-content:space-between;align-items:end;gap:5px;z-index:1}
+.home-chapter-caption small{display:block;color:#ffdfb4;margin-bottom:2px}
+.home-chapter-caption strong{display:block;color:#fff4df;font:500 clamp(16px,2.5vw,33px)/1.08 var(--atlas-serif);overflow-wrap:anywhere}
+.home-chapter-caption svg{flex:none;width:17px;height:17px}
+@media(max-width:950px){.home-chapter-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.home-chapter-spread{grid-template-columns:minmax(0,1fr)}.home-chapter-copy h3{max-width:22ch}}
+@media(max-width:435px){
+ .home-chapter-controls button{gap:4px;padding-inline:6px}
+ .home-chapter-controls button svg{width:14px;height:14px}
+ .home-chapter-caption small{font-size:.64rem}
+ .home-chapter-image{min-height:124px}
+ .home-chapter-caption svg{width:13px;height:13px}
+}
+@media(prefers-reduced-motion:reduce){.home-chapter-image .atlas-photo{transition:none}.home-chapter-image:hover .atlas-photo{transform:none}}

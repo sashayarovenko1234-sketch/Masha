@@ -231,7 +231,7 @@ function observeDeferredPhotos(container){
  images.forEach(img=>observer.observe(img));
  return observer;
 }
-let galleryThumbObserver=null,catalogThumbObserver=null,homeEditorialObserver=null;
+let galleryThumbObserver=null,catalogThumbObserver=null,homeEditorialObserver=null,homeChapterObserver=null;
 function stopGalleryThumbs(){
  galleryThumbObserver?.disconnect();
  galleryThumbObserver=null;
@@ -397,7 +397,7 @@ function countryGuideFocus(){
 }
 function storeNavigation(){
  if(!navigationReady)return;
- try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,countryInterest,countryMapSubject,catalog:catalogHistory(),countryFocus:countryGuideFocus(),placeFocus:page==='Place'?(document.activeElement?.dataset?.placeFocus||(document.activeElement?.matches('[data-shortlist-launch]')?'shortlist':null)):null,planner:plannerHistory(),preparation:page==='Essentials'?prepContext:null,comparison:comparisonHistory(),gallery:galleryHistory(),discover:discoverHistory(),world:worldHistory(),seasons:seasonHistory(),collection:collectionHistory()},'')}catch{}
+ try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,countryInterest,countryMapSubject,catalog:catalogHistory(),countryFocus:countryGuideFocus(),placeFocus:page==='Place'?(document.activeElement?.dataset?.placeFocus||(document.activeElement?.matches('[data-shortlist-launch]')?'shortlist':null)):null,planner:plannerHistory(),preparation:page==='Essentials'?prepContext:null,comparison:comparisonHistory(),gallery:galleryHistory(),homeChapter:homeChapterHistory(),discover:discoverHistory(),world:worldHistory(),seasons:seasonHistory(),collection:collectionHistory()},'')}catch{}
 }
 function applyNavigation(route, previous={}, restore=false){
  page=route.page;search='';cat='all';city='all';profileTab='Overview';viewMode='list';countryInterest='';countryMapSubject='';
@@ -413,6 +413,7 @@ function applyNavigation(route, previous={}, restore=false){
   if(allCats.includes(previous.countryInterest))countryInterest=previous.countryInterest;
   if(['list','grid'].includes(previous.viewMode))viewMode=previous.viewMode;
  }
+ if(page==='Home')homeChapterId=restore&&homeChapters.some(x=>x.id===previous.homeChapter?.id)?previous.homeChapter.id:homeChapters[0].id;
  if(page==='Home'&&restore&&previous.gallery){
   const {region,theme,layout,index}=previous.gallery;
   galleryRegion=galleryRegions().includes(region)?region:'';
@@ -437,6 +438,10 @@ function applyNavigation(route, previous={}, restore=false){
  if(page==='Trip Planner'&&!restore&&previous.shortlistSeed)applyShortlistSeed(previous.shortlistSeed);
  if(page==='Compare'&&restore)restoreComparisonHistory(previous.comparison);
  if(page==='Discover'&&restore)restoreDiscoverHistory(previous.discover);
+ if(page==='Discover'&&!restore&&allCats.includes(previous.discoverInterest)){
+  for(const chip of document.querySelectorAll('#app input[name=interest]'))chip.checked=chip.value===previous.discoverInterest;
+  findTrips();
+ }
  if(page==='Explore'&&filters){
   for(const [id,value] of Object.entries(filters.fields||{})){
    if(['region','catalogType','catalogBudget','catalogMedia','sort'].includes(id))$('#'+id).value=value;
@@ -470,6 +475,9 @@ function applyNavigation(route, previous={}, restore=false){
  if(page==='Discover'&&restore&&previous.discover?.focus){
   const key=previous.discover.focus;
   [...document.querySelectorAll('#matches [data-discover-action]')].find(el=>el.dataset.discoverAction===key||el.dataset.discoverAction==='guide-'+key)?.focus({preventScroll:true});
+ }
+ if(page==='Home'&&restore&&previous.homeChapter?.focus){
+  [...document.querySelectorAll('[data-home-chapter-focus]')].find(x=>x.dataset.homeChapterFocus===previous.homeChapter.focus)?.focus({preventScroll:true});
  }
  if(page==='Home'&&restore&&previous.gallery?.focus){
   [...document.querySelectorAll(previous.gallery.focusGuide?'#atlasGallery [data-gallery-guide]':'#atlasGallery .gallery-grid-card')].find(card=>(card.dataset.galleryGuide||card.dataset.photoId)===previous.gallery.focus)?.focus({preventScroll:true});
@@ -526,7 +534,7 @@ function openGuide(page,id,trigger){
  const route={page,id:String(id)};
  const place=page==='Place'?placeBy(id):null,c=cBy(place?.countryId??id);
  const photo=c&&atlasPhoto(c,place);
- const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.discover-match,.compare-country,.world-postcard,.season-postcard,.home-photo-card,.country-interest-lead,.atlas-city-photo-card')?.querySelector('.atlas-photo');
+ const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.discover-match,.compare-country,.world-postcard,.season-postcard,.home-photo-card,.home-chapter-card,.country-interest-lead,.atlas-city-photo-card')?.querySelector('.atlas-photo');
  if(!from||!photo||from.dataset.photoId!==photo.place||!from.complete||!from.naturalWidth||
     reducedGuideMotion.matches||typeof document.startViewTransition!=='function'||document.visibilityState!=='visible'){
   navigateAtlas(route);return;
@@ -570,7 +578,7 @@ function navMarkup(){
  }).join('')).join('');
 }
 
-function render(){homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(){homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
@@ -587,18 +595,73 @@ function homePhotoDeck(){
  }).join('');
  return `<section class="home-photo-deck" aria-label="Featured destinations"><div class="home-photo-heading"><span>Postcards from the atlas</span><span>01 — 03</span></div><div class="home-photo-mosaic">${cards}</div><details class="home-photo-credits"><summary>Photo credits</summary>${photos.map(photoCredit).join('')}</details></section>`;
 }
+const homeChapters=[
+ {id:'nature',category:'nature',browse:'Browse nature spots',label:'Wild landscapes',title:'Go where the land opens up.',text:'Start with a canyon walk or a wildlife reserve. Open a place guide for the details, or see what fits your travel month and budget.',places:['13-6','17-9']},
+ {id:'coast',category:'beaches',browse:'Browse beaches',label:'Life by the water',title:'Choose a coast, not just a country.',text:'Two classic city beaches, with very different backdrops. Compare destinations for your month before settling on a shore.',places:['29-3','30-1']},
+ {id:'culture',category:'culture',browse:'Browse cultural places',label:'Culture and history',title:'Let one place tell the story.',text:'Follow temple gates in Kyoto or step into a former royal palace in Paris. Start with a guide, then build the rest of the trip.',places:['18-1','0-5']},
+ {id:'photo',category:'photo-spots',browse:'Browse photo spots',label:'After the light changes',title:'See a city through the lens.',text:'Take in the pace of Tokyo’s crossing or the quieter glow along Amsterdam’s canals. Keep the places you want to photograph.',places:['0-1','35-2']}
+];
+let homeChapterId=homeChapters[0].id;
+function homeChapterHistory(){
+ if(page!=='Home')return null;
+ return {id:homeChapterId,focus:document.activeElement?.dataset?.homeChapterFocus};
+}
+function activeHomeChapter(){return homeChapters.find(x=>x.id===homeChapterId)||homeChapters[0];}
+function selectHomeChapter(id,button){
+ if(page!=='Home'||!homeChapters.some(x=>x.id===id)||id===homeChapterId)return;
+ homeChapterId=id;
+ renderHomeChapter();
+ button.focus({preventScroll:true});
+ storeNavigation();
+}
+function homeChapterOpen(kind,button){
+ if(page!=='Home')return;
+ const category=activeHomeChapter().category;
+ button.focus({preventScroll:true});
+ if(kind==='budget')navigateAtlas({page:'Discover'},{discoverInterest:category});
+ else homeCategory(category);
+}
+function homeChapterCard(id,index){
+ const p=placeBy(id),c=cBy(p?.countryId);
+ if(!p||!c)return '';
+ const photo=atlasPhotosEnabled&&atlasPhoto(c,p);
+ return `<figure class="home-chapter-card ${index===0?'home-chapter-lead':''}" data-chapter-place="${esc(id)}">
+  <button type="button" class="home-chapter-image" aria-label="Open guide: ${esc(p.name)}, ${esc(c.name)}" data-home-chapter-focus="place-${esc(id)}" onclick="openPlace('${esc(id)}',this)">
+   ${profileArt(c,p,false)}${photoImage(photo,'',index!==0,true)}
+   <span class="home-chapter-caption"><span><small>${esc(c.name)} / ${esc(catName(p.category))}</small><strong>${esc(p.name)}</strong></span>${atlasActionIcon('diagonal')}</span>
+  </button>
+  <figcaption>${photo?photoCredit(photo):'<span class="fine">Atlas illustration, not a photograph.</span>'}</figcaption>
+ </figure>`;
+}
+function homeChaptersMarkup(){
+ return `<section class="section home-chapters" id="homeChapters" aria-labelledby="homeChaptersTitle"><div class="home-chapters-heading"><div><div class="eyebrow">01 / Travel by interest</div><h2 id="homeChaptersTitle">Pick a reason to go.</h2></div><p>Start with a scene you’d like to see in person. Then find places and trips that fit.</p></div>
+ <div class="home-chapter-controls" role="group" aria-label="Choose a journey theme">${homeChapters.map((x,i)=>`<button type="button" data-home-chapter="${esc(x.id)}" data-home-chapter-focus="theme-${esc(x.id)}" aria-pressed="${x.id===homeChapterId}" aria-controls="homeChapterPanel" onclick="selectHomeChapter(this.dataset.homeChapter,this)"><small>${String(i+1).padStart(2,'0')}</small>${atlasIcon(x.category)}<span>${esc(x.label)}</span></button>`).join('')}</div>
+ <p id="homeChapterStatus" class="atlas-visually-hidden" role="status"></p><div id="homeChapterPanel"></div></section>`;
+}
+function renderHomeChapter(){
+ const panel=$('#homeChapterPanel');
+ if(!panel)return;
+ const x=activeHomeChapter();
+ homeChapterObserver?.disconnect();
+ for(const button of document.querySelectorAll('[data-home-chapter]'))button.setAttribute('aria-pressed',String(button.dataset.homeChapter===x.id));
+ $('#homeChapterStatus').textContent=x.label;
+ panel.innerHTML=`<article class="home-chapter-spread" data-active-home-chapter="${esc(x.id)}"><div class="home-chapter-copy"><div class="eyebrow">${esc(x.label)}</div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p><div class="home-chapter-actions"><button type="button" class="rust" data-home-chapter-focus="budget" onclick="homeChapterOpen('budget',this)">Find trips by season and budget ${atlasActionIcon('diagonal')}</button><button type="button" data-home-chapter-focus="browse" onclick="homeChapterOpen('browse',this)">${esc(x.browse)}</button></div></div><div class="home-chapter-media">${x.places.map(homeChapterCard).join('')}</div></article>`;
+ homeChapterObserver=observeDeferredPhotos(panel);
+}
 function home(){
  const quick=[['map','World Map','World atlas','Rotate the globe and find a destination.'],['calendar','Seasons','Find your season','Explore the best months for every country.'],['route','Trip Planner','Build an itinerary','Design a single or multi-city journey.'],['wallet','Budget','Calculate a budget','Plan domestic costs for your group.']];
  const cards=quick.map(([ic,target,label,desc])=>'<button class="quick-card" onclick="go(\''+target+'\')">'+atlasIcon(ic)+'<strong>'+label+'</strong><small>'+desc+'</small></button>').join('');
  const categories=allCats.map(x=>'<button class="category-card" onclick="homeCategory(\''+x+'\')">'+atlasIcon(x)+'<strong>'+catName(x)+'</strong><small>'+places.filter(p=>p.category===x).length+' places</small></button>').join('');
  const photoDeck=homePhotoDeck();
  $('#app').innerHTML='<section class="hero'+(photoDeck?' home-photo-hero':'')+'"><div class="home-hero-copy"><div class="eyebrow">The independent travel atlas</div><h1>The world is closer <em>than you think.</em></h1><p>Discover extraordinary places, find your season and plan a trip that fits your budget.</p><div class="hero-actions">'+btn('Explore the world →',"go('Explore')",'rust')+btn('Plan a journey',"go('Trip Planner')")+'</div><form class="hero-search" onsubmit="event.preventDefault();homeSearch()"><input id="homeQuery" placeholder="Country, city or hidden gem…" aria-label="Search destinations"><button type="submit">Search →</button></form></div>'+(photoDeck||'<div class="hero-visual"><canvas id="heroGlobe" width="650" height="500" aria-label="Interactive rotating globe"></canvas><div class="globe-note">Interactive atlas · drag to explore</div></div>')+'</section><div class="numbers"><div><b>'+DATA.length+'</b><span class="stat-label">Countries to explore</span></div><div><b>'+places.length+'</b><span class="stat-label">Curated places</span></div><div><b>7</b><span class="stat-label">Travel categories</span></div></div>'+
+ homeChaptersMarkup()+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Visual journeys</div><h2>Postcards from the world.</h2></div>'+btn(atlasPhotosEnabled?'Use illustrations':'Enable photographs','photoSettings()')+'</div><div id="atlasGallery"></div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Your next adventure</div><h2>Make the world your own.</h2></div></div><div class="quick-grid">'+cards+'</div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Explore by interest</div><h2>Travel your way.</h2></div>'+btn('All places →',"go('Explore')")+'</div><div class="category-grid">'+categories+'</div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Editor’s selection</div><h2>Places to inspire your next journey.</h2></div>'+btn('All destinations →',"go('Explore')")+'</div><div class="grid three" id="homeEditorial">'+[0,25,22,10,24,21].map(i=>countryCard(DATA[i],{deferPhoto:true})).join('')+'</div></section><section class="section notice">* Estimated domestic costs only. '+sourceNote+' The downloadable offline edition includes all credited photos. Other artwork is illustrative.</section>';
  if(!photoDeck)mountMap($('#heroGlobe'),true,DATA,true);
  homeEditorialObserver=observeDeferredPhotos($('#homeEditorial'));
+ renderHomeChapter();
  showGallery();
 }
 
