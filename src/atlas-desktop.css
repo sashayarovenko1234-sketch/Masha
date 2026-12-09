@@ -1411,3 +1411,39 @@ html[data-theme="dark"] .compare-cap-chip.over{color:#ffe0b9;background:#463122;
  :is(.compare-ledger,.compare-detail):not([data-compare-columns="3"]) .compare-table :is(td,th){padding:7px 4px;overflow-wrap:anywhere}
  .compare-ledger:not([data-compare-columns="3"]) .compare-table td{white-space:nowrap;overflow-wrap:normal}
 }
+
+/* Saved itineraries sit above the country's postcards, like a shelf of trip journals. */
+.collection-trips{margin:clamp(20px,3vw,42px) 0}
+.collection-trips-head h2{font:400 clamp(29px,3.8vw,56px)/1.07 var(--atlas-serif);letter-spacing:-.04em;margin:5px 0}
+.collection-trips-head p{margin:0 0 15px}
+.collection-trips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:clamp(12px,1.8vw,21px)}
+.collection-trip{overflow:hidden;min-width:0;display:grid;grid-template-rows:auto 1fr;border-radius:13px;border:1px solid var(--line);box-shadow:0 8px 26px #102d271a}
+.collection-trip-cover{position:relative;isolation:isolate;min-height:180px;aspect-ratio:16/8;background:#18392e;color:#fff4df;overflow:hidden}
+.collection-trip-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 23%,#13281eeb 96%);z-index:0;pointer-events:none}
+.collection-trip-image,.collection-trip-image :is(.atlas-photo,.art){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.collection-trip-image .art{padding:0!important;min-height:0}
+.collection-trip-image :is(.art-index,.tag){display:none}
+.collection-trip-destination{position:absolute;z-index:1;inset:auto 16px 13px;color:#fff4df}
+.collection-trip-destination .eyebrow{color:#ffdaa6}
+.collection-trip h3{margin:4px 0 0;color:inherit;font:400 clamp(26px,3vw,39px)/1.04 var(--atlas-serif);overflow-wrap:anywhere}
+.collection-trip-content{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(12px,1.7vw,21px);gap:8px;min-width:0}
+.collection-trip-content p{margin:0}
+.collection-trip-timing{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650}
+.collection-trip-timing svg{width:17px;height:17px;flex:none;color:var(--rust)}
+.collection-trip-quote{display:grid;gap:2px;line-height:1.28;margin:0 0 3px}
+.collection-trip-quote small,.collection-trip-credit{font-size:11px;color:var(--muted)}
+.collection-trip-quote strong{font:600 clamp(21px,2.1vw,30px)/1.05 var(--atlas-serif)}
+.collection-trip-content button{min-height:44px;display:inline-flex;align-items:center;gap:7px}
+.collection-trip-credit{margin-top:auto;overflow-wrap:anywhere}
+.collection-trip-credit .photo-credit{margin:3px 0 0}
+#collectionTripsTitle{scroll-margin-block-start:18px}
+@media(max-width:870px){#collectionTripsTitle{scroll-margin-block-start:121px}}
+.collection-trip-photo-kind{position:absolute;z-index:1;top:10px;right:10px;border:1px solid #fff2d767;border-radius:6px;padding:4px 8px;color:#fff4df;background:#17352bf0;font-size:10px;font-weight:650}
+@media(min-width:875px){
+ .collection-trips-grid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .collection-trips-grid[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+ .collection-trips-grid[data-count="1"] .collection-trip{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto}
+ .collection-trips-grid[data-count="1"] .collection-trip-cover{aspect-ratio:auto;min-height:clamp(240px,25vw,365px)}
+ .collection-trips-grid[data-count="1"] .collection-trip-content{padding:clamp(18px,2.4vw,36px);justify-content:center}
+ .collection-trips-grid[data-count="1"] .collection-trip-credit{margin-top:9px}
+}
