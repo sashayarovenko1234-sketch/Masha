@@ -1770,3 +1770,25 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 #countryAtlasEdition{scroll-margin-block-start:17px}
 @media(max-width:850px){#countryAtlasEdition{scroll-margin-block-start:112px}}
 @media(max-width:690px){.home-atlas-edition{grid-template-columns:minmax(0,1fr)}}
+
+.atlas-offline-kit{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.atlas-offline-intro{min-width:0;padding:clamp(16px,3vw,34px)}
+.atlas-offline-intro h2{margin:5px 0 0;font:500 clamp(31px,4.7vw,62px)/1.01 var(--atlas-serif);letter-spacing:-.03em}
+.atlas-offline-intro p{max-width:48ch;margin:12px 0;color:var(--muted);line-height:1.55}
+.atlas-offline-download{display:flex;flex-wrap:wrap;align-items:center;gap:8px 13px;margin-top:12px}
+.atlas-offline-download a{min-height:44px;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #954932;border-radius:8px;background:#954932;color:#fff4df;font-weight:650;text-decoration:none}
+.atlas-offline-download a:hover{background:#7d3927}
+.atlas-offline-download a:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+.atlas-offline-download a svg{flex:none;width:15px;height:15px}
+.atlas-offline-download>span,.atlas-offline-ready{font-size:.82rem;color:var(--muted)}
+.atlas-offline-ready{display:inline-block;padding:6px 9px;border:1px solid var(--line);border-radius:99px}
+.atlas-offline-pass{min-width:0;display:grid;align-content:center;gap:12px;padding:clamp(16px,3vw,34px);border-left:1px solid #aec5a736;background:#1f4338;color:#fff4df}
+.atlas-offline-pass-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.atlas-offline-pass-grid span{min-width:0;display:flex;align-items:center;gap:6px;padding:7px;border:1px solid #d5e0bb58;border-radius:6px;font-size:.81rem;overflow-wrap:anywhere}
+.atlas-offline-pass-grid svg{flex:none;width:17px;height:17px;color:#e0bb8f}
+.atlas-offline-notes{font-size:.79rem;line-height:1.45;color:#e0e8d5}
+.atlas-offline-notes p{margin:0 0 3px}
+@media(max-width:680px){
+ .atlas-offline-kit{grid-template-columns:minmax(0,1fr)}
+ .atlas-offline-pass{border-left:0;border-top:1px solid #aec5a736}
+}

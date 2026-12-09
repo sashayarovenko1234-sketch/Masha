@@ -733,6 +733,16 @@ function homeAtlasEdition(){
   return `<figure><div class="home-atlas-edition-frame">${profileArt(c,p,false)}${photoImage(photo,'',true,true)}<strong>${esc(p.city)} / ${esc(p.name)}</strong></div><figcaption>${photo?photoCredit(photo):'<span class="fine">Atlas illustration, not a photograph.</span>'}</figcaption></figure>`;
  }).join('')}</div></section>`;
 }
+function offlineKitMarkup(){
+ const {atlasEdition,atlasOfflineBytes}=document.body.dataset;
+ if(!atlasEdition)return '';
+ const local=atlasEdition==='offline',bytes=Number(atlasOfflineBytes);
+ const size=Number.isSafeInteger(bytes)&&bytes>0?(bytes/1e6).toFixed(1)+' MB · ':'';
+ return `<section class="section atlas-offline-kit" id="offlineKit" aria-labelledby="offlineKitTitle">
+ <div class="atlas-offline-intro"><div class="eyebrow">${local?'This file / Offline edition':'Before you leave / Offline edition'}</div><h2 id="offlineKitTitle">${local?'Your atlas is ready offline.':'Take the atlas with you.'}</h2><p>${local?'This copy contains the atlas. You don’t need a connection to browse or plan in it.':'Download one HTML file while you’re online. Open it later in a browser to look up places or plan a trip without a connection.'}</p>
+ ${local?'<span class="atlas-offline-ready">✓ No download needed</span>':`<div class="atlas-offline-download"><a href="./offline.html" download="ATLAS-TRAVEL.html">${actionLabel('Save the atlas for offline use','right')}</a><span>${size}One HTML file</span></div>`}</div>
+ <div class="atlas-offline-pass"><div class="atlas-offline-pass-grid"><span>${atlasIcon('map')} <strong>${DATA.length} countries</strong></span><span>${atlasIcon('sightseeing')} <strong>${places.length} places</strong></span><span>${atlasIcon('photo-spots')} <strong>${ATLAS_PHOTOS.length} photographs</strong></span><span>${atlasIcon('route')} <strong>Maps &amp; planner</strong></span></div><div class="atlas-offline-notes"><p>External links, tickets and bookings still need internet.</p><p>Saved trips on the website and in this file do not sync.</p></div></div></section>`;
+}
 function home(){
  const quick=[['map','World Map','World atlas','Rotate the globe and find a destination.'],['calendar','Seasons','Find your season','Explore the best months for every country.'],['route','Trip Planner','Build an itinerary','Design a single or multi-city journey.'],['wallet','Budget','Calculate a budget','Plan domestic costs for your group.']];
  const cards=quick.map(([ic,target,label,desc])=>'<button class="quick-card" onclick="go(\''+target+'\')">'+atlasIcon(ic)+'<strong>'+label+'</strong><small>'+desc+'</small></button>').join('');
@@ -741,7 +751,7 @@ function home(){
  $('#app').innerHTML='<section class="hero'+(photoDeck?' home-photo-hero':'')+'"><div class="home-hero-copy"><div class="eyebrow">The independent travel atlas</div><h1>The world is closer <em>than you think.</em></h1><p>Discover extraordinary places, find your season and plan a trip that fits your budget.</p><div class="hero-actions">'+btn('Explore the world →',"go('Explore')",'rust')+btn('Plan a journey',"go('Trip Planner')")+'</div><form class="hero-search" onsubmit="event.preventDefault();homeSearch()"><input id="homeQuery" placeholder="Country, city or hidden gem…" aria-label="Search destinations"><button type="submit">Search →</button></form></div>'+(photoDeck||'<div class="hero-visual"><canvas id="heroGlobe" width="650" height="500" aria-label="Interactive rotating globe"></canvas><div class="globe-note">Interactive atlas · drag to explore</div></div>')+'</section><div class="numbers"><div><b>'+DATA.length+'</b><span class="stat-label">Countries to explore</span></div><div><b>'+places.length+'</b><span class="stat-label">Curated places</span></div><div><b>7</b><span class="stat-label">Travel categories</span></div></div>'+
  homeChaptersMarkup()+homeAtlasEdition()+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Visual journeys</div><h2>Postcards from the world.</h2></div>'+btn(atlasPhotosEnabled?'Use illustrations':'Enable photographs','photoSettings()')+'</div><div id="atlasGallery"></div></section>'+
- '<section class="section"><div class="section-heading"><div><div class="eyebrow">Your next adventure</div><h2>Make the world your own.</h2></div></div><div class="quick-grid">'+cards+'</div></section>'+
+ '<section class="section"><div class="section-heading"><div><div class="eyebrow">Your next adventure</div><h2>Make the world your own.</h2></div></div><div class="quick-grid">'+cards+'</div></section>'+offlineKitMarkup()+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Explore by interest</div><h2>Travel your way.</h2></div>'+btn('All places →',"go('Explore')")+'</div><div class="category-grid">'+categories+'</div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Editor’s selection</div><h2>Places to inspire your next journey.</h2></div>'+btn('All destinations →',"go('Explore')")+'</div><div class="grid three" id="homeEditorial">'+[0,25,22,10,24,21].map(i=>countryCard(DATA[i],{deferPhoto:true})).join('')+'</div></section><section class="section notice">* Estimated domestic costs only. '+sourceNote+' The downloadable offline edition includes all credited photos. Other artwork is illustrative.</section>';
  if(!photoDeck)mountMap($('#heroGlobe'),true,DATA,true);
@@ -2474,7 +2484,7 @@ function essentials(){
  <label>Travel month<select id="month" onchange="changePreparation('month',this.value)">${MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===prepContext.month?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
  <label>Activity<select id="activity" onchange="changePreparation('category',this.value)">${opts(['all',...allCats],prepContext.category).replace('>All</option>','>Any activity</option>')}</select></label>
  <label>Specific place <select id="prepPlace" onchange="changePreparation('place',this.value)"></select></label>
- </div></section><div id="prepRoute"></div><div id="packing" class="section"></div>`;
+ </div></section><div id="prepRoute"></div><div id="packing" class="section"></div>${offlineKitMarkup()}`;
  updatePreparationPlaces(c);$('#prepRoute').innerHTML=preparationRoute();pack();
 }
 
