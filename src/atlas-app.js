@@ -461,7 +461,8 @@ function applyNavigation(route, previous={}, restore=false){
  if(page==='World Map'&&restore)restoreWorldFocus(previous.world);
  if(page==='Seasons'&&restore)restoreSeasonFocus(previous.seasons);
  if(page==='Discover'&&restore&&previous.discover?.focus){
-  [...document.querySelectorAll('#matches .discover-match')].find(card=>card.dataset.countryId===previous.discover.focus)?.querySelector('.discover-guide')?.focus({preventScroll:true});
+  const key=previous.discover.focus;
+  [...document.querySelectorAll('#matches [data-discover-action]')].find(el=>el.dataset.discoverAction===key||el.dataset.discoverAction==='guide-'+key)?.focus({preventScroll:true});
  }
  if(page==='Home'&&restore&&previous.gallery?.focus){
   [...document.querySelectorAll(previous.gallery.focusGuide?'#atlasGallery [data-gallery-guide]':'#atlasGallery .gallery-grid-card')].find(card=>(card.dataset.galleryGuide||card.dataset.photoId)===previous.gallery.focus)?.focus({preventScroll:true});
@@ -1211,20 +1212,41 @@ function showWorld(){
  if(!restoringHistory)storeNavigation();
 }
 
-const opts=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${String(x)===String(v)?'selected':''}>${esc(catName(String(x)))}</option>`).join('');const num=(id,label,v,min=1,max=100000000)=>`<label>${label}<input type="number" id="${id}" value="${v}" min="${min}" max="${max}" required></label>`;const readInt=(id,min,max)=>Math.max(min,Math.min(max,Math.floor(Number($('#'+id).value)||min)));const monthSelect=()=>MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===month?'selected':''}>${m}</option>`).join('');const tierSelect=()=>opts(['economy','comfort','premium'],'comfort');function discover(){$('#app').innerHTML=heading('Personal discovery','Find your next journey','Match country suggestions to your season, interests and group budget.')+`<div class="card pad"><div class="fields"><label>Travel month<select id="month">${monthSelect()}</select></label>${num('days','Days (including arrival and departure)',7,1,60)}${num('people','Travellers',2,1,20)}${num('limit','Total domestic budget (₽)',120000,0)}<label>Travel style<select id="tier">${tierSelect()}</select></label></div><h3 style="margin-top:20px">Your interests</h3><div class="chips">${allCats.map(x=>`<label><input type="checkbox" name="interest" value="${x}"> ${catName(x)}</label>`).join('')}</div><div class="toolbar">${btn('Find destinations →','findTrips()','rust')}</div></div><div id="matches" class="section"></div>`;for(const field of document.querySelectorAll("#app input,#app select")){field.addEventListener("input",storeNavigation)}findTrips()}
-function discoverMatch(x, rank){
+const opts=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${String(x)===String(v)?'selected':''}>${esc(catName(String(x)))}</option>`).join('');const num=(id,label,v,min=1,max=100000000)=>`<label>${label}<input type="number" id="${id}" value="${v}" min="${min}" max="${max}" required></label>`;const readInt=(id,min,max)=>Math.max(min,Math.min(max,Math.floor(Number($('#'+id).value)||min)));const monthSelect=()=>MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===month?'selected':''}>${m}</option>`).join('');const tierSelect=()=>opts(['economy','comfort','premium'],'comfort');function discover(){
+ $('#app').innerHTML=`<section class="discover-brief" aria-labelledby="discoverTitle"><div class="discover-brief-intro"><div class="eyebrow">01 / Personal discovery</div><h1 id="discoverTitle">Find your next journey</h1><p>Set the timing, choose what you love, and see which countries fit your budget.</p><span class="discover-brief-seal">${atlasIcon('map')} ATLAS / 40 COUNTRIES</span></div>
+ <form class="card pad discover-brief-form" onsubmit="event.preventDefault();findTrips()"><div class="eyebrow">The trip brief</div><div class="fields"><label>Travel month<select id="month">${monthSelect()}</select></label>${num('days','Days',7,1,60)}${num('people','Travellers',2,1,20)}${num('limit','Total domestic budget (₽)',120000,0)}<label>Travel style<select id="tier">${tierSelect()}</select></label></div>
+ <fieldset class="discover-interests"><legend>Your interests</legend><div class="chips">${allCats.map(x=>`<label><input type="checkbox" name="interest" value="${x}"><span>${atlasIcon(x)}${catName(x)}</span></label>`).join('')}</div></fieldset><p class="fine">Estimates exclude airfare and intercity fares. Leave interests unchecked to keep all categories open.</p><div class="toolbar"><button type="submit" class="rust">${actionLabel('Find destinations')}</button></div></form></section><div id="matches" class="section"></div>`;
+ for(const field of document.querySelectorAll("#app input,#app select"))field.addEventListener("input",storeNavigation);
+ findTrips();
+}
+function discoverPlan(id,trigger){
+ const q=submittedDiscovery,c=cBy(id),card=trigger.closest('.discover-match');
+ if(page!=='Discover'||!q||!c||card?.dataset.countryId!==id)return;
+ const category=q.interests.find(x=>c.places.some(p=>p.category===x))||'all';
+ trigger.focus({preventScroll:true});
+ navigateAtlas({page:'Trip Planner',id},{tripSeed:{month:q.m,category,trip:{days:q.days,people:q.people,limit:q.limit,tier:q.tier}}});
+}
+function discoverEvidence(c,x,q){
+ const season=c.months.includes(q.m),matched=q.interests.filter(key=>c.places.some(p=>p.category===key)),notes=matched.map(catName).join(' · ');
+ const reasons=[
+  ['calendar',MONTHS[q.m-1],season?'Suggested travel month':'Outside the suggested months',season?'is-positive':''],
+  ['photo-spots',q.interests.length?matched.length+' of '+q.interests.length+' interests':'All interests open',notes||(q.interests.length?'No selected category listed':'No interest filter applied'),matched.length?'is-positive':''],
+  ['wallet',tripCapLabel(x.cost.total,q.limit),rub(q.limit)+' group limit','is-positive']
+ ];
+ return `<ul class="discover-reasons" aria-label="Why this destination matches">${reasons.map(([icon,label,note,style])=>`<li class="${style}">${atlasIcon(icon)}<div><strong>${esc(label)}</strong><small>${esc(note)}</small></div></li>`).join('')}</ul>`;
+}
+function discoverMatch(x,rank,q){
  const c=cBy(x.id),photo=atlasPhoto(c),lead=rank===0;
  const viewed=photo&&atlasPhotosEnabled;
  const art=profileArt(c,null,false);
  const media=viewed
   ?`<button type="button" class="discover-cover" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(photo)},this)">${art}${photoImage(photo,'',!lead,!lead)}${atlasActionIcon('expand')}</button>`
   :`<div class="discover-cover">${art}</div>`;
- const season=x.seasonalSuitability>=9?'Suggested month':'Outside highlighted months';
  return `<article class="discover-match ${lead?'discover-lead':''}" data-country-id="${esc(c.id)}">
   ${media}<div class="discover-copy"><div class="discover-kicker"><span>${lead?'Top match':String(rank+1).padStart(2,'0')} · ${esc(c.region)}</span><strong>${x.score}% match</strong></div>
-   <h3>${esc(c.name)}</h3><p class="discover-season">${esc(season)}</p>
-   <div class="discover-cost"><strong>${rub(x.cost.total)}</strong><span>Estimated group total</span></div>
-   <button class="${lead?'rust':''} discover-guide" onclick="openCountry('${esc(c.id)}',this)">${actionLabel('View country')}</button>
+   <h3>${esc(c.name)}</h3>${lead?`<p class="discover-copy-intro">${esc(c.description)}</p>`:''}${discoverEvidence(c,x,q)}
+   <div class="discover-cost" data-discover-total="${x.cost.total}"><strong>${rub(x.cost.total)}</strong><span>Estimated group total</span></div>
+   <div class="discover-actions"><button type="button" class="rust" data-discover-action="plan-${esc(c.id)}" onclick="discoverPlan('${esc(c.id)}',this)">${actionLabel('Plan this trip')}</button><button type="button" class="discover-guide" data-discover-action="guide-${esc(c.id)}" onclick="this.focus({preventScroll:true});openCountry('${esc(c.id)}',this)">${actionLabel('View country')}</button></div>
    ${viewed?photoCredit(photo):''}
   </div></article>`;
 }
@@ -1234,7 +1256,7 @@ const checkedDiscoverInterests=()=>[...document.querySelectorAll('#app input[nam
 function stopDiscoverThumbs(){discoverThumbObserver?.disconnect();discoverThumbObserver=null}
 function discoverHistory(){
  if(page!=='Discover'||!$('#matches'))return null;
- const focus=document.activeElement?.closest('#matches .discover-guide')?.closest('.discover-match')?.dataset.countryId;
+ const focus=document.activeElement?.closest('#matches [data-discover-action]')?.dataset.discoverAction;
  return {draft:Object.fromEntries(discoverFields.map(id=>[id,$('#'+id).value])),interests:checkedDiscoverInterests(),submitted:submittedDiscovery,focus};
 }
 function restoreDiscoverHistory(snapshot){
@@ -1259,14 +1281,20 @@ function findTrips(){
  renderDiscoverMatches(submittedDiscovery);
  if(!restoringHistory)storeNavigation();
 }
-function renderDiscoverMatches({m,days,people,limit,tier,interests}){
+function editDiscoverBrief(){
+ const field=$('#limit');field?.focus({preventScroll:true});
+ field?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+function renderDiscoverMatches(q){
+ const {m,days,people,limit,tier,interests}=q;
  const ds=DATA.map(c=>({...c,budgetTiers:{[tier]:tierRates(c,tier)},seasons:MONTHS.map((_,i)=>({suitability:c.months.includes(i+1)?9:5})),categories:[...new Set(c.places.map(p=>p.category))]}));
- const {matches}=recommendDestinations(ds,{month:m,days,people,budget:limit,tier,interests});
+ const {matches,excluded,unknown}=recommendDestinations(ds,{month:m,days,people,budget:limit,tier,interests});
  stopDiscoverThumbs();
  const results=$('#matches');
- const details=matches.length?`${discoverMatch(matches[0],0)}${matches.length>1?`<div class="discover-grid">${matches.slice(1).map((x,i)=>discoverMatch(x,i+1)).join('')}</div>`:''}`
-  :'<div class="empty">No matches. Try a higher budget or fewer days.</div>';
- results.innerHTML=`<header class="discover-results-head"><div class="eyebrow">${esc(MONTHS[m-1])} · ${days} ${days===1?'day':'days'} · ${people} ${people===1?'traveller':'travellers'}</div><h2 aria-live="polite">${matches.length} ${matches.length===1?'match':'matches'}</h2><p class="fine">Match score: 55% broad seasonal suitability, 45% interest coverage. The domestic budget is an estimated hard limit.</p></header>${details}`;
+ const closest=excluded.reduce((best,row)=>!best||row.cost.total<best.cost.total?row:best,null);
+ const details=matches.length?`${discoverMatch(matches[0],0,q)}${matches.length>1?`<div class="discover-grid">${matches.slice(1).map((x,i)=>discoverMatch(x,i+1,q)).join('')}</div>`:''}`
+  :`<div class="card pad discover-empty"><div class="eyebrow">The budget stays firm</div><h3>No matches under this limit</h3><p>${closest?`The lowest estimate is ${rub(closest.cost.total)} for ${esc(cBy(closest.id).name)}, ${rub(closest.cost.total-limit)} above your group cap.`:'There are no comparable estimates for this search.'}</p><p class="fine">Try fewer days, a different travel style or a higher budget.</p><button type="button" onclick="editDiscoverBrief()">Edit trip brief ↑</button></div>`;
+ results.innerHTML=`<header class="discover-results-head"><div class="eyebrow">${esc(MONTHS[m-1])} · ${days} ${days===1?'day':'days'} · ${people} ${people===1?'traveller':'travellers'}</div><h2 aria-live="polite">${matches.length} ${matches.length===1?'match':'matches'}</h2><p class="fine">Match score: 55% broad seasonal suitability, 45% interest coverage. The domestic budget is an estimated hard limit. ${excluded.length?excluded.length+' over budget. ':''}${unknown.length?unknown.length+' with insufficient data.':''}</p></header>${details}`;
  discoverThumbObserver=observeDeferredPhotos(results);
 }
 function costForm(label='Estimate trip'){return `<div class="fields"><label>Country<select id="country" onchange="selected=this.value;loadRates()">${selectCountry()}</select></label>${num('days','Days',7,1,60)}${num('people','Travellers',2,1,20)}<label>Travel style<select id="tier" onchange="loadRates()">${tierSelect()}</select></label>${num('room','People per room',2,1,10)}${num('reserve','Reserve (%)',10,0,100)}</div>`}
