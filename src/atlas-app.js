@@ -740,7 +740,7 @@ function openHomeAtlasEdition(id,trigger){
 }
 function homeAtlasEdition(){
  const c=cBy('21'),edition=ATLAS_COUNTRY_EDITIONS[c.id],ids=['21-5','21-8'];
- return `<section class="section home-atlas-edition" id="homeAtlasEdition" aria-labelledby="homeAtlasEditionTitle"><div class="home-atlas-edition-copy"><div class="eyebrow">01 / Atlas photo edition</div><h2 id="homeAtlasEditionTitle">${esc(edition.title)}</h2><p>From tiled streets and palace towers to Atlantic cliffs. Explore five places in photographs, then shortlist the stops you’d make time for.</p><button type="button" class="rust" data-home-chapter-focus="atlas-edition-21" onclick="openHomeAtlasEdition('21',this)">${actionLabel('Open the Portugal photo edition')}</button></div><div class="home-atlas-edition-images">${ids.map(id=>{
+ return `<section class="section home-atlas-edition" id="homeAtlasEdition" aria-labelledby="homeAtlasEditionTitle"><div class="home-atlas-edition-copy"><div class="eyebrow">01 / Atlas photo edition</div><h2 id="homeAtlasEditionTitle">${esc(edition.title)}</h2><p>From tiled streets and palace towers to Atlantic cliffs. Explore seven scenes in Portugal, or follow the photo edition across Spain.</p><button type="button" class="rust" data-home-chapter-focus="atlas-edition-21" onclick="openHomeAtlasEdition('21',this)">${actionLabel('Open the Portugal photo edition')}</button><button type="button" class="home-atlas-companion" data-home-chapter-focus="atlas-edition-20" onclick="openHomeAtlasEdition('20',this)">${actionLabel('Open the Spain photo edition')}</button></div><div class="home-atlas-edition-images">${ids.map(id=>{
   const p=placeBy(id),photo=atlasPhotosEnabled?atlasPhoto(c,p):null;
   return `<figure><div class="home-atlas-edition-frame">${profileArt(c,p,false)}${photoImage(photo,'',true,true)}<strong>${esc(p.city)} / ${esc(p.name)}</strong></div><figcaption>${photo?photoCredit(photo):'<span class="fine">Atlas illustration, not a photograph.</span>'}</figcaption></figure>`;
  }).join('')}</div></section>`;
@@ -1065,15 +1065,32 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '20':{
+  number:'02',
+  title:'Spain, from coast to caldera.',
+  intro:'Start on the Barcelona shoreline, turn inland for Madrid and Andalusia, or make Tenerife its own trip. These are places to compare, not a single itinerary.',
+  scenes:[
+   ['20-7','The walls above Granada','From across the valley, the Alhambra holds the last light against the hills. The viewpoint and the palace are different stops.'],
+   ['20-2','The Mediterranean edge','See a quieter side of Barcelona in a winter photograph of Barceloneta, with the city behind the sand.'],
+   ['20-4','An afternoon with art','The tree-lined west façade opens the Madrid chapter. Let the Prado be a stop of its own rather than a quick detour.'],
+   ['20-5','The old square','The arcades and the statue of Philip III frame a different Madrid stop, in the heart of Plaza Mayor.'],
+   ['20-6','Madrid after dark','At Plaza del Dos de Mayo, lamps light the old square in Malasaña. It is a different side of Madrid from the museum district.'],
+   ['20-8','A curve of tiles and towers','Look along the wide crescent of Seville’s Plaza de España, from one tower to the other.'],
+   ['20-9','A volcanic island chapter','On Tenerife, the Roques de García sit below Teide. Treat the island as a separate base from mainland Spain.']
+  ]
+ },
  '21':{
+  number:'01',
   title:'Portugal, along the Atlantic.',
-  intro:'Tram tracks in Lisbon, palace towers in Sintra, and coastlines shaped by the ocean. Five views to help you choose where to spend your time.',
+  intro:'Tram tracks in Lisbon, palace towers in Sintra, and coastlines shaped by the ocean. Seven views to help you choose where to spend your time.',
   scenes:[
    ['21-1','Tiled streets and tram tracks','Lisbon’s steep streets are part of the picture. Start with Alfama, then decide whether you want more city time or a change of scene.'],
    ['21-5','A palace above the trees','See Sintra through the bright towers and wooded slopes around Pena Palace. Interior visits use a timed ticket.', 'https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena','Check palace tickets'],
    ['21-6','Down to the Douro','Look at Porto from the river: tightly packed houses rise behind the Ribeira waterfront.'],
    ['21-8','Sand between the cliffs','Warm rock and Atlantic surf set the scene at Praia Dona Ana, near Lagos.'],
-   ['21-9','A separate island chapter','On Madeira, Pico do Arieiro trades the mainland waterfront for mountain ridges. Plan the island separately from a mainland day out.']
+   ['21-9','A separate island chapter','On Madeira, Pico do Arieiro trades the mainland waterfront for mountain ridges. Plan the island separately from a mainland day out.'],
+   ['21-3','Lisbon after dark','Bairro Alto takes on a different look after nightfall. Look down the narrow streets before deciding where to spend the evening.'],
+   ['21-7','Inside a Porto bookshop','The staircase and stained glass of Livraria Lello are the focus of this interior. Compare it with the open river views of Ribeira.']
   ]
  }
 };
@@ -1086,7 +1103,7 @@ function editionPhoto(index,trigger){
 function countryAtlasEdition(c){
  const edition=ATLAS_COUNTRY_EDITIONS[c.id];
  if(!edition)return '';
- return `<section class="country-atlas-edition" id="countryAtlasEdition" aria-labelledby="countryAtlasEditionTitle"><div class="country-edition-intro"><div><div class="eyebrow">Atlas photo edition / 01</div><h2 id="countryAtlasEditionTitle" tabindex="-1">${esc(edition.title)}</h2></div><p>${esc(edition.intro)}</p></div>
+ return `<section class="country-atlas-edition" id="countryAtlasEdition" aria-labelledby="countryAtlasEditionTitle"><div class="country-edition-intro"><div><div class="eyebrow">Atlas photo edition / ${esc(edition.number)}</div><h2 id="countryAtlasEditionTitle" tabindex="-1">${esc(edition.title)}</h2></div><p>${esc(edition.intro)}</p></div>
  <div class="country-edition-grid">${edition.scenes.map(([id,title,copy,source,sourceLabel],i)=>{
   const p=placeBy(id),photo=atlasPhotosEnabled?atlasPhoto(c,p):null;
   const image=photo?`<button type="button" class="country-edition-zoom" data-atlas-edition-focus="photo-${id}" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="editionPhoto(${ATLAS_PHOTOS.indexOf(photo)},this)">${profileArt(c,p,false)}${photoImage(photo,'',i!==0,true)}<span>${atlasActionIcon('expand')}</span></button>`:`<div class="country-edition-zoom">${profileArt(c,p,false)}</div>`;

@@ -38,7 +38,7 @@ const records=[
    }
    for(const [country,city,expected,lead] of [
     ['1','Vladivostok',['1-0','1-1','1-2','1-3','1-4','1-5'],'1-0'],
-    ['21','Lisbon',['21-1','21-0','21-2','21-4'],'21-1']
+    ['21','Lisbon',['21-1','21-0','21-2','21-3','21-4'],'21-1']
    ]){
     await page.goto(url+'#/country/'+country);
     await page.getByRole('button',{name:new RegExp('^'+city+' \\d+ places')}).press('Enter');

@@ -31,7 +31,7 @@ const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
    const edition=page.locator('#countryAtlasEdition');
    const scene=id=>edition.locator('[data-edition-place="'+id+'"]');
    assert.match(await edition.getByRole('heading',{level:2}).innerText(),/Portugal, along the Atlantic/);
-   assert.deepEqual(await edition.locator('img').evaluateAll(img=>img.map(x=>x.dataset.photoId)),['21-1','21-5','21-6','21-8','21-9']);
+   assert.deepEqual(await edition.locator('img').evaluateAll(img=>img.map(x=>x.dataset.photoId)),['21-1','21-5','21-6','21-8','21-9','21-3','21-7']);
    const pena=scene('21-5'),porto=scene('21-6'),madeira=scene('21-9');
    const zoom=locator=>locator.getByRole('button',{name:/View photograph/});
    for(const [id,author,lic] of [
@@ -74,7 +74,7 @@ const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
    assert.equal(await porto.getByRole('button',{name:'Shortlist Ribeira'}).getAttribute('aria-pressed'),'true');
    await page.evaluate(()=>photoSettings());
    assert.equal(await edition.locator('img').count(),0);
-   assert.equal(await edition.getByText('Atlas illustration, not a photograph.',{exact:true}).count(),5);
+   assert.equal(await edition.getByText('Atlas illustration, not a photograph.',{exact:true}).count(),7);
    assert.equal(await plan.isVisible(),true);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    assert.deepEqual(errors,[]);
