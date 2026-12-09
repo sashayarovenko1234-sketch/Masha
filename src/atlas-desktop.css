@@ -1103,3 +1103,28 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .journal-return{min-height:41px;background:transparent;padding:4px 8px;font-size:.73rem}
 @media(max-width:850px){.plan-timeline [tabindex="-1"],.journal-index{scroll-margin-top:114px}}
 @media(max-width:680px){.journal-day-content.has-photo{grid-template-columns:minmax(0,1fr)}.journal-key{grid-column:1/-1;justify-content:start}}
+
+/* Domestic budget ledger: actual components of the estimate, not extra charges. */
+.plan-budget{min-width:0;align-self:start;padding:clamp(14px,2.4vw,25px)}
+.plan-budget .eyebrow{color:#f3cda9}
+.plan-budget h3{margin:4px 0 11px;color:#fff4df;font:500 clamp(23px,3vw,39px)/1.07 var(--atlas-serif)}
+.plan-budget-label,.plan-budget-meta{color:#e3e7d8;font-size:.75rem;line-height:1.4}
+.plan-budget>strong{display:block;color:#fff0d4;font:600 clamp(28px,4vw,50px)/1.05 var(--atlas-serif);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.plan-budget-fit{font-size:.77rem;font-weight:650;margin:6px 0 2px;color:#f6dcba}
+.plan-budget-meta{margin:6px 0 9px}
+.plan-budget h4{margin:16px 0 0;color:#fff4df;font-size:.97rem}
+.plan-budget-stack{display:flex;gap:2px;min-height:8px;margin:12px 0 5px;border-radius:12px;overflow:hidden;background:#5a786b}
+.plan-budget-stack i{background:var(--expense);flex:var(--share) 1 0;min-width:1px}
+.plan-budget-rows{margin:0}
+.plan-budget-rows>div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px;padding:5px 0;border-bottom:1px solid #b1c8b644;font-size:.77rem}
+.plan-budget-rows dt{display:flex;align-items:baseline;gap:7px;line-height:1.28}
+.plan-budget-rows dt i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--expense);flex:none}
+.plan-budget-rows dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:650}
+.plan-budget-tiers{display:grid;gap:6px}
+#plan .plan-budget-tiers button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:47px;width:100%;text-align:left;color:#fff4df;border:1px solid #84a293;background:#264b3f}
+#plan .plan-budget-tiers button[aria-pressed=true]{background:#e8c294;color:#19352b;border-color:#e8c294}
+.plan-budget-tiers small{display:block;line-height:1.2;font-size:.65rem}
+.plan-budget-tiers b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#plan .plan-budget-edit{margin-top:10px;min-height:44px;background:transparent;color:#fff4df;border-color:#84a293}
+#planBudgetTitle{scroll-margin:20px 0}
+@media(max-width:850px){#planBudgetTitle{scroll-margin-top:114px}}
