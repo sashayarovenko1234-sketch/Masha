@@ -1065,6 +1065,22 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '3':{
+  number:'09',
+  title:'Vietnam, from mountain light to city nights.',
+  intro:'Begin beneath a shaft of sunlight in the Marble Mountains. Then compare Hoi An’s riverside streets and coast with Hanoi’s courtyards and the busy streets of Ho Chi Minh City. Pick one region for a short trip, or plan time between them.',
+  scenes:[
+   ['3-6','Sunlight under stone','A shaft of daylight cuts through Huyen Khong Cave in the Marble Mountains near Da Nang. The photograph shows the cavern interior, not the route in.'],
+   ['3-4','Ocher walls beside the river','Warm yellow façades and tiled roofs face the water in Hoi An Ancient Town. This is the historic quarter, distinct from the open beach nearby.'],
+   ['3-5','A November sea at An Bang','The waves roll ashore beneath a low November sky. This is a photograph of one day on the coast, not a guide to swimming conditions.'],
+   ['3-0','A morning in Hanoi’s Old Quarter','Motorbikes and cycle rickshaws share a narrow street. This 2008 frame captures one corner of the Old Quarter, rather than a list of present-day shops.'],
+   ['3-1','Through the garden to Khue Van Cac','The red pavilion rises above a courtyard at the Temple of Literature. Compare its formal garden with the street scenes outside.'],
+   ['3-2','A quieter edge of Hanoi','A figure looks out over Hoan Kiem Lake from beside a tree. The image is a lakeside portrait rather than a view of its landmarks.'],
+   ['3-7','The museum from the street','The photograph shows the façade of the War Remnants Museum in Ho Chi Minh City, not an exhibition room.'],
+   ['3-8','Under the market clock','The clock tower rises over the entrance to Ben Thanh Market. This is the exterior, distinct from the food and stalls inside.'],
+   ['3-9','Bui Vien after dark','The lit street sign frames a crowd beneath rows of shopfronts. This is a nighttime street scene, not a list of current venues.']
+  ]
+ },
  '25':{
   number:'08',
   title:'Norway, from harbour to headland.',
