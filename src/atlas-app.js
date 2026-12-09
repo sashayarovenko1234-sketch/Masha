@@ -231,7 +231,7 @@ function observeDeferredPhotos(container){
  images.forEach(img=>observer.observe(img));
  return observer;
 }
-let galleryThumbObserver=null,catalogThumbObserver=null,homeEditorialObserver=null,homeChapterObserver=null,countryEditionObserver=null;
+let galleryThumbObserver=null,catalogThumbObserver=null,homeEditorialObserver=null,homeChapterObserver=null,countryEditionObserver=null,homeEditionObserver=null;
 function stopGalleryThumbs(){
  galleryThumbObserver?.disconnect();
  galleryThumbObserver=null;
@@ -592,7 +592,7 @@ function navMarkup(){
  }).join('')).join('');
 }
 
-function render(){countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(){homeEditionObserver?.disconnect();homeEditionObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
@@ -705,19 +705,42 @@ function renderHomeChapter(){
  panel.innerHTML=`<article class="home-chapter-spread" data-active-home-chapter="${esc(x.id)}"><div class="home-chapter-copy"><div class="eyebrow">${esc(x.label)}</div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p><div class="home-chapter-actions"><button type="button" class="rust" aria-controls="homeTripBrief" data-home-chapter-focus="budget" onclick="homeChapterOpen('budget',this)">Find trips by season and budget ${atlasActionIcon('diagonal')}</button><button type="button" data-home-chapter-focus="browse" onclick="homeChapterOpen('browse',this)">${esc(x.browse)}</button></div></div><div class="home-chapter-media">${x.places.map(homeChapterCard).join('')}</div></article>`;
  homeChapterObserver=observeDeferredPhotos(panel);
 }
+function jumpCountryAtlasEdition(){
+ if(page!=='Country'||!ATLAS_COUNTRY_EDITIONS[selected])return;
+ if(profileTab!=='Overview'){profileTab='Overview';render()}
+ const section=$('#countryAtlasEdition'),title=$('#countryAtlasEditionTitle');
+ if(!section||!title)return;
+ title.focus({preventScroll:true});
+ section.scrollIntoView({block:'start',behavior:'instant'});
+ storeNavigation();
+}
+function openHomeAtlasEdition(id,trigger){
+ if(page!=='Home'||!ATLAS_COUNTRY_EDITIONS[id])return;
+ trigger.focus({preventScroll:true});
+ navigateAtlas({page:'Country',id});
+ jumpCountryAtlasEdition();
+}
+function homeAtlasEdition(){
+ const c=cBy('21'),edition=ATLAS_COUNTRY_EDITIONS[c.id],ids=['21-5','21-8'];
+ return `<section class="section home-atlas-edition" id="homeAtlasEdition" aria-labelledby="homeAtlasEditionTitle"><div class="home-atlas-edition-copy"><div class="eyebrow">01 / Atlas photo edition</div><h2 id="homeAtlasEditionTitle">${esc(edition.title)}</h2><p>From tiled streets and palace towers to Atlantic cliffs. Explore five places in photographs, then shortlist the stops you’d make time for.</p><button type="button" class="rust" data-home-chapter-focus="atlas-edition-21" onclick="openHomeAtlasEdition('21',this)">${actionLabel('Open the Portugal photo edition')}</button></div><div class="home-atlas-edition-images">${ids.map(id=>{
+  const p=placeBy(id),photo=atlasPhotosEnabled?atlasPhoto(c,p):null;
+  return `<figure><div class="home-atlas-edition-frame">${profileArt(c,p,false)}${photoImage(photo,'',true,true)}<strong>${esc(p.city)} / ${esc(p.name)}</strong></div><figcaption>${photo?photoCredit(photo):'<span class="fine">Atlas illustration, not a photograph.</span>'}</figcaption></figure>`;
+ }).join('')}</div></section>`;
+}
 function home(){
  const quick=[['map','World Map','World atlas','Rotate the globe and find a destination.'],['calendar','Seasons','Find your season','Explore the best months for every country.'],['route','Trip Planner','Build an itinerary','Design a single or multi-city journey.'],['wallet','Budget','Calculate a budget','Plan domestic costs for your group.']];
  const cards=quick.map(([ic,target,label,desc])=>'<button class="quick-card" onclick="go(\''+target+'\')">'+atlasIcon(ic)+'<strong>'+label+'</strong><small>'+desc+'</small></button>').join('');
  const categories=allCats.map(x=>'<button class="category-card" onclick="homeCategory(\''+x+'\')">'+atlasIcon(x)+'<strong>'+catName(x)+'</strong><small>'+places.filter(p=>p.category===x).length+' places</small></button>').join('');
  const photoDeck=homePhotoDeck();
  $('#app').innerHTML='<section class="hero'+(photoDeck?' home-photo-hero':'')+'"><div class="home-hero-copy"><div class="eyebrow">The independent travel atlas</div><h1>The world is closer <em>than you think.</em></h1><p>Discover extraordinary places, find your season and plan a trip that fits your budget.</p><div class="hero-actions">'+btn('Explore the world →',"go('Explore')",'rust')+btn('Plan a journey',"go('Trip Planner')")+'</div><form class="hero-search" onsubmit="event.preventDefault();homeSearch()"><input id="homeQuery" placeholder="Country, city or hidden gem…" aria-label="Search destinations"><button type="submit">Search →</button></form></div>'+(photoDeck||'<div class="hero-visual"><canvas id="heroGlobe" width="650" height="500" aria-label="Interactive rotating globe"></canvas><div class="globe-note">Interactive atlas · drag to explore</div></div>')+'</section><div class="numbers"><div><b>'+DATA.length+'</b><span class="stat-label">Countries to explore</span></div><div><b>'+places.length+'</b><span class="stat-label">Curated places</span></div><div><b>7</b><span class="stat-label">Travel categories</span></div></div>'+
- homeChaptersMarkup()+
+ homeChaptersMarkup()+homeAtlasEdition()+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Visual journeys</div><h2>Postcards from the world.</h2></div>'+btn(atlasPhotosEnabled?'Use illustrations':'Enable photographs','photoSettings()')+'</div><div id="atlasGallery"></div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Your next adventure</div><h2>Make the world your own.</h2></div></div><div class="quick-grid">'+cards+'</div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Explore by interest</div><h2>Travel your way.</h2></div>'+btn('All places →',"go('Explore')")+'</div><div class="category-grid">'+categories+'</div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Editor’s selection</div><h2>Places to inspire your next journey.</h2></div>'+btn('All destinations →',"go('Explore')")+'</div><div class="grid three" id="homeEditorial">'+[0,25,22,10,24,21].map(i=>countryCard(DATA[i],{deferPhoto:true})).join('')+'</div></section><section class="section notice">* Estimated domestic costs only. '+sourceNote+' The downloadable offline edition includes all credited photos. Other artwork is illustrative.</section>';
  if(!photoDeck)mountMap($('#heroGlobe'),true,DATA,true);
  homeEditorialObserver=observeDeferredPhotos($('#homeEditorial'));
+ homeEditionObserver=observeDeferredPhotos($('#homeAtlasEdition'));
  renderHomeChapter();
  restoreHomeBrief();
  showGallery();
@@ -1011,7 +1034,7 @@ function editionPhoto(index,trigger){
 function countryAtlasEdition(c){
  const edition=ATLAS_COUNTRY_EDITIONS[c.id];
  if(!edition)return '';
- return `<section class="country-atlas-edition" id="countryAtlasEdition" aria-labelledby="countryAtlasEditionTitle"><div class="country-edition-intro"><div><div class="eyebrow">Atlas photo edition / 01</div><h2 id="countryAtlasEditionTitle">${esc(edition.title)}</h2></div><p>${esc(edition.intro)}</p></div>
+ return `<section class="country-atlas-edition" id="countryAtlasEdition" aria-labelledby="countryAtlasEditionTitle"><div class="country-edition-intro"><div><div class="eyebrow">Atlas photo edition / 01</div><h2 id="countryAtlasEditionTitle" tabindex="-1">${esc(edition.title)}</h2></div><p>${esc(edition.intro)}</p></div>
  <div class="country-edition-grid">${edition.scenes.map(([id,title,copy,source,sourceLabel],i)=>{
   const p=placeBy(id),photo=atlasPhotosEnabled?atlasPhoto(c,p):null;
   const image=photo?`<button type="button" class="country-edition-zoom" data-atlas-edition-focus="photo-${id}" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="editionPhoto(${ATLAS_PHOTOS.indexOf(photo)},this)">${profileArt(c,p,false)}${photoImage(photo,'',i!==0,true)}<span>${atlasActionIcon('expand')}</span></button>`:`<div class="country-edition-zoom">${profileArt(c,p,false)}</div>`;
@@ -1127,7 +1150,7 @@ function countryMapPanel(entries,results,mapData){
 function country(){const c=cBy(selected),entries=places.filter(p=>p.countryId===c.id);
  const browsing=['Places','Map'].includes(profileTab);
  $('#app').classList.toggle('atlas-city-browsing',browsing);
- $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><span class="guide-illustration-note">Atlas illustration · regional map</span><div class="row">${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}${btn('Budget',"go('Budget')")}${btn(saved.includes(c.id)?'♥ Saved':'♡ Save',`save('${c.id}');event.target.textContent=saved.includes('${c.id}')?'♥ Saved':'♡ Save'`)}</div></div></div>${countryFacts(c)}${guidePhotoRail(atlasPhoto(c))}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>btn(t,`profileTab='${t}';render()`,profileTab===t?'active':'')).join('')}${btn('Collections ↓','showCountryInterest()')}</div><div id="profile"></div>`;let el=$('#profile');
+ $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><span class="guide-illustration-note">Atlas illustration · regional map</span><div class="row">${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}${btn('Budget',"go('Budget')")}${btn(saved.includes(c.id)?'♥ Saved':'♡ Save',`save('${c.id}');event.target.textContent=saved.includes('${c.id}')?'♥ Saved':'♡ Save'`)}</div></div></div>${countryFacts(c)}${guidePhotoRail(atlasPhoto(c))}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>btn(t,`profileTab='${t}';render()`,profileTab===t?'active':'')).join('')}${btn('Collections ↓','showCountryInterest()')}${ATLAS_COUNTRY_EDITIONS[c.id]?btn('Photo edition ↓','jumpCountryAtlasEdition()'):''}</div><div id="profile"></div>`;let el=$('#profile');
  if(profileTab==='Overview'){el.innerHTML=countryVisualPlaces(c,entries)+`<div class="split"><div class="card pad"><h2>About ${esc(c.name)}</h2><p>${esc(c.description)}</p><p><b>Best for:</b> ${allCats.filter(key=>entries.some(p=>p.category===key)).map(key=>esc(interestLabels[key])).join(' · ')}</p><p><b>Local currency:</b> ${c.currency}</p>${c.guideSource?`<p class="fine"><a href="${esc(c.guideSource)}" target="_blank" rel="noopener">Tourism guide · external reference</a></p>`:''}<h3>Best months to explore</h3>${months(c)}<p class="fine">${esc(c.seasonNote)}</p><h3>Estimated domestic budget</h3><div class="numbers">${['economy','comfort','premium'].map(t=>`<div><b style="font-size:23px">${rub(estimate(c,7,2,t).perPersonPerDay)}</b>${catName(t)}</div>`).join('')}</div><p class="fine">Per person per day, 2 travellers, 7 days, shared room, includes reserve; excludes international travel.</p></div>${atlasScalePanel('Country characteristics',countryMetrics(c),sourceNote)}</div>${preparationSources(c)}`;
  if($('#countryAtlasEdition'))countryEditionObserver=observeDeferredPhotos($('#countryAtlasEdition'));
 }else if(profileTab==='Places'||profileTab==='Map'){countryBrowse(c,entries);

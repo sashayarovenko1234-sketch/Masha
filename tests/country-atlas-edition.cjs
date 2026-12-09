@@ -9,7 +9,27 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
   for(const [width,height] of [[1920,1080],[1366,768],[390,844],[375,667]]){
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
    const errors=[];page.on('pageerror',err=>errors.push(String(err)));
-   await page.goto(url+'#/country/21',{waitUntil:'domcontentloaded'});
+   await page.goto(url,{waitUntil:'domcontentloaded'});
+   const feature=page.locator('#homeAtlasEdition'),launch=feature.getByRole('button',{name:'Open the Portugal photo edition'});
+   assert.deepEqual(await feature.locator('img').evaluateAll(img=>img.map(x=>x.dataset.photoId)),['21-5','21-8']);
+   if(url.startsWith('http'))assert.equal(await feature.locator('img[src]').count(),0);
+   await launch.press('Enter');
+   await page.waitForURL(/#\/country\/21$/);
+   const title=page.locator('#countryAtlasEditionTitle');
+   assert.equal(await title.evaluate(e=>e===document.activeElement),true);
+   assert.ok(await title.evaluate(e=>e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().bottom<innerHeight));
+   await page.goBack();
+   assert.equal(await launch.evaluate(e=>e===document.activeElement),true);
+   await launch.scrollIntoViewIfNeeded();
+   if(process.env.ATLAS_SCREENSHOTS){
+    await feature.locator('img[src]').first().waitFor({state:'attached'});
+    await feature.screenshot({path:'/tmp/atlas-edition-home-'+width+'.png'});
+   }
+   await launch.press('Enter');
+   await page.locator('#app .tabs').getByRole('button',{name:'Seasons',exact:true}).press('Enter');
+   assert.equal(await title.count(),0);
+   await page.getByRole('button',{name:'Photo edition ↓'}).press('Enter');
+   assert.equal(await title.evaluate(e=>e===document.activeElement),true);
    const edition=page.locator('#countryAtlasEdition');
    const scene=id=>edition.locator('[data-edition-place="'+id+'"]');
    assert.match(await edition.getByRole('heading',{level:2}).innerText(),/Portugal, along the Atlantic/);
