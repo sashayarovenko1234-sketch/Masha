@@ -135,3 +135,28 @@ test('multiple interests favour distinct stops without replacing a chosen anchor
  assert.deepEqual(defaultPlan.route.schedule[0].items.map(p=>p.id),['0','1']);
  assert.equal(plan.costs.comfort.total,defaultPlan.costs.comfort.total);
 });
+
+test('shortlisted places precede suggestions without changing hub, budget or transfer rules',()=>{
+ const {shortlistCoverage,shortlistIds}=require('../src/atlas-itinerary.js');
+ const places=[
+  {id:'a',category:'culture',city:'Base',lat:0,lon:0},
+  {id:'b',category:'culture',city:'Base',lat:0,lon:0},
+  {id:'c',category:'food',city:'Base',lat:0,lon:0},
+  {id:'d',category:'nature',city:'Base',lat:0,lon:0},
+  {id:'x',category:'nightlife',city:'Farther',lat:0,lon:2},
+ ];
+ const request={...defaults,country:{places},hub:'Base',days:1,mode:'single',focus:'culture',anchor:'a',interests:['culture']};
+ const mustVisit=['d','d','x','c','unknown'];
+ assert.deepEqual(shortlistIds(request.country,mustVisit),['d','x','c']);
+ const plan=planItinerary({...request,mustVisit});
+ assert.deepEqual(plan.route.schedule[0].items.map(x=>x.id),['a','d']);
+ assert.deepEqual(shortlistCoverage(request.country,plan.route,mustVisit),[
+  {id:'d',day:1,status:'scheduled'},{id:'x',day:null,status:'other-hub'},{id:'c',day:null,status:'no-room'}
+ ]);
+ assert.deepEqual(plan.costs,planItinerary(request).costs);
+ const rail={...request,days:5,mode:'rail',groundLinks:[{from:'Base',to:'Farther',operator:'Operator',url:'https://example.com/'}],mustVisit};
+ const connected=planItinerary(rail);
+ assert.deepEqual(connected.route.stops.map(x=>x.city),['Base','Farther']);
+ assert.equal(shortlistCoverage(rail.country,connected.route,mustVisit).find(x=>x.id==='x').status,'scheduled');
+ assert.equal(connected.route.schedule.filter(x=>x.transfer).length,1);
+});

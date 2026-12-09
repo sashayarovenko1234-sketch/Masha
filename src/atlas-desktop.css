@@ -1614,3 +1614,35 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  .country-map-workspace:has(.country-map-preview)>.country-map-aside{order:1;width:100%}
  .country-map-workspace:has(.country-map-preview) .country-map-options{order:2;width:100%}
 }
+
+/* These are trip picks, separate from hearts/bookmarks and saved itineraries. */
+.trip-shortlist-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
+.trip-shortlist-bar strong{display:block;font:500 clamp(20px,2.4vw,27px)/1.15 var(--atlas-serif);margin-top:4px}
+.trip-shortlist-actions{display:flex;gap:7px;flex-wrap:wrap}
+.trip-shortlist-toggle,[data-shortlist-launch],.planner-shortlist button,.shortlist-collection-guide{min-height:44px}
+.trip-shortlist-toggle[aria-pressed="true"]{border:2px solid var(--rust)}
+.trip-shortlist-status{margin:0;flex-basis:100%}
+.trip-shortlist-status:empty{display:none}
+.country-map-aside>.trip-shortlist-status{margin:0 12px 8px}
+.planner-shortlist h3{margin:5px 0 7px;font:500 clamp(24px,3vw,34px)/1.1 var(--atlas-serif)}
+.planner-shortlist ul{margin:10px 0;padding:0;list-style:none}
+.shortlist-rows li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line)}
+.shortlist-rows li>.atlas-photo,.shortlist-row-icon{width:52px;height:40px;border-radius:5px;object-fit:cover}
+.shortlist-row-icon{display:grid;place-items:center;background:var(--bg);color:var(--ink)}
+.shortlist-row-icon svg{width:19px;height:19px}
+.shortlist-rows li strong,.shortlist-rows li small{display:block;overflow-wrap:anywhere}
+.shortlist-rows li small{color:var(--muted)}
+.shortlist-rows li[data-shortlist-state="scheduled"] small{font-weight:650;color:var(--ink)}
+.shortlist-rows li button{padding:5px 8px}
+.plan-shortlist-add{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px;margin:9px 0}
+.plan-shortlist-add label,.plan-shortlist-add select{display:block;max-width:100%;width:100%;min-width:0}
+.plan-shortlist-add select{min-height:44px}
+.collection-shortlist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.collection-shortlist-card{overflow:hidden;min-width:0}
+.collection-shortlist-art{position:relative;overflow:hidden;aspect-ratio:3/1;background:#395c50}
+.collection-shortlist-art>.atlas-photo,.collection-shortlist-art>.art{position:absolute;inset:0;width:100%;height:100%;padding:0;object-fit:cover}
+.collection-shortlist-art span{position:absolute;left:8px;bottom:8px;padding:4px 8px;border-radius:6px;background:#193b31;color:#fff4df;font-weight:650}
+.collection-shortlist-card :is(h3,ul){margin:0 0 10px}
+.collection-shortlist-card ul{list-style:none;padding:0}
+.collection-shortlist-card li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+.shortlist-collection-guide{padding:3px 0;border:none;background:none;text-align:left;overflow-wrap:anywhere}
