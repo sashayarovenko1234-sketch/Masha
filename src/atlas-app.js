@@ -1797,19 +1797,39 @@ function comparisonSeasons(rows,activeMonth){
  const postcard=featured
   ?`<div class="compare-season-postcard"><div class="compare-season-art" aria-hidden="true">${profileArt(featured.c,null,true,true)}</div><div class="compare-season-caption"><div class="eyebrow">${monthName} · Lowest estimate among suggested countries</div><h4>${esc(featured.c.name)}</h4><span>${rub(featured.cost.total)} total for the group</span>${cover?photoCredit(cover):'<span class="fine">Atlas illustration</span>'}</div></div>`
   :`<div class="compare-season-empty"><div class="eyebrow">${monthName}</div><h4>No selected country is highlighted</h4><p>Choose another month or change the countries above.</p></div>`;
- return `<section class="card pad compare-season-panel" aria-labelledby="compareSeasonTitle"><div class="compare-season-workspace"><div><div class="eyebrow">Travel window</div><h3 id="compareSeasonTitle">Season calendar</h3><div class="compare-month-picker" role="group" aria-label="Choose comparison month">${picker}</div><p class="fine compare-season-status" role="status">${monthName} · ${covered.length} of ${rows.length} selected countries suggested.</p>${seasonal}<p class="fine">Highlighted months are broad editorial suggestions, not climate records.</p></div>${postcard}</div></section>`;
+ return `<section class="card pad compare-season-panel" aria-labelledby="compareSeasonTitle"><div class="compare-season-workspace"><div><div class="eyebrow">Travel window</div><h3 id="compareSeasonTitle">Season calendar</h3><div class="compare-month-picker" role="group" aria-label="Choose comparison month">${picker}</div><p class="fine compare-season-status" role="status">${monthName} · ${covered.length} of ${rows.length} selected countries suggested.</p>${seasonal}<p class="fine">Highlighted months are broad editorial suggestions, not climate records.</p>${comparisonBack()}</div>${postcard}</div></section>`;
+}
+const comparisonJumps=[
+ ['compareShortlistTitle','Destinations','map'],
+ ['compareLedgerTitle','Spending','wallet'],
+ ['compareSeasonTitle','Season calendar','calendar'],
+ ['compareDetailsTitle','Country details','sightseeing']
+];
+function jumpToComparison(id){
+ if(page!=='Compare'||!(id==='compareTitle'||comparisonJumps.some(([key])=>key===id)))return;
+ const target=$('#'+id);
+ if(!target)return;
+ target.setAttribute('tabindex','-1');
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+}
+function compareJumpLinks(){
+ return '<nav class="compare-jump-links" aria-label="Comparison sections">'+comparisonJumps.map(([id,label,icon])=>`<button type="button" aria-controls="${id}" onclick="jumpToComparison('${id}')">${atlasIcon(icon)}<span>${label}</span></button>`).join('')+'</nav>';
+}
+function comparisonBack(){
+ return `<button class="compare-back-brief" type="button" onclick="jumpToComparison('compareTitle')">Back to trip settings ↑</button>`;
 }
 function comparisonShortlist(rows,limit){
  const fitting=rows.filter(r=>r.cost.total<=limit), names=fitting.map(r=>r.c.name).join(' · ');
  const caption=limit?fitting.length+' of '+rows.length+' destinations fit your '+rub(limit)+' group cap'+(names?' · '+names:''):'Same domestic trip assumptions for every country · No group budget cap';
- return `<div class="compare-shortlist-head"><div><div class="eyebrow">02 / The shortlist</div><h2>Trips side by side</h2></div><p class="compare-cap-overview" role="status">${esc(caption)}</p></div>`;
+ return `<div class="compare-shortlist-head"><div><div class="eyebrow">02 / The shortlist</div><h2 id="compareShortlistTitle">Trips side by side</h2></div><p class="compare-cap-overview" role="status">${esc(caption)}</p></div>`;
 }
 function comparisonLedger(rows){
  const columns=rows.map(({cost})=>budgetParts(cost));
  const totalMax=Math.max(1,...rows.map(({cost})=>cost.total));
  const items=columns[0].map((p,i)=>[p.name,i]);
  const bars=rows.map(({c,cost},i)=>`<div class="compare-ledger-bar"><div><strong>${esc(c.name)}</strong><b>${rub(cost.total)}</b></div><div class="compare-ledger-track" aria-hidden="true">${columns[i].map(({value},j)=>value?`<i style="width:${value/totalMax*100}%;--expense:${costPalette[j]}"></i>`:'').join('')}</div></div>`).join('');
- return `<section class="card pad compare-ledger" aria-labelledby="compareLedgerTitle"><div class="eyebrow">03 / Travel costs</div><h3 id="compareLedgerTitle">Where your budget goes</h3><p class="fine">Estimated domestic group spending. Bars use the same scale; amounts include the reserve once.</p><div class="compare-ledger-bars">${bars}</div><div class="compare-table-scroll" tabindex="0" role="region" aria-label="Estimated expenses by country"><table class="compare-table"><thead><tr><th scope="col">Expense</th>${rows.map(({c})=>`<th scope="col">${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${items.map(([name,j])=>`<tr><th scope="row"><i aria-hidden="true" style="--expense:${costPalette[j]}"></i>${esc(name)}</th>${columns.map(parts=>`<td data-compare-expense="${parts[j].value}">${rub(parts[j].value)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Group total</th>${rows.map(({cost})=>`<td data-compare-ledger-total="${cost.total}">${rub(cost.total)}</td>`).join('')}</tr></tfoot></table></div></section>`;
+ return `<section class="card pad compare-ledger" data-compare-columns="${rows.length}" aria-labelledby="compareLedgerTitle"><div class="eyebrow">03 / Travel costs</div><h3 id="compareLedgerTitle">Where your budget goes</h3><p class="fine">Estimated domestic group spending. Bars use the same scale; amounts include the reserve once.</p><div class="compare-ledger-bars">${bars}</div><div class="compare-table-scroll" tabindex="0" role="region" aria-label="Estimated expenses by country"><table class="compare-table"><thead><tr><th scope="col">Expense</th>${rows.map(({c})=>`<th scope="col">${esc(c.name)}</th>`).join('')}</tr></thead><tbody>${items.map(([name,j])=>`<tr><th scope="row"><i aria-hidden="true" style="--expense:${costPalette[j]}"></i>${esc(name)}</th>${columns.map(parts=>`<td data-compare-expense="${parts[j].value}">${rub(parts[j].value)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Group total</th>${rows.map(({cost})=>`<td data-compare-ledger-total="${cost.total}">${rub(cost.total)}</td>`).join('')}</tr></tfoot></table></div>${comparisonBack()}</section>`;
 }
 function compareRows(){
  compareMonth=MONTHS.indexOf($('#compareMonth').value)+1;
@@ -1821,7 +1841,7 @@ function compareRows(){
  const legend='<div class="compare-legend">'+rows.map(({c},i)=>'<span><i style="--series:'+chartColors[i]+'"></i>'+esc(c.name)+'</span>').join('')+'</div>';
  const intensity=['Expensiveness · editorial','Tourist popularity · editorial','Crowdedness · editorial','Environmental performance · EPI 2026'].map((label,j)=>'<div class="compare-metric"><strong>'+label+'</strong>'+compareBars(rows,rows.map(r=>r.metrics[j]),j===3?100:10,v=>j===3?v.toFixed(2)+'/100':v+'/10')+'</div>').join('');
  const table=[['Region',...rows.map(r=>r.c.region)],['Currency',...rows.map(r=>r.c.currency)],['Per person',...rows.map(r=>rub(r.cost.perPerson))],['Rooms / nights',...rows.map(r=>r.cost.rooms+' / '+r.cost.nights)],['EPI 2026 rank',...rows.map(r=>'#'+r.c.epi.rank)],...allCats.map(x=>[catName(x)+' (catalog entries)',...rows.map(r=>r.c.places.filter(p=>p.category===x).length)])];
- $('#compareRows').innerHTML='<div class="section" style="margin-top:22px">'+comparisonShortlist(rows,limit)+'<div class="compare-cards" style="--compare-count:'+count+'">'+cards+'</div>'+(count<compareIds.filter(Boolean).length?'<p class="notice">Duplicate countries are shown only once.</p>':'')+compareOverview(rows,compareMonth)+'<div class="compare-panels"><div class="card pad compare-panel"><h3>Destination intensity</h3>'+legend+intensity+'<p class="fine">Scores describe intensity, not quality. EPI is a national index; it does not measure individual attractions.</p></div>'+comparisonLedger(rows)+'</div>'+comparisonSeasons(rows,compareMonth)+'<div class="card pad tablewrap"><h3>Detailed comparison</h3><div class="compare-table-scroll" tabindex="0" role="region" aria-label="Detailed comparison table"><table class="compare-table"><thead><tr><th scope="col">Characteristic</th>'+rows.map(r=>'<th scope="col">'+esc(r.c.name)+'</th>').join('')+'</tr></thead><tbody>'+table.map(x=>'<tr>'+'<th scope="row">'+esc(x[0])+'</th>'+x.slice(1).map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="fine">'+days+' days · '+people+' travellers · '+catName(tier)+' · shared room assumptions. '+sourceNote+'</p></div></div>';
+ $('#compareRows').innerHTML='<div class="section" style="margin-top:22px">'+compareJumpLinks()+comparisonShortlist(rows,limit)+'<div class="compare-cards" style="--compare-count:'+count+'">'+cards+'</div>'+(count<compareIds.filter(Boolean).length?'<p class="notice">Duplicate countries are shown only once.</p>':'')+compareOverview(rows,compareMonth)+'<div class="compare-panels"><div class="card pad compare-panel"><h3>Destination intensity</h3>'+legend+intensity+'<p class="fine">Scores describe intensity, not quality. EPI is a national index; it does not measure individual attractions.</p></div>'+comparisonLedger(rows)+'</div>'+comparisonSeasons(rows,compareMonth)+'<div class="card pad tablewrap compare-detail" data-compare-columns="'+count+'"><h3 id="compareDetailsTitle">Detailed comparison</h3><div class="compare-table-scroll" tabindex="0" role="region" aria-label="Detailed comparison table"><table class="compare-table"><thead><tr><th scope="col">Characteristic</th>'+rows.map(r=>'<th scope="col">'+esc(r.c.name)+'</th>').join('')+'</tr></thead><tbody>'+table.map(x=>'<tr>'+'<th scope="row">'+esc(x[0])+'</th>'+x.slice(1).map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="fine">'+days+' days · '+people+' travellers · '+catName(tier)+' · shared room assumptions. '+sourceNote+'</p>'+comparisonBack()+'</div></div>';
  if(!restoringHistory)storeNavigation();
 }
 

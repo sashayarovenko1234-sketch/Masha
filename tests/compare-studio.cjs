@@ -36,6 +36,15 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    assert.equal(await japan.locator('.compare-cap-chip').innerText(),'Exactly at your budget');
    assert.match(await page.locator('.compare-cap-overview').innerText(),new RegExp((1+Number(otherTotal<=cap))+' of 2'));
    assert.ok(await japan.locator('.compare-cover img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+   const nav=page.getByRole('navigation',{name:'Comparison sections'});
+   await nav.getByRole('button',{name:'Spending'}).press('Enter');
+   assert.ok(await page.locator('#compareLedgerTitle').evaluate(el=>el===document.activeElement&&el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().top<innerHeight));
+   if(width<=390)assert.ok(await ledger.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Two countries fit in the compact ledger');
+   await page.locator('.compare-ledger').getByRole('button',{name:'Back to trip settings'}).press('Enter');
+   assert.ok(await page.locator('#compareTitle').evaluate(el=>el===document.activeElement));
+   await nav.getByRole('button',{name:'Country details'}).press('Enter');
+   assert.ok(await page.locator('#compareDetailsTitle').evaluate(el=>el===document.activeElement));
+   assert.match(page.url(),/#\/compare$/);
    const quote=await japan.locator('.compare-price').innerText();
    const action=japan.getByRole('button',{name:'Plan this trip'});
    if(process.env.ATLAS_SCREENSHOTS){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'/tmp/compare-brief-'+width+'.png'});}

@@ -1395,3 +1395,19 @@ html[data-theme="dark"] .compare-cap-chip.over{color:#ffe0b9;background:#463122;
 .compare-ledger tfoot{font-weight:750}
 .compare-ledger tfoot th{position:sticky;left:0;background:var(--paper);text-align:left}
 .compare-ledger .compare-table{min-width:420px}
+.compare-jump-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 15px}
+.compare-jump-links button{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.28;text-align:left;background:var(--paper)}
+.compare-jump-links svg{width:17px;height:17px;flex:none;color:var(--rust)}
+.compare-back-brief{min-height:44px;margin-top:8px}
+:is(#compareTitle,#compareShortlistTitle,#compareLedgerTitle,#compareSeasonTitle,#compareDetailsTitle){scroll-margin-block-start:18px}
+:is(#compareTitle,#compareShortlistTitle,#compareLedgerTitle,#compareSeasonTitle,#compareDetailsTitle):focus-visible{outline:2px solid var(--atlas-focus);outline-offset:3px;border-radius:4px}
+@media(max-width:870px){
+ :is(#compareTitle,#compareShortlistTitle,#compareLedgerTitle,#compareSeasonTitle,#compareDetailsTitle){scroll-margin-block-start:121px}
+}
+@media(max-width:650px){
+ .compare-jump-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compare-jump-links button{justify-content:flex-start;padding-inline:10px}
+ :is(.compare-ledger,.compare-detail):not([data-compare-columns="3"]) .compare-table{min-width:0;width:100%;font-size:11px}
+ :is(.compare-ledger,.compare-detail):not([data-compare-columns="3"]) .compare-table :is(td,th){padding:7px 4px;overflow-wrap:anywhere}
+ .compare-ledger:not([data-compare-columns="3"]) .compare-table td{white-space:nowrap;overflow-wrap:normal}
+}
