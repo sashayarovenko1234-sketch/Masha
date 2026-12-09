@@ -43,8 +43,8 @@ const url=process.env.ATLAS_URL||pathToFileURL(path.resolve(__dirname,'../public
    assert.equal(await page.getByLabel('Insect repellent',{exact:true}).count(),0);
    await page.locator('#prepPlace').selectOption('17-9');
    assert.equal(await packTitle.innerText(),'Kruger National Park');
-   assert.equal(await page.locator('.atlas-prep-photo-caption').textContent(),'Country photograph');
-   assert.notEqual(await prepPhoto.getAttribute('data-photo-id'),'17-9');
+   assert.equal(await page.locator('.atlas-prep-photo-caption').textContent(),'Atlas photograph');
+   assert.equal(await prepPhoto.getAttribute('data-photo-id'),'17-9');
    assert.ok(await page.getByLabel('Insect repellent',{exact:true}).isVisible());
    assert.equal(await sources.getByRole('link',{name:/SANParks/}).getAttribute('href'),'https://www.sanparks.org/parks/kruger/useful-information/malaria');
    assert.equal(await sources.getByRole('link',{name:/South African Government/}).getAttribute('href'),'https://www.gov.za/services/temporary-residence/visa');

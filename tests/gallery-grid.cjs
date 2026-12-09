@@ -23,7 +23,7 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
    await gridToggle.press('Enter');
    assert.equal(await gridToggle.getAttribute('aria-pressed'),'true');
    assert.equal(await gridToggle.evaluate(el=>document.activeElement===el),true);
-   assert.equal(await grid.locator('button').count(),50);
+   assert.equal(await grid.locator('button').count(),54);
    assert.equal(await deck.locator('.gallery-strip').count(),0);
    assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),columns);
    assert.ok(await grid.locator('button').first().evaluate(el=>{
@@ -46,32 +46,33 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
    assert.ok(await modal.locator('.viewer-photo').evaluate(async img=>{await img.decode();return img.naturalWidth===1400}));
    await page.keyboard.press('Escape');
    assert.equal(await last.evaluate(el=>document.activeElement===el),true);
-   await deck.getByRole('button',{name:'Africa, 3 postcards'}).click();
-   assert.equal(await grid.locator('button').count(),3);
+   await deck.getByRole('button',{name:'Africa, 5 postcards'}).click();
+   assert.equal(await grid.locator('button').count(),5);
    assert.equal(await gridToggle.getAttribute('aria-pressed'),'true');
    const africa=grid.locator('button').first();
    const activeScene=await deck.locator('.gallery-copy h2').innerText();
    await africa.press('Enter');
    assert.match(await modal.locator('h2').innerText(),/Great Pyramid|Giza/i);
-   assert.equal(await modal.locator('.viewer-count').innerText(),'1 / 3');
+   assert.equal(await modal.locator('.viewer-count').innerText(),'1 / 5');
    await modal.getByRole('button',{name:'Previous photograph',exact:true}).click();
-   assert.match(await modal.locator('h2').innerText(),/Table Mountain/i);
-   assert.equal(await modal.locator('.viewer-count').innerText(),'3 / 3');
+   assert.match(await modal.locator('h2').innerText(),/Elephants in Kruger/i);
+   assert.equal(await modal.locator('.viewer-count').innerText(),'5 / 5');
    await page.keyboard.press('ArrowRight');
-   assert.equal(await modal.locator('.viewer-count').innerText(),'1 / 3');
+   assert.equal(await modal.locator('.viewer-count').innerText(),'1 / 5');
    await modal.locator('.viewer-image').dispatchEvent('pointerdown',{pointerType:'touch',clientX:240});
    await modal.locator('.viewer-image').dispatchEvent('pointerup',{pointerType:'touch',clientX:80});
    assert.match(await modal.locator('h2').innerText(),/Chefchaouen/i);
-   assert.equal(await modal.locator('.viewer-count').innerText(),'2 / 3');
+   assert.equal(await modal.locator('.viewer-count').innerText(),'2 / 5');
    await page.keyboard.press('Escape');
    assert.equal(await africa.evaluate(el=>document.activeElement===el),true);
    assert.equal(await deck.locator('.gallery-copy h2').innerText(),activeScene);
-   await deck.getByRole('button',{name:'South America, 1 postcard'}).click();
-   await grid.locator('button').press('Enter');
-   assert.equal(await modal.locator('.viewer-count').innerText(),'1 / 1');
-   assert.equal(await modal.getByRole('button',{name:'Next photograph',exact:true}).count(),0);
+   await deck.getByRole('button',{name:'South America, 2 postcards'}).click();
+   await grid.locator('button').first().press('Enter');
+   assert.equal(await modal.locator('.viewer-count').innerText(),'1 / 2');
+   await modal.getByRole('button',{name:'Next photograph',exact:true}).press('Enter');
+   assert.match(await modal.locator('h2').innerText(),/Ipanema Beach/);
    await page.keyboard.press('Escape');
-   await deck.getByRole('button',{name:'Africa, 3 postcards'}).click();
+   await deck.getByRole('button',{name:'Africa, 5 postcards'}).click();
    await africa.press('Enter');
    await page.keyboard.press('ArrowRight');
    assert.match(await modal.locator('h2').innerText(),/Chefchaouen/i);
@@ -82,8 +83,8 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
    assert.match(await page.locator('#app h1').innerText(),/Blue Medina/i);
    await page.goBack();
    assert.equal(await gridToggle.getAttribute('aria-pressed'),'true');
-   assert.equal(await grid.locator('button').count(),3);
-   assert.equal(await deck.getByRole('button',{name:'Africa, 3 postcards'}).getAttribute('aria-pressed'),'true');
+   assert.equal(await grid.locator('button').count(),5);
+   assert.equal(await deck.getByRole('button',{name:'Africa, 5 postcards'}).getAttribute('aria-pressed'),'true');
    assert.ok(Math.abs((await page.evaluate(()=>window.scrollY))-galleryScroll)<=2);
    assert.equal(await africa.evaluate(el=>document.activeElement===el),true);
    if(process.env.ATLAS_SCREENSHOTS){
@@ -92,7 +93,7 @@ const url = process.env.ATLAS_URL || pathToFileURL(path.resolve(__dirname, '../p
    }
    await filmstrip.click();
    assert.equal(await grid.count(),0);
-   assert.equal(await deck.locator('.gallery-thumb').count(),3);
+   assert.equal(await deck.locator('.gallery-thumb').count(),5);
    assert.equal(await filmstrip.getAttribute('aria-pressed'),'true');
    await gridToggle.click();
    await page.getByRole('button',{name:'Use illustrations'}).click();

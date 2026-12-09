@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
-const expectedPhotoCount=50;
+const expectedPhotoCount=54;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
  try{
@@ -712,18 +712,19 @@ const expectedPhotoCount=50;
     await gallery.locator('.gallery-filters').evaluate(el=>el.scrollIntoView({block:'center'}));
     await page.screenshot({path:'/tmp/atlas321-regions-'+width+'.png'});
    }
-   await gallery.getByRole('button',{name:'Africa, 3 postcards'}).click();
-   assert.equal(await gallery.locator('.gallery-thumb').count(),3);
+   await gallery.getByRole('button',{name:'Africa, 5 postcards'}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),5);
    await gallery.getByRole('button',{name:'View Blue Medina of Chefchaouen, Morocco',exact:true}).click();
    assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Blue Medina of Chefchaouen, Morocco');
    await gallery.getByRole('button',{name:'Next photograph'}).click();
    assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Table Mountain from Bloubergstrand, South Africa');
-   await gallery.getByRole('button',{name:'South America, 1 postcard'}).press('Enter');
-   assert.equal(await gallery.locator('.gallery-thumb').count(),1);
+   await gallery.getByRole('button',{name:'South America, 2 postcards'}).press('Enter');
+   assert.equal(await gallery.locator('.gallery-thumb').count(),2);
    assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Sugarloaf Mountain and Guanabara Bay, Rio de Janeiro');
-   assert.equal(await gallery.getByRole('button',{name:'Next photograph'}).count(),0);
+   await gallery.getByRole('button',{name:'Next photograph'}).click();
+   assert.match(await gallery.locator('.gallery-photo').getAttribute('alt'),/^Ipanema Beach/);
    await gallery.getByRole('button',{name:'View full photograph'}).click();
-   assert.equal(await filteredViewer.getByRole('button',{name:'Next photograph'}).count(),0);
+   assert.equal(await filteredViewer.locator('.viewer-count').innerText(),'2 / 2');
    await page.keyboard.press('Escape');
    await gallery.getByRole('button',{name:`All regions, ${expectedPhotoCount} postcards`}).click();
    assert.equal(await gallery.locator('.gallery-thumb').count(),expectedPhotoCount);
