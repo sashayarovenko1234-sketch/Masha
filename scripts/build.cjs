@@ -7,6 +7,7 @@ const publicDir = path.join(root, 'public');
 const template = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
 const read = file => fs.readFileSync(path.join(source, file), 'utf8');
 const {packPhoto,browserPhotoReader}=require('./pack-photographs.cjs');
+const {splitOfflineParts}=require('./offline-parts.cjs');
 const photoPath=/^\.\.\/public\/(media\/(?:(?:thumbs|covers)\/)?atlas-[0-9]+-[0-9]+\.webp)$/;
 function verifyPhoto(record,used,catalog){
  const {country,place,title,author,license,licenseUrl,source}=record;
@@ -69,11 +70,11 @@ function output(file,contents){
 const current=new Set();
 let offlinePage=offline;
 if(assembled){
- if(offline.length>167_772_160)throw new Error('Offline atlas exceeds the tested download size.');
+ const payloads=splitOfflineParts(offline);
  if(!check)fs.mkdirSync(partDir,{recursive:true});
  const parts=[];
- for(let i=0;i<offline.length;i+=4194304){
-  const payload=offline.subarray(i,i+4194304),sha=createHash('sha256').update(payload).digest('hex');
+ for(const payload of payloads){
+  const sha=createHash('sha256').update(payload).digest('hex');
   const name=sha+'.part';current.add(name);parts.push({sha,bytes:payload.length});
   output(path.join(partDir,name),payload);
  }

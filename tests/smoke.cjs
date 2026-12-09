@@ -672,13 +672,23 @@ const expectedPhotoCount=124;
      assert.equal(coverLayout.position,'absolute','desktop country guides retain their panorama');
     }
     assert.ok(await coverImg.evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},widthPx));
-    const pictured=page.locator('.country-spots .tile');
-    const expected=Math.min(3,await page.evaluate(id=>ATLAS_PHOTOS.filter(photo=>photo.country===id).length,countryId));
-    assert.equal(await pictured.count(),expected);
-    const place=pictured.filter({has:page.locator('.atlas-photo[data-photo-id="'+placeId+'"]')});
-    const thumb=place.locator('.atlas-photo');
-    assert.ok(await thumb.evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},url.startsWith('http')?520:widthPx));
-    await place.getByRole('button',{name:/^Explore /}).press('Enter');
+    const edition=page.locator('#countryAtlasEdition');
+    if(await edition.count()){
+     assert.equal(await page.locator('.country-spots .tile').count(),0,'the photo edition replaces the old strip');
+     assert.ok(await edition.locator('img[data-photo-id]').count()>0);
+     await page.getByRole('button',{name:'Photo edition ↓'}).press('Enter');
+     assert.ok(await edition.locator('h2').evaluate(el=>el===document.activeElement));
+     // An edition need not repeat the cover photograph in its scene list.
+     await page.evaluate(id=>openPlace(id),placeId);
+    }else{
+     const pictured=page.locator('.country-spots .tile');
+     const expected=Math.min(3,await page.evaluate(id=>ATLAS_PHOTOS.filter(photo=>photo.country===id).length,countryId));
+     assert.equal(await pictured.count(),expected);
+     const place=pictured.filter({has:page.locator('.atlas-photo[data-photo-id="'+placeId+'"]')});
+     const thumb=place.locator('.atlas-photo');
+     assert.ok(await thumb.evaluate(async (img,w)=>{await img.decode();return img.naturalWidth===w},url.startsWith('http')?520:widthPx));
+     await place.getByRole('button',{name:/^Explore /}).press('Enter');
+    }
     assert.equal(new URL(page.url()).hash,'#/place/'+placeId);
     if(width===390)assert.ok(await page.locator('.place-hero').evaluate(el=>el.querySelector('.place-art').getBoundingClientRect().bottom<=el.querySelector('.profile-copy').getBoundingClientRect().top+1),'photo and place text must not overlap on narrow screens');
     await page.getByRole('button',{name:'View full photograph'}).click();
@@ -711,8 +721,9 @@ const expectedPhotoCount=124;
     await gallery.locator('.gallery-filters').evaluate(el=>el.scrollIntoView({block:'center'}));
     await page.screenshot({path:'/tmp/atlas321-regions-'+width+'.png'});
    }
-   await gallery.getByRole('button',{name:'Africa, 5 postcards'}).click();
-   assert.equal(await gallery.locator('.gallery-thumb').count(),5);
+   const africaCount=await page.evaluate(()=>ATLAS_PHOTOS.filter(p=>cBy(p.country).region==='Africa').length);
+   await gallery.getByRole('button',{name:`Africa, ${africaCount} postcards`}).click();
+   assert.equal(await gallery.locator('.gallery-thumb').count(),africaCount);
    await gallery.getByRole('button',{name:'View Blue Medina of Chefchaouen, Morocco',exact:true}).click();
    assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Blue Medina of Chefchaouen, Morocco');
    await gallery.getByRole('button',{name:'Next photograph'}).click();

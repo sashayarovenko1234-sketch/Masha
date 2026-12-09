@@ -1,5 +1,5 @@
 # ATLAS TRAVEL
-Desktop-first static travel atlas. The hosted version serves optimized photographs separately; the downloadable `public/offline.html` includes the full site and all its photographs, with no server required. Credit and license links are retained in the captions. Catalog, maps, budget and itinerary work offline.
+Desktop-first static travel atlas. The hosted version serves optimized photographs separately; the download assembles one HTML file with the full site and all its photographs. Once saved, this file needs no server. Credit and license links are retained in the captions. Catalog, maps, budget and itinerary work offline.
 
 ## Editing and release
 - `src/index.html`: editable document shell.
@@ -9,13 +9,14 @@ Desktop-first static travel atlas. The hosted version serves optimized photograp
 - `src/atlas-budget.js` and `src/atlas-itinerary.js`: browser-independent budget and itinerary calculations.
 - `src/atlas-base.css` and `src/atlas-desktop.css`: shared layout and desktop editorial design.
 - `public/media`: credited WebP originals for guides and full-size gallery views, plus smaller images in `thumbs` for cards.
-- `node scripts/build.cjs` generates the root hosted `index.html` and `public/offline.html`. Commit both with the edited sources. The existing Render build copies the root HTML into `public/` and serves this directory; the other files under `public/` are already present.
+- `node scripts/build.cjs` generates the root hosted `index.html` and `public/offline.html`. Commit both, the generated `public/offline-parts/` changes, and the edited sources. The existing Render build copies the root HTML into `public/` and serves this directory; the other files under `public/` are already present.
 - `node scripts/build.cjs --check` checks that both bundles match the sources.
+- Above 16 MB, `public/offline.html` is the online download page. It verifies the SHA-256 of each part and saves one standalone `ATLAS-TRAVEL.html`. Use `node scripts/build.cjs --standalone=/tmp/ATLAS-TRAVEL.html` to create the same file locally. Parts for the photo library have independent boundaries, so edits to the page and styles can reuse them. The 4 MiB part limit and 40-part download limit are unchanged.
 - The build validates each photograph’s ID, credit and link metadata, all referenced WebP filenames, and their file headers. The hosted build keeps separate photo assets. The offline file packs the exact same full photo bytes in compact ASCII; it creates a local browser URL only when an image is needed. No picture is recompressed. The one-file copy does not fetch photos or other site assets from the network.
 - Run `CHROMIUM=/path/to/chromium node --test tests/offline-photographs.cjs` to check the codec, the catalogue/asset inventory and every photograph’s complete bytes in a browser with networking disabled (omit `CHROMIUM` to use Playwright’s default).
 
 ## Browser checks
-Run `node --test tests/domain.test.cjs` for the domain and routing tests (no dependencies).
+Run `node --test tests/domain.test.cjs tests/offline-parts.test.cjs` for routing, budget and offline part tests (no dependencies).
 With Playwright and its Chromium installed, run `node tests/smoke.cjs` for the offline build. For the hosted build, set `ATLAS_URL` to its URL. Optionally set `CHROMIUM` to use an installed Chromium binary. Checks cover thumbnails, the photo gallery, catalog navigation, budget edits and persistence, route planning, comparison and both map views.
 
 
