@@ -371,7 +371,7 @@ function countryGuideFocus(){
 }
 function storeNavigation(){
  if(!navigationReady)return;
- try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,countryInterest,catalog:catalogHistory(),countryFocus:countryGuideFocus(),planner:plannerHistory(),preparation:page==='Essentials'?prepContext:null,comparison:comparisonHistory(),gallery:galleryHistory(),discover:discoverHistory()},'')}catch{}
+ try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,countryInterest,catalog:catalogHistory(),countryFocus:countryGuideFocus(),planner:plannerHistory(),preparation:page==='Essentials'?prepContext:null,comparison:comparisonHistory(),gallery:galleryHistory(),discover:discoverHistory(),world:worldHistory()},'')}catch{}
 }
 function applyNavigation(route, previous={}, restore=false){
  page=route.page;search='';cat='all';city='all';profileTab='Overview';viewMode='list';countryInterest='';
@@ -397,6 +397,7 @@ function applyNavigation(route, previous={}, restore=false){
   search=typeof filters.search==='string'?filters.search:'';
   cat=allCats.includes(filters.cat)?filters.cat:'all';
  }
+ if(page==='World Map'&&restore&&previous.world)loadWorldHistory(previous.world);
  restoringHistory=true;
  render();
  if(page==='Trip Planner'&&restore)restorePlannerHistory(previous.planner);
@@ -423,6 +424,7 @@ function applyNavigation(route, previous={}, restore=false){
  if(page==='Trip Planner'&&restore&&previous.planner?.focusStop){
   [...document.querySelectorAll('[data-plan-stop]')].find(el=>el.dataset.planStop===previous.planner.focusStop)?.focus({preventScroll:true});
  }
+ if(page==='World Map'&&restore)restoreWorldFocus(previous.world);
  if(page==='Discover'&&restore&&previous.discover?.focus){
   [...document.querySelectorAll('#matches .discover-match')].find(card=>card.dataset.countryId===previous.discover.focus)?.querySelector('.discover-guide')?.focus({preventScroll:true});
  }
@@ -1025,7 +1027,7 @@ function mountMap(canvas,globe,points,hero=false,focus=null,options={}){
    if(site){ctx.moveTo(x,y-size-2*dpr);ctx.lineTo(x+size+2*dpr,y);ctx.lineTo(x,y+size+2*dpr);ctx.lineTo(x-size-2*dpr,y);ctx.closePath();}
    else ctx.arc(x,y,size,0,2*Math.PI);
    ctx.fill();ctx.stroke();hit.push({x,y,p});
-   if(!hero&&(focus||points.length<12)){
+   if(!hero&&(options.world?marked||points.length===1:focus||points.length<12)){
     ctx.font=(site?'650 ':'')+11*dpr+'px system-ui';ctx.lineWidth=3*dpr;
     ctx.strokeStyle='#e6ece2';ctx.fillStyle='#243a32';
     const offset=ctx.measureText(label).width+14*dpr;
@@ -1045,8 +1047,8 @@ function mountMap(canvas,globe,points,hero=false,focus=null,options={}){
  canvas.onpointermove=e=>{if(!drag){if(tip&&e.pointerType!=='touch'){let m=matchPin(e);if(m&&m.d<16){tip.hidden=false;tip.textContent=(m.p.pinKind==='site'?m.p.name:m.p.city||m.p.name)+(m.p.items.length>1?' · '+m.p.items.length+' places':'');tip.style.left=Math.max(4,Math.min(canvas.clientWidth-tip.offsetWidth-5,e.offsetX+12))+'px';tip.style.top=Math.max(5,e.offsetY-35)+'px';canvas.style.cursor='pointer'}else{tip.hidden=true;canvas.style.cursor='grab'}}return}if(tip)tip.hidden=true;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>4;velocityX=-dx*(globe?.45:360/Math.max(1,canvas.clientWidth))/zoom;velocityY=dy*(globe?.38:360/Math.max(1,canvas.clientWidth))/zoom;lon=wrapLongitude(lon+velocityX);lat=Math.max(-85,Math.min(85,lat+velocityY));drag.x=e.clientX;drag.y=e.clientY;requestDraw()};
  canvas.onpointerup=e=>{const moved=drag?.moved;drag=null;if(moved){requestDraw();return}velocityX=velocityY=0;let m=matchPin(e);if(m&&m.d<16){let p=m.p;if(options.onSelect)options.onSelect(p);else if(p.countryId){if(page==='Country'){city=p.city;profileTab='Places';render()}else openPlace(p.id)}else openCountry(p.id)}};
  canvas.onpointercancel=()=>{drag=null;velocityX=velocityY=0;if(tip)tip.hidden=true};canvas.onpointerleave=()=>{hover=false;if(tip)tip.hidden=true;requestDraw()};
- canvas.onwheel=e=>{if(hero)return;e.preventDefault();scale(e.deltaY>0?.9:1.1)};
- if(!hero&&parent){tools=document.createElement('div');tools.className='map-tools';tools.innerHTML='<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Reset map view">⌂</button>'+(globe?'<button type="button" aria-label="Toggle automatic rotation" aria-pressed="false">↻</button>':'');[...tools.children].forEach((b,i)=>b.onclick=()=>{if(i===0)scale(1.25);else if(i===1)scale(.8);else if(i===2)reset();else{auto=!auto;hover=false;b.setAttribute('aria-pressed',String(auto));requestDraw()}});parent.appendChild(tools);tip=document.createElement('div');tip.className='map-tooltip';tip.hidden=true;parent.appendChild(tip);hint=document.createElement('div');hint.className='map-hint';hint.textContent=globe?'Drag · arrow keys · zoom':'Pan · arrow keys · zoom';parent.appendChild(hint)}
+ canvas.onwheel=e=>{if(hero||options.world&&!e.ctrlKey&&!e.metaKey)return;e.preventDefault();scale(e.deltaY>0?.9:1.1)};
+ if(!hero&&parent){tools=document.createElement('div');tools.className='map-tools';tools.innerHTML='<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Reset map view">⌂</button>'+(globe?'<button type="button" aria-label="Toggle automatic rotation" aria-pressed="false">↻</button>':'');[...tools.children].forEach((b,i)=>b.onclick=()=>{if(i===0)scale(1.25);else if(i===1)scale(.8);else if(i===2)reset();else{auto=!auto;hover=false;b.setAttribute('aria-pressed',String(auto));requestDraw()}});parent.appendChild(tools);tip=document.createElement('div');tip.className='map-tooltip';tip.hidden=true;parent.appendChild(tip);hint=document.createElement('div');hint.className='map-hint';hint.textContent=options.world?'Drag · arrow keys · + / −':globe?'Drag · arrow keys · zoom':'Pan · arrow keys · zoom';parent.appendChild(hint)}
  if(typeof ResizeObserver==='function'){resize=new ResizeObserver(()=>{syncSize();requestDraw()});resize.observe(canvas)}
  if(typeof IntersectionObserver==='function'){observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible){cancelAnimationFrame(frame);frame=0;last=0}else requestDraw()});observer.observe(canvas)}
  syncSize();draw();if(auto)requestDraw();
@@ -1054,34 +1056,90 @@ function mountMap(canvas,globe,points,hero=false,focus=null,options={}){
 }
 
 let mapFocused='',mapQuery='',mapRegionValue='';
+const mapRegions=()=>[...new Set(DATA.map(c=>c.region))].sort();
+function worldHistory(){
+ if(page!=='World Map'||!$('#mapCountries'))return null;
+ const focus=document.activeElement;
+ return {mode:mapMode,query:mapQuery,region:mapRegionValue,country:mapFocused,rail:$('#mapCountries').scrollTop,
+  action:focus?.dataset.worldAction,locate:focus?.dataset.mapId};
+}
+function loadWorldHistory(snapshot){
+ if(['globe','map'].includes(snapshot.mode))mapMode=snapshot.mode;
+ mapQuery=typeof snapshot.query==='string'?snapshot.query.slice(0,80):'';
+ mapRegionValue=mapRegions().includes(snapshot.region)?snapshot.region:'';
+ mapFocused=mapPool().some(c=>c.id===snapshot.country)?snapshot.country:'';
+}
+function restoreWorldFocus(snapshot){
+ if(!snapshot)return;
+ const rail=$('#mapCountries');
+ if(Number.isFinite(snapshot.rail))rail.scrollTop=snapshot.rail;
+ const target=snapshot.action?[...document.querySelectorAll('[data-world-action]')].find(x=>x.dataset.worldAction===snapshot.action):[...rail.querySelectorAll('[data-map-id]')].find(x=>x.dataset.mapId===snapshot.locate);
+ target?.focus({preventScroll:true});
+}
 function worldMap(){
- $('#app').innerHTML=heading('Geography','The world, at a glance','An interactive geographic workspace. Select a map pin or locate a country to preview it.')+
- '<div class="atlas-map-workspace"><section class="atlas-map-main"><div class="map-mode-toolbar">'+btn('3D Globe',"mapMode='globe';worldMap()",mapMode==='globe'?'active':'')+btn('Flat map',"mapMode='map';worldMap()",mapMode==='map'?'active':'')+btn('Reset view',"mapFocused='';showWorld()")+'<span class="fine">Drag to explore · scroll to zoom</span></div><div class="mapbox"><canvas id="map" width="1100" height="760"></canvas></div><p class="fine">Natural Earth low-resolution map; generalized historical boundaries. Pins are approximate hubs, not a navigation map.</p><div id="mapFocusInfo" aria-label="Destination preview"></div></section>'+
- '<aside class="card map-directory"><h3>Destination directory</h3><input id="mapQuery" aria-label="Search map countries" placeholder="Find a country…" value="'+esc(mapQuery)+'" oninput="mapQuery=this.value;showMapDirectory()"><select id="mapRegion" aria-label="Filter map countries by region" onchange="changeMapRegion(this.value)"><option value="">All regions</option>'+[...new Set(DATA.map(c=>c.region))].sort().map(x=>'<option '+(x===mapRegionValue?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select><div id="mapCountryCount" class="fine" role="status"></div><div class="map-country-list" id="mapCountries"></div></aside></div>';
+ $('#app').innerHTML=`<section class="world-stage" aria-labelledby="worldTitle">
+ <div class="world-intro"><div><div class="eyebrow">The geography desk</div><h1 id="worldTitle">The world, at a glance.</h1><p>Follow a pin, find a country, and see where your next journey could begin.</p></div><p class="world-index"><strong>${DATA.length}</strong><span>countries in the atlas</span></p></div>
+ <div class="atlas-map-workspace">
+  <div class="world-map-filters"><label for="mapQuery">Find a country</label><input id="mapQuery" type="search" maxlength="80" data-world-action="search" aria-label="Search map countries" placeholder="Search countries…" value="${esc(mapQuery)}" oninput="mapQuery=this.value;showWorld()"><label for="mapRegion">Region</label><select id="mapRegion" data-world-action="region" aria-label="Filter map countries by region" onchange="changeMapRegion(this.value)"><option value="">All regions</option>${mapRegions().map(x=>`<option value="${esc(x)}" ${x===mapRegionValue?'selected':''}>${esc(x)}</option>`).join('')}</select><div id="mapCountryCount" class="fine" role="status"></div></div>
+  <section class="atlas-map-main" aria-label="World map">
+   <div class="map-mode-toolbar"><div class="world-projections" role="group" aria-label="Map projection"><button type="button" id="worldGlobe" data-world-action="globe" onclick="setWorldMode('globe')">3D Globe</button><button type="button" id="worldFlat" data-world-action="flat" onclick="setWorldMode('map')">Flat map</button></div><button type="button" class="world-reset" onclick="clearWorldSelection()">Reset view</button></div>
+   <div class="mapbox"><canvas id="map" data-world-action="canvas" width="1100" height="760"></canvas><span class="world-map-stamp" aria-hidden="true">ATLAS / WORLD</span></div>
+   <div class="world-selected" hidden id="worldSelected"><span><small>Selected gateway</small><strong id="worldSelectedName"></strong></span><button type="button" class="world-reset" onclick="jumpToWorldPostcard()">View postcard ↓</button></div><p class="world-map-source fine"><span><i></i> Approximate gateway</span><span>Natural Earth · generalized boundaries</span></p>
+  </section>
+  <aside class="card map-directory" aria-labelledby="mapDirectoryTitle"><div class="eyebrow">Atlas index</div><h2 id="mapDirectoryTitle">Destinations</h2><p class="fine">Choose a country to highlight its gateway and open its field guide.</p><div class="map-country-list" id="mapCountries"></div></aside>
+  <div id="mapFocusInfo" aria-label="Destination preview"></div>
+ </div></section>`;
  showWorld();
 }
-function changeMapRegion(region){mapRegionValue=region;mapFocused='';showWorld()}
-function mapPool(){return DATA.filter(c=>!mapRegionValue||c.region===mapRegionValue)}
+function setWorldMode(mode){
+ if(mapMode===mode)return;
+ mapMode=mode;showWorld();
+}
+function clearWorldSelection(){mapFocused='';showWorld()}
+function jumpToWorldPostcard(){
+ const title=$('#worldPostcardTitle');
+ if(!title)return;
+ title.focus({preventScroll:true});
+ $('#mapFocusInfo').scrollIntoView({block:'start',behavior:reducedGuideMotion.matches?'instant':'smooth'});
+}
+function changeMapRegion(region){mapRegionValue=region;showWorld()}
+function mapPool(){
+ const q=mapQuery.toLowerCase().trim();
+ return DATA.filter(c=>(!mapRegionValue||c.region===mapRegionValue)&&(!q||c.name.toLowerCase().includes(q)));
+}
 function worldPostcard(c){
  if(!c)return '';
  const cover=atlasPhotosEnabled&&atlasPhoto(c),place=cover&&placeBy(cover.place);
- return `<article class="card world-postcard"><div class="world-postcard-media"><div aria-hidden="true">${profileArt(c)}</div>${cover?`<button class="compare-photo-button" type="button" aria-label="View photograph: ${esc(cover.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(cover)},this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button>`:''}</div><div class="world-postcard-copy"><div class="eyebrow">${esc(c.region)} · Selected destination</div><h3>${esc(c.name)}</h3><p>${esc(c.description)}</p><span class="world-postcard-cost"><b>${rub(estimate(c,7,2).perPersonPerDay)}</b> <span>estimated / person / day*</span></span>${cover?photoCredit(cover):'<p class="fine">Atlas illustration</p>'}<div class="row">${btn('Open country guide', "openCountry('"+c.id+"',this)",'rust')}${place?btn('Visit '+esc(place.name), "openPlace('"+place.id+"',this)") : ''}</div></div></article>`;
+ return `<article class="card world-postcard"><div class="world-postcard-media"><div aria-hidden="true">${profileArt(c,null,false)}${photoImage(cover,'',false,false,true)}</div>${cover?`<button class="compare-photo-button" type="button" aria-label="View photograph: ${esc(cover.title)}" aria-haspopup="dialog" onclick="openPhotoViewer(${ATLAS_PHOTOS.indexOf(cover)},this)">${atlasActionIcon('expand')}</button>`:''}</div><div class="world-postcard-copy"><div class="eyebrow">${esc(c.region)} · Selected destination</div><h3 id="worldPostcardTitle" tabindex="-1">${esc(c.name)}</h3><p>${esc(c.description)}</p><span class="world-postcard-cost"><b>${rub(estimate(c,7,2).perPersonPerDay)}</b> <span>estimated / person / day · flights excluded</span></span>${cover?photoCredit(cover):'<p class="fine">Atlas illustration</p>'}<div class="row"><button type="button" data-world-action="guide" class="rust" onclick="openCountry('${c.id}',this)">Open country guide</button>${place?`<button type="button" data-world-action="place" onclick="openPlace('${place.id}',this)">Visit ${esc(place.name)}</button>`:''}</div></div></article>`;
 }
-function showMapDirectory(){
- const list=mapPool().filter(c=>c.name.toLowerCase().includes(mapQuery.toLowerCase().trim())).sort((a,b)=>a.name.localeCompare(b.name));
+function showMapDirectory(pool){
+ const list=[...pool].sort((a,b)=>a.name.localeCompare(b.name));
  const rail=$('#mapCountries'),scroll=rail.scrollTop,focused=rail.contains(document.activeElement)?document.activeElement?.dataset.mapId:undefined;
  $('#mapCountryCount').textContent=list.length+' '+(list.length===1?'country':'countries');
- rail.innerHTML=list.map(c=>`<div class="map-country-row ${mapFocused===c.id?'is-focused':''}"><button onclick="openCountry('${c.id}')"><strong>${esc(c.name)}</strong><small>${esc(c.region)} · ${c.places.length} places</small></button><button type="button" class="map-focus" data-map-id="${c.id}" onclick="focusMapCountry(this.dataset.mapId)" aria-pressed="${mapFocused===c.id}" aria-label="Focus map on ${esc(c.name)}">Locate</button></div>`).join('')||'<p class="fine">No matches.</p>';
+ rail.innerHTML=list.map((c)=>`<button type="button" class="map-country-row map-focus" data-map-id="${c.id}" onclick="focusMapCountry(this.dataset.mapId)" aria-pressed="${mapFocused===c.id}" aria-label="Focus map on ${esc(c.name)}"><span class="world-row-marker" aria-hidden="true"></span><span><strong>${esc(c.name)}</strong><small>${esc(c.region)} · ${c.places.length} places</small></span>${atlasActionIcon('diagonal')}</button>`).join('')||'<p class="fine world-empty">No countries match. Try a different name or region.</p>';
  rail.scrollTop=scroll;
  if(focused!==undefined)[...rail.querySelectorAll('[data-map-id]')].find(x=>x.dataset.mapId===focused)?.focus({preventScroll:true});
 }
-function focusMapCountry(id){if(mapPool().some(c=>c.id===id)){mapFocused=id;showWorld()}}
+function focusMapCountry(id){
+ if(!mapPool().some(c=>c.id===id))return;
+ mapFocused=id;showWorld();
+}
 function showWorld(){
  if(mapCleanup)mapCleanup();
- const focus=mapFocused===''?null:cBy(mapFocused);
- mountMap($('#map'),mapMode==='globe',mapPool(),false,focus||null,{label:mapMode==='globe'?'Rotating world globe':'Flat world map',selectedId:mapFocused,onSelect:p=>focusMapCountry(p.id)});
- showMapDirectory();
- $('#mapFocusInfo').innerHTML=worldPostcard(focus);
+ const pool=mapPool(),focus=pool.find(c=>c.id===mapFocused);
+ if(!focus)mapFocused='';
+ const globe=mapMode==='globe',camera=focus||(pool.length===1?pool[0]:null);
+ for(const [id,pressed] of [['worldGlobe',globe],['worldFlat',!globe]])$('#'+id).setAttribute('aria-pressed',String(pressed));
+ mountMap($('#map'),globe,pool,false,camera,{world:true,label:globe?'Rotating world globe':'Flat world map',selectedId:mapFocused,onSelect:p=>focusMapCountry(p.id)});
+ showMapDirectory(pool);
+ $('#worldSelected').hidden=!focus;
+ $('#worldSelectedName').textContent=focus?.name||'';
+ const preview=$('#mapFocusInfo');
+ if(preview.dataset.destination!==(focus?.id||'')||!preview.hasChildNodes()){
+  preview.dataset.destination=focus?.id||'';
+  preview.innerHTML=focus?worldPostcard(focus):`<div class="world-await"><span aria-hidden="true">${atlasIcon('map')}</span><p>Select a country or map pin to see its photograph, budget estimate and guide.</p></div>`;
+ }
+ if(!restoringHistory)storeNavigation();
 }
 
 const opts=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${String(x)===String(v)?'selected':''}>${esc(catName(String(x)))}</option>`).join('');const num=(id,label,v,min=1,max=100000000)=>`<label>${label}<input type="number" id="${id}" value="${v}" min="${min}" max="${max}" required></label>`;const readInt=(id,min,max)=>Math.max(min,Math.min(max,Math.floor(Number($('#'+id).value)||min)));const monthSelect=()=>MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===month?'selected':''}>${m}</option>`).join('');const tierSelect=()=>opts(['economy','comfort','premium'],'comfort');function discover(){$('#app').innerHTML=heading('Personal discovery','Find your next journey','Match country suggestions to your season, interests and group budget.')+`<div class="card pad"><div class="fields"><label>Travel month<select id="month">${monthSelect()}</select></label>${num('days','Days (including arrival and departure)',7,1,60)}${num('people','Travellers',2,1,20)}${num('limit','Total domestic budget (₽)',120000,0)}<label>Travel style<select id="tier">${tierSelect()}</select></label></div><h3 style="margin-top:20px">Your interests</h3><div class="chips">${allCats.map(x=>`<label><input type="checkbox" name="interest" value="${x}"> ${catName(x)}</label>`).join('')}</div><div class="toolbar">${btn('Find destinations →','findTrips()','rust')}</div></div><div id="matches" class="section"></div>`;for(const field of document.querySelectorAll("#app input,#app select")){field.addEventListener("input",storeNavigation)}findTrips()}
