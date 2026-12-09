@@ -1871,3 +1871,8 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .season-region-action>span,.country-season-action>span{flex:1}
 .season-region-action svg,.country-season-action svg{width:16px;height:16px;flex:none}
 @media(max-width:850px){#regionalSeasonTitle{scroll-margin-top:108px}}
+.atlas-city-photo-card figcaption:has(.atlas-city-photo-map){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.atlas-city-photo-map{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:44px}
+.atlas-city-photo-map svg,#countryMapPlacePlan svg{width:15px;height:15px;vertical-align:middle}
+#countryMapPreviewTitle{scroll-margin-top:34px}
+@media(max-width:850px){#countryMapPreviewTitle{scroll-margin-top:108px}}

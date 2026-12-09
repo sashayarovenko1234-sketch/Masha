@@ -395,6 +395,8 @@ function countryGuideFocus(){
  if(node?.id==='countryInterestPlan')return [null,'interest-plan'];
  if(node?.id==='cityPlanAction')return [null,'city-plan'];
  if(node?.matches('[data-city-photo]'))return [node.dataset.cityPhoto,'city-photo'];
+ if(node?.matches('[data-city-photo-map]'))return [node.dataset.cityPhotoMap,'city-photo-map'];
+ if(node?.id==='countryMapPlacePlan')return [null,'map-place-plan'];
  const result=node?.closest('[data-browse-place]');
  if(result)return [result.dataset.browsePlace,node.classList.contains('catalog-photo-open')?'browse-photo':'browse-guide'];
  if(node?.matches('[data-site-pin]'))return [node.dataset.sitePin,'site-pin'];
@@ -484,7 +486,7 @@ function applyNavigation(route, previous={}, restore=false){
   const button=kind==='plan'?$('#guideJourneyPlan'):[...document.querySelectorAll('.country-postcard')].find(card=>card.dataset.guidePlace===id)?.querySelector(kind==='photo'?'.country-postcard-image':'.country-postcard-guide');
   const browse=[...document.querySelectorAll('[data-browse-place]')].find(card=>card.dataset.browsePlace===id);
   const interest=[...document.querySelectorAll('[data-interest-place]')].find(card=>card.dataset.interestPlace===id)?.querySelector('button');
-  (kind==='regional'?[...document.querySelectorAll('[data-regional-action]')].find(x=>x.dataset.regionalAction===id):kind==='edition'?[...document.querySelectorAll('[data-atlas-edition-focus]')].find(x=>x.dataset.atlasEditionFocus===id):kind==='edition-plan'?$('#countryAtlasEdition [data-shortlist-launch]'):kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-subject'?[...document.querySelectorAll('[data-map-subject]')].find(x=>x.dataset.mapSubject===id):kind==='map-canvas'?$('#map'):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='city-plan'?$('#cityPlanAction'):kind==='city-photo'?[...document.querySelectorAll('[data-city-photo]')].find(x=>x.dataset.cityPhoto===id):kind==='map-shortlist'?$('[data-shortlist-launch]'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
+  (kind==='regional'?[...document.querySelectorAll('[data-regional-action]')].find(x=>x.dataset.regionalAction===id):kind==='edition'?[...document.querySelectorAll('[data-atlas-edition-focus]')].find(x=>x.dataset.atlasEditionFocus===id):kind==='edition-plan'?$('#countryAtlasEdition [data-shortlist-launch]'):kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-subject'?[...document.querySelectorAll('[data-map-subject]')].find(x=>x.dataset.mapSubject===id):kind==='map-canvas'?$('#map'):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='city-plan'?$('#cityPlanAction'):kind==='city-photo'?[...document.querySelectorAll('[data-city-photo]')].find(x=>x.dataset.cityPhoto===id):kind==='city-photo-map'?[...document.querySelectorAll('[data-city-photo-map]')].find(x=>x.dataset.cityPhotoMap===id):kind==='map-place-plan'?$('#countryMapPlacePlan'):kind==='map-shortlist'?$('[data-shortlist-launch]'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
  }
  if(page==='Place'&&restore&&previous.placeFocus){
   (previous.placeFocus==='shortlist'?$('[data-shortlist-launch]'):[...document.querySelectorAll('[data-place-focus]')].find(el=>el.dataset.placeFocus===previous.placeFocus))?.focus({preventScroll:true});
@@ -875,7 +877,18 @@ function cityPhotoCard(p,photo,cover=false){
  return `<figure class="atlas-city-photo-card ${cover?'atlas-city-lead':''}">
  <button type="button" class="atlas-city-photo-link" data-city-photo="${esc(p.id)}" aria-label="Open photo guide: ${esc(p.name)}" onclick="openPlace('${esc(p.id)}',this)">
  ${photoImage(photo,'',!cover,false,cover)}<span><small>${esc(catName(p.category))}</small><strong>${esc(p.name)}</strong></span>${atlasActionIcon('diagonal')}</button>
- <figcaption>${photoCredit(photo)}</figcaption></figure>`;
+ <figcaption>${photoCredit(photo)}${profileTab==='Places'?`<button type="button" class="atlas-city-photo-map" data-city-photo-map="${esc(p.id)}" aria-label="Show on map: ${esc(p.name)}" onclick="openCityPhotoMap(this.dataset.cityPhotoMap,this)">${atlasIcon('map')} <span>On the map</span></button>`:''}</figcaption></figure>`;
+}
+function openCityPhotoMap(id,from){
+ const p=placeBy(id);
+ if(page!=='Country'||profileTab!=='Places'||p?.countryId!==selected||p.city!==city||cat!=='all'&&p.category!==cat)return;
+ from.focus({preventScroll:true});
+ // These are two views of one country route, not a second history entry.
+ profileTab='Map';countryMapSubject=id;render();
+ const title=$('#countryMapPreviewTitle');
+ title?.focus({preventScroll:true});
+ title?.scrollIntoView({block:'start',behavior:'instant'});
+ storeNavigation();
 }
 function toggleCityPhotoMap(){
  if(page!=='Country'||city==='all')return;
@@ -904,7 +917,7 @@ function citySpread(c,local,featured,photo){
  </div>
  ${photo?cityPhotoCard(featured,photo,true):'<div class="atlas-city-cover-label">Atlas illustration · regional map</div>'}
  </div>
- ${companions.length?`<div class="atlas-city-photo-desk"><div class="atlas-city-photo-desk-head"><div><div class="eyebrow">On location</div><h3>${esc(city)} in photographs</h3></div><p class="fine">Choose a photograph to open that place’s guide.</p></div><div class="atlas-city-contact-sheet" data-city-photo-count="${companions.length}">${companions.map(p=>cityPhotoCard(p,atlasPhoto(c,p))).join('')}</div></div>`:''}
+ ${companions.length?`<div class="atlas-city-photo-desk"><div class="atlas-city-photo-desk-head"><div><div class="eyebrow">On location</div><h3>${esc(city)} in photographs</h3></div><p class="fine">Open a place guide or see its map reference.</p></div><div class="atlas-city-contact-sheet" data-city-photo-count="${companions.length}">${companions.map(p=>cityPhotoCard(p,atlasPhoto(c,p))).join('')}</div></div>`:''}
  </section>`;
 }
 function countryBrowseCover(c,local){
@@ -1147,7 +1160,7 @@ function countryMapPreview(p){
  <div class="country-map-preview-image ${photo?'has-photo':''}">${photo?photoImage(photo,'',true):profileArt(c,p,false)}<span class="country-map-preview-pill">${pin?'Verified site':'Approximate area only'}</span></div>
  <div class="country-map-feature-copy"><div class="eyebrow">${esc(catName(p.category))} · ${esc(p.city)}</div><h4 id="countryMapPreviewTitle" tabindex="-1">${esc(p.name)}</h4><p>${esc(p.description)}</p><p class="fine">${pin?esc(pin.kind):'This place shares an area marker. Its exact position is not verified.'}</p>
  ${pin?'<p class="fine">'+fieldSource(pin.source,pin.credit)+'</p>':''}${photo?photoCredit(photo):'<p class="fine">Atlas illustration, not a photograph.</p>'}
- <div class="country-map-preview-actions"><button type="button" id="countryMapFeaturedGuide" class="rust" onclick="openPlace('${esc(p.id)}',this)">${actionLabel('Open place guide')}</button><button type="button" onclick="focusCountryMapResult('${esc(p.id)}')">Show in list</button>${shortlistToggleMarkup(p)}${shortlistLaunchMarkup(c)}</div></div></article>`;
+ <div class="country-map-preview-actions"><button type="button" id="countryMapFeaturedGuide" class="rust" onclick="openPlace('${esc(p.id)}',this)">${actionLabel('Open place guide')}</button><button type="button" id="countryMapPlacePlan" aria-label="Plan around ${esc(p.name)}" onclick="this.focus({preventScroll:true});openPlacePlan('${esc(p.id)}')">${atlasIcon('route')} Plan around here</button><button type="button" onclick="focusCountryMapResult('${esc(p.id)}')">Show in list</button>${shortlistToggleMarkup(p)}${shortlistLaunchMarkup(c)}</div></div></article>`;
 }
 function countryMapSelectors(results){
  if(city==='all'||!results.length)return '';
