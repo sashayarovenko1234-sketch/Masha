@@ -2168,3 +2168,20 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  .atlas-city-categories button svg{width:13px;height:13px}
  .atlas-city-categories button b{flex:none;padding-inline:2px;min-width:1.45em}
 }
+
+/* Keeps storage failures visible without reporting an uncommitted save. */
+#atlasSaveNotice{position:fixed;z-index:35;inset:auto max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) auto;max-width:min(26rem,calc(100vw - 2rem));margin:0;padding:.65rem .85rem;border:1px solid var(--rust);border-radius:.7rem;background:var(--paper);color:var(--ink);box-shadow:0 6px 24px #172a2250;font-size:.86rem;font-weight:650;pointer-events:none}
+#atlasSaveNotice:empty{width:1px;height:1px;overflow:hidden;padding:0;border:0;clip-path:inset(100%)}
+.photo-viewer .viewer-toolbar:has(#viewerStopStatus.atlas-save-error){flex-wrap:wrap}
+#viewerStopStatus.atlas-save-error{flex:1 0 100%;min-width:0;border:1px solid #d5a77e;border-radius:.45rem;background:#453123;color:#fff4df;padding:.4rem .6rem;font-size:.78rem;line-height:1.35;letter-spacing:normal}
+.collection-totals>button{display:grid;align-content:center;gap:5px;padding:12px 8px;min-width:0;border:0;border-radius:0;text-align:center;background:transparent;color:inherit}
+.collection-totals>button+button{border-left:1px solid #dfecd149}
+.collection-totals>button:hover:not(:disabled),.collection-totals>button:focus-visible{background:#ffffff1a}
+.collection-totals>button:disabled{opacity:.68;cursor:default}
+.collection-bookmarks-head{margin:2.1rem 0 .7rem;padding-bottom:.65rem;border-bottom:1px solid var(--line)}
+.collection-bookmarks-head h2{margin:.25rem 0}
+.collection-bookmarks-head p{margin:0}
+.collection-empty h3{margin:.5rem 0}
+:is(#collectionShortlistTitle,#collectionTripsTitle,#collectionBookmarksTitle){scroll-margin-block-start:18px}
+@media(max-width:1000px){:is(#collectionShortlistTitle,#collectionTripsTitle,#collectionBookmarksTitle){scroll-margin-block-start:122px}}
+@media(max-width:700px){#atlasSaveNotice{bottom:calc(76px + env(safe-area-inset-bottom))}.collection-totals>button{padding:9px 5px}}
