@@ -1423,6 +1423,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '23':{
+  number:'24',
+  title:'Germany, from canal lights to hilltop castles.',
+  intro:'Start with the lights reflected in Hamburg’s warehouse district. Follow Berlin’s waterfront and its surviving stretch of wall, then look over the rooftops of Munich before heading south to the Bavarian foothills. Heidelberg makes a separate stop on the Neckar.',
+  scenes:[
+   ['23-9','Canal lights in the Speicherstadt','Brick warehouses line two dark canals where they meet beneath the illuminated Wasserschloss.'],
+   ['23-1','Across the Spree to Museum Island','The dome of the Bode Museum reflects in the river at the northern tip of the island.'],
+   ['23-0','Sunrise at Brandenburg Gate','The pale sky brightens behind the columns at Pariser Platz.'],
+   ['23-2','Along the Wall on Mühlenstraße','The wide street view shows the surviving stretch of wall beside the public pavement, without isolating an individual mural.'],
+   ['23-3','Under the clouds in Kreuzberg','The canal bends under a low arched bridge in this high-dynamic-range photograph.'],
+   ['23-4','High above Marienplatz','The spire and façade of the New Town Hall overlook the square below.'],
+   ['23-5','A market stall at Viktualienmarkt','Bowls of olives and antipasti fill the stall in Munich’s open-air market.'],
+   ['23-6','The Monopteros above the lawn','A white colonnade crowns a small hill in the English Garden.'],
+   ['23-7','Neuschwanstein in winter','Seen from the Bavarian countryside, the castle stands on a ridge beneath the snowy slopes of the Tegelbergkopf and Hoher Straußberg.'],
+   ['23-8','Heidelberg Castle above the roofs','The red sandstone ruins sit on a wooded hillside over the old town.']
+  ]
+ },
  '32':{
   number:'23',
   title:'New Zealand, from winter lakes to steaming terraces.',
