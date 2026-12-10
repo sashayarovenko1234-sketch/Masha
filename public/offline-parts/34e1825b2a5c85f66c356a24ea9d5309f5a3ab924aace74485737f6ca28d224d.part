@@ -787,6 +787,7 @@ let countryInterest='',countryMapSubject='',regionalMonth=month,regionalTrip=nul
 function countryGuideFocus(){
  if(page!=='Country')return null;
  const node=document.activeElement,card=node?.closest('.country-postcard');
+ if(node?.dataset?.countryAction)return [node.dataset.countryAction,'action'];
  if(node?.dataset?.regionalAction)return [node.dataset.regionalAction,'regional'];
  if(node?.dataset?.atlasEditionFocus)return [node.dataset.atlasEditionFocus,'edition'];
  if(node?.closest('#countryAtlasEdition')&&node.matches('[data-shortlist-launch]'))return [null,'edition-plan'];
@@ -893,7 +894,7 @@ function applyNavigation(route, previous={}, restore=false){
  window.scrollTo({top:restore&&Number.isFinite(previous.scroll)?previous.scroll:0,left:0,behavior:'instant'});
  if(page==='Country'&&restore&&previous.countryFocus){
   const [id,kind]=previous.countryFocus;
-  const button=kind==='plan'?$('#guideJourneyPlan'):[...document.querySelectorAll('.country-postcard')].find(card=>card.dataset.guidePlace===id)?.querySelector(kind==='photo'?'.country-postcard-image':'.country-postcard-guide');
+  const button=kind==='action'?[...document.querySelectorAll('[data-country-action]')].find(el=>el.dataset.countryAction===id):kind==='plan'?$('#guideJourneyPlan'):[...document.querySelectorAll('.country-postcard')].find(card=>card.dataset.guidePlace===id)?.querySelector(kind==='photo'?'.country-postcard-image':'.country-postcard-guide');
   const browse=[...document.querySelectorAll('[data-browse-place]')].find(card=>card.dataset.browsePlace===id);
   const interest=[...document.querySelectorAll('[data-interest-place]')].find(card=>card.dataset.interestPlace===id)?.querySelector('button');
   (kind==='regional'?[...document.querySelectorAll('[data-regional-action]')].find(x=>x.dataset.regionalAction===id):kind==='edition'?[...document.querySelectorAll('[data-atlas-edition-focus]')].find(x=>x.dataset.atlasEditionFocus===id):kind==='edition-plan'?$('#countryAtlasEdition [data-shortlist-launch]'):kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-subject'?[...document.querySelectorAll('[data-map-subject]')].find(x=>x.dataset.mapSubject===id):kind==='map-canvas'?$('#map'):kind==='map-preview-title'?$('#countryMapPreviewTitle'):kind==='map-area'?[...document.querySelectorAll('.country-map-hub')].find(x=>x.dataset.hub===id):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='city-plan'?$('#cityPlanAction'):kind==='city-photo'?[...document.querySelectorAll('[data-city-photo]')].find(x=>x.dataset.cityPhoto===id):kind==='city-photo-map'?[...document.querySelectorAll('[data-city-photo-map]')].find(x=>x.dataset.cityPhotoMap===id):kind==='map-place-plan'?$('#countryMapPlacePlan'):kind==='map-shortlist'?$('[data-shortlist-launch]'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
@@ -1413,9 +1414,10 @@ function setCountryBrowseView(mode){
  profileTab=mode==='Map'?'Map':'Places';
  updateCountryBrowse(()=>$(profileTab==='Map'?'#countryViewMap':'#countryViewList'));
 }
-function openPlaceCity(id,mode){
+function openPlaceCity(id,mode,trigger){
  const p=placeBy(id);
  if(!p)return;
+ trigger?.focus({preventScroll:true});
  navigateAtlas({page:'Country',id:p.countryId});
  showCountryPlaces(p.city,'all',mode);
 }
@@ -2458,10 +2460,15 @@ function startRegionalPlan(id,trigger){
 function selectCountryTab(tab){
  profileTab=tab;render();$('[data-country-tab="'+tab+'"]')?.focus({preventScroll:true});storeNavigation();
 }
+function openCountryGuideAction(destination,trigger){
+ if(page!=='Country'||!['Trip Planner','Budget'].includes(destination))return;
+ trigger.focus({preventScroll:true});
+ navigateAtlas({page:destination,id:selected});
+}
 function country(){const c=cBy(selected),entries=places.filter(p=>p.countryId===c.id);
  const browsing=['Places','Map'].includes(profileTab);
  $('#app').classList.toggle('atlas-city-browsing',browsing);
- $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><span class="guide-illustration-note">Atlas illustration · regional map</span><div class="row">${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}${btn('Budget',"go('Budget')")}${bookmarkButton(c.id,c.name)}</div></div></div>${countryFacts(c)}${guidePhotoRail(atlasPhoto(c))}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>`<button type="button" data-country-tab="${t}" aria-pressed="${profileTab===t}" class="${profileTab===t?'active':''}" onclick="selectCountryTab(this.dataset.countryTab)">${t}</button>`).join('')}${btn('Collections ↓','showCountryInterest()')}${ATLAS_COUNTRY_EDITIONS[c.id]?btn('Photo edition ↓','jumpCountryAtlasEdition()'):''}</div><div id="profile"></div>`;let el=$('#profile');
+ $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><span class="guide-illustration-note">Atlas illustration · regional map</span><div class="row"><button type="button" class="rust" data-country-action="plan" onclick="openCountryGuideAction('Trip Planner',this)">Plan this trip</button><button type="button" data-country-action="budget" onclick="openCountryGuideAction('Budget',this)">Budget</button>${bookmarkButton(c.id,c.name)}</div></div></div>${countryFacts(c)}${guidePhotoRail(atlasPhoto(c))}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>`<button type="button" data-country-tab="${t}" aria-pressed="${profileTab===t}" class="${profileTab===t?'active':''}" onclick="selectCountryTab(this.dataset.countryTab)">${t}</button>`).join('')}${btn('Collections ↓','showCountryInterest()')}${ATLAS_COUNTRY_EDITIONS[c.id]?btn('Photo edition ↓','jumpCountryAtlasEdition()'):''}</div><div id="profile"></div>`;let el=$('#profile');
  if(profileTab==='Overview'){el.innerHTML=countryVisualPlaces(c,entries)+`<div class="split"><div class="card pad"><h2>About ${esc(c.name)}</h2><p>${esc(c.description)}</p><p><b>Best for:</b> ${allCats.filter(key=>entries.some(p=>p.category===key)).map(key=>esc(interestLabels[key])).join(' · ')}</p><p><b>Local currency:</b> ${c.currency}</p>${c.guideSource?`<p class="fine"><a href="${esc(c.guideSource)}" target="_blank" rel="noopener">Tourism guide · external reference</a></p>`:''}<h3>Best months to explore</h3>${months(c)}<p class="fine">${esc(c.seasonNote)}</p>${ATLAS_REGIONAL_SEASONS[c.id]?`<button type="button" class="country-season-action" onclick="jumpRegionalGuide()">${atlasIcon('calendar')}${actionLabel('Compare regional seasons')}</button>`:''}<h3>Estimated domestic budget</h3><div class="numbers">${['economy','comfort','premium'].map(t=>`<div><b style="font-size:23px">${rub(estimate(c,7,2,t).perPersonPerDay)}</b>${catName(t)}</div>`).join('')}</div><p class="fine">Per person per day, 2 travellers, 7 days, shared room, includes reserve; excludes international travel.</p></div>${atlasScalePanel('Country characteristics',countryMetrics(c),sourceNote)}</div>${preparationSources(c)}`;
  if($('#countryAtlasEdition'))countryEditionObserver=observeDeferredPhotos($('#countryAtlasEdition'));
 }else if(profileTab==='Places'||profileTab==='Map'){countryBrowse(c,entries);
@@ -2632,12 +2639,12 @@ function place(){
  const nearby=placeCompanions(p,c),pair=PLACE_AREA_PAIR[p.id];
  $('#app').innerHTML=`${btn('← '+esc(c.name),`openCountry('${c.id}')`)}
  <div class="profile-head place-hero atlas-field-hero section" style="margin-top:14px"><div class="profile-copy"><div class="eyebrow">${esc(c.name)} / ${esc(p.city)} / ${esc(catName(p.category))}</div><h1>${esc(p.name)}</h1><p>${esc(note.bestFor||interestLabels[p.category])}</p>
- <div class="row"><button id="placePlanAction" data-place-focus="planner" class="rust" type="button" onclick="openPlacePlan('${p.id}')">Plan from ${esc(p.city)}</button>${bookmarkButton(p.id,p.name)}</div></div>
+ <div class="row"><button id="placePlanAction" data-place-focus="planner" class="rust" type="button" onclick="openPlacePlan('${p.id}',null,this)">Plan from ${esc(p.city)}</button>${bookmarkButton(p.id,p.name)}</div></div>
  <div class="place-art" aria-hidden="true">${profileArt(c,p)}</div></div>
  <div class="trip-shortlist-bar" aria-label="Trip shortlist"><div><div class="eyebrow">Build your trip</div><strong>Keep the places you want to visit</strong></div><div class="trip-shortlist-actions">${shortlistToggleMarkup(p)}${shortlistLaunchMarkup(c)}</div>${shortlistStatusMarkup()}</div>
  ${guidePhotoRail(atlasPhoto(c,p),true)}
  ${photo?'':'<p class="fine atlas-field-illustration">Illustration, not a photograph of this place.</p>'}
- <nav class="atlas-place-context" aria-label="Continue exploring this area"><div><div class="eyebrow">Explore the area</div><strong>${esc(p.city)}</strong></div><div>${btn(esc(p.city)+' places',`openPlaceCity('${p.id}','Places')`)}${btn('Open area map',`openPlaceCity('${p.id}','Map')`)}</div></nav>
+ <nav class="atlas-place-context" aria-label="Continue exploring this area"><div><div class="eyebrow">Explore the area</div><strong>${esc(p.city)}</strong></div><div><button type="button" data-place-focus="area-places" onclick="openPlaceCity('${p.id}','Places',this)">${esc(p.city)} places</button><button type="button" data-place-focus="area-map" onclick="openPlaceCity('${p.id}','Map',this)">Open area map</button></div></nav>
  <nav class="atlas-place-subnav" aria-label="In this field guide">
   <button type="button" onclick="jumpPlaceGuide('fieldAccessTitle')">01 <span>Getting there</span></button>
   <button type="button" onclick="jumpPlaceGuide('fieldMapTitle')">02 <span>Map reference</span></button>
@@ -2648,11 +2655,19 @@ function place(){
  ${placePhotoStory(p,photo)}
  <div class="atlas-field-workspace section"><div class="atlas-field-main">
   <section class="atlas-field-about card pad"><div class="eyebrow">The field guide</div><h2>Visit overview</h2><p>${esc(p.description)}</p><div class="atlas-field-tags"><span>${atlasIcon(p.category)} ${esc(interestLabels[p.category])}</span><span>${atlasIcon('map')} ${esc(p.city)}, ${esc(c.name)}</span></div></section>
-  <section class="atlas-field-pack card pad"><div class="eyebrow">Before you go</div><h2>What to bring</h2><ul>${[...new Set([...(note.pack||fieldPack[p.category]||[]),...(ROUTE_PREPARATION[p.id]?.pack||[])])].map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${esc(note.check||'Check local opening hours, entry rules and conditions before you go.')}</p>${fieldSource(note.source,note.label)}<div class="toolbar">${btn('Open packing checklist',`openPreparation('${c.id}','${p.id}')`)}</div></section>
+  <section class="atlas-field-pack card pad"><div class="eyebrow">Before you go</div><h2>What to bring</h2><ul>${[...new Set([...(note.pack||fieldPack[p.category]||[]),...(ROUTE_PREPARATION[p.id]?.pack||[])])].map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${esc(note.check||'Check local opening hours, entry rules and conditions before you go.')}</p>${fieldSource(note.source,note.label)}<div class="toolbar"><button type="button" data-place-focus="packing" onclick="this.focus({preventScroll:true});openPreparation('${c.id}','${p.id}')">Open packing checklist</button></div></section>
   <section class="atlas-field-season card pad"><div class="eyebrow">When to go</div><h2>Regional travel seasons</h2>${months(c)}<p>${esc(c.seasonNote)}</p><p class="fine">This is broad country guidance; site-specific conditions may differ.</p></section>
  </div><aside class="atlas-field-side">
   ${atlasScalePanel('Place characteristics',placeScaleRows(note),'Each 1–10 scale measures a different trait. Unmeasured traits are left blank.')}
-  <section class="atlas-field-budget card pad"><div class="eyebrow">Budget reference · ${esc(c.name)}</div><h2>${rub(estimate(c,7,2).perPersonPerDay)} <small>/ person / day</small></h2><p>Country-level Comfort estimate for two travellers sharing a room. Not an entry fee or live quote. No flights included.</p>${btn('Plan the domestic trip',`openPlacePlan('${p.id}')`,'rust')}</section>
+  <section class="atlas-field-budget card pad" aria-labelledby="fieldBudgetTitle">
+ <div class="atlas-field-budget-kicker"><span aria-hidden="true">${atlasIcon('wallet')}</span><div class="eyebrow">Budget reference · ${esc(c.name)}</div></div>
+ <h2 id="fieldBudgetTitle">${rub(estimate(c,7,2).perPersonPerDay)} <small>per person / day</small></h2>
+ <ul aria-label="Estimate assumptions"><li>Comfort</li><li>2 travellers · shared room</li><li>No flights</li></ul>
+ <p>Country-level estimate, not an entry fee or live quote.</p>
+ <div class="atlas-field-budget-handoff">
+  <div><strong>Start in ${esc(p.city)}</strong><p>The planner starts with this city and includes this place in your route brief.</p></div>
+  <button type="button" class="rust" data-place-focus="budget-planner" onclick="openPlacePlan('${p.id}',null,this)">Plan the domestic trip</button>
+ </div></section>
  </aside></div>
  ${preparationSources(c,p)}
  <section class="atlas-field-map section" aria-labelledby="fieldMapTitle"><div class="eyebrow">On the map</div><h2 id="fieldMapTitle" tabindex="-1" data-place-focus="map">${esc(p.city)}</h2><div class="mapbox"><canvas id="map" width="1000" height="460"></canvas></div><p class="fine">${pin?esc(pin.kind)+' · '+fieldSource(pin.source,pin.credit)+'. Offline reference, not street or trail navigation.':'Approximate city / regional hub, not a precise site location.'} ${pin&&ATLAS_LOCAL_COASTS[p.city]?'Generalized coastline: '+fieldSource('https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/','Natural Earth')+'.':''}</p></section>
