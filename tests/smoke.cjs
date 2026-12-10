@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const expectedPhotoCount=317;
+const expectedPhotoCount=325;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
  try{
@@ -728,13 +728,14 @@ const expectedPhotoCount=317;
    assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Blue Medina of Chefchaouen, Morocco');
    await gallery.getByRole('button',{name:'Next photograph'}).click();
    assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Table Mountain from Bloubergstrand, South Africa');
-   await gallery.getByRole('button',{name:'South America, 2 postcards'}).press('Enter');
-   assert.equal(await gallery.locator('.gallery-thumb').count(),2);
+   const southAmericaCount=await page.evaluate(()=>ATLAS_PHOTOS.filter(p=>cBy(p.country).region==='South America').length);
+   await gallery.getByRole('button',{name:`South America, ${southAmericaCount} postcards`}).press('Enter');
+   assert.equal(await gallery.locator('.gallery-thumb').count(),southAmericaCount);
    assert.equal(await gallery.locator('.gallery-photo').getAttribute('alt'),'Sugarloaf Mountain and Guanabara Bay, Rio de Janeiro');
    await gallery.getByRole('button',{name:'Next photograph'}).click();
    assert.match(await gallery.locator('.gallery-photo').getAttribute('alt'),/^Ipanema Beach/);
    await gallery.getByRole('button',{name:'View full photograph'}).click();
-   assert.equal(await filteredViewer.locator('.viewer-count').innerText(),'2 / 2');
+   assert.equal(await filteredViewer.locator('.viewer-count').innerText(),`2 / ${southAmericaCount}`);
    await page.keyboard.press('Escape');
    await gallery.getByRole('button',{name:`All regions, ${expectedPhotoCount} postcards`}).click();
    assert.equal(await gallery.locator('.gallery-thumb').count(),expectedPhotoCount);

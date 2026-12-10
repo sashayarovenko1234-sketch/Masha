@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '29':{
+  number:'30',
+  title:'Brazil, from the spray of Iguaçu to the Rio waterfront.',
+  intro:'Start with the falls seen from Brazil, then look down on two rivers meeting near Manaus. Head to Salvador for the façades of Pelourinho, São Paulo for the market and MASP, and Rio for the beaches and city hills. These stops span several regions, not a single itinerary.',
+  scenes:[
+   ['29-7','High water at Iguaçu Falls','In this 2015 photograph from the Brazilian side, red-brown water drops over a broad shelf of rock and throws mist into the trees.'],
+   ['29-9','Where two rivers run side by side','From the air near Manaus, the dark Rio Negro and the much lighter Solimões meet in a long, visible seam.'],
+   ['29-8','Along the cobbles in Pelourinho','The street curves past rows of façades and the towers of Nossa Senhora do Rosário dos Pretos in Salvador.'],
+   ['29-5','Under the market’s vaulted roof','This 2025 photograph looks down an aisle of São Paulo’s Municipal Market beneath the long skylight.'],
+   ['29-6','The red frame on Avenida Paulista','Lina Bo Bardi’s building stands above the pavement on red supports. This is a street view, not a photograph of the collection.','https://masp.org.br/en/about','MASP: the building and its history'],
+   ['29-4','A tram on the Lapa arches','A yellow tram crosses the Carioca Aqueduct in this photograph from 2008. The image is not a guide to current tram service.'],
+   ['29-0','Corcovado from across the lagoon','Look on the left ridge for the small silhouette of Christ the Redeemer. This landscape was photographed from Lagoa Rodrigo de Freitas, not the viewing platform.'],
+   ['29-1','Sugarloaf above Guanabara Bay','The rounded summit stands above the water at the entrance to the bay.'],
+   ['29-2','The arc of Copacabana','A photograph from 2011 follows Copacabana’s long curve of sand and its high-rise waterfront.'],
+   ['29-3','Ipanema and the Two Brothers','Morro Dois Irmãos frames the coast beyond Ipanema Beach.']
+  ]
+ },
  '28':{
   number:'29',
   title:'Mexico, from mineral cliffs to the Caribbean.',
