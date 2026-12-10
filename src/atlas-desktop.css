@@ -2020,3 +2020,25 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  .atlas-story-card .atlas-story-photo{aspect-ratio:16/9}
 }
 @media(prefers-reduced-motion:reduce){.atlas-story-photo img{transition:none}}
+
+/* Collect stops without interrupting the photographs. */
+.photo-viewer .viewer-toolbar-actions{gap:7px}
+.photo-viewer .viewer-toolbar button.viewer-stop:not([hidden]){
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:auto;
+ padding:0 12px;border-radius:20px;font-family:inherit;font-size:12px;font-weight:600;line-height:1.1;
+ white-space:nowrap;letter-spacing:0;border-color:#f8eaca55;color:#fff4db
+}
+.photo-viewer .viewer-toolbar button.viewer-stop[aria-pressed="true"]{background:#324e3e;border-color:#c5d6a9}
+.photo-viewer #viewerPlanStops:not([hidden]){background:#f0d9a8;border-color:#f0d9a8;color:#18291e}
+.gallery-trip-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 15px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.gallery-trip-bar strong{display:block;font:600 clamp(18px,2vw,24px)/1.14 var(--atlas-serif);margin:4px 0}
+.gallery-trip-bar p{color:var(--muted);font-size:13px;margin:0}
+.gallery-trip-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gallery-trip-actions button{min-height:44px}
+.gallery-trip-actions [data-shortlist-launch]:not([hidden]){background:var(--rust);border-color:var(--rust);color:#fff}
+@media(max-width:540px){
+ .photo-viewer .viewer-toolbar:has(#viewerSaveStop:not([hidden]))>span:first-child{display:none}
+ .photo-viewer .viewer-toolbar:has(#viewerSaveStop:not([hidden])) .viewer-toolbar-actions{margin-left:auto}
+}
+@media(max-width:360px){.photo-viewer .viewer-toolbar:has(#viewerSaveStop:not([hidden])){padding-inline:8px}.photo-viewer .viewer-toolbar button.viewer-stop:not([hidden]){padding-inline:8px}}
+.photo-viewer .viewer-toolbar button[hidden]{display:none}

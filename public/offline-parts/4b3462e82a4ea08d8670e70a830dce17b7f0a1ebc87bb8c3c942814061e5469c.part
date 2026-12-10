@@ -440,6 +440,7 @@ function openPhotoViewer(index=galleryIndex, trigger=null, fromGrid=false, count
  showPhotoViewer();
  if(typeof el.showModal==='function'){if(!el.open)el.showModal()}else el.setAttribute('open','');
  document.body.classList.add('viewer-open');
+ $('#viewerStopStatus').textContent='';
  $('#photoClose').focus();
 }
 function resetPhotoViewer(){
@@ -456,9 +457,42 @@ function closePhotoViewer(){
 function showPhotoViewer(){
  const solo=viewerSoloIndex!==null,index=viewerSoloIndex??viewerGridIndex??galleryIndex,p=ATLAS_PHOTOS[index],indices=viewerCountryIndices??galleryIndices();
  $('.viewer-actions').hidden=solo||indices.length<2;
+ syncViewerStops();
  const guide=$('#viewerGuide');
  guide.hidden=solo||!placeBy(p.place)||(page==='Place'&&p.place===currentPlace);
  $('#photoViewerBody').innerHTML='<div class="viewer-image"><div class="viewer-fallback">Image unavailable · '+esc(p.title)+'</div>'+photoImage(p,'viewer-photo')+'</div><div class="viewer-caption"><div><h2>'+esc(p.title)+'</h2>'+photoCredit(p)+'</div>'+(solo?'':'<span class="viewer-count">'+(indices.indexOf(index)+1)+' / '+indices.length+'</span>')+'</div>';
+}
+function viewerPlace(){
+ const photo=ATLAS_PHOTOS[viewerSoloIndex??viewerGridIndex??galleryIndex];
+ return photo&&placeBy(photo.place);
+}
+function syncViewerStops(){
+ const p=viewerPlace(),save=$('#viewerSaveStop'),plan=$('#viewerPlanStops');
+ const offered=!!p&&['Home','Country','Place'].includes(page);
+ const count=offered?countryShortlist(p.countryId).length:0;
+ if(plan===document.activeElement&&!count&&offered)save.focus();
+ save.hidden=!offered;plan.hidden=!count;
+ if(!offered)return;
+ const on=tripShortlist.includes(p.id);
+ save.textContent=on?'✓ Saved':'+ Save stop';
+ save.setAttribute('aria-pressed',String(on));
+ save.setAttribute('aria-label','Shortlist '+p.name);
+ plan.textContent='Plan ('+count+')';
+ plan.setAttribute('aria-label','Plan '+cBy(p.countryId).name+' shortlist ('+count+')');
+}
+function toggleViewerStop(){
+ if(!$('#photoViewer').open||$('#viewerSaveStop').hidden)return;
+ const p=viewerPlace();
+ if(!p)return;
+ toggleTripShortlist(p.id,$('#viewerSaveStop'),$('#viewerStopStatus'));
+ syncViewerStops();
+}
+function planViewerStops(){
+ if(!$('#photoViewer').open||$('#viewerPlanStops').hidden)return;
+ const p=viewerPlace();
+ if(!p||!countryShortlist(p.countryId).length)return;
+ closePhotoViewer();
+ startShortlistPlan(p.countryId);
 }
 function viewerStep(n){
  if(viewerSoloIndex!==null)return;
@@ -588,6 +622,9 @@ function stopCatalogThumbs(){
 }
 function galleryDepth(){if(!matchMedia('(min-width:1180px) and (hover:hover) and (prefers-reduced-motion:no-preference)').matches)return;const el=$('#atlasGallery .gallery-scene'),img=el?.querySelector('.gallery-photo');if(!img)return;el.onpointermove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;img.style.transform='scale(1.035) translate('+(-x*10)+'px,'+(-y*8)+'px)'};el.onpointerleave=()=>{img.style.transform=''}}
 
+function galleryTripBar(c,p){
+ return `<section class="gallery-trip-bar" aria-label="Plan from the photo atlas"><div><div class="eyebrow">From photograph to itinerary</div><strong>${esc(c.name)} trip shortlist</strong><p>Keep this stop while you browse. Plan your saved places together.</p></div><div class="gallery-trip-actions">${shortlistToggleMarkup(p,'data-gallery-return="save"')}${shortlistLaunchMarkup(c,'data-gallery-return="plan"')}</div><span class="atlas-visually-hidden" role="status" id="galleryTripStatus"></span></section>`;
+}
 function showGallery(filterChanged=false,loadCover=false){
  const el=$('#atlasGallery');if(!el)return;
  stopGalleryThumbs();
@@ -599,7 +636,7 @@ function showGallery(filterChanged=false,loadCover=false){
  if(indices.length&&!indices.includes(galleryIndex))galleryIndex=indices[0];
  const p=indices.length?ATLAS_PHOTOS[galleryIndex]:null,c=p&&cBy(p.country),place=p&&placeBy(p.place);
  const position=String(indices.indexOf(galleryIndex)+1).padStart(2,'0')+' / '+String(indices.length).padStart(2,'0');
- el.innerHTML=galleryFilters()+(p?'<div class="gallery-scene"><div class="gallery-fallback">'+profileArt(c,null,false)+'</div>'+photoImage(p,'gallery-photo',false,!loadCover,loadCover)+'<div class="gallery-shade"></div><div class="gallery-copy"><div class="eyebrow" aria-live="polite">'+esc(galleryRegion||'Postcards from the world')+' · '+position+'</div><h2>'+esc(c.name)+'</h2><p>'+esc(p.title)+'</p><div class="gallery-destinations">'+(place?btn(actionLabel('Explore this place'),"openPlace('"+place.id+"',this)",'rust'):'')+btn('Country guide',"openCountry('"+c.id+"',this)",place?'':'rust')+'</div></div><div class="gallery-controls">'+(atlasPhotosEnabled?'<button aria-label="View full photograph" onclick="openPhotoViewer()">'+atlasActionIcon('expand')+'</button>':'')+(indices.length>1?'<button aria-label="Previous photograph" onclick="galleryStep(-1)">'+atlasActionIcon('left')+'</button><button aria-label="Next photograph" onclick="galleryStep(1)">'+atlasActionIcon('right')+'</button>':'')+'</div></div><div class="gallery-meta">'+(atlasPhotosEnabled?photoCredit(p):'<span class="fine">Offline illustration</span>')+'</div>'+galleryBrowse(indices):'<div class="gallery-no-scenes"><h2>No postcards in this selection.</h2><p>Choose another interest or region to see the available photographs.</p><button type="button" onclick="clearGalleryFilters()">Clear photo filters</button></div>');
+ el.innerHTML=galleryFilters()+(p?'<div class="gallery-scene"><div class="gallery-fallback">'+profileArt(c,null,false)+'</div>'+photoImage(p,'gallery-photo',false,!loadCover,loadCover)+'<div class="gallery-shade"></div><div class="gallery-copy"><div class="eyebrow" aria-live="polite">'+esc(galleryRegion||'Postcards from the world')+' · '+position+'</div><h2>'+esc(c.name)+'</h2><p>'+esc(p.title)+'</p><div class="gallery-destinations">'+(place?btn(actionLabel('Explore this place'),"openPlace('"+place.id+"',this)",'rust'):'')+btn('Country guide',"openCountry('"+c.id+"',this)",place?'':'rust')+'</div></div><div class="gallery-controls">'+(atlasPhotosEnabled?'<button data-gallery-return="expand" aria-label="View full photograph" onclick="openPhotoViewer()">'+atlasActionIcon('expand')+'</button>':'')+(indices.length>1?'<button aria-label="Previous photograph" onclick="galleryStep(-1)">'+atlasActionIcon('left')+'</button><button aria-label="Next photograph" onclick="galleryStep(1)">'+atlasActionIcon('right')+'</button>':'')+'</div></div><div class="gallery-meta">'+(atlasPhotosEnabled?photoCredit(p):'<span class="fine">Offline illustration</span>')+'</div>'+(place&&atlasPhotosEnabled?galleryTripBar(c,place):'')+galleryBrowse(indices):'<div class="gallery-no-scenes"><h2>No postcards in this selection.</h2><p>Choose another interest or region to see the available photographs.</p><button type="button" onclick="clearGalleryFilters()">Clear photo filters</button></div>');
  const img=el.querySelector('.gallery-photo');
  if(img){
   const show=()=>img.decode().then(()=>img.classList.add('is-ready'),()=>{});
@@ -720,7 +757,8 @@ function catalogHistory(){
 function galleryHistory(){
  if(page!=='Home')return null;
  const focus=document.activeElement?.closest('#atlasGallery :is(.gallery-grid-card,[data-gallery-guide])');
- return {region:galleryRegion,theme:galleryTheme,layout:galleryLayout,index:galleryIndex,focus:focus?.dataset.photoId||focus?.dataset.galleryGuide,focusGuide:!!focus?.dataset.galleryGuide};
+ const action=document.activeElement?.closest('#atlasGallery [data-gallery-return]')?.dataset.galleryReturn;
+ return {region:galleryRegion,theme:galleryTheme,layout:galleryLayout,index:galleryIndex,focus:focus?.dataset.photoId||focus?.dataset.galleryGuide,focusGuide:!!focus?.dataset.galleryGuide,action};
 }
 let countryInterest='',countryMapSubject='',regionalMonth=month,regionalTrip=null,regionalObserver=null;
 function countryGuideFocus(){
@@ -853,6 +891,9 @@ function applyNavigation(route, previous={}, restore=false){
  }
  if(page==='Home'&&restore&&previous.homeChapter?.focus){
   [...document.querySelectorAll('[data-home-chapter-focus]')].find(x=>x.dataset.homeChapterFocus===previous.homeChapter.focus)?.focus({preventScroll:true});
+ }
+ if(page==='Home'&&restore&&previous.gallery?.action){
+  [...document.querySelectorAll('#atlasGallery [data-gallery-return]')].find(x=>x.dataset.galleryReturn===previous.gallery.action)?.focus({preventScroll:true});
  }
  if(page==='Home'&&restore&&previous.gallery?.focus){
   [...document.querySelectorAll(previous.gallery.focusGuide?'#atlasGallery [data-gallery-guide]':'#atlasGallery .gallery-grid-card')].find(card=>(card.dataset.galleryGuide||card.dataset.photoId)===previous.gallery.focus)?.focus({preventScroll:true});
@@ -2369,19 +2410,18 @@ try{
  }
 }catch{}
 function countryShortlist(id){return AtlasItinerary.shortlistIds(cBy(id),tripShortlist)}
-function shortlistToggleMarkup(p){
+function shortlistToggleMarkup(p,extra=''){
  const on=tripShortlist.includes(p.id);
- return `<button type="button" class="trip-shortlist-toggle" data-shortlist-id="${esc(p.id)}" aria-label="Shortlist ${esc(p.name)}" aria-pressed="${on}" onclick="toggleTripShortlist(this.dataset.shortlistId,this)">${on?'✓ Shortlisted':'+ Shortlist'}</button>`;
+ return `<button type="button" class="trip-shortlist-toggle" ${extra} data-shortlist-id="${esc(p.id)}" aria-label="Shortlist ${esc(p.name)}" aria-pressed="${on}" onclick="toggleTripShortlist(this.dataset.shortlistId,this)">${on?'✓ Shortlisted':'+ Shortlist'}</button>`;
 }
-function shortlistLaunchMarkup(c){
+function shortlistLaunchMarkup(c,extra=''){
  const count=countryShortlist(c.id).length;
- return `<button type="button" data-shortlist-launch="${esc(c.id)}" onclick="startShortlistPlan(this.dataset.shortlistLaunch,this)" ${count?'':'hidden'}>Plan shortlist (${count})</button>`;
+ return `<button type="button" ${extra} data-shortlist-launch="${esc(c.id)}" onclick="startShortlistPlan(this.dataset.shortlistLaunch,this)" ${count?'':'hidden'}>Plan shortlist (${count})</button>`;
 }
-function toggleTripShortlist(id,trigger){
+function toggleTripShortlist(id,trigger,status=$('#shortlistStatus')||$('#galleryTripStatus')){
  const p=placeBy(id);
  if(!p)return;
  const on=tripShortlist.includes(id),next=on?tripShortlist.filter(x=>x!==id):[...tripShortlist,id];
- const status=$('#shortlistStatus');
  if(!on&&countryShortlist(p.countryId).length>=AtlasItinerary.SHORTLIST_LIMIT){
   if(status)status.textContent='This country’s shortlist is full. Remove one place first.';
   return;
@@ -2402,9 +2442,8 @@ function toggleTripShortlist(id,trigger){
   const n=countryShortlist(button.dataset.shortlistLaunch).length;
   button.hidden=!n;button.textContent='Plan shortlist ('+n+')';
  }
- const output=$('#shortlistStatus');
- if(output)output.textContent=p.name+(on?' removed from':' added to')+' the '+cBy(p.countryId).name+' shortlist.';
- storeNavigation();
+ if(status)status.textContent=p.name+(on?' removed from':' added to')+' the '+cBy(p.countryId).name+' shortlist.';
+ if(!$('#photoViewer').open)storeNavigation();
 }
 function startShortlistPlan(id,trigger){
  const selectedStops=countryShortlist(id);
