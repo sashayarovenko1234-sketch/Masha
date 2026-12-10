@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '11':{
+  number:'33',
+  title:'Georgia, from the towers of Svaneti to the Black Sea.',
+  intro:'Start with the stone towers of Mestia and the forest trail toward Chalaadi Glacier. Then visit two hilltop landmarks, the bath quarter and flea market of Tbilisi, and the seafront and city square of Batumi. These stops span several regions, not a single itinerary.',
+  scenes:[
+   ['11-6','The stone towers of Mestia','Square stone towers rise above the rooftops. Low clouds hang over the wooded Svaneti slopes behind them.'],
+   ['11-7','Through the forest toward Chalaadi Glacier','Sunlight filters through conifers onto a rocky section of the trail. The photograph shows the trail, not the glacier.','https://georgia.travel/svan-glaciers-chalaati','Georgia Travel: Chalaati Glacier'],
+   ['11-5','Gergeti Trinity Church above Stepantsminda','The church and its bell tower stand on a high ridge in the Caucasus.'],
+   ['11-4','Jvari on the ridge above Mtskheta','Seen from Mtskheta, the monastery breaks the skyline at the end of a rocky ridge.'],
+   ['11-0','Narikala above the rooftops','The stones of the fortress trace the rise of the hill above Tbilisi. This is an archival view, not an access update.'],
+   ['11-1','The bath domes of Abanotubani','Brick domes sit low in the valley, with balconies and trees rising behind the baths.'],
+   ['11-2','On a table at Dry Bridge Market','Metal pitchers, old utensils and small objects fill a table at the Tbilisi flea market.'],
+   ['11-8','Under the palms on Batumi Boulevard','A palm-lined path runs parallel to the shore and separates the gardens from the beach.'],
+   ['11-9','A view over Europe Square','The square opens out between the old façades, with newer towers beyond. This view shows the plaza in its wider city setting.'],
+   ['11-3','Finding Tbilisi’s Dezerter Bazaar','No verified photograph is shown in this guide. Georgia’s tourism board has photographs and visitor information for this market.','https://georgia.travel/markets/deserters-bazaar','Georgia Travel: Dezerter Bazaar']
+  ]
+ },
  '9':{
   number:'32',
   title:'India, from Kerala’s backwaters to the gates of Agra.',
