@@ -1,0 +1,101 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
+ try{
+  for(const [width,height] of [[1366,768],[1920,1080],[390,844],[320,568]]){
+   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];
+   page.on('pageerror',err=>errors.push(String(err)));
+   await page.goto(url+'#/planner/0');
+   const save=page.getByRole('button',{name:'Save itinerary',exact:true});
+   const load=page.getByRole('button',{name:'Load saved',exact:true});
+   const status=page.locator('#planSaveStatus');
+   const stored=(id='0')=>page.evaluate(id=>JSON.parse(localStorage.getItem('atlas.savedPlan.'+id)),id);
+   const dialog=page.getByRole('dialog',{name:'Replace saved itinerary?'});
+   const cancel=dialog.getByRole('button',{name:'Cancel',exact:true});
+   const approve=dialog.getByRole('button',{name:'Replace itinerary'});
+   const focused=loc=>loc.evaluate(el=>document.activeElement===el);
+   await page.locator('#planMonth').selectOption('4');
+   await save.press('Enter');
+   const old=await stored();
+   assert.equal(old.fields.days,'7');
+   assert.match(await status.innerText(),/saved on this device/);
+   await save.press('Enter');
+   assert.equal(await dialog.count(),0);
+   assert.deepEqual(await stored(),old);
+   assert.match(await status.innerText(),/already saved/);
+   await page.locator('#days').fill('14');
+   await page.locator('#planMonth').selectOption('10');
+   await save.press('Enter');
+   assert.equal(await dialog.isVisible(),true);
+   assert.match(await dialog.innerText(),/Currently saved\s+April · 7 days/);
+   assert.match(await dialog.innerText(),/This plan\s+October · 14 days/);
+   assert.deepEqual(await stored(),old);
+   assert.equal(await focused(cancel),true);
+   await page.keyboard.press('Tab');
+   assert.equal(await focused(approve),true);
+   await page.keyboard.press('Shift+Tab');
+   assert.equal(await focused(cancel),true);
+   assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth));
+   if(process.env.ATLAS_SCREENSHOTS)await page.screenshot({path:'/tmp/atlas573-'+width+'.png'});
+   await page.keyboard.press('Enter');
+   assert.equal(await dialog.count(),0);
+   assert.equal(await focused(save),true);
+   assert.deepEqual(await stored(),old);
+   assert.equal(await page.locator('#days').inputValue(),'14');
+   assert.match(await status.innerText(),/unchanged/);
+   await save.press('Enter');
+   await page.keyboard.press('Escape');
+   assert.equal(await dialog.count(),0);
+   assert.deepEqual(await stored(),old);
+   assert.equal(await focused(save),true);
+   await page.reload();
+   await load.press('Enter');
+   assert.equal(await page.locator('#days').inputValue(),'7');
+   assert.equal(await page.locator('#planMonth').inputValue(),'4');
+   assert.equal(await focused(load),true);
+   await page.locator('#days').fill('14');
+   await page.locator('#planMonth').selectOption('10');
+   await save.press('Enter');
+   if(width===390){
+    // A changed saved copy must invalidate a confirmation already on screen.
+    await page.evaluate(()=>{const key='atlas.savedPlan.0',other=JSON.parse(localStorage.getItem(key));other.fields.days='6';localStorage.setItem(key,JSON.stringify(other));});
+    await approve.press('Enter');
+    assert.equal((await stored()).fields.days,'6');
+    assert.match(await status.innerText(),/changed/);
+    await save.press('Enter');
+    assert.match(await dialog.innerText(),/April · 6 days/);
+    // A refused write must leave the saved copy intact and report failure.
+    await page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='atlas.savedPlan.0')throw new Error('test refused write');return set.call(this,key,value);};});
+    await approve.press('Enter');
+    assert.equal((await stored()).fields.days,'6');
+    assert.match(await status.innerText(),/cannot save/);
+    await page.reload();
+    await page.locator('#days').fill('14');
+    await page.locator('#planMonth').selectOption('10');
+    await save.press('Enter');
+   }
+   await approve.press('Enter');
+   assert.equal(await dialog.count(),0);
+   assert.equal(await focused(save),true);
+   assert.match(await status.innerText(),/replaced on this device/);
+   assert.equal((await stored()).fields.days,'14');
+   assert.equal((await stored()).fields.planMonth,'10');
+   assert.match(await page.locator('#planSavedSummary').innerText(),/October · 14 days/);
+   await page.locator('#country').selectOption('2');
+   await save.press('Enter');
+   assert.equal(await dialog.count(),0);
+   assert.equal((await stored('2')).country,'2');
+   await page.goto(url+'#/planner/0');
+   await load.press('Enter');
+   assert.equal(await page.locator('#days').inputValue(),'14');
+   assert.equal(await page.locator('#planMonth').inputValue(),'10');
+   assert.equal((await stored('2')).country,'2');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   assert.deepEqual(errors,[]);
+   console.log(width+'px: duplicate save, comparison, cancel/escape, confirmed replace, reload and independent country passed');
+   await page.close();
+  }
+ }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

@@ -2776,17 +2776,69 @@ function validSavedItinerary(country,value){
 function readSavedItinerary(country){
  try{return validSavedItinerary(country,JSON.parse(localStorage.getItem(planStateKey+country)||'null'));}catch{return null;}
 }
+let pendingPlanReplacement=null;
+const savedPlanUnavailable='This browser cannot save the itinerary. Try exporting it instead.';
+function savedPlanFacts(s){
+ const {days,people,hub,tier,planMonth}=s.fields;
+ return {timing:MONTHS[+planMonth-1]+' · '+days+(days==='1'?' day':' days'),details:[hub,people+(people==='1'?' traveller':' travellers'),catName(tier)].filter(Boolean).join(' · ')};
+}
+function savedPlanDialog(){
+ return `<dialog id="planReplaceDialog" class="plan-replace-dialog" aria-labelledby="planReplaceTitle" aria-describedby="planReplaceIntro planReplaceNote">
+ <div class="eyebrow">Saved itineraries</div><h2 id="planReplaceTitle">Replace saved itinerary?</h2>
+ <p id="planReplaceIntro"></p><div id="planReplaceComparison" class="plan-replace-comparison"></div>
+ <p id="planReplaceNote" class="fine">Only one itinerary per country is stored on this device. Replacing it removes the previous saved settings.</p>
+ <div class="plan-replace-actions"><button type="button" id="planReplaceCancel" autofocus onclick="finishPlanReplacement(false)">Cancel</button><button type="button" class="rust" onclick="finishPlanReplacement(true)">Replace itinerary</button></div>
+ </dialog>`;
+}
+function savePlanSnapshot(snapshot,expectedRaw,message){
+ const status=$('#planSaveStatus'),key=planStateKey+snapshot.country;
+ try{
+  if(localStorage.getItem(key)!==expectedRaw){
+   refreshSavedTripAction();
+   status.textContent='The saved itinerary changed. Review it before trying again.';
+   return;
+  }
+  localStorage.setItem(key,JSON.stringify(snapshot));
+  refreshSavedTripAction();
+  status.textContent=message;
+ }catch{status.textContent=savedPlanUnavailable;}
+}
 function saveReadyItinerary(){
  const current=plannerHistory(),status=$('#planSaveStatus');
- if(!current||!status)return;
+ if(!current||!status||pendingPlanReplacement?.dialog.isConnected)return;
  for(const [id,[min,max]] of Object.entries(savedPlanLimits))current.fields[id]=String(readInt(id,min,max));
  const snapshot=validSavedItinerary(current.country,{...current,estimate:latestPlanTotal,savedAt:Date.now()});
  if(!snapshot)return;
- try{
-  localStorage.setItem(planStateKey+snapshot.country,JSON.stringify(snapshot));
-  refreshSavedTripAction();
-  status.textContent='Itinerary preferences saved on this device.';
- }catch{status.textContent='This browser cannot save the itinerary. Try exporting it instead.'}
+ let raw,existing=null;
+ try{raw=localStorage.getItem(planStateKey+snapshot.country);}catch{status.textContent=savedPlanUnavailable;return;}
+ try{existing=validSavedItinerary(snapshot.country,JSON.parse(raw));}catch{}
+ if(!existing){savePlanSnapshot(snapshot,raw,'Itinerary preferences saved on this device.');return;}
+ const signature=({savedAt,...preferences})=>JSON.stringify(preferences);
+ if(signature(existing)===signature(snapshot)){status.textContent='This itinerary is already saved on this device.';return;}
+ const dialog=$('#planReplaceDialog');
+ if(typeof dialog?.showModal!=='function'){
+  status.textContent='This browser cannot confirm a replacement. Your saved itinerary is unchanged.';
+  return;
+ }
+ $('#planReplaceIntro').textContent='You already have an itinerary for '+cBy(snapshot.country).name+'. Compare the two before replacing it.';
+ $('#planReplaceComparison').innerHTML=[[existing,'Currently saved'],[snapshot,'This plan']].map(([plan,label])=>{
+  const {timing,details}=savedPlanFacts(plan);
+  return `<div class="plan-replace-card"><span>${label}</span><strong>${esc(timing)}</strong><small>${esc(details)}</small>${plan.estimate===null?'':`<small>Group estimate: ${rub(plan.estimate)}</small>`}</div>`;
+ }).join('');
+ status.textContent='';
+ pendingPlanReplacement={dialog,snapshot,raw};
+ try{dialog.showModal();$('#planReplaceCancel').focus();}
+ catch{pendingPlanReplacement=null;status.textContent='The confirmation could not open. Your saved itinerary is unchanged.';}
+}
+function finishPlanReplacement(approved){
+ const pending=pendingPlanReplacement;
+ pendingPlanReplacement=null;
+ if(!pending)return;
+ if(pending.dialog.open)pending.dialog.close();
+ if(!pending.dialog.isConnected||page!=='Trip Planner'||$('#country')?.value!==pending.snapshot.country)return;
+ $('#saveItinerary')?.focus({preventScroll:true});
+ if(approved)savePlanSnapshot(pending.snapshot,pending.raw,'Saved itinerary replaced on this device.');
+ else $('#planSaveStatus').textContent='Your saved itinerary is unchanged.';
 }
 function showSavedItinerary(country){
  const snapshot=country===$('#country')?.value&&readSavedItinerary(country);
@@ -2795,11 +2847,18 @@ function showSavedItinerary(country){
   $('#planSaveStatus').textContent='Saved itinerary restored.';
  }else if($('#planSaveStatus'))$('#planSaveStatus').textContent='No saved itinerary for this country.';
 }
-function loadReadyItinerary(){showSavedItinerary($('#country').value)}
+function loadReadyItinerary(){showSavedItinerary($('#country').value);$('#loadReadyItinerary').focus({preventScroll:true});}
 function refreshSavedTripAction(){
- const country=$('#country').value;
- $('#loadReadyItinerary').disabled=!readSavedItinerary(country);
- $('#savedTripCollection').hidden=$('#loadReadyItinerary').disabled;
+ const country=$('#country').value,saved=readSavedItinerary(country);
+ $('#loadReadyItinerary').disabled=!saved;
+ $('#savedTripCollection').hidden=!saved;
+ $('#planSavedSummary').textContent=saved?savedPlanFacts(saved).timing+' · '+saved.fields.hub:'One itinerary per country, stored on this device.';
+ $('#planSavedTitle').textContent=saved?'Saved in '+cBy(country).name:'Keep this route';
+}
+function planSavePanel(){
+ return `<section class="plan-save-panel" aria-labelledby="planSavedTitle"><div class="plan-save-panel-head"><div class="eyebrow">Your itinerary</div><h3 id="planSavedTitle"></h3><p id="planSavedSummary"></p></div>
+ <div class="plan-save-actions"><button type="button" class="rust" id="saveItinerary" onclick="saveReadyItinerary()">Save itinerary</button><button type="button" id="loadReadyItinerary" onclick="loadReadyItinerary()">Load saved</button><button type="button" id="savedTripCollection" hidden onclick="openSavedTripCollection()">View saved trips</button>${btn('Export itinerary','exportPlan()')}</div>
+ <p id="planSaveStatus" class="fine" role="status"></p></section>`;
 }
 function openSavedTripCollection(){
  $('#savedTripCollection')?.focus({preventScroll:true});
@@ -2931,6 +2990,7 @@ function studioQuote(c,r,limit,monthIndex,hub,focus){
  </div>`;
 }
 function planner(){
+ pendingPlanReplacement=null;
  planJournalDay=1;planInterests=[];planMustVisit=[];plannerBudgetOrigin=null;
  $('#app').innerHTML=`<div id="plannerHero">${plannerHero(cBy(selected))}</div>
  <div class="studio-workspace"><section class="card studio-controls ready-route-controls" aria-labelledby="plannerInputTitle">
@@ -2956,7 +3016,8 @@ function planner(){
  </div><p class="fine">A transfer allowance is not a fare quote. Travel days are placeholders, not verified journey times.</p></fieldset>
  <input id="planAnchor" type="hidden" value=""></section>
  <aside id="studioQuote" class="studio-quote" aria-labelledby="studioQuoteTitle"></aside></div>
- <div id="readyOptions"></div><div id="plan" class="section"></div>`;
+ <div id="readyOptions"></div><div id="plan" class="section"></div>${savedPlanDialog()}`;
+ $('#planReplaceDialog').addEventListener('cancel',e=>{e.preventDefault();finishPlanReplacement(false)});
  $('#country').onchange=()=>{
   selected=$('#country').value;
   const hash=AtlasRouter.encode({page:'Trip Planner',id:selected});
@@ -3084,6 +3145,7 @@ function importPlanShortlist(){
  $('#plannerShortlistTitle')?.focus({preventScroll:true});
 }
 function makePlan(){
+ if(pendingPlanReplacement)finishPlanReplacement(false);
  const c=cBy($('#country').value),d=readInt('days',1,60),p=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value,hub=$('#hub').value,focus=$('#focus').value;
  const mode=$('#routeMode').value,planMonth=readInt('planMonth',1,12);
  const input=plannerTripInput(c,{hub,days:d,mode,maxHubs:+$('#maxHubs').value,focus,people:p,month:planMonth,anchor:$('#planAnchor').value,peoplePerRoom:readInt('room',1,10),reservePercent:readInt('reserve',0,100),transferAllowance:readInt('transfer',0,1e8),interests:planInterests,mustVisit:planMustVisit});
@@ -3103,7 +3165,7 @@ function makePlan(){
   ?'<p class="notice">No verified rail connection was found for this start city or duration. This itinerary stays in one hub.</p>':'';
  planJournalDay=Math.min(route.schedule.length,Math.max(1,planJournalDay));
  const daysHtml=route.schedule.map((day,index)=>planDay(c,day,index)).join('');
- $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div>'+plannerInterestCoverage(c,route)+'<div class="plan-overview" aria-label="Itinerary at a glance"><div><strong>'+route.stops.length+'</strong><span>Travel hubs</span></div><div><strong>'+route.schedule.reduce((n,x)=>n+x.items.length,0)+'</strong><span>Planned places</span></div><div><strong>'+route.legs.length+'</strong><span>Transfer days</span></div></div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p>'+routeCheck+'<div class="toolbar">'+btn('Export itinerary','exportPlan()','rust')+'<button type="button" onclick="saveReadyItinerary()">Save itinerary</button><button type="button" id="loadReadyItinerary" onclick="loadReadyItinerary()">Load saved</button><button type="button" id="savedTripCollection" hidden onclick="openSavedTripCollection()">View saved trips</button><button type="button" id="plannerPrep" onclick="openPlanPreparation()">Prepare for this trip</button></div><p id="planSaveStatus" class="fine" role="status"></p>'+journalIndex(route.schedule)+'<ol class="plan-timeline" aria-label="Day-by-day itinerary">'+daysHtml+'</ol></div>'+itineraryBudget(r,limit,tier,alternatives,transferTotal)+'</div>';
+ $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div>'+plannerInterestCoverage(c,route)+'<div class="plan-overview" aria-label="Itinerary at a glance"><div><strong>'+route.stops.length+'</strong><span>Travel hubs</span></div><div><strong>'+route.schedule.reduce((n,x)=>n+x.items.length,0)+'</strong><span>Planned places</span></div><div><strong>'+route.legs.length+'</strong><span>Transfer days</span></div></div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p>'+routeCheck+planSavePanel()+'<div class="toolbar"><button type="button" id="plannerPrep" onclick="openPlanPreparation()">Prepare for this trip</button></div>'+journalIndex(route.schedule)+'<ol class="plan-timeline" aria-label="Day-by-day itinerary">'+daysHtml+'</ol></div>'+itineraryBudget(r,limit,tier,alternatives,transferTotal)+'</div>';
  refreshSavedTripAction();
  if(!restoringHistory)storeNavigation();
 }
