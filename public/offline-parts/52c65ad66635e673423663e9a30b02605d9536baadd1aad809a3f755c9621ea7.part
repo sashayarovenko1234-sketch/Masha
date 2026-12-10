@@ -774,6 +774,8 @@ function applyNavigation(route, previous={}, restore=false){
   homeBrief=restore?previous.homeChapter?.brief:null;
   homeEditionArchiveOpen=restore&&previous.homeChapter?.editionsOpen===true;
   homePhotoCoverageOpen=restore&&previous.homeChapter?.photoCoverageOpen===true;
+  const coverage=restore?previous.homeChapter?.photoCoverageView:null;
+  homePhotoCoverageView={query:typeof coverage?.query==='string'?coverage.query.slice(0,100):'',region:coverage?.region||'',scope:coverage?.scope||'',page:Number.isInteger(coverage?.page)?coverage.page:0};
  }
  if(page==='Home'&&restore&&previous.gallery){
   const {region,theme,layout,index}=previous.gallery;
@@ -907,7 +909,7 @@ function openGuide(page,id,trigger){
  const route={page,id:String(id)};
  const place=page==='Place'?placeBy(id):null,c=cBy(place?.countryId??id);
  const photo=c&&atlasPhoto(c,place);
- const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.discover-match,.compare-country,.world-postcard,.season-postcard,.regional-season-card,.home-photo-card,.home-chapter-card,.country-interest-lead,.atlas-city-photo-card')?.querySelector('.atlas-photo');
+ const from=trigger?.closest('.tile,.gallery-scene,.gallery-grid-card,.discover-match,.compare-country,.world-postcard,.season-postcard,.regional-season-card,.home-photo-card,.home-chapter-card,.country-interest-lead,.atlas-city-photo-card,.photo-shelf-card')?.querySelector('.atlas-photo');
  if(!from||!photo||from.dataset.photoId!==photo.place||!from.complete||!from.naturalWidth||
     reducedGuideMotion.matches||typeof document.startViewTransition!=='function'||document.visibilityState!=='visible'){
   navigateAtlas(route);return;
@@ -951,7 +953,7 @@ function navMarkup(){
  }).join('')).join('');
 }
 
-function render(){cityDeskObserver?.disconnect();cityDeskObserver=null;regionalObserver?.disconnect();regionalObserver=null;homeEditionObserver?.disconnect();homeEditionObserver=null;homeEditionIndexObserver?.disconnect();homeEditionIndexObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(){homePhotoShelfObserver?.disconnect();homePhotoShelfObserver=null;cityDeskObserver?.disconnect();cityDeskObserver=null;regionalObserver?.disconnect();regionalObserver=null;homeEditionObserver?.disconnect();homeEditionObserver=null;homeEditionIndexObserver?.disconnect();homeEditionIndexObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
@@ -1011,9 +1013,10 @@ function homeTripMarkup(){
   </form></details>`;
 }
 let homeEditionArchiveOpen=false,homePhotoCoverageOpen=false;
+let homePhotoCoverageView={query:'',region:'',scope:'',page:0},homePhotoShelfObserver=null;
 function homeChapterHistory(){
  if(page!=='Home')return null;
- return {id:homeChapterId,focus:document.activeElement?.dataset?.homeChapterFocus,brief:homeBriefHistory(),editionsOpen:$('#homeEditionArchive')?.open===true,photoCoverageOpen:$('#homePhotoCoverage')?.open===true};
+ return {id:homeChapterId,focus:document.activeElement?.dataset?.homeChapterFocus,brief:homeBriefHistory(),editionsOpen:$('#homeEditionArchive')?.open===true,photoCoverageOpen:$('#homePhotoCoverage')?.open===true,photoCoverageView:{...homePhotoCoverageView}};
 }
 function activeHomeChapter(){return homeChapters.find(x=>x.id===homeChapterId)||homeChapters[0];}
 function selectHomeChapter(id,button){
@@ -1103,17 +1106,82 @@ function homeEditionIndex(){
   ${editions.length>3?`<details id="homeEditionArchive" class="home-edition-archive"${homeEditionArchiveOpen?' open':''}><summary data-home-chapter-focus="atlas-edition-archive"><span class="home-edition-archive-open">Browse ${editions.length-3} more photo editions</span><span class="home-edition-archive-close">Close the photo archive</span></summary><div class="home-editions-grid">${editions.slice(3).map(entry).join('')}</div></details>`:''}
  </section>`;
 }
-function homePhotoCoverage(){
+function photoCoverageRows(){
  const photographed=new Set(ATLAS_PHOTOS.map(photo=>photo.place));
- const covers=new Set(ATLAS_PHOTOS.map(photo=>photo.country));
- const rows=DATA.map(country=>({country,count:country.places.filter(place=>photographed.has(place.id)).length,
+ return DATA.map(country=>({country,count:country.places.filter(place=>photographed.has(place.id)).length,
   missing:country.places.filter(place=>!photographed.has(place.id))})).sort((a,b)=>a.country.name.localeCompare(b.country.name,'en'));
+}
+function photoCoverageSearch(value){return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+function photoCoverageMatches(search,row){
+ const {country}=row, terms=search.split(/\s+/).filter(Boolean);
+ const base=photoCoverageSearch(country.name+' '+country.region);
+ const hits=terms.length?country.places.filter(p=>terms.every(t=>(base+' '+photoCoverageSearch(p.city+' '+p.name)).includes(t))):[];
+ return !terms.length||terms.every(t=>base.includes(t))||hits.length?{...row,hits:terms.every(t=>base.includes(t))?[]:hits}:null;
+}
+function photoCoverageShelf(rows=photoCoverageRows()){
+ const take=6,view=homePhotoCoverageView, search=photoCoverageSearch(view.query);
+ const filtered=rows.filter(({country,missing})=>(!view.region||country.region===view.region)&&(!view.scope||(view.scope==='complete'?!missing.length:missing.length>0))).map(row=>photoCoverageMatches(search,row)).filter(Boolean);
+ const pages=Math.max(1,Math.ceil(filtered.length/take));view.page=Math.min(pages-1,Math.max(0,view.page));
+ const start=view.page*take;
+ const entries=filtered.slice(start,start+take).map(({country,count,missing,hits})=>{
+  const id=esc(country.id),name=esc(country.name),photo=atlasPhotosEnabled&&atlasPhoto(country);
+  const noun=country.places.length===1?'place':'places';
+  return `<li><article class="photo-shelf-card"><button type="button" class="photo-shelf-country" data-home-chapter-focus="photo-country-${id}" data-coverage-country="${id}" onclick="this.focus({preventScroll:true});openCountry(this.dataset.coverageCountry,this)" aria-label="Open ${name} guide; ${count} of ${country.places.length} ${noun} photographed">
+   <span class="photo-shelf-image" aria-hidden="true">${atlasCountrySketch(country)}${photoImage(photo,'',true,true)}<span class="photo-shelf-region">${esc(country.region)}</span></span>
+   <span class="photo-shelf-caption"><span><strong>${name}</strong><b>${count} / ${country.places.length}</b></span><small>${missing.length?missing.length+' '+(missing.length===1?'place still without a photo':'places still without photos'):'All places photographed'}</small></span>
+  </button>
+  ${hits.length===1?`<button class="photo-shelf-place" type="button" data-home-chapter-focus="photo-match-${esc(hits[0].id)}" data-coverage-match="${esc(hits[0].id)}" onclick="this.focus({preventScroll:true});openPlace(this.dataset.coverageMatch,this)">${esc(hits[0].name)} ${atlasActionIcon('diagonal')}</button>`:hits.length>1?`<p class="photo-shelf-hit-count">${hits.length} matching places</p>`:''}
+  <div class="photo-shelf-credit">${photo?photoCredit(photo):'<span class="fine">Atlas illustration, not a photograph.</span>'}</div></article></li>`;
+ }).join('');
+ const status=filtered.length===1?'1 country':filtered.length?`Countries ${start+1}–${Math.min(start+take,filtered.length)} of ${filtered.length}`:'No countries match these filters';
+ return `<p class="photo-shelf-status" role="status">${status}</p>${entries?`<ul class="photo-coverage-countries photo-shelf-grid">${entries}</ul>`:'<div class="photo-shelf-empty"><strong>Nothing in this view yet.</strong><p>Try a country, city or place name, or clear the filters.</p></div>'}
+ ${pages>1?`<div class="photo-shelf-pager" aria-label="Photography index pages"><button type="button" data-photo-shelf-page="previous" onclick="pagePhotoCoverage(-1)" ${view.page===0?'disabled':''}>← Previous</button><span>Page ${view.page+1} of ${pages}</span><button type="button" data-photo-shelf-page="next" onclick="pagePhotoCoverage(1)" ${view.page===pages-1?'disabled':''}>Next →</button></div>`:''}`;
+}
+function refreshPhotoCoverage(){
+ const results=$('#photoCoverageResults');
+ if(!results||!$('#homePhotoCoverage')?.open)return;
+ homePhotoShelfObserver?.disconnect();homePhotoShelfObserver=null;
+ results.innerHTML=photoCoverageShelf();
+ homePhotoShelfObserver=observeDeferredPhotos(results);
+}
+function filterPhotoCoverage(form){
+ homePhotoCoverageView={query:form.elements.query.value.slice(0,100),region:form.elements.region.value,scope:form.elements.scope.value,page:0};
+ refreshPhotoCoverage();
+ storeNavigation();
+}
+function resetPhotoCoverage(){
+ const form=$('#photoCoverageFilters');
+ if(!form)return;
+ form.elements.query.value='';form.elements.region.value='';form.elements.scope.value='';
+ filterPhotoCoverage(form);form.elements.query.focus({preventScroll:true});
+}
+function pagePhotoCoverage(direction){
+ const panel=$('#photoCoverageShelfTitle');
+ if(!panel)return;
+ homePhotoCoverageView.page+=direction;
+ refreshPhotoCoverage();
+ panel.focus({preventScroll:true});
+ panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ storeNavigation();
+}
+function homePhotoCoverage(){
+ const rows=photoCoverageRows(),covers=new Set(ATLAS_PHOTOS.map(photo=>photo.country)),view=homePhotoCoverageView;
+ const regions=[...new Set(rows.map(({country})=>country.region))].sort((a,b)=>a.localeCompare(b,'en'));
+ if(!regions.includes(view.region))view.region='';
+ if(!['complete','gaps'].includes(view.scope))view.scope='';
  const complete=rows.reduce((n,row)=>n+row.count,0),missing=places.length-complete;
  return `<details id="homePhotoCoverage" class="photo-coverage"${homePhotoCoverageOpen?' open':''}>
  <summary data-home-chapter-focus="photo-coverage-summary"><span class="photo-coverage-summary-icon">${atlasIcon('photo-spots')}</span><span class="photo-coverage-heading"><span class="eyebrow">The photo atlas</span><strong>Photography index</strong></span><span class="photo-coverage-tally"><b>${complete} / ${places.length}</b><span>Places photographed</span></span>${atlasActionIcon('right')}</summary>
  <div class="photo-coverage-body"><div class="photo-coverage-intro"><div><strong>${covers.size} of ${DATA.length} countries with a cover</strong><p>Counts include photographs of the actual place, including labeled archival views. Atlas illustrations do not count.</p></div><meter min="0" max="${places.length}" value="${complete}" aria-label="Places photographed">${complete} of ${places.length}</meter></div>
  ${missing?`<div class="photo-coverage-missing"><h3>${missing} ${missing===1?'place without a photograph':'places without photographs'}</h3><div class="photo-coverage-gap-grid">${rows.flatMap(({country,missing})=>missing.map(place=>`<button type="button" class="photo-coverage-gap" data-home-chapter-focus="photo-gap-${esc(place.id)}" data-coverage-place="${esc(place.id)}" onclick="openPlace(this.dataset.coveragePlace,this)"><span><small>${esc(country.name)} · ${esc(place.city)}</small><strong>${esc(place.name)}</strong></span>${atlasActionIcon('diagonal')}</button>`)).join('')}</div></div>`:'<p class="photo-coverage-all">Every place has a photograph.</p>'}
- <h3>By country</h3><ul class="photo-coverage-countries">${rows.map(({country,count})=>`<li><button type="button" data-home-chapter-focus="photo-country-${esc(country.id)}" data-coverage-country="${esc(country.id)}" onclick="openCountry(this.dataset.coverageCountry,this)"><span>${esc(country.name)}</span><b aria-label="${count} of ${country.places.length} places photographed">${count} / ${country.places.length}</b></button></li>`).join('')}</ul></div></details>`;
+ <section aria-labelledby="photoCoverageShelfTitle" class="photo-shelf"><div class="photo-shelf-head"><div class="eyebrow">From the field / Country covers</div><h3 id="photoCoverageShelfTitle" tabindex="-1" data-home-chapter-focus="photo-coverage-shelf">Find a country guide</h3></div>
+ <form id="photoCoverageFilters" class="photo-shelf-filters" onsubmit="event.preventDefault();filterPhotoCoverage(this)" oninput="filterPhotoCoverage(this)">
+  <label>Country, city or place<input type="search" name="query" value="${esc(view.query)}" placeholder="e.g. Georgia or Tbilisi" maxlength="100" autocomplete="off"></label>
+  <label>Region<select name="region"><option value="">All regions</option>${regions.map(region=>`<option value="${esc(region)}"${view.region===region?' selected':''}>${esc(region)}</option>`).join('')}</select></label>
+  <label>Photo coverage<select name="scope"><option value="">All countries</option><option value="complete"${view.scope==='complete'?' selected':''}>All places photographed</option><option value="gaps"${view.scope==='gaps'?' selected':''}>Still missing photos</option></select></label>
+  <button type="button" onclick="resetPhotoCoverage()">Clear filters</button>
+ </form>
+ <div id="photoCoverageResults">${homePhotoCoverageOpen?photoCoverageShelf(rows):''}</div></section></div></details>`;
 }
 function offlineKitMarkup(){
  const {atlasEdition,atlasOfflineBytes,atlasOfflineAssembled}=document.body.dataset;
@@ -1140,6 +1208,16 @@ function home(){
  homeEditorialObserver=observeDeferredPhotos($('#homeEditorial'));
  homeEditionObserver=observeDeferredPhotos($('#homeAtlasEdition'));
  homeEditionIndexObserver=observeDeferredPhotos($('#homeEditionIndex'));
+ const coverage=$('#homePhotoCoverage');
+ coverage.addEventListener('toggle',()=>{
+  if(!coverage.isConnected)return;
+  homePhotoCoverageOpen=coverage.open;
+  if(coverage.open&&!$('#photoCoverageResults')?.firstElementChild)refreshPhotoCoverage();
+  if(!coverage.open){homePhotoShelfObserver?.disconnect();homePhotoShelfObserver=null;$('#photoCoverageResults').replaceChildren();}
+  if(!restoringHistory)storeNavigation();
+ });
+ if(coverage.open)homePhotoShelfObserver=observeDeferredPhotos($('#photoCoverageResults'));
+
  renderHomeChapter();
  restoreHomeBrief();
  showGallery();

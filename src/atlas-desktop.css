@@ -1949,3 +1949,43 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  .compare-match-copy{padding:10px 16px 19px}
 }
 @media(max-width:420px){.compare-match-actions>button{width:100%}}
+
+/* Searchable, small-batch country photograph directory. */
+.photo-shelf{margin-top:22px;border-top:1px solid var(--line);padding-top:17px}
+.photo-shelf-head h3{margin:4px 0 12px;font:400 clamp(24px,3vw,39px)/1.08 var(--atlas-serif);letter-spacing:-.03em;scroll-margin-top:85px}
+.photo-shelf-filters{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.photo-shelf-filters label{display:grid;gap:5px;font-size:12px;font-weight:650;min-width:0}
+.photo-shelf-filters :is(input,select,button){min-height:44px;width:100%;margin:0;min-width:0}
+.photo-shelf-filters button,.photo-shelf-pager button{white-space:nowrap;min-height:44px}
+.photo-shelf-status{margin:10px 0 9px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.photo-coverage-countries.photo-shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;align-items:stretch}
+.photo-shelf-grid>li{min-width:0}
+.photo-shelf-grid>li:only-child{grid-column:span 2}@media(max-width:320px){.photo-shelf-grid>li:only-child{grid-column:auto}}
+.photo-shelf-card{height:100%;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.photo-shelf-grid .photo-shelf-country{display:block;width:100%;border:0;border-radius:0;padding:0}
+.photo-shelf-country:focus-visible{outline-offset:-3px;position:relative;z-index:1}
+.photo-shelf-image{display:block;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/8;background:#284d3d}
+.photo-shelf-image>svg,.photo-shelf-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-shelf-image::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#133a2d68,transparent 58%);pointer-events:none}
+.photo-shelf-region{position:absolute;z-index:1;top:8px;left:8px;padding:4px 6px;border-radius:4px;background:#18362be8;color:#fff4df;font-size:10px;font-weight:700}
+.photo-shelf-caption{display:grid;gap:4px;padding:9px 10px 8px}
+.photo-shelf-caption>span{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.photo-shelf-caption strong{font:400 clamp(17px,2vw,24px)/1.04 var(--atlas-serif);overflow-wrap:anywhere}
+.photo-shelf-caption small{font-size:11px;color:var(--muted)}
+.photo-shelf-card .photo-shelf-place{display:flex;justify-content:space-between;align-items:center;margin:0 10px;width:calc(100% - 20px);min-height:44px}
+.photo-shelf-place svg{width:15px;height:15px;flex:none}
+.photo-shelf-hit-count{margin:0 10px;color:var(--muted);font-size:11px}
+.photo-shelf-credit{padding:4px 10px 10px}
+.photo-shelf-credit .photo-credit{margin:0;font-size:10px}
+.photo-shelf-empty{border:1px dashed var(--line);border-radius:8px;padding:16px}
+.photo-shelf-empty p{margin:4px 0 0;color:var(--muted)}
+.photo-shelf-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:12px;color:var(--muted)}
+@media(max-width:740px){
+ .photo-shelf-filters,.photo-coverage-countries.photo-shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .photo-shelf-filters label:first-child{grid-column:1/-1}
+ .photo-shelf-filters button{grid-column:1/-1}
+ .photo-shelf-caption{padding-inline:7px}
+ .photo-shelf-caption>span{align-items:flex-start;flex-wrap:wrap;row-gap:2px}
+ .photo-shelf-credit{padding-inline:7px}
+}
+@media(max-width:320px){.photo-coverage-countries.photo-shelf-grid{grid-template-columns:minmax(0,1fr)}}
