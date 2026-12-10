@@ -1423,6 +1423,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '16':{
+  number:'38',
+  title:'Morocco, from the medinas to the High Atlas and the dunes.',
+  intro:'Start with the folds of Erg Chebbi near Merzouga. The gallery then moves between Marrakech and Fes, before turning to Chefchaouen, the Atlantic and the Imlil Valley. These are separate stops, not a single itinerary.',
+  scenes:[
+   ['16-9','The ridges of Erg Chebbi','Curves in the wind-shaped sand catch the light near Merzouga, with a dark ridge on the horizon.'],
+   ['16-0','Across Jemaa el-Fnaa','The open square contrasts with the narrow streets of the Marrakech medina.'],
+   ['16-1','Inside a courtyard of Bahia Palace','Tilework and carved details frame an open courtyard at the historic palace.'],
+   ['16-2','The plants of Jardin Majorelle','A close photograph of the garden’s cactus collection shows the ridged stems and spines in detail.','https://www.jardinmajorelle.com/en/thegarden/','Jardin Majorelle visitor guide'],
+   ['16-3','Down a lane in the Marrakech medina','The walls and turns of a small lane show a different side of Marrakech from its main square.','https://whc.unesco.org/en/list/331/','UNESCO: Medina of Marrakesh'],
+   ['16-4','A side street in Fes el Bali','Buildings lean toward one another above a narrow side street.','https://whc.unesco.org/en/list/170/','UNESCO: Medina of Fez'],
+   ['16-5','Looking down into Chouara Tannery','From above, the circular vats form a pattern within the tightly built old city.'],
+   ['16-6','Blue lanes in Chefchaouen','Blue-painted walls frame a lane in the old medina.'],
+   ['16-7','The Atlantic at Essaouira Beach','Sand opens onto the Atlantic at Essaouira, away from the narrow lanes and enclosed courtyards.'],
+   ['16-8','Above the Imlil Valley','Settlements sit among the slopes of Toubkal National Park. This photograph shows the Imlil Valley, not the summit or a marked trail.']
+  ]
+ },
  '15':{
   number:'37',
   title:'Egypt, from the lanes of Cairo to the Nile and the Red Sea.',
