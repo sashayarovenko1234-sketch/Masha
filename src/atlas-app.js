@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '12':{
+  number:'34',
+  title:'Armenia, from the basalt columns of Garni to the forests of Dilijan.',
+  intro:'Stand beneath the basalt columns of Garni Gorge, see Geghard against its cliffs, then head north to the shores of Lake Sevan and Lake Parz. In Yerevan the guide goes from the Cascade at night to the jars and baskets of GUM Market. These are separate stops, not a single itinerary.',
+  scenes:[
+   ['12-6','The basalt columns of Garni Gorge','Rows of rock columns follow the curve of the gorge. Broken basalt at their feet makes it easy to see the polygonal cross sections.'],
+   ['12-7','The courtyard at Geghard','The stone monastery sits below the steep sides of the Upper Azat Valley. Several churches and tombs in the complex were cut into the rock.','https://whc.unesco.org/en/list/960/','UNESCO World Heritage listing'],
+   ['12-5','Garni Temple above the gorge','The temple’s colonnade stands on a high terrace at Garni.'],
+   ['12-8','Looking across northern Lake Sevan','From the hills near the peninsula, the shore curves away beneath a line of distant mountains.'],
+   ['12-9','Lake Parz at the forest edge','Trees fill the far shore of Lake Parz in Dilijan National Park. The close branches on the opposite bank frame the water.'],
+   ['12-0','Looking down the Cascade after dark','Light picks out the terraces and patterned paving, with Tamanyan Street continuing into Yerevan beyond.'],
+   ['12-1','Reflections in Republic Square','The lit façades reflect across the water after dark in this archival view of central Yerevan.','https://www.yerevan.am/en/square/','City of Yerevan: Republic Square'],
+   ['12-2','The stone façade of the Matenadaran','A deep arch marks the entrance to the manuscript museum designed by Mark Grigoryan. This view shows the exterior, not the collection.','https://matenadaran.am/en/matenadaran/museum-and-gallery/museum-of-matenadaran/','Matenadaran Museum'],
+   ['12-3','Honey and herbs at GUM Market','Stacked jars and bags of herbs fill a stall inside the market hall in Yerevan.'],
+   ['12-4','At the corner of Saryan and Amiryan','A flight of steps and a shade tree mark this angle on the intersection. The photograph shows the corner rather than the length of Saryan Street.']
+  ]
+ },
  '11':{
   number:'33',
   title:'Georgia, from the towers of Svaneti to the Black Sea.',
