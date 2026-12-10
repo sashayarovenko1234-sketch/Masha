@@ -1423,6 +1423,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '10':{
+  number:'21',
+  title:'Türkiye, from marble libraries to a city on the water.',
+  intro:'Begin at the Library of Celsus in Ephesus, then take in Pamukkale’s pale terraces and Antalya’s coast. Go inland to the rock-cut rooms of Göreme before ending among the rooftops and market passages of Istanbul.',
+  scenes:[
+   ['10-9','The Library of Celsus at Ephesus','Columns and niches stack across the restored façade, beside the arched gate.'],
+   ['10-8','Pale pools at Pamukkale','The pale mineral ledges hold shallow pools above the valley.'],
+   ['10-6','Sea and mountains at Konyaaltı','Small waves reach the dark shingle, with mountains on the horizon.'],
+   ['10-7','After rain in Kaleiçi','Wet paving reflects the light between traditional houses in Antalya’s old town.'],
+   ['10-4','Towers in the Göreme valleys','Rock formations rise above the paths and slopes of Cappadocia.'],
+   ['10-5','Rock-cut rooms at Göreme','Openings mark the pale stone at the open-air museum.'],
+   ['10-0','Across the fountain to Hagia Sophia','Minarets and a dome appear through the trees beyond the fountain.'],
+   ['10-1','Under the bazaar’s painted arches','In the Grand Bazaar, lamps and merchandise line a covered passage.'],
+   ['10-3','Between buildings, Galata Tower','The stone tower rises into a narrow view of the sky at the end of the street.'],
+   ['10-2','Karaköy from the Golden Horn','The city rises behind the waterfront on the far side of the inlet.']
+  ]
+ },
  '37':{
   number:'20',
   title:'Croatia, from Plitvice falls to Adriatic harbors.',
