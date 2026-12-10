@@ -1405,6 +1405,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '33':{
+  number:'16',
+  title:'Austria, from Alpine ridges to Vienna’s courtyards.',
+  intro:'Begin on the snow-streaked Nordkette above Innsbruck, then see the Alps reflected in Lake Hallstatt. Salzburg pairs a hilltop fortress with the flowerbeds of Mirabell; in Vienna, palace gardens give way to a crowded market and the red cabins of the Prater.',
+  scenes:[
+   ['33-9','Snow on the Nordkette','Seen from Seegrube, patches of snow catch the light along the rocky ridge above Innsbruck.'],
+   ['33-7','Hallstatt in the water','The village and the mountains behind it reflect in the still water of Lake Hallstatt.'],
+   ['33-8','Innsbruck’s gilded balcony','Look up from the old-town street to the tile-covered Golden Roof above its carved balcony.'],
+   ['33-5','Salzburg beneath the fortress','The stone walls of Hohensalzburg rise above the facades of the old city.'],
+   ['33-6','The flowerbeds of Mirabell','Formal beds fill the foreground, with the fortress visible in the distance.'],
+   ['33-0','Schönbrunn along the garden axis','Paths cross the formal gardens below the palace, with Vienna spreading out behind it.'],
+   ['33-2','The Upper Belvedere in reflection','The still pond mirrors the pale palace and the clouds above the garden.'],
+   ['33-1','Stone and tile above the square','From below St Stephen’s Cathedral, Gothic stonework frames the patterned roof.'],
+   ['33-3','Market stalls beneath the facades','Produce sits in open stalls at Vienna’s Naschmarkt, with decorated buildings rising behind the market.'],
+   ['33-4','Red cabins over the Prater','The cabins of Vienna’s Giant Ferris Wheel trace an arc around the steel frame.']
+  ]
+ },
  '6':{
   number:'15',
   title:'South Korea, from Jeju’s craters to Seoul’s alleys.',
