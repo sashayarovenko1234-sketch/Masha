@@ -1423,6 +1423,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '28':{
+  number:'29',
+  title:'Mexico, from mineral cliffs to the Caribbean.',
+  intro:'Begin at the pale mineral cliffs outside Oaxaca. Follow the story through hilltop stone plazas, Mexico City streets and markets, then to the ruins and beaches of the Yucatán Peninsula. These photographs span several regions, not a single day trip.',
+  scenes:[
+   ['28-6','The mineral cliffs at Hierve el Agua','Pale mineral deposits spill over the edge of a green hillside. The cliff face looks like flowing water even when the rock is dry.'],
+   ['28-5','The hilltop plazas of Monte Albán','In this 2010 panorama, stone platforms border the grassy terraces above the Oaxaca valley.'],
+   ['28-4','Facing the Pyramid of the Sun','A broad view shows the stepped monument and the open ground around it at Teotihuacán.'],
+   ['28-9','The steps of El Castillo at Chichén Itzá','This archival photograph from 1985 frames the pyramid beyond lower stonework. It is not a view of the similarly named building at Tulum.'],
+   ['28-7','From the ruins to the Caribbean','Stonework rises above the bright water at Tulum, the site of a former Maya port.'],
+   ['28-8','Along the arc of Playa Delfines','Rows of palapas give way to a wide sweep of sand and sea at this beach in Cancún.'],
+   ['28-0','A view up to Chapultepec Castle','The photograph looks up at the hilltop castle from the former House of Mirrors.'],
+   ['28-1','Across the Zócalo from above','From the balcony, the Metropolitan Cathedral is to the left of the broad main square.'],
+   ['28-3','Street façades in Roma Norte','A 2016 street photograph shows buildings along Plaza Río de Janeiro, not the sculpture at its centre.'],
+   ['28-2','At the produce stands in Coyoacán','Fruit and vegetables fill the counters at this market in Mexico City.']
+  ]
+ },
  '27':{
   number:'28',
   title:'The United States, from granite walls to city lights.',
