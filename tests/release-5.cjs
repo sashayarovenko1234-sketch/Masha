@@ -32,6 +32,8 @@ const cases = [
     if (country === 'Russia') await screenshot('home');
     await page.locator('#homeQuery').fill(country);
     await page.locator('#homeQuery').press('Enter');
+    const filterDrawer=page.locator('#catalogFilterToggle[aria-expanded="false"]');
+    if(await filterDrawer.isVisible())await filterDrawer.press('Enter');
     await page.locator('#catalogType').selectOption('countries');
     await page.getByRole('button', {name:'Explore ' + country, exact:true}).press('Enter');
     await checkScreen();

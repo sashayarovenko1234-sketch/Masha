@@ -2072,3 +2072,23 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .collection-board-credits summary{cursor:pointer;min-height:44px;display:list-item;padding:12px 0;color:var(--muted);font-size:13px}
 .collection-board-credits[open]{flex:1 1 100%}
 .collection-board-credits .photo-credit{display:block;margin:4px 0}
+
+/* Search comes first. The filter drawer leaves room for results on phones. */
+.catalog-layout>.catalog-toolbar{grid-column:2;grid-row:1;margin:0}
+.catalog-layout>.catalog-filters{grid-column:1;grid-row:1/span 2}
+.catalog-layout>.catalog-main{grid-column:2;grid-row:2}
+#catalogFilterToggle{display:none}
+.catalog-filter-summary{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 15px}
+.catalog-filter-summary[hidden]{display:none}
+.catalog-filter-summary span{font-size:12px;color:var(--ink);border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:4px 9px}
+#results [data-catalog-result]{scroll-margin-top:126px}
+@media(max-width:900px){
+ .catalog-layout{gap:12px}
+ .catalog-layout>.catalog-toolbar,.catalog-layout>.catalog-filters,.catalog-layout>.catalog-main{grid-column:1;grid-row:auto}
+ .catalog-layout>.catalog-filters{padding:10px}
+ #catalogFilterToggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;text-align:left}
+ #catalogFilterToggle[aria-expanded="true"]>span:last-child{transform:rotate(180deg)}
+ #catalogFilters[data-expanded="false"] #catalogFilterFields{display:none}
+ #catalogFilterFields{padding:12px 4px 4px}
+ #catalogFilterFields h3{margin-top:0}
+}

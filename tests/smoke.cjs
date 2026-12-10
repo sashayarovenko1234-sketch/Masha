@@ -203,6 +203,8 @@ const expectedPhotoCount=395;
    await page.goBack();
    await page.locator('#homeQuery').fill('Japan');
    await page.locator('#homeQuery').press('Enter');
+   const filterDrawer=page.locator('#catalogFilterToggle[aria-expanded="false"]');
+   if(await filterDrawer.isVisible())await filterDrawer.press('Enter');
    await page.locator('#region').selectOption('Asia');
    await page.locator('#q').fill('Philippines');
    await page.locator('#results .catalog-guide-open').waitFor();

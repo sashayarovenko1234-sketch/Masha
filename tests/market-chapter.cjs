@@ -34,6 +34,8 @@ const ids=['28-2','0-2','21-2','6-2'];
    const desk=page.locator('#marketDesk'), cards=desk.locator('[data-market-place]');
    const deskIds=()=>cards.evaluateAll(rows=>rows.map(r=>r.dataset.marketPlace));
    assert.deepEqual(await deskIds(),['28-2','0-2','20-3','21-2','6-2']);
+   const filterDrawer=page.locator('#catalogFilterToggle[aria-expanded="false"]');
+   if(await filterDrawer.isVisible())await filterDrawer.press('Enter');
    await page.locator('#region').selectOption('Europe');
    assert.deepEqual(await deskIds(),['20-3','21-2']);
    await page.locator('#q').fill('Tokyo');

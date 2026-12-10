@@ -713,10 +713,10 @@ function destinationTile(c,p,options={}){
  const catalog=Boolean(options.catalog), usePhoto=options.usePhoto!==false;
  const item=p||c, label=esc(item.name), action=`${p?'openPlace':'openCountry'}('${item.id}',this)`;
  const title=catalog
-  ?`<button class="catalog-guide-open" type="button" aria-label="Explore ${label}" onclick="${action}">${label}</button>`
+  ?`<button class="catalog-guide-open" data-catalog-result="${esc(item.id)}" type="button" aria-label="Explore ${label}" onclick="${action}">${label}</button>`
   :label;
  const attrs=catalog
-  ?`onclick="if(!event.target.closest('button,a'))${action}"`
+  ?`onclick="if(!event.target.closest('button,a')){const b=this.querySelector('[data-catalog-result]');b?.focus({preventScroll:true});${p?'openPlace':'openCountry'}('${item.id}',b||this)}"`
   :`tabindex="0" role="button" aria-label="Explore ${label}" onclick="${action}" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();this.click()}"`;
  const details=p
   ?`<div class="muted">${esc(p.city)} · ${esc(c.name)}</div>`
@@ -751,7 +751,7 @@ function validRoute(route){
 }
 function catalogHistory(){
  if(page!=='Explore'||!$('#catalogBudget'))return null;
- return {search,cat,limit:catalogLimit,marketFocus:document.activeElement?.dataset?.marketGuide,
+ return {search,cat,limit:catalogLimit,marketFocus:document.activeElement?.dataset?.marketGuide,resultFocus:document.activeElement?.dataset?.catalogResult,filtersOpen:catalogFiltersOpen,
   fields:Object.fromEntries(['region','catalogType','catalogBudget','catalogMedia','sort'].map(id=>[id,$('#'+id).value]))};
 }
 function galleryHistory(){
@@ -790,6 +790,7 @@ function storeNavigation(){
 }
 function applyNavigation(route, previous={}, restore=false){
  page=route.page;search='';cat='all';city='all';profileTab='Overview';viewMode='list';countryInterest='';countryMapSubject='';
+ if(page==='Explore')catalogFiltersOpen=restore&&previous.catalog?.filtersOpen===true;
  if(cBy(previous.selected))selected=previous.selected;
  if(page==='Country'||['Trip Planner','Essentials'].includes(page)&&route.id)selected=route.id;
  if(page==='Essentials')prepContext=validPreparation(cBy(selected),previous.preparation);
@@ -880,8 +881,9 @@ function applyNavigation(route, previous={}, restore=false){
  if(page==='Trip Planner'&&restore&&previous.planner?.focusSavedTrips)$('#savedTripCollection:not([hidden])')?.focus({preventScroll:true});
  if(page==='Compare'&&restore)restoreCompareFocus(previous.comparison);
  if(page==='My Collection'&&restore)restoreCollectionFocus(previous.collection);
- if(page==='Explore'&&restore&&filters?.marketFocus){
-  [...document.querySelectorAll('[data-market-guide]')].find(x=>x.dataset.marketGuide===filters.marketFocus)?.focus({preventScroll:true});
+ if(page==='Explore'&&restore){
+  if(filters?.marketFocus)[...document.querySelectorAll('#marketDesk [data-market-guide]')].find(x=>x.dataset.marketGuide===filters.marketFocus)?.focus({preventScroll:true});
+  else if(filters?.resultFocus)[...document.querySelectorAll('#results [data-catalog-result]')].find(x=>x.dataset.catalogResult===filters.resultFocus)?.focus({preventScroll:true});
  }
  if(page==='World Map'&&restore)restoreWorldFocus(previous.world);
  if(page==='Seasons'&&restore)restoreSeasonFocus(previous.seasons);
@@ -1265,16 +1267,39 @@ function home(){
 }
 
 
-let catalogView='grid',catalogLimit=24;
+let catalogView='grid',catalogLimit=24,catalogFiltersOpen=false;
 try{catalogView=localStorage.getItem('atlas.catalogView')==='list'?'list':'grid'}catch{}
 function setCatalogView(v){catalogView=v;try{localStorage.setItem('atlas.catalogView',v)}catch{}results()}
 function setCatalogCategory(x){cat=x;catalogLimit=24;const k=$('#catalogType');if(k&&x!=='all')k.value='places';else if(k)k.value='auto';results()}
-function resetCatalog(){search='';cat='all';catalogLimit=24;explore()}
+function toggleCatalogFilters(){
+ catalogFiltersOpen=!catalogFiltersOpen;
+ $('#catalogFilters').dataset.expanded=String(catalogFiltersOpen);
+ $('#catalogFilterToggle').setAttribute('aria-expanded',String(catalogFiltersOpen));
+ storeNavigation();
+}
+function resetCatalog(){
+ search='';cat='all';catalogLimit=24;catalogFiltersOpen=false;explore();$('#q')?.focus();storeNavigation();
+}
+function catalogShowMore(){
+ const prior=$('#results').querySelectorAll('[data-catalog-result]').length;
+ catalogLimit+=24;results();
+ const first=$('#results').querySelectorAll('[data-catalog-result]')[prior];
+ first?.focus();storeNavigation();
+}
+function catalogFilterSummary(rawBudget){
+ const type=$('#catalogType').value,media=$('#catalogMedia').value,region=$('#region').value;
+ const labels=[region,type==='places'||cat!=='all'?'Places':type==='countries'?'Countries':'',cat!=='all'?catName(cat):'',media==='photos'?'Real photographs':'',rawBudget<20000?'Up to '+rub(rawBudget):''].filter(Boolean);
+ const count=Number(Boolean(region))+Number(type!=='auto')+Number(cat!=='all'&&type!=='places')+Number(media==='photos')+Number(rawBudget<20000);
+ $('#catalogFilterCount').textContent=count?' ('+count+')':'';
+ const summary=$('#catalogFilterSummary');
+ summary.hidden=!labels.length;
+ summary.innerHTML=labels.map(label=>'<span>'+esc(label)+'</span>').join('');
+}
 function catalogData(q,region,type,budget,sort,category,photoOnly=false){
- const query=q.toLowerCase().trim();
+ const query=photoCoverageSearch(q);
  const pool=DATA.filter(c=>(!region||c.region===region)&&(!budget||estimate(c,7,2).perPersonPerDay<=budget));
- let cc=pool.filter(c=>[c.name,c.region,c.description].join(' ').toLowerCase().includes(query));
- let ids=new Set(pool.map(c=>c.id)),pp=places.filter(p=>ids.has(p.countryId)&&(category==='all'||p.category===category)&&[p.name,p.city,p.country,p.description].join(' ').toLowerCase().includes(query));
+ let cc=pool.filter(c=>photoCoverageSearch([c.name,c.region,c.description].join(' ')).includes(query));
+ let ids=new Set(pool.map(c=>c.id)),pp=places.filter(p=>ids.has(p.countryId)&&(category==='all'||p.category===category)&&photoCoverageSearch([p.name,p.city,p.country,p.description].join(' ')).includes(query));
  const placeMode=type==='places'||category!=='all'||type==='auto'&&query&&cc.length===0;
  if(photoOnly){
   const photographed=new Set(ATLAS_PHOTOS.map(p=>placeMode?p.place:p.country));
@@ -1287,12 +1312,12 @@ function catalogData(q,region,type,budget,sort,category,photoOnly=false){
 function explore(){
  const regions=[...new Set(DATA.map(c=>c.region))].sort();
  $('#app').innerHTML=heading('The atlas','Explore destinations','Browse countries and places, compare estimated daily costs, or explore only entries with real photographs.')+
- '<div class="catalog-layout"><aside class="card catalog-filters"><h3>Refine your search</h3><div class="filter-group"><label for="region">Region</label><select id="region" onchange="catalogLimit=24;results()"><option value="">All regions</option>'+regions.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'+
+ '<div class="catalog-layout"><div class="catalog-toolbar"><input id="q" placeholder="Search countries, cities and places…" value="'+esc(search)+'" oninput="search=this.value;catalogLimit=24;results()" aria-label="Search destinations"><select id="sort" onchange="catalogLimit=24;results()" aria-label="Sort destinations"><option value="name">Name A–Z</option><option value="budget">Lowest cost</option><option value="pop">Popularity (editorial)</option><option value="epi">Environmental performance</option></select><div class="view-toggle"><button id="gridView" onclick="setCatalogView(\'grid\')">Grid</button><button id="listView" onclick="setCatalogView(\'list\')">List</button></div></div><aside class="card catalog-filters" id="catalogFilters" data-expanded="'+String(catalogFiltersOpen)+'"><button type="button" id="catalogFilterToggle" aria-expanded="'+String(catalogFiltersOpen)+'" aria-controls="catalogFilterFields" onclick="toggleCatalogFilters()"><span>Filters<span id="catalogFilterCount"></span></span><span aria-hidden="true">⌄</span></button><div id="catalogFilterFields"><h3>Refine your search</h3><div class="filter-group"><label for="region">Region</label><select id="region" onchange="catalogLimit=24;results()"><option value="">All regions</option>'+regions.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div>'+
  '<div class="filter-group"><label for="catalogType">Show</label><select id="catalogType" onchange="cat=\'all\';catalogLimit=24;results()"><option value="auto">Smart search</option><option value="countries">Countries</option><option value="places" '+(cat!=='all'?'selected':'')+'>Places</option></select></div>'+
  '<div class="filter-group"><label for="catalogMedia">Imagery</label><select id="catalogMedia" onchange="catalogLimit=24;results()"><option value="all">All artwork</option><option value="photos">Real photographs only</option></select>'+(!atlasPhotosEnabled?'<small class="fine">Photographs are hidden in your display mode.</small>':'')+'</div>'+
  '<div class="filter-group"><label for="catalogBudget">Maximum daily budget</label><strong id="budgetLabel">Any budget</strong><input type="range" id="catalogBudget" min="0" max="20000" step="500" value="20000" oninput="catalogLimit=24;results()"><span class="fine">Comfort estimate per person, domestic costs only.</span></div>'+
- '<div class="filter-group categories"><span class="filter-label">Categories</span>'+['all',...allCats].map(x=>'<button class="category-filter" data-cat="'+x+'" onclick="setCatalogCategory(\''+x+'\')"><span>'+atlasIcon(x==='all'?'map':x)+(x==='all'?'All interests':catName(x))+'</span><small>'+(x==='all'?places.length:places.filter(p=>p.category===x).length)+'</small></button>').join('')+'</div><button style="width:100%" onclick="resetCatalog()">Reset filters</button></aside>'+
- '<section class="catalog-main"><div class="catalog-toolbar"><input id="q" placeholder="Search countries, cities and places…" value="'+esc(search)+'" oninput="search=this.value;catalogLimit=24;results()" aria-label="Search destinations"><select id="sort" onchange="catalogLimit=24;results()" aria-label="Sort destinations"><option value="name">Name A–Z</option><option value="budget">Lowest cost</option><option value="pop">Popularity (editorial)</option><option value="epi">Environmental performance</option></select><div class="view-toggle"><button id="gridView" onclick="setCatalogView(\'grid\')">Grid</button><button id="listView" onclick="setCatalogView(\'list\')">List</button></div></div><div class="catalog-count"><span id="count" role="status" aria-live="polite"></span><span>Local catalog</span></div><div id="marketDesk" hidden></div><div id="results" class="catalog-results"></div><div id="catalogMore" class="catalog-more"></div></section></div>';
+ '<div class="filter-group categories"><span class="filter-label">Categories</span>'+['all',...allCats].map(x=>'<button class="category-filter" data-cat="'+x+'" onclick="setCatalogCategory(\''+x+'\')"><span>'+atlasIcon(x==='all'?'map':x)+(x==='all'?'All interests':catName(x))+'</span><small>'+(x==='all'?places.length:places.filter(p=>p.category===x).length)+'</small></button>').join('')+'</div><button style="width:100%" onclick="resetCatalog()">Reset filters</button></div></aside>'+
+ '<section class="catalog-main"><div class="catalog-count"><span id="count" role="status" aria-live="polite"></span><span>Local catalog</span></div><div id="catalogFilterSummary" class="catalog-filter-summary" aria-label="Active filters" hidden></div><div id="marketDesk" hidden></div><div id="results" class="catalog-results"></div><div id="catalogMore" class="catalog-more"></div></section></div>';
  catalogLimit=24;results();
 }
 const atlasMarketStops=['28-2','0-2','20-3','21-2','6-2'];
@@ -1310,13 +1335,14 @@ function results(){
  stopCatalogThumbs();
  const v=+$('#catalogBudget').value,budget=v===20000?0:v===0?1:v;
  $('#budgetLabel').textContent=v===20000?'Any budget':'Up to '+rub(v);
+ catalogFilterSummary(v);
  const data=catalogData(search,$('#region').value,$('#catalogType').value,budget,$('#sort').value,cat,$('#catalogMedia').value==='photos'),items=data.items,shown=items.slice(0,catalogLimit);
  $('#count').textContent='Showing '+shown.length+' of '+items.length+' '+(data.placeMode?'places':'countries');
  $('#results').className='catalog-results'+(catalogView==='list'?' list':'');
  $('#results').innerHTML=shown.map(item=>(data.placeMode?placeCard:countryCard)(item,{catalog:true})).join('')||'<div class="catalog-empty">No destinations match. Try resetting filters or increasing your budget.</div>';
  renderMarketDesk(data);
  catalogThumbObserver=observeDeferredPhotos($('.catalog-main'));
- $('#catalogMore').innerHTML=items.length>shown.length?'<button onclick="catalogLimit+=24;results()">Show more · '+(items.length-shown.length)+' remaining</button>':'';
+ $('#catalogMore').innerHTML=items.length>shown.length?'<button onclick="catalogShowMore()">Show more · '+(items.length-shown.length)+' remaining</button>':'';
  ['grid','list'].forEach(v=>{const b=$('#'+v+'View');b.classList.toggle('active',catalogView===v);b.setAttribute('aria-pressed',String(catalogView===v))});
  document.querySelectorAll('.category-filter').forEach(b=>{b.classList.toggle('active',b.dataset.cat===cat);b.setAttribute('aria-pressed',String(b.dataset.cat===cat))});
  if(!restoringHistory)storeNavigation();
