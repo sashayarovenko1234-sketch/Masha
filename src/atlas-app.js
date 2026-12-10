@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '14':{
+  number:'36',
+  title:'United Arab Emirates, from old Dubai to the coast and mountains.',
+  intro:'Start on a lane in Al Fahidi, then cross Dubai Creek and follow the waterfront past the souk and Al Seef. The next views span Dubai Marina, Kite Beach and the city from above before heading inland to Jebel Hafeet. The Abu Dhabi entries link to their official visitor guides.',
+  scenes:[
+   ['14-2','A narrow lane in Al Fahidi','Wood and ochre walls line this lane in the historic district. A wind tower rises past the turn.','https://www.visitdubai.com/en/places-to-visit/al-fahidi-historical-neighbourhood','Visit Dubai: Al Fahidi'],
+   ['14-3','Across Dubai Creek by abra','A view from a small passenger boat shows the open channel and the boats along its banks. This photograph dates to 2009.'],
+   ['14-5','Under the roof of the Gold Souk','The ribs of the covered lane lead between jewelry shops in this archival photograph of the Deira market.'],
+   ['14-6','On Dubai Creek near Al Seef','A single wooden boat sits in the water near the Al Seef waterfront. The view looks across the creek, not into the district’s buildings.','https://www.visitdubai.com/en/places-to-visit/al-seef','Visit Dubai: Al Seef'],
+   ['14-1','Boats against the Dubai Marina skyline','Boats sit in the basin below a band of towers. The name refers to the whole marina, not to an individual building.'],
+   ['14-4','At Kite Beach in Jumeirah','This photograph shows Kite Beach, one of several public beaches along the Jumeirah coast.','https://www.visitdubai.com/en/explore-dubai/dubai-neighbourhoods/jumeirah','Visit Dubai: Jumeirah beaches'],
+   ['14-0','Looking out from Burj Khalifa','A wide skyline photograph from the tower looks down over Dubai. It shows the view from Burj Khalifa, not the tower itself.','https://ticket.atthetop.ae/frequently-asked-questions/','At the Top visitor guide'],
+   ['14-9','The ridges of Jebel Hafeet','Bare rock rises above the surrounding plain at Jebel Hafeet, near Al Ain.'],
+   ['14-7','Visiting Sheikh Zayed Grand Mosque','No verified photograph is shown in this guide. The mosque’s visitor site has information on access and etiquette.','https://www.szgmc.gov.ae/en/individual-booking','Sheikh Zayed Grand Mosque visitor guide'],
+   ['14-8','Visiting Louvre Abu Dhabi','No verified photograph is shown in this guide. The museum’s own site shows its exterior and explains its photography guidelines.','https://www.louvreabudhabi.ae/about-us/pressroom/photography-guidelines','Louvre Abu Dhabi photography guidelines']
+  ]
+ },
  '13':{
   number:'35',
   title:'Kazakhstan, from the shore at Kolsai to the skyline of Astana.',
