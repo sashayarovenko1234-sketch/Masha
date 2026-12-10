@@ -1065,6 +1065,22 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '22':{
+  number:'12',
+  title:'Greece, from cliffside monasteries to island shores.',
+  intro:'Begin on the rock pillars of Meteora, then see Athens from a hilltop and at street level. The island photographs lead from Santorini and Mykonos to three very different sides of Crete: palace ruins, a shallow lagoon and a steep ravine.',
+  scenes:[
+   ['22-9','A monastery on the rock','At Meteora, the Roussanou Monastery sits above the trees on a high rock outcrop. The lower roofs show how steeply the terrain drops away.'],
+   ['22-0','The Acropolis above the treetops','From Philopappos Hill, the Acropolis sits beyond a foreground of pines, with Athens spreading out behind it. This is a viewpoint, not the entrance to the Acropolis.'],
+   ['22-1','Plaka beneath the lit Acropolis','Warm street lights pick out the lanes around Anafiotika, where the illuminated rock rises behind the houses. It is the same hill seen from close below.'],
+   ['22-2','The museum behind its colonnade','Columns and red recesses mark the entrance of the National Archaeological Museum. The photograph shows the façade, not its collection.'],
+   ['22-4','Red rock above the bay','Santorini’s Red Beach lies under rust-coloured cliffs, a different view of the island from whitewashed Oia. This image is not access or swimming advice.'],
+   ['22-5','Light on Little Venice','The waterfront buildings of Mykonos reflect after dark. The photograph follows the edge of Little Venice rather than the inland lanes.'],
+   ['22-6','At the north entrance of Knossos','Red columns and a painted bull stand above the stonework at the Palace of Knossos in Crete. The photograph shows the north entrance, not the whole site.'],
+   ['22-7','The lagoon from above','From the air, pale shallows outline the sand at Elafonisi Beach. Compare this open coast with the enclosed rock walls of Samaria.'],
+   ['22-8','Between the walls of Samaria','High walls leave a narrow strip of light along the rocky floor of Samaria Gorge. The image shows the ravine, not current trail conditions.']
+  ]
+ },
  '35':{
   number:'11',
   title:'The Netherlands, from garden paths to the North Sea.',
