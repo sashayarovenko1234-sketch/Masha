@@ -1423,6 +1423,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '27':{
+  number:'28',
+  title:'The United States, from granite walls to city lights.',
+  intro:'Start with the afternoon light across Yosemite Valley, then see the storm clouds over the Grand Canyon and the coast of California. The series crosses to New York for Bow Bridge, the steps of the Met and the lights of Times Square. These stops span several regions; treat them as separate trips.',
+  scenes:[
+   ['27-9','Across Yosemite Valley from Tunnel View','El Capitan rises above the trees on the left. On the other side of the valley, Bridalveil Fall drops from the granite wall.'],
+   ['27-8','Storm clouds over the South Rim','Ridges and side canyons recede beneath a layer of clouds in this National Park Service photograph from the Rim Trail east of Mather Point.'],
+   ['27-4','Above the fog at the Golden Gate','The bridge’s tower rises through a bank of fog at the mouth of San Francisco Bay.'],
+   ['27-5','Along Santa Monica’s coastline','The wide beach stretches along the bay towards Pacific Palisades and Malibu.'],
+   ['27-6','Griffith Observatory above Los Angeles','The domes sit above the hillside as the light fades over the city.'],
+   ['27-7','Traffic lights on the Strip','A 2023 long exposure turns the traffic on Las Vegas Boulevard into ribbons of light.'],
+   ['27-0','Reflections below Bow Bridge','The pedestrian bridge and the trees behind it are reflected in the lake at Central Park.'],
+   ['27-1','On Fifth Avenue at the Met','The museum’s main entrance and stone façade face Fifth Avenue.'],
+   ['27-3','Ninth Avenue at Chelsea Market','An archival street photograph from 2011 shows the lettering above the market entrance.'],
+   ['27-2','Night on Seventh Avenue','Billboards and the crowds below them fill the street in this broad view of Times Square.']
+  ]
+ },
  '7':{
   number:'27',
   title:'Malaysia, from forest bridges to lantern-lit streets.',
