@@ -1423,6 +1423,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '15':{
+  number:'37',
+  title:'Egypt, from the lanes of Cairo to the Nile and the Red Sea.',
+  intro:'Approach Philae from the water, then look back through a different stretch of Egypt: Cairo’s market and citadel, the Giza plateau, and the monumental landscapes of Luxor. The final frames trade stone for saltwater around Giftun and the Sinai coast. These are separate stops, not a single itinerary.',
+  scenes:[
+   ['15-7','From the water to the Temple of Isis','The walls of Philae rise from Agilkia Island, where the temple complex was relocated. This photograph shows the approach by water.'],
+   ['15-0','Under the market canopy','The covered lanes of Khan el-Khalili feel like a different city from the open Giza plateau.'],
+   ['15-1','Outside the Egyptian Museum at Tahrir','In this 2010 photograph, palms flank the historic museum. This is the original museum beside Tahrir Square, not the Grand Egyptian Museum near Giza.','https://egymonuments.gov.eg/en/museums/egyptian-museum/','Egyptian Museum visitor guide'],
+   ['15-2','The Citadel above Cairo','The historic fortress and the domes of the Mosque of Muhammad Ali look out across Cairo.'],
+   ['15-3','The pyramids on the Giza plateau','The pyramids rise above the dry plateau west of Cairo.'],
+   ['15-4','Facing the Great Sphinx','The limestone figure has a view of its own here, separate from the pyramids’ cover.'],
+   ['15-5','The temple complex at Karnak','Obelisks rise over a sunlit stone courtyard in the Luxor temple complex.'],
+   ['15-6','The dry folds of the Valley of the Kings','Ridges and tracks show how the tombs sit within the landscape. The photograph shows the valley, not a tomb interior.'],
+   ['15-8','Blue water around the Giftun Islands','One of the Giftun islands near Hurghada sits on the horizon, beyond the blue Red Sea.'],
+   ['15-9','At the edge of Ras Mohammed','The Sinai coast meets the Red Sea within Ras Mohammed National Park.']
+  ]
+ },
  '14':{
   number:'36',
   title:'United Arab Emirates, from old Dubai to the coast and mountains.',
