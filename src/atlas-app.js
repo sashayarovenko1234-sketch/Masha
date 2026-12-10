@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '38':{
+  number:'25',
+  title:'The Philippines, from limestone lagoons to lantern-lit streets.',
+  intro:'Begin between the limestone walls of El Nido, then look inland on Coron Island rather than out over its harbor. On other islands, see Cebu’s falls and historic basilica, Bohol’s hills and shore, and sunset on Boracay. Finish with a walk through the walled city and the streets of Manila.',
+  scenes:[
+   ['38-5','Between the cliffs of Big Lagoon','Calm green water fills the space between steep limestone walls in El Nido.'],
+   ['38-6','Inside Coron Island at Kayangan Lake','The shaded lake is enclosed by limestone cliffs. This is the lake itself, not the harbor seen from the trail.'],
+   ['38-4','The lower cascade at Kawasan Falls','Two streams of white water drop into the pool in Badian. The photograph shows the lower tier in 2026.'],
+   ['38-3','Looking up at the Santo Niño Basilica','The dark stone façade rises against bright clouds over Cebu City.'],
+   ['38-8','Across the Chocolate Hills','Rounded hills repeat across the inland Bohol landscape.'],
+   ['38-9','At the waterline on Alona Beach','Palm trees line the coast of Panglao, above a stretch of turquoise shallows.'],
+   ['38-7','Sails at sunset on White Beach','Sailboats are silhouetted against the setting sun off Boracay.'],
+   ['38-0','Fort Santiago across the moat','The stone ramparts stand above still water at the edge of Intramuros.'],
+   ['38-1','Across the plaza at Rizal Park','A line of flags leads towards Richard Kissling’s monument in Manila.'],
+   ['38-2','Ongpin Street after dark','Red lanterns hang over the street in Manila’s Binondo neighborhood.']
+  ]
+ },
  '23':{
   number:'24',
   title:'Germany, from canal lights to hilltop castles.',
