@@ -429,7 +429,7 @@ function revealAtlasCards(){if(matchMedia('(prefers-reduced-motion: reduce)').ma
 let currentPlace='', activeRouteKey='#/', navigationReady=false, restoringHistory=false, lastHandledHash='';
 function validRoute(route){
  if(route.page==='Country'&&!cBy(route.id)||route.page==='Place'&&!placeBy(route.id))return {page:'Explore'};
- if(['Trip Planner','Essentials'].includes(route.page)&&route.id&&!cBy(route.id))return {page:route.page};
+ if(['Trip Planner','Essentials','Budget'].includes(route.page)&&route.id&&!cBy(route.id))return {page:route.page};
  return route;
 }
 function catalogHistory(){
@@ -478,7 +478,8 @@ function applyNavigation(route, previous={}, restore=false){
  page=route.page;search='';cat='all';city='all';profileTab='Overview';viewMode='list';countryInterest='';countryMapSubject='';
  if(page==='Explore')catalogFiltersOpen=restore&&previous.catalog?.filtersOpen===true;
  if(cBy(previous.selected))selected=previous.selected;
- if(page==='Country'||['Trip Planner','Essentials'].includes(page)&&route.id)selected=route.id;
+ budgetScope=page==='Budget'&&route.id?route.id:'';
+ if(page==='Country'||['Trip Planner','Essentials','Budget'].includes(page)&&route.id)selected=route.id;
  if(page==='Essentials')prepContext=validPreparation(cBy(selected),previous.preparation);
  if(page==='Place'){currentPlace=route.id;selected=placeBy(currentPlace).countryId}
  if(page==='Country'){
@@ -567,8 +568,7 @@ function applyNavigation(route, previous={}, restore=false){
  }
  if(page==='Trip Planner'&&restore&&previous.planner?.focusPreparation)$('#plannerPrep')?.focus({preventScroll:true});
  if(page==='Trip Planner'&&restore&&previous.planner?.focusSavedTrips)$('#savedTripCollection:not([hidden])')?.focus({preventScroll:true});
- if(page==='Budget'&&restore&&previous.budget?.focus==='budgetPlanAction')$('#budgetPlanAction')?.focus({preventScroll:true});
- if(page==='Budget'&&restore&&previous.budget?.focus==='budgetBreakdownTitle')$('#budgetBreakdownTitle')?.focus({preventScroll:true});
+ if(page==='Budget'&&restore&&['budgetPlanAction','budgetGeneralAction','budgetBreakdownTitle'].includes(previous.budget?.focus))document.getElementById(previous.budget.focus)?.focus({preventScroll:true});
  if(page==='Compare'&&restore)restoreCompareFocus(previous.comparison);
  if(page==='My Collection'&&restore)restoreCollectionFocus(previous.collection);
  if(page==='Explore'&&restore){
@@ -2703,11 +2703,13 @@ function renderDiscoverMatches(q){
  updateDiscoverDraft();
  discoverThumbObserver=observeDeferredPhotos(results);
 }
-function costForm(label='Estimate trip'){return `<div class="fields"><label>Country<select id="country" onchange="selected=this.value;loadRates()">${selectCountry()}</select></label>${num('days','Days',7,1,60)}${num('people','Travellers',2,1,20)}<label>Travel style<select id="tier" onchange="loadRates()">${tierSelect()}</select></label>${num('room','People per room',2,1,10)}${num('reserve','Reserve (%)',10,0,100)}</div>`}
+function costForm(country){return `<div class="fields">${country?`<input type="hidden" id="country" value="${esc(country.id)}">`:`<label>Country<select id="country" onchange="selected=this.value;loadRates()">${selectCountry()}</select></label>`}${num('days','Days',7,1,60)}${num('people','Travellers',2,1,20)}<label>Travel style<select id="tier" onchange="loadRates()">${tierSelect()}</select></label>${num('room','People per room',2,1,10)}${num('reserve','Reserve (%)',10,0,100)}</div>`}
 const costPalette=['#d9b786','#a2c6af','#8fb8c8','#d68f73','#c2b9d1','#e6e2d0'];
-let budgetSelected=-1,lastBudget=null,budgetDraft=null;
+let budgetScope='',budgetSelected=-1,lastBudget=null,budgetDraft=null;
+const budgetScopedDrafts=new Map();
 const budgetFields=['days','people','room','reserve','lodging','food','localTransport','activities','other','budgetCap'];
 const budgetDraftKey='atlas.budgetDraft.v1';
+const scopedBudgetKey=id=>budgetDraftKey+'.country.'+id;
 function budgetHistory(){
  if(page!=='Budget'||!lastBudget)return null;
  return {part:budgetSelected,focus:document.activeElement?.id};
@@ -2728,7 +2730,14 @@ function planFromBudget(trigger){
 }
 try{budgetDraft=JSON.parse(localStorage.getItem(budgetDraftKey)||'null')}catch{}
 function restoreBudgetDraft(){
- const d=budgetDraft;
+ let d=budgetDraft;
+ if(budgetScope){
+  if(!budgetScopedDrafts.has(budgetScope)){
+   try{budgetScopedDrafts.set(budgetScope,JSON.parse(localStorage.getItem(scopedBudgetKey(budgetScope))||'null'))}catch{}
+  }
+  d=budgetScopedDrafts.get(budgetScope)||(budgetDraft?.country===budgetScope?budgetDraft:null);
+  if(d?.country!==budgetScope)return false;
+ }
  if(!d||!cBy(d.country)||!['economy','comfort','premium'].includes(d.tier)||!d.values||typeof d.values!=='object')return false;
  $('#country').value=d.country;$('#tier').value=d.tier;
  for(const id of budgetFields){
@@ -2738,17 +2747,28 @@ function restoreBudgetDraft(){
  return true;
 }
 function saveBudgetDraft(){
- budgetDraft={country:$('#country').value,tier:$('#tier').value,values:Object.fromEntries(budgetFields.map(id=>{
+ const draft={country:$('#country').value,tier:$('#tier').value,values:Object.fromEntries(budgetFields.map(id=>{
   const field=$('#'+id);
   return [id,field.value===''?'':String(readInt(id,Number(field.min),Number(field.max)))];
  }))};
- try{localStorage.setItem(budgetDraftKey,JSON.stringify(budgetDraft))}catch{}
+ if(budgetScope)budgetScopedDrafts.set(budgetScope,draft);else budgetDraft=draft;
+ try{localStorage.setItem(budgetScope?scopedBudgetKey(budgetScope):budgetDraftKey,JSON.stringify(draft))}catch{}
+}
+function budgetDestination(c){
+ const photo=atlasPhotosEnabled&&atlasPhoto(c);
+ return `<section aria-labelledby="budgetDestinationTitle" class="budget-destination${photo?' has-photo':''}">
+ <div class="budget-destination-copy"><div class="eyebrow">Destination calculator · ${esc(c.region)}</div>
+ <h1 id="budgetDestinationTitle">Budget for ${esc(c.name)}</h1><p>Local expenses in ₽. Flights are excluded.</p>
+ <button type="button" id="budgetGeneralAction" onclick="this.focus({preventScroll:true});go('Budget')">Open general calculator</button>
+ <small>Changes here don’t affect your general budget draft.</small></div>
+ ${photo?`<figure>${photoImage(photo,'',true,false,true)}<figcaption>${photoCredit(photo)}</figcaption></figure>`:''}</section>`;
 }
 function budget(){
+ const country=cBy(budgetScope);
  budgetSelected=-1;
- $('#app').innerHTML=heading('Budget calculator','Know what to budget','All amounts in Russian rubles. International flights and travel outside the destination are excluded.')+
+ $('#app').innerHTML=(country?budgetDestination(country):heading('Budget calculator','Know what to budget','All amounts in Russian rubles. International flights and travel outside the destination are excluded.'))+
  '<div id="budgetQuick" class="budget-quick" aria-label="Budget preview"><div><span class="eyebrow">Group estimate · no airfare</span><strong></strong><span id="budgetQuickState"></span></div><button type="button" onclick="jumpBudgetBreakdown()">'+actionLabel('See expense breakdown')+'</button></div>'+
- '<div class="budget-workspace"><div class="card pad budget-inputs"><section aria-labelledby="budgetTripTitle" class="budget-trip-inputs"><div class="eyebrow">01 / Your trip</div><h2 id="budgetTripTitle">Set your budget</h2>'+costForm()+'<label class="budget-limit-field">Maximum group budget (₽) · 0 = no limit<input id="budgetCap" type="number" min="0" max="100000000" value="0"></label></section><section aria-labelledby="budgetRatesTitle" class="budget-trip-inputs"><div class="eyebrow">02 / Domestic expenses</div><h3 id="budgetRatesTitle">Editable rates</h3><p class="fine">These are estimates. Replace them with actual quotes for your trip.</p><div class="fields">'+[['lodging','Room / night'],['food','Food / person / day'],['localTransport','Local transport / person / day'],['activities','Activities / person / day'],['other','Other / person / day']].map(([k,l])=>num(k,l,0,0)).join('')+'</div></section><div class="toolbar">'+btn('Calculate budget','calc()','rust')+'</div></div><div id="cost" class="result"></div></div>';
+ '<div class="budget-workspace"><div class="card pad budget-inputs"><section aria-labelledby="budgetTripTitle" class="budget-trip-inputs"><div class="eyebrow">01 / Your trip</div><h2 id="budgetTripTitle">Set your budget</h2>'+costForm(country)+'<label class="budget-limit-field">Maximum group budget (₽) · 0 = no limit<input id="budgetCap" type="number" min="0" max="100000000" value="0"></label></section><section aria-labelledby="budgetRatesTitle" class="budget-trip-inputs"><div class="eyebrow">02 / Domestic expenses</div><h3 id="budgetRatesTitle">Editable rates</h3><p class="fine">These are estimates. Replace them with actual quotes for your trip.</p><div class="fields">'+[['lodging','Room / night'],['food','Food / person / day'],['localTransport','Local transport / person / day'],['activities','Activities / person / day'],['other','Other / person / day']].map(([k,l])=>num(k,l,0,0)).join('')+'</div></section><div class="toolbar">'+btn('Calculate budget','calc()','rust')+'</div></div><div id="cost" class="result"></div></div>';
  if(restoreBudgetDraft())calc();else loadRates();document.querySelectorAll('#app input').forEach(e=>e.addEventListener('input',calc));
 }
 function loadRates(){if(!$('#lodging'))return;let r=tierRates(cBy($('#country').value),$('#tier').value);Object.keys(r).forEach(k=>$('#'+k).value=r[k]);calc()}
