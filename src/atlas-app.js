@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '9':{
+  number:'32',
+  title:'India, from Kerala’s backwaters to the gates of Agra.',
+  intro:'Begin on the water near Alappuzha and follow the coast north to two very different beaches in Goa. Then see Jaipur’s façades and hillside fort, the stone gateways of Agra, and Delhi’s gardens, monuments and market lanes. These stops span several regions, not a single itinerary.',
+  scenes:[
+   ['9-9','Houseboats on the Alappuzha backwaters','Houseboats sit along a palm-lined bank. Warm morning light reflects across the still water.'],
+   ['9-7','The shoreline at Palolem','The beach curves away past palms on one side and shallow water on the other.'],
+   ['9-8','Anjuna’s rocky edge','From above the shore, dark rocks and red earth edge the Arabian Sea.'],
+   ['9-5','The windows of Hawa Mahal after dark','Rows of small windows glow against the night in this 2019 photograph of Jaipur’s street-facing façade.'],
+   ['9-6','Amber Fort across Maota Lake','The palace and its walls follow the slope above the lake outside Jaipur.'],
+   ['9-3','The white marble of the Taj Mahal','The main dome and four minarets stand above the gardens at the Taj Mahal in Agra.'],
+   ['9-4','The red stone of Amar Singh Gate','Birds cross the sky above the layered outer walls and gate of Agra Fort.'],
+   ['9-0','Across the lawn to Humayun’s Tomb','Red sandstone arches sit beneath a pale dome, viewed from the gardens in Delhi.'],
+   ['9-2','India Gate at dusk','The arch stands at the end of the broad avenue as the sky fades to pink over New Delhi.'],
+   ['9-1','A lane in Chandni Chowk','This black-and-white photograph dates to 2014. It looks down a market lane in Old Delhi, where goods spill from the shopfronts.']
+  ]
+ },
  '5':{
   number:'31',
   title:'China, from the pillars of Zhangjiajie to Shanghai’s waterfront.',
