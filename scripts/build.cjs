@@ -8,18 +8,20 @@ const template = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
 const read = file => fs.readFileSync(path.join(source, file), 'utf8');
 const {packPhoto,browserPhotoReader}=require('./pack-photographs.cjs');
 const {splitOfflineParts}=require('./offline-parts.cjs');
-const photoPath=/^\.\.\/public\/(media\/(?:(?:thumbs|covers)\/)?atlas-[0-9]+-[0-9]+\.webp)$/;
+const photoPath=/^\.\.\/public\/(media\/(?:(?:thumbs|covers)\/)?atlas-[0-9]+-[0-9]+(?:-[a-z][a-z0-9-]{0,31})?\.webp)$/;
 function verifyPhoto(record,used,catalog){
- const {country,place,title,author,license,licenseUrl,source}=record;
- if(!catalog.get(country)?.has(place)||used.has(place))throw new Error('Invalid or duplicate photo ID: '+place);
- used.add(place);
+ const {country,place,asset,title,author,license,licenseUrl,source,story}=record;
+ const key=asset??place;
+ if(!catalog.get(country)?.has(place)||used.has(key))throw new Error('Invalid or duplicate photo ID: '+key);
+ if(asset!==undefined&&(typeof asset!=='string'||!asset.startsWith(place+'-')||!used.has(place)||!story||!Number.isInteger(story.month)||story.month<1||story.month>12||!story.season||!story.caption))throw new Error('Invalid story photograph: '+key);
+ used.add(key);
  if(![title,author,license].every(x=>typeof x==='string'&&x.trim()))throw new Error('Missing credit: '+place);
  for(const link of [licenseUrl,source])if(new URL(link).protocol!=='https:')throw new Error('Invalid credit link: '+place);
  const paths={};
  for(const [field,prefix] of [['url',''],['thumbUrl','thumbs/'],['coverUrl','covers/']]){
   if(field!=='url'&&!record[field])continue;
   const name=photoPath.exec(record[field])?.[1];
-  if(name!=='media/'+prefix+'atlas-'+place+'.webp')throw new Error('Wrong media path: '+place+' '+field);
+  if(name!=='media/'+prefix+'atlas-'+key+'.webp')throw new Error('Wrong media path: '+place+' '+field);
   const bytes=fs.readFileSync(path.join(publicDir,name));
   if(bytes.length<20||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP'||bytes.readUInt32LE(4)!==bytes.length-8)throw new Error('Invalid WebP: '+name);
   paths[field]={name,bytes};

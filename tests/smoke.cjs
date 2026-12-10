@@ -682,7 +682,7 @@ const expectedPhotoCount=395;
      await page.evaluate(id=>openPlace(id),placeId);
     }else{
      const pictured=page.locator('.country-spots .tile');
-     const expected=Math.min(3,await page.evaluate(id=>ATLAS_PHOTOS.filter(photo=>photo.country===id).length,countryId));
+     const expected=Math.min(3,await page.evaluate(id=>ATLAS_PHOTOS.filter(photo=>!photo.asset&&photo.country===id).length,countryId));
      assert.equal(await pictured.count(),expected);
      const place=pictured.filter({has:page.locator('.atlas-photo[data-photo-id="'+placeId+'"]')});
      const thumb=place.locator('.atlas-photo');
@@ -707,7 +707,7 @@ const expectedPhotoCount=395;
    await asia.press('Enter');
    assert.equal(await asia.getAttribute('aria-pressed'),'true');
    assert.equal(await asia.evaluate(el=>document.activeElement===el),true);
-   const titles=await page.evaluate(()=>ATLAS_PHOTOS.filter(p=>cBy(p.country).region==='Asia').map(p=>p.title));
+   const titles=await page.evaluate(()=>ATLAS_PHOTOS.filter(p=>!p.asset&&cBy(p.country).region==='Asia').map(p=>p.title));
    assert.equal(await gallery.locator('.gallery-thumb').count(),titles.length);
    await gallery.getByRole('button',{name:'View full photograph'}).click();
    const filteredViewer=page.getByRole('dialog',{name:'Photograph viewer'});

@@ -44,7 +44,7 @@ const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
    assert.ok(nightlife.includes('0-3'));
    assert.deepEqual(await g.locator('.gallery-grid-card').evaluateAll(cards=>cards.map(c=>c.dataset.photoId)),nightlife);
    await scope.getByRole('button',{name:/^All interests, /}).press('Enter');
-   assert.equal(await g.locator('.gallery-grid-card').count(),await page.evaluate(()=>ATLAS_PHOTOS.length));
+   assert.equal(await g.locator('.gallery-grid-card').count(),await page.evaluate(()=>galleryIndices('','').length));
    if(process.env.ATLAS_SCREENSHOTS){
     await scope.scrollIntoViewIfNeeded();
     await page.screenshot({path:'/tmp/atlas-gallery-themes-'+width+'.png'});

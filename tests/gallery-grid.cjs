@@ -21,7 +21,7 @@ const url = process.env.ATLAS_URL || require('./offline-fixture.cjs').offlineURL
    await gridToggle.press('Enter');
    assert.equal(await gridToggle.getAttribute('aria-pressed'),'true');
    assert.equal(await gridToggle.evaluate(el=>document.activeElement===el),true);
-   assert.equal(await grid.locator('button').count(),await page.evaluate(()=>ATLAS_PHOTOS.length));
+   assert.equal(await grid.locator('button').count(),await page.evaluate(()=>galleryIndices('','').length));
    assert.equal(await deck.locator('.gallery-strip').count(),0);
    assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),columns);
    assert.ok(await grid.locator('button').first().evaluate(el=>{
@@ -31,7 +31,7 @@ const url = process.env.ATLAS_URL || require('./offline-fixture.cjs').offlineURL
    }),'caption spans the full width under each photograph');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    const last=grid.locator('button').last();
-   const lastTitle=await page.evaluate(()=>ATLAS_PHOTOS.at(-1).title);
+   const lastTitle=await page.evaluate(()=>ATLAS_PHOTOS[galleryIndices('','').at(-1)].title);
    if(url.startsWith('http')&&!url.includes('offline.html')){
     assert.equal(await last.locator('img').getAttribute('src'),null);
     assert.ok((await last.locator('img').getAttribute('data-deferred-src')).includes('/media/thumbs/'));

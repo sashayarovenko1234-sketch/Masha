@@ -36,10 +36,10 @@ test('a downloaded HTML serves every original photo byte-for-byte, with no netwo
   page.on('request',req=>{if(/^https?:/.test(req.url()))network.push(req.url())});
   await page.goto(require('./offline-fixture.cjs').offlineURL(),{waitUntil:'domcontentloaded'});
   assert.match(await page.locator('#app h1').innerText(),/The world is closer/);
-  const photoPaths=(await fs.readdir(media)).filter(f=>/^atlas-\d+-\d+\.webp$/.test(f));
+  const photoPaths=(await fs.readdir(media)).filter(f=>/^atlas-\d+-\d+(?:-[a-z][a-z0-9-]{0,31})?\.webp$/.test(f));
   const raw=await fs.readFile(path.join(root,'src/atlas-data.js'),'utf8');
   const originals=JSON.parse(/^const ATLAS_PHOTOS=(.+);$/m.exec(raw)[1]);
-  assert.deepEqual(photoPaths.sort(),originals.map(x=>'atlas-'+x.place+'.webp').sort());
+  assert.deepEqual(photoPaths.sort(),originals.map(x=>'atlas-'+(x.asset??x.place)+'.webp').sort());
   const loaded=await page.evaluate(()=>ATLAS_PHOTOS.filter(p=>Object.getOwnPropertyDescriptor(p,'url').get===undefined).length);
   assert.ok(loaded<originals.length/2,'initial load must not decode the full photo library');
   const photos=await page.evaluate(async()=>{
@@ -49,7 +49,7 @@ test('a downloaded HTML serves every original photo byte-for-byte, with no netwo
     if(!first.startsWith('blob:')||first!==p.url)throw new Error('Unstable local URL');
     const r=await fetch(first);
     const digest=await crypto.subtle.digest('SHA-256',await r.arrayBuffer());
-    out.push({id:p.place,mime:r.headers.get('content-type'),digest:[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')});
+    out.push({id:p.asset??p.place,mime:r.headers.get('content-type'),digest:[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')});
    }
    return out;
   });

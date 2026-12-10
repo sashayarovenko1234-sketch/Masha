@@ -67,14 +67,14 @@ const actionLabel=(text,direction='diagonal')=>'<span>'+text+'</span>'+atlasActi
 
 let galleryIndex=0,galleryRegion='',galleryTheme='',galleryLayout='strip',atlasPhotosEnabled=true;
 try{atlasPhotosEnabled=localStorage.getItem('atlas.photos')!=='off'}catch{}
-function atlasPhoto(c,p){return ATLAS_PHOTOS.find(x=>p?x.place===p.id:x.country===c.id)}
+function atlasPhoto(c,p){return ATLAS_PHOTOS.find(x=>!x.asset&&(p?x.place===p.id:x.country===c.id))}
 function photoImage(p,extra='',thumbnail=false,defer=false,eager=false){
  if(!p||!atlasPhotosEnabled)return '';
  const local=typeof atlasOfflinePhotoURL==='function';
  const pending=defer&&(Boolean(p.thumbUrl)||local)&&typeof IntersectionObserver==='function';
  const src=pending&&local?'':thumbnail&&p.thumbUrl?p.thumbUrl:p.url;
  const media=pending&&local?'data-offline-photo=""':(pending?'data-deferred-src':'src')+'="'+esc(src)+'"';
- return '<img class="atlas-photo '+extra+'" data-photo-id="'+esc(p.place)+'" '+media+' alt="'+esc(p.title)+'" loading="'+(pending||eager?'eager':'lazy')+'"'+(eager?' fetchpriority="high"':'')+' decoding="async" referrerpolicy="no-referrer" onerror="atlasPhotoError(this)" data-fallback="'+esc(thumbnail&&p.thumbUrl?p.url:'')+'">';
+ return '<img class="atlas-photo '+extra+'" data-photo-id="'+esc(p.place)+'" '+(p.asset?'data-photo-asset="'+esc(p.asset)+'" ':'')+media+' alt="'+esc(p.title)+'" loading="'+(pending||eager?'eager':'lazy')+'"'+(eager?' fetchpriority="high"':'')+' decoding="async" referrerpolicy="no-referrer" onerror="atlasPhotoError(this)" data-fallback="'+esc(thumbnail&&p.thumbUrl?p.url:'')+'">';
 }
 // Hero and its small credit rail make the same selection, so one transfer serves both.
 function guideCoverImage(p,eager=false){
@@ -117,7 +117,7 @@ function showPhotoViewer(){
  const solo=viewerSoloIndex!==null,index=viewerSoloIndex??viewerGridIndex??galleryIndex,p=ATLAS_PHOTOS[index],indices=viewerCountryIndices??galleryIndices();
  $('.viewer-actions').hidden=solo||indices.length<2;
  const guide=$('#viewerGuide');
- guide.hidden=solo||!placeBy(p.place);
+ guide.hidden=solo||!placeBy(p.place)||(page==='Place'&&p.place===currentPlace);
  $('#photoViewerBody').innerHTML='<div class="viewer-image"><div class="viewer-fallback">Image unavailable · '+esc(p.title)+'</div>'+photoImage(p,'viewer-photo')+'</div><div class="viewer-caption"><div><h2>'+esc(p.title)+'</h2>'+photoCredit(p)+'</div>'+(solo?'':'<span class="viewer-count">'+(indices.indexOf(index)+1)+' / '+indices.length+'</span>')+'</div>';
 }
 function viewerStep(n){
@@ -135,7 +135,7 @@ function openViewerGuide(){
  if(!$('#photoViewer').open||viewerSoloIndex!==null)return;
  const photo=ATLAS_PHOTOS[viewerGridIndex??galleryIndex];
  const place=photo&&placeBy(photo.place);
- if(!place)return;
+ if(!place||(page==='Place'&&place.id===currentPlace))return;
  const source=viewerCountryIndices
   ?[...document.querySelectorAll('.country-postcard')].find(card=>card.dataset.guidePlace===photo.place)
   :viewerGridIndex!==null
@@ -161,7 +161,7 @@ function updateMobileNav(){let el=$('#mobileNav');if(!el)return;let items=[['Hom
 
 function galleryRegions(){return [...new Set(ATLAS_PHOTOS.map(p=>cBy(p.country).region))].sort((a,b)=>a.localeCompare(b,'en'))}
 function galleryIndices(region=galleryRegion,theme=galleryTheme){
- return ATLAS_PHOTOS.flatMap((p,i)=>(!region||cBy(p.country)?.region===region)&&(!theme||placeBy(p.place)?.category===theme)?[i]:[]);
+ return ATLAS_PHOTOS.flatMap((p,i)=>!p.asset&&(!region||cBy(p.country)?.region===region)&&(!theme||placeBy(p.place)?.category===theme)?[i]:[]);
 }
 function nextGalleryIndex(indices,index,n){
  if(!indices.length)return index;
@@ -226,7 +226,7 @@ function observeDeferredPhotos(container){
   for(const {isIntersecting,target:img} of entries){
    if(!isIntersecting||!img.isConnected)continue;
    const src=img.hasAttribute('data-offline-photo')
-    ?ATLAS_PHOTOS.find(p=>p.place===img.dataset.photoId)?.url
+    ?ATLAS_PHOTOS.find(p=>(p.asset??p.place)===(img.dataset.photoAsset??img.dataset.photoId))?.url
     :img.dataset.deferredSrc;
    if(src)img.src=src;
    img.removeAttribute('data-offline-photo');
@@ -237,7 +237,7 @@ function observeDeferredPhotos(container){
  images.forEach(img=>observer.observe(img));
  return observer;
 }
-let galleryThumbObserver=null,catalogThumbObserver=null,homeEditorialObserver=null,homeChapterObserver=null,countryEditionObserver=null,homeEditionObserver=null,homeEditionIndexObserver=null,cityDeskObserver=null;
+let galleryThumbObserver=null,catalogThumbObserver=null,homeEditorialObserver=null,homeChapterObserver=null,countryEditionObserver=null,homeEditionObserver=null,homeEditionIndexObserver=null,cityDeskObserver=null,placeStoryObserver=null;
 function stopGalleryThumbs(){
  galleryThumbObserver?.disconnect();
  galleryThumbObserver=null;
@@ -613,7 +613,7 @@ function navMarkup(){
  }).join('')).join('');
 }
 
-function render(){homePhotoShelfObserver?.disconnect();homePhotoShelfObserver=null;cityDeskObserver?.disconnect();cityDeskObserver=null;regionalObserver?.disconnect();regionalObserver=null;homeEditionObserver?.disconnect();homeEditionObserver=null;homeEditionIndexObserver?.disconnect();homeEditionIndexObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(){placeStoryObserver?.disconnect();placeStoryObserver=null;homePhotoShelfObserver?.disconnect();homePhotoShelfObserver=null;cityDeskObserver?.disconnect();cityDeskObserver=null;regionalObserver?.disconnect();regionalObserver=null;homeEditionObserver?.disconnect();homeEditionObserver=null;homeEditionIndexObserver?.disconnect();homeEditionIndexObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
@@ -1106,7 +1106,7 @@ function countryEditorialPhoto(c,p,i){
 }
 function openCountryPhoto(index,trigger){
  const ids=new Set([...document.querySelectorAll('.country-postcard')].map(card=>card.dataset.guidePlace));
- const indices=ATLAS_PHOTOS.flatMap((p,i)=>ids.has(p.place)?[i]:[]);
+ const indices=ATLAS_PHOTOS.flatMap((p,i)=>!p.asset&&ids.has(p.place)?[i]:[]);
  // Match the visible postcard order rather than the worldwide gallery order.
  const order=[...ids];
  indices.sort((a,b)=>order.indexOf(ATLAS_PHOTOS[a].place)-order.indexOf(ATLAS_PHOTOS[b].place));
@@ -2080,13 +2080,15 @@ function applyShortlistSeed(ids){
  makePlan();
 }
 function shortlistStatusMarkup(){return '<p id="shortlistStatus" class="trip-shortlist-status fine" role="status"></p>';}
-function openPlacePlan(id){
+function openPlacePlan(id,visitMonth,trigger){
  const p=placeBy(id);
  if(!p)return;
+ trigger?.focus({preventScroll:true});
  navigateAtlas({page:'Trip Planner',id:p.countryId});
  if([...$('#hub').options].some(o=>o.value===p.city))$('#hub').value=p.city;
  if(allCats.includes(p.category))$('#focus').value=p.category;
  $('#planAnchor').value=p.id;
+ if(Number.isInteger(visitMonth)&&visitMonth>=1&&visitMonth<=12)$('#planMonth').value=String(visitMonth);
  planMustVisit=countryShortlist(p.countryId);
  makePlan();
 }
@@ -2120,6 +2122,29 @@ function placeCompanionCard(p,c,label){
  <div class="atlas-companion-cover ${photo?'has-photo':''}">${photo?photoImage(photo,'',true):profileArt(c,p,false)}<span>${esc(label||'Same city or region')}</span></div>
  <div class="atlas-city-result-copy"><div class="eyebrow">${esc(catName(p.category))}</div><h3><button type="button" class="catalog-guide-open" data-place-focus="related-${esc(p.id)}" aria-label="Explore ${esc(p.name)}" onclick="openPlace('${esc(p.id)}',this)">${esc(p.name)} ${atlasActionIcon('diagonal')}</button></h3><p>${esc(p.description)}</p>${photo?photoCredit(photo):'<p class="fine">Atlas illustration</p>'}</div></article>`;
 }
+function openPlaceStoryPhoto(index,trigger){
+ if(page!=='Place')return;
+ const indices=ATLAS_PHOTOS.flatMap((photo,i)=>photo.place===currentPlace?[i]:[]);
+ if(indices.length>1&&indices.includes(index))openPhotoViewer(index,trigger,false,indices);
+}
+const PLACE_PHOTO_STORIES={
+ '0-8':{title:'One shoreline, three seasons.',intro:'See how Lake Kawaguchi changes through the year. These photographs show specific days, not guaranteed blossom, foliage or mountain visibility.',source:'https://www.japan.travel/en/spot/1329/',label:'Check local season information from Japan’s tourism board'}
+};
+function placePhotoStory(p,cover){
+ const meta=PLACE_PHOTO_STORIES[p.id],details=ATLAS_PHOTOS.filter(photo=>photo.place===p.id&&photo.asset&&photo.story);
+ if(!cover||!meta||!details.length)return '';
+ const lead=ATLAS_PHOTOS.indexOf(cover);
+ return `<section class="atlas-place-story section" aria-labelledby="fieldStoryTitle">
+ <div class="atlas-story-head"><div><div class="eyebrow">On location / A photo study</div><h2 id="fieldStoryTitle" tabindex="-1" data-place-focus="photo-story">${esc(meta.title)}</h2><p>${esc(meta.intro)}</p></div>
+ <button type="button" class="atlas-story-view-all" data-place-focus="story-all" aria-haspopup="dialog" onclick="openPlaceStoryPhoto(${lead},this)">${atlasActionIcon('expand')} <span>View all ${details.length+1} photographs</span></button></div>
+ <div class="atlas-story-grid">${details.map((photo,i)=>{const index=ATLAS_PHOTOS.indexOf(photo),{season,month,caption}=photo.story;
+ return `<article class="atlas-story-card" data-story-asset="${esc(photo.asset)}">
+ <button class="atlas-story-photo" type="button" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="openPlaceStoryPhoto(${index},this)">
+ ${photoImage(photo,'',true,true)}<span class="atlas-story-marker"><b>${String(i+1).padStart(2,'0')}</b> ${esc(season)}</span><span class="atlas-story-expand" aria-hidden="true">${atlasActionIcon('expand')}</span></button>
+ <div class="atlas-story-card-copy"><h3>${esc(photo.title)}</h3><p>${esc(caption)}</p>${photoCredit(photo)}
+ <button type="button" class="atlas-story-plan" data-place-focus="story-plan-${month}" onclick="openPlacePlan('${esc(p.id)}',${month},this)">${actionLabel('Plan for '+MONTHS[month-1])}</button></div></article>`;}).join('')}</div>
+ <p class="atlas-story-note fine">Planning buttons set an example travel month. <a href="${esc(meta.source)}" target="_blank" rel="noopener">${esc(meta.label)}</a>.</p></section>`;
+}
 function place(){
  const p=placeBy(currentPlace),c=cBy(p.countryId),note=PLACE_FIELD_NOTES[p.id]||{};
  const photo=atlasPhotosEnabled&&atlasPhoto(c,p),pin=ATLAS_SITE_PINS[p.id];
@@ -2136,8 +2161,10 @@ function place(){
   <button type="button" onclick="jumpPlaceGuide('fieldAccessTitle')">01 <span>Getting there</span></button>
   <button type="button" onclick="jumpPlaceGuide('fieldMapTitle')">02 <span>Map reference</span></button>
   ${nearby.length?`<button type="button" onclick="jumpPlaceGuide('fieldNearbyTitle')">03 <span>More to explore</span></button>`:''}
+  ${photo&&PLACE_PHOTO_STORIES[p.id]&&ATLAS_PHOTOS.some(item=>item.place===p.id&&item.asset)?'<button type="button" onclick="jumpPlaceGuide(\'fieldStoryTitle\')">04 <span>Photo story</span></button>':''}
  </nav>
  ${visitAccessPanel(p,pin)}
+ ${placePhotoStory(p,photo)}
  <div class="atlas-field-workspace section"><div class="atlas-field-main">
   <section class="atlas-field-about card pad"><div class="eyebrow">The field guide</div><h2>Visit overview</h2><p>${esc(p.description)}</p><div class="atlas-field-tags"><span>${atlasIcon(p.category)} ${esc(interestLabels[p.category])}</span><span>${atlasIcon('map')} ${esc(p.city)}, ${esc(c.name)}</span></div></section>
   <section class="atlas-field-pack card pad"><div class="eyebrow">Before you go</div><h2>What to bring</h2><ul>${[...new Set([...(note.pack||fieldPack[p.category]||[]),...(ROUTE_PREPARATION[p.id]?.pack||[])])].map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${esc(note.check||'Check local opening hours, entry rules and conditions before you go.')}</p>${fieldSource(note.source,note.label)}<div class="toolbar">${btn('Open packing checklist',`openPreparation('${c.id}','${p.id}')`)}</div></section>
@@ -2149,6 +2176,7 @@ function place(){
  ${preparationSources(c,p)}
  <section class="atlas-field-map section" aria-labelledby="fieldMapTitle"><div class="eyebrow">On the map</div><h2 id="fieldMapTitle" tabindex="-1" data-place-focus="map">${esc(p.city)}</h2><div class="mapbox"><canvas id="map" width="1000" height="460"></canvas></div><p class="fine">${pin?esc(pin.kind)+' · '+fieldSource(pin.source,pin.credit)+'. Offline reference, not street or trail navigation.':'Approximate city / regional hub, not a precise site location.'} ${pin&&ATLAS_LOCAL_COASTS[p.city]?'Generalized coastline: '+fieldSource('https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/','Natural Earth')+'.':''}</p></section>
  ${nearby.length?`<section class="section atlas-place-companions" aria-labelledby="fieldNearbyTitle"><div class="eyebrow">03 / More to explore</div><h2 id="fieldNearbyTitle" tabindex="-1" data-place-focus="nearby">Also in ${esc(p.city)}</h2><p class="fine">Ideas in the same city or wider area, not walking directions. Check transfers separately.</p><div class="atlas-city-results">${nearby.map(other=>placeCompanionCard(other,c,other.id===pair?.id?pair.label:null)).join('')}</div></section>`:''}`;
+ placeStoryObserver=observeDeferredPhotos($('.atlas-place-story'));
  const point=pin?{...p,...pin,pinKind:'site'}:p;
  mountMap($('#map'),false,[point],false,{lon:point.lon,lat:point.lat,zoom:pin?130:4.7},
   {local:!!pin,coast:pin?ATLAS_LOCAL_COASTS[p.city]:null,label:pin?'Verified site map for '+p.name:'Approximate area map for '+p.city});
