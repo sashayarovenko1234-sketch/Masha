@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '34':{
+  number:'19',
+  title:'Czechia, from castle walls to sandstone towers.',
+  intro:'Begin beside the Vltava at Český Krumlov. Follow the river to Prague’s towers, market stalls and autumn park paths, then look across Karlovy Vary’s colonnade, Brno’s hilltop fortress and the sandstone towers of Adršpach.',
+  scenes:[
+   ['34-6','Across the river in Český Krumlov','A narrow footbridge crosses the Vltava under the castle’s painted tower.'],
+   ['34-0','A castle on the Prague skyline','Seen from Charles Bridge, the castle complex and cathedral rise behind rows of red roofs.'],
+   ['34-1','Charles Bridge at dusk','Along the Vltava, the bridge takes on a warm glow as evening reaches the river.'],
+   ['34-2','The spires of Old Town Square','Dark spires rise behind the pale façades that frame the square.'],
+   ['34-3','Looking up at the National Museum','The façade fills the frame from street level, with the evening sky behind it.'],
+   ['34-5','Along Havelská Street','Market awnings line the cobbles between the old façades.'],
+   ['34-4','Autumn in Letná Park','Yellow leaves spill onto a path through Prague’s Letná Park.'],
+   ['34-7','The Mill Colonnade','Columns and a stone balustrade trace the edge of this Karlovy Vary promenade.'],
+   ['34-8','Up to Špilberk Castle','A brick-and-stone rampart frames the courtyard at Brno’s hilltop castle.'],
+   ['34-9','Between the sandstone towers','Trees squeeze between steep walls in the rock city of Adršpach.']
+  ]
+ },
  '31':{
   number:'18',
   title:'Canada, from Niagara mist to Pacific shores.',
