@@ -1405,6 +1405,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '31':{
+  number:'18',
+  title:'Canada, from Niagara mist to Pacific shores.',
+  intro:'Start with the arc of Horseshoe Falls and the lights of Toronto. Follow the water through the Rocky Mountains to Vancouver’s beaches and seawall, then end among the shopfronts and squares of Québec.',
+  scenes:[
+   ['31-5','Mist over Horseshoe Falls','The Niagara River bends around the edge of Horseshoe Falls before disappearing into a plume of spray.'],
+   ['31-3','Toronto after dusk','Across Lake Ontario, the CN Tower rises above a line of lit buildings under a blue-grey sky.'],
+   ['31-4','Under the lights at St Lawrence Market','Counters of produce and prepared foods line the interior of the Toronto market.'],
+   ['31-6','Lake Louise beneath the mountains','The mountains beyond Lake Louise frame a long view across the water.'],
+   ['31-7','Peyto Lake from Bow Summit','Turquoise water lies below dark forest and rocky peaks. The photograph shows Peyto Lake in Banff National Park, not Lake Louise.'],
+   ['31-0','Last light along the Stanley Park seawall','The path follows a rocky edge where the last sunlight reaches the water.'],
+   ['31-2','English Bay at street level','The beach sits beside grass and city apartment buildings, with the bay stretching out to the right.'],
+   ['31-1','Fruit at Granville Island Public Market','Orange and red fruit fill the foreground beneath the market lights.'],
+   ['31-8','An open square in Old Montréal','People cross Place Jacques-Cartier in front of historic stone buildings.'],
+   ['31-9','Down the Rue du Petit-Champlain','Seen from above, pedestrians move between narrow shopfronts in Old Québec.']
+  ]
+ },
  '24':{
   number:'17',
   title:'Switzerland, from turquoise lakes to lantern-lit streets.',
