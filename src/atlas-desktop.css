@@ -2108,3 +2108,19 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  #catalogFilterFields{padding:12px 4px 4px}
  #catalogFilterFields h3{margin-top:0}
 }
+
+/* Domestic calculator: keep the live result above the long form on small screens. */
+.budget-quick{display:none}
+.budget-trip-inputs+.budget-trip-inputs{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+.budget-trip-inputs h2,.budget-trip-inputs h3{margin:4px 0 12px}
+.budget-trip-inputs h2{font:500 clamp(23px,3vw,34px)/1.07 var(--atlas-serif)}
+.budget-trip-inputs .fine{margin:0 0 12px}
+#budgetBreakdownTitle{scroll-margin-top:114px}
+.planner-budget-source:not([hidden]){padding:10px 12px;margin:12px 0 0;background:var(--bg);border-left:3px solid var(--rust);border-radius:0 8px 8px 0;font-size:13px}
+@media(max-width:1000px){
+ .budget-quick{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0;padding:13px 15px;border-radius:12px;background:#1a3b30;color:#fff4df}
+ .budget-quick .eyebrow{display:block;color:#ecd1a3}
+ .budget-quick strong{display:block;font:600 clamp(26px,7vw,37px)/1.1 var(--atlas-serif);color:inherit;margin:4px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ #budgetQuickState{font-size:13px;color:#e5e9d8}
+ .budget-quick button{min-height:44px;background:#f4dfb8;color:#193029;border-color:#f4dfb8}
+}

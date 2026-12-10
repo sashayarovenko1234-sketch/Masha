@@ -788,7 +788,7 @@ function countryGuideFocus(){
 }
 function storeNavigation(){
  if(!navigationReady)return;
- try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,countryInterest,countryMapSubject,regionalMonth,regionalTrip,catalog:catalogHistory(),countryFocus:countryGuideFocus(),placeFocus:page==='Place'?(document.activeElement?.dataset?.placeFocus||(document.activeElement?.matches('[data-shortlist-launch]')?'shortlist':null)):null,planner:plannerHistory(),preparation:page==='Essentials'?prepContext:null,comparison:comparisonHistory(),gallery:galleryHistory(),homeChapter:homeChapterHistory(),discover:discoverHistory(),world:worldHistory(),seasons:seasonHistory(),collection:collectionHistory()},'')}catch{}
+ try{history.replaceState({atlasKey:activeRouteKey,scroll:window.scrollY,selected,cat,city,profileTab,viewMode,countryInterest,countryMapSubject,regionalMonth,regionalTrip,catalog:catalogHistory(),countryFocus:countryGuideFocus(),placeFocus:page==='Place'?(document.activeElement?.dataset?.placeFocus||(document.activeElement?.matches('[data-shortlist-launch]')?'shortlist':null)):null,planner:plannerHistory(),budget:budgetHistory(),preparation:page==='Essentials'?prepContext:null,comparison:comparisonHistory(),gallery:galleryHistory(),homeChapter:homeChapterHistory(),discover:discoverHistory(),world:worldHistory(),seasons:seasonHistory(),collection:collectionHistory()},'')}catch{}
 }
 function applyNavigation(route, previous={}, restore=false){
  page=route.page;search='';cat='all';city='all';profileTab='Overview';viewMode='list';countryInterest='';countryMapSubject='';
@@ -837,6 +837,8 @@ function applyNavigation(route, previous={}, restore=false){
  restoringHistory=true;
  render();
  if(page==='Trip Planner'&&restore)restorePlannerHistory(previous.planner);
+ if(page==='Trip Planner'&&!restore&&previous.budgetSeed)applyBudgetPlan(previous.budgetSeed);
+ if(page==='Budget'&&restore&&Number.isInteger(previous.budget?.part)&&previous.budget.part>=0&&previous.budget.part<costPalette.length){budgetSelected=previous.budget.part;renderBudgetResult();}
  if(page==='Trip Planner'&&!restore&&previous.tripSeed)applyTripSeed(previous.tripSeed);
  if(page==='Trip Planner'&&!restore&&previous.savedTrip)showSavedItinerary(previous.savedTrip);
  if(page==='Trip Planner'&&!restore&&previous.shortlistSeed)applyShortlistSeed(previous.shortlistSeed);
@@ -881,6 +883,8 @@ function applyNavigation(route, previous={}, restore=false){
  }
  if(page==='Trip Planner'&&restore&&previous.planner?.focusPreparation)$('#plannerPrep')?.focus({preventScroll:true});
  if(page==='Trip Planner'&&restore&&previous.planner?.focusSavedTrips)$('#savedTripCollection:not([hidden])')?.focus({preventScroll:true});
+ if(page==='Budget'&&restore&&previous.budget?.focus==='budgetPlanAction')$('#budgetPlanAction')?.focus({preventScroll:true});
+ if(page==='Budget'&&restore&&previous.budget?.focus==='budgetBreakdownTitle')$('#budgetBreakdownTitle')?.focus({preventScroll:true});
  if(page==='Compare'&&restore)restoreCompareFocus(previous.comparison);
  if(page==='My Collection'&&restore)restoreCollectionFocus(previous.collection);
  if(page==='Explore'&&restore){
@@ -2974,6 +2978,24 @@ const costPalette=['#d9b786','#a2c6af','#8fb8c8','#d68f73','#c2b9d1','#e6e2d0'];
 let budgetSelected=-1,lastBudget=null,budgetDraft=null;
 const budgetFields=['days','people','room','reserve','lodging','food','localTransport','activities','other','budgetCap'];
 const budgetDraftKey='atlas.budgetDraft.v1';
+function budgetHistory(){
+ if(page!=='Budget'||!lastBudget)return null;
+ return {part:budgetSelected,focus:document.activeElement?.id};
+}
+function jumpBudgetBreakdown(){
+ const title=$('#budgetBreakdownTitle');
+ title?.focus({preventScroll:true});
+ title?.scrollIntoView({block:'start',behavior:'instant'});
+ storeNavigation();
+}
+function planFromBudget(trigger){
+ if(page!=='Budget'||!lastBudget)return;
+ const {r,c,cap}=lastBudget,tier=$('#tier').value;
+ const standard=tierRates(c,tier);
+ const custom=Object.keys(standard).some(key=>readInt(key,0,1e8)!==standard[key]);
+ trigger?.focus({preventScroll:true});
+ navigateAtlas({page:'Trip Planner',id:c.id},{budgetSeed:{days:r.days,people:r.people,room:readInt('room',1,10),reserve:readInt('reserve',0,100),limit:cap,tier,custom}});
+}
 try{budgetDraft=JSON.parse(localStorage.getItem(budgetDraftKey)||'null')}catch{}
 function restoreBudgetDraft(){
  const d=budgetDraft;
@@ -2995,7 +3017,8 @@ function saveBudgetDraft(){
 function budget(){
  budgetSelected=-1;
  $('#app').innerHTML=heading('Budget calculator','Know what to budget','All amounts in Russian rubles. International flights and travel outside the destination are excluded.')+
- '<div class="budget-workspace"><div class="card pad">'+costForm()+'<h3 style="margin-top:24px">Editable estimated rates</h3><div class="fields">'+[['lodging','Room / night'],['food','Food / person / day'],['localTransport','Local transport / person / day'],['activities','Activities / person / day'],['other','Other / person / day']].map(([k,l])=>num(k,l,0,0)).join('')+'</div><label class="budget-limit-field">Maximum group budget (₽) · 0 = no limit<input id="budgetCap" type="number" min="0" max="100000000" value="0"></label><div class="toolbar">'+btn('Calculate budget','calc()','rust')+'</div><p class="fine">Rates are editable editorial starting assumptions, not verified prices. Change them to actual quotes.</p></div><div id="cost" class="result"></div></div>';
+ '<div id="budgetQuick" class="budget-quick" aria-label="Budget preview"><div><span class="eyebrow">Group estimate · no airfare</span><strong></strong><span id="budgetQuickState"></span></div><button type="button" onclick="jumpBudgetBreakdown()">'+actionLabel('See expense breakdown')+'</button></div>'+
+ '<div class="budget-workspace"><div class="card pad budget-inputs"><section aria-labelledby="budgetTripTitle" class="budget-trip-inputs"><div class="eyebrow">01 / Your trip</div><h2 id="budgetTripTitle">Set your budget</h2>'+costForm()+'<label class="budget-limit-field">Maximum group budget (₽) · 0 = no limit<input id="budgetCap" type="number" min="0" max="100000000" value="0"></label></section><section aria-labelledby="budgetRatesTitle" class="budget-trip-inputs"><div class="eyebrow">02 / Domestic expenses</div><h3 id="budgetRatesTitle">Editable rates</h3><p class="fine">These are estimates. Replace them with actual quotes for your trip.</p><div class="fields">'+[['lodging','Room / night'],['food','Food / person / day'],['localTransport','Local transport / person / day'],['activities','Activities / person / day'],['other','Other / person / day']].map(([k,l])=>num(k,l,0,0)).join('')+'</div></section><div class="toolbar">'+btn('Calculate budget','calc()','rust')+'</div></div><div id="cost" class="result"></div></div>';
  if(restoreBudgetDraft())calc();else loadRates();document.querySelectorAll('#app input').forEach(e=>e.addEventListener('input',calc));
 }
 function loadRates(){if(!$('#lodging'))return;let r=tierRates(cBy($('#country').value),$('#tier').value);Object.keys(r).forEach(k=>$('#'+k).value=r[k]);calc()}
@@ -3023,27 +3046,31 @@ function renderBudgetResult(){
  if(!lastBudget)return;
  const {r,c,cap}=lastBudget,parts=budgetParts(r),focus=parts[budgetSelected],percent=r.total?(focus?Math.round(focus.value/r.total*100):100):0;
  const share=focus?focus.name:'Total budget';
+ $('#budgetQuick strong').textContent=rub(r.total);
+ $('#budgetQuickState').textContent=cap?(r.total>cap?'Over limit by '+rub(r.total-cap):r.total===cap?'At your limit':rub(cap-r.total)+' remaining'):'No limit set';
  $('#cost').innerHTML=`<div class="budget-total-label">Estimated group total · ${esc(c.name)}</div><strong>${rub(r.total)}</strong><p>${r.days} days · ${r.people} travellers · ${r.rooms} room(s) · ${r.nights} nights</p>
   <div class="budget-summary-grid"><div><small>Per person</small><b>${rub(r.perPerson)}</b></div><div><small>Per person / day</small><b>${rub(r.perPersonPerDay)}</b></div></div>
   ${budgetCapPanel(r.total,cap)}
-  <h3 class="budget-breakdown-title">Expense breakdown</h3>
+  <h3 class="budget-breakdown-title" id="budgetBreakdownTitle" tabindex="-1">Expense breakdown</h3>
   <div class="budget-donut-wrap"><div class="budget-donut" role="img" aria-label="${esc(share)}: ${percent}% of estimated group total" style="background:${donutGradient(parts,r.total)}"><div class="budget-donut-center"><b>${percent}%</b><span>${esc(share)}</span></div></div>
   <div class="budget-legend">${parts.map((p,i)=>`<button type="button" class="${budgetSelected===i?'is-active':''}" data-budget-part="${i}" aria-pressed="${budgetSelected===i}" onclick="selectBudgetPart(${i})"><i aria-hidden="true" style="--series:${costPalette[i]}"></i><span>${esc(p.name)}</span><b>${rub(p.value)}</b></button>`).join('')}</div></div>
-  <div class="budget-actions">${btn('Export budget','exportBudget()')}${btn('Build itinerary',"go('Trip Planner')")}</div><p class="fine">Select an expense to inspect its share of total cost.</p>`;
+  <div class="budget-actions">${btn('Export budget','exportBudget()')}<button type="button" id="budgetPlanAction" onclick="planFromBudget(this)">${actionLabel('Build itinerary')}</button></div><p class="fine">The planner carries over your trip and group cap, but uses its own estimated rates.</p>`;
 }
 function exportBudget(){if(!lastBudget)return;let {c,r,cap}=lastBudget;const lines=['ATLAS TRAVEL | '+c.name,r.days+' days · '+r.people+' travellers','Domestic costs only · estimates',...budgetParts(r).map(x=>x.name+': '+rub(x.value)),'Total: '+rub(r.total),'Per person: '+rub(r.perPerson),...(cap?['Group limit: '+rub(cap)]:[])];const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='ATLAS-TRAVEL-budget.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 
 let latestPlanText='',latestPlanStops=[],latestPlanTotal=null;
-let planJournalDay=1,planInterests=[],planMustVisit=[];
+let planJournalDay=1,planInterests=[],planMustVisit=[],plannerBudgetOrigin=null;
 function validPlanInterests(items){return Array.isArray(items)?allCats.filter(x=>items.includes(x)):[]}
 const plannerFields=['days','people','tier','room','reserve','limit','hub','routeMode','maxHubs','focus','transfer','planMonth','planAnchor'];
 function plannerHistory(){
  if(page!=='Trip Planner'||!$('#hub'))return null;
- return {country:$('#country').value,journalDay:planJournalDay,interests:planInterests,mustVisit:planMustVisit,focusStop:document.activeElement?.dataset?.planStop,focusPreparation:document.activeElement?.id==='plannerPrep',focusSavedTrips:document.activeElement?.id==='savedTripCollection',fields:Object.fromEntries(plannerFields.map(id=>[id,$('#'+id).value]))};
+ return {country:$('#country').value,journalDay:planJournalDay,budgetOrigin:plannerBudgetOrigin,interests:planInterests,mustVisit:planMustVisit,focusStop:document.activeElement?.dataset?.planStop,focusPreparation:document.activeElement?.id==='plannerPrep',focusSavedTrips:document.activeElement?.id==='savedTripCollection',fields:Object.fromEntries(plannerFields.map(id=>[id,$('#'+id).value]))};
 }
 function restorePlannerHistory(snapshot){
  if(snapshot?.country!==$('#country')?.value||!snapshot?.fields)return;
  planJournalDay=Number.isInteger(snapshot.journalDay)?snapshot.journalDay:1;
+ plannerBudgetOrigin=typeof snapshot.budgetOrigin==='boolean'?snapshot.budgetOrigin:null;
+ refreshPlannerBudgetSource();
  planInterests=validPlanInterests(snapshot.interests);
  planMustVisit=AtlasItinerary.shortlistIds(cBy(snapshot.country),snapshot.mustVisit);
  for(const id of plannerFields){
@@ -3051,6 +3078,21 @@ function restorePlannerHistory(snapshot){
   if(typeof value==='string'&&(field.type!=='select-one'||[...field.options].some(o=>o.value===value)))field.value=value;
  }
  makePlan();
+}
+function refreshPlannerBudgetSource(){
+ const note=$('#plannerBudgetSource');
+ if(!note)return;
+ note.hidden=plannerBudgetOrigin===null;
+ note.textContent=plannerBudgetOrigin===true?'Trip settings and budget limit carried over. Your custom expense rates were not copied; this itinerary uses the planner’s estimates.':plannerBudgetOrigin===false?'Trip settings and budget limit carried over from the calculator. This itinerary uses estimated domestic costs.':'';
+}
+function applyBudgetPlan(seed){
+ plannerBudgetOrigin=seed.custom===true;
+ for(const id of ['days','people','room','reserve','limit']){
+  const field=$('#'+id),value=seed[id];
+  if(Number.isInteger(value)&&value>=Number(field.min)&&value<=Number(field.max))field.value=String(value);
+ }
+ if(['economy','comfort','premium'].includes(seed.tier))$('#tier').value=seed.tier;
+ refreshPlannerBudgetSource();makePlan();
 }
 const planStateKey='atlas.savedPlan.';
 let readyPlanChoices=[];
@@ -3229,10 +3271,10 @@ function studioQuote(c,r,limit,monthIndex,hub,focus){
  </div>`;
 }
 function planner(){
- planJournalDay=1;planInterests=[];planMustVisit=[];
+ planJournalDay=1;planInterests=[];planMustVisit=[];plannerBudgetOrigin=null;
  $('#app').innerHTML=`<div id="plannerHero">${plannerHero(cBy(selected))}</div>
  <div class="studio-workspace"><section class="card studio-controls ready-route-controls" aria-labelledby="plannerInputTitle">
- <div class="studio-controls-intro"><div class="eyebrow">01 / Trip brief</div><h2 id="plannerInputTitle">Shape your trip</h2><p>Choose your base, timing and budget. The estimate updates as you edit.</p></div>
+ <div class="studio-controls-intro"><div class="eyebrow">01 / Trip brief</div><h2 id="plannerInputTitle">Shape your trip</h2><p>Choose your base, timing and budget. The estimate updates as you edit.</p><p id="plannerBudgetSource" class="planner-budget-source" hidden></p></div>
  <fieldset class="studio-input-section"><legend>Where and when</legend><div class="studio-fields studio-fields-destination">
  <label>Country<select id="country">${selectCountry()}</select></label>
  <label>Start city / hub<select id="hub"></select></label>
@@ -3261,7 +3303,7 @@ function planner(){
   try{history.replaceState({...history.state,atlasKey:hash},'',hash);activeRouteKey=hash;lastHandledHash=location.hash}catch{}
   $('#plannerHero').innerHTML=plannerHero(cBy(selected));
   document.title=$('#app h1').textContent+' | ATLAS TRAVEL';
-  $('#planAnchor').value='';planJournalDay=1;planMustVisit=[];
+  $('#planAnchor').value='';planJournalDay=1;planMustVisit=[];plannerBudgetOrigin=null;refreshPlannerBudgetSource();
   hubs();makePlan();storeNavigation();
  };
  for(const field of plannerFields){
