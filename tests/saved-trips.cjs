@@ -46,7 +46,20 @@ const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
    assert.match(await legacy.innerText(),/November · 5 days · 2 travellers/);
    assert.equal(await legacy.locator('.collection-trip-quote').count(),0);
    assert.equal(await shelf.locator('[data-collection-trip="1"]').count(),0);
-   assert.ok(await legacy.getByText('Country photo',{exact:true}).isVisible());
+   // Bangkok received city images after this migration test was written.
+   assert.ok(await legacy.getByText('Base city photograph',{exact:false}).isVisible());
+   assert.equal(await legacy.locator('img').getAttribute('data-photo-id'),await page.evaluate(()=>ATLAS_PHOTOS.find(x=>x.country==='2'&&placeBy(x.place)?.city==='Bangkok')?.place));
+   const uncovered=await page.evaluate(()=>{
+    for(const c of DATA)for(const p of c.places){
+     if(!ATLAS_PHOTOS.some(x=>x.country===c.id&&placeBy(x.place)?.city===p.city))return [c.id,p.city];
+    }
+    return null;
+   });
+   if(uncovered){
+    await page.evaluate(([country,hub])=>localStorage.setItem('atlas.savedPlan.'+country,JSON.stringify({country,fields:{hub,days:'5',people:'2'}})),uncovered);
+    await page.reload();
+    assert.ok(await shelf.locator('[data-collection-trip="'+uncovered[0]+'"]').getByText('Country photo',{exact:true}).isVisible());
+   }
    const exportAction=tokyo.getByRole('button',{name:'Download trip in Japan'});
    const downloaded=page.waitForEvent('download');
    await exportAction.press('Enter');

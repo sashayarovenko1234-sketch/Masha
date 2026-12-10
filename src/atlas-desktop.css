@@ -1641,14 +1641,9 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .plan-shortlist-add{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px;margin:9px 0}
 .plan-shortlist-add label,.plan-shortlist-add select{display:block;max-width:100%;width:100%;min-width:0}
 .plan-shortlist-add select{min-height:44px}
-.collection-shortlist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.collection-shortlist-grid{display:grid}
 .collection-shortlist-card{overflow:hidden;min-width:0}
-.collection-shortlist-art{position:relative;overflow:hidden;aspect-ratio:3/1;background:#395c50}
-.collection-shortlist-art>.atlas-photo,.collection-shortlist-art>.art{position:absolute;inset:0;width:100%;height:100%;padding:0;object-fit:cover}
-.collection-shortlist-art span{position:absolute;left:8px;bottom:8px;padding:4px 8px;border-radius:6px;background:#193b31;color:#fff4df;font-weight:650}
-.collection-shortlist-card :is(h3,ul){margin:0 0 10px}
-.collection-shortlist-card ul{list-style:none;padding:0}
-.collection-shortlist-card li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}
+.collection-shortlist-art{position:relative;overflow:hidden;background:#395c50}
 .shortlist-collection-guide{padding:3px 0;border:none;background:none;text-align:left;overflow-wrap:anywhere}
 .shortlist-row-actions{display:flex;flex-wrap:wrap;justify-content:end;gap:4px}
 .shortlist-row-actions [aria-disabled="true"]{border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:default}
@@ -2042,3 +2037,38 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 }
 @media(max-width:360px){.photo-viewer .viewer-toolbar:has(#viewerSaveStop:not([hidden])){padding-inline:8px}.photo-viewer .viewer-toolbar button.viewer-stop:not([hidden]){padding-inline:8px}}
 .photo-viewer .viewer-toolbar button[hidden]{display:none}
+
+/* Saved stops become photographic trip boards, with a deliberate starting point. */
+.collection-shortlist-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.collection-shortlist-heading p{margin:4px 0 0}
+.collection-shortlist-summary{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.collection-shortlist-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));align-items:start;gap:20px}
+.collection-shortlist-art{aspect-ratio:auto;min-height:clamp(180px,23vw,300px);display:flex;align-items:flex-end}
+.collection-board-image,.collection-board-image>.atlas-photo,.collection-board-image>.art{position:absolute;inset:0;width:100%;height:100%;padding:0;object-fit:cover}
+.collection-board-image>.atlas-photo{object-position:center 45%}
+.collection-shortlist-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#0c211bee 0%,#0c211b6e 52%,transparent 86%)}
+.collection-board-label{position:relative;z-index:1;display:grid;gap:4px;padding:clamp(14px,2.4vw,25px);color:#fff3dd}
+.collection-board-label .eyebrow{color:#f4d8a4}
+.collection-board-label h3{margin:0;color:inherit;font:600 clamp(28px,5vw,56px)/1.02 var(--atlas-serif)}
+.collection-board-body{padding:clamp(12px,2vw,22px)}
+.collection-board-body ol{margin:0;padding:0;list-style:none}
+.collection-board-body li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;min-height:74px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.collection-board-body li:first-child{border-top:1px solid var(--line)}
+.collection-board-stop-photo{display:grid;width:64px;height:53px;place-items:center;overflow:hidden;border-radius:6px;background:var(--bg);color:var(--muted)}
+.collection-board-stop-photo svg{width:24px;height:24px}
+.collection-board-stop-photo img{width:100%;height:100%;object-fit:cover}
+.collection-board-stop-copy{min-width:0}
+.collection-board-stop-copy .eyebrow{overflow-wrap:anywhere;line-height:1.35}
+.collection-board-stop-copy .shortlist-collection-guide{display:block;min-height:44px;text-align:left;overflow-wrap:anywhere;padding:0;white-space:normal}
+.collection-board-stop-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.collection-board-stop-actions button,.collection-board-footer button{min-height:44px}
+.collection-board-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.collection-board-footer .photo-credit{margin:0;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .collection-board-body li{grid-template-columns:53px minmax(0,1fr);gap:5px 9px}
+ .collection-board-stop-photo{width:53px}
+ .collection-board-stop-actions{grid-column:2;justify-content:start}
+}
+.collection-board-credits summary{cursor:pointer;min-height:44px;display:list-item;padding:12px 0;color:var(--muted);font-size:13px}
+.collection-board-credits[open]{flex:1 1 100%}
+.collection-board-credits .photo-credit{display:block;margin:4px 0}

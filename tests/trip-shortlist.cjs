@@ -23,7 +23,7 @@ const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
    await page.goto(url+'#/collection');
    const shelf=page.locator('.collection-shortlists');
    assert.equal(await shelf.locator('[data-shortlist-id]').count(),4);
-   assert.equal(await shelf.locator('img').getAttribute('data-photo-id'),'1-2');
+   assert.equal(await shelf.locator('.collection-board-image img').getAttribute('data-photo-id'),'1-2');
    await shelf.getByRole('button',{name:'Plan shortlist (4)'}).press('Enter');
    assert.equal(await page.locator('#hub').inputValue(),'Vladivostok');
    await page.locator('#days').fill('1');
