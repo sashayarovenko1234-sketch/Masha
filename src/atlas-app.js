@@ -1065,6 +1065,21 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '6':{
+  number:'15',
+  title:'South Korea, from Jeju’s craters to Seoul’s alleys.',
+  intro:'See the blue sea curl around Seongsan Ilchulbong and clouds gather at Hallasan. Then look for the bright houses and fish stalls of Busan, the quiet lanes of Bukchon and the life of Seoul at street level.',
+  scenes:[
+   ['6-9','A green crater against the sea','From above, the rim of Seongsan Ilchulbong forms a near-circle where the land meets the blue water off Jeju.'],
+   ['6-8','Clouds over Baengnokdam','Mist rolls over the rock above Baengnokdam, the crater lake at Hallasan’s summit.'],
+   ['6-6','Colour across a Busan hillside','Bright houses fill the valley at Gamcheon Culture Village, with the green ridge rising behind them.'],
+   ['6-7','Inside Jagalchi Fish Market','Rows of seafood tanks and baskets line the market aisle in Busan.'],
+   ['6-5','At the waterline in Haeundae','A narrow strip of white surf meets the sand at Haeundae Beach. This view looks out to sea rather than back toward the skyline.'],
+   ['6-1','Roses above the brick wall','A rosebush hangs over a quiet Bukchon lane bordered by traditional hanok houses.'],
+   ['6-3','On foot through Hongdae','Pedestrians share a broad brick street, with shop signs on both sides.'],
+   ['6-4','Seoul from above','Look south from N Seoul Tower across wooded slopes and the city beyond. This is the view from the tower, not its exterior.']
+  ]
+ },
  '4':{
   number:'14',
   title:'Indonesia, from island ridges to stone temples.',
