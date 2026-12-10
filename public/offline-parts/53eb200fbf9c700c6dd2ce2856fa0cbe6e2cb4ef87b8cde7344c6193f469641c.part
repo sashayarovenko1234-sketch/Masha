@@ -1405,6 +1405,22 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '36':{
+  number:'13',
+  title:'Iceland, from glacier ice to city glass.',
+  intro:'Begin among the floating ice at Jökulsárlón, then compare the black shore near Vík with the rock, steam and falling water of the Golden Circle. Reykjavík’s architecture and the flowerbeds of Akureyri offer two quieter changes of pace.',
+  scenes:[
+   ['36-8','Ice on the lagoon','White and blue icebergs float against the dark ridges at Jökulsárlón. This is the lagoon itself, not the nearby beach.'],
+   ['36-6','Sea stacks off the black shore','Waves cut a pale line between the black sand of Reynisfjara and the Reynisdrangar stacks. The photograph shows the coast, not where to stand or enter the water.'],
+   ['36-3','Below the walls of Almannagjá','Dark rock rises above a strip of grass in Þingvellir National Park. This view stays low in the gorge rather than looking over the whole park.'],
+   ['36-4','Steam and water at Strokkur','A burst of water and steam fills one side of the frame. The photograph shows Strokkur within the Geysir geothermal area, not the separate Great Geysir.'],
+   ['36-5','White water at Gullfoss','People on the distant ledge show the scale of the falling water and spray at Gullfoss. This is a view of the falls, not an approach route.'],
+   ['36-1','Harpa after dark','Blue and violet light picks out the glass of Harpa against the dark sky. The photograph shows Reykjavík’s concert hall from outside.'],
+   ['36-0','A tower above the square','Seen from the square, the tower of Hallgrímskirkja rises behind the statue. Its stepped façade contrasts with the glass of Harpa.'],
+   ['36-2','The museum from the street','A square tower and rounded corner frame the National Museum of Iceland. The photograph shows the building, not the exhibits.'],
+   ['36-9','A garden path in Akureyri','Flowers and low stone edges follow a path at Akureyri Botanical Garden. This is one flowerbed in bloom, not a calendar of flowering dates.']
+  ]
+ },
  '22':{
   number:'12',
   title:'Greece, from cliffside monasteries to island shores.',
