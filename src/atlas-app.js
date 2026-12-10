@@ -1065,6 +1065,22 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '2':{
+  number:'10',
+  title:'Thailand, from river light to open sea.',
+  intro:'Start with Wat Arun across the Chao Phraya, then see Bangkok at street level. Head north in photographs to the temples and ridges near Chiang Mai, or south to Phuket and Krabi. Treat those regions as separate stops when you plan.',
+  scenes:[
+   ['2-1','Wat Arun across the water','At twilight, the lit towers of Wat Arun rise above the river. A passing boat makes the distance between the temple and the far bank visible.'],
+   ['2-0','A closer look at the palace','Painted and gilded figures stand along the architecture inside Bangkok’s Grand Palace complex. This is a detail from the grounds, not a panorama of the palace.'],
+   ['2-2','The signs come on in Yaowarat','Signs in red and gold light the upper floors in Bangkok’s Chinatown. It is an evening street portrait, not a list of places currently open.'],
+   ['2-3','Khao San Road by day','The daylight view looks along the street between shopfronts and awnings. Compare it with the night photograph from Yaowarat.'],
+   ['2-4','Gold above the courtyard','The gilded chedi rises over the temple courtyard at Wat Phra That Doi Suthep. This photograph shows the temple, not the surrounding mountain paths.'],
+   ['2-5','Ridges beyond Doi Inthanon','Layers of forested ridges fade into the distance. The photograph shows the view from the mountain rather than the summit marker.'],
+   ['2-6','The island beyond Kata Beach','Low waves meet the sand at Kata Beach, with Ko Pu on the horizon. This is a coastal portrait, not a report on sea conditions.'],
+   ['2-7','Around the corner on Thalang Road','A white corner building faces a row of shophouses in Old Phuket Town. This is the town centre, a separate stop from the beach.'],
+   ['2-9','A hilltop above Krabi','The Buddha at Tiger Cave Temple looks out past the hilltop terrace. The frame shows the upper temple, not the cave entrance.']
+  ]
+ },
  '3':{
   number:'09',
   title:'Vietnam, from mountain light to city nights.',
