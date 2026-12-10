@@ -176,3 +176,33 @@ html[data-theme="dark"] .atlas-map-main .mapbox{background:radial-gradient(ellip
 @media(max-width:850px){.hero-visual canvas{max-height:285px}.atlas-map-main .mapbox{height:clamp(300px,52vw,520px)}.gallery-strip{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:550px){.hero-visual canvas{max-height:230px}.atlas-map-main .mapbox{height:310px}.gallery-thumb{height:56px}.gallery-thumb .thumb-label{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.gallery-thumb,.gallery-photo{transition:none!important}}
+
+/* The photography index: count only identifiable place photos, not cover art. */
+.photo-coverage{border:1px solid var(--line);border-radius:16px;background:var(--paper);margin:0 0 24px;overflow:hidden}
+.photo-coverage>summary{list-style:none;display:grid;grid-template-columns:44px minmax(0,1fr) max-content 20px;align-items:center;gap:14px;cursor:pointer;padding:14px 18px;min-height:72px}
+.photo-coverage>summary::-webkit-details-marker{display:none}
+.photo-coverage>summary:focus-visible{outline:2px solid var(--rust);outline-offset:-3px}
+.photo-coverage-summary-icon{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:var(--rust)}
+.photo-coverage-summary-icon svg{width:21px;height:21px}
+.photo-coverage-heading,.photo-coverage-tally{display:grid;gap:2px;min-width:0}
+.photo-coverage-heading strong{font:600 clamp(17px,2vw,24px)/1.15 Georgia,serif}
+.photo-coverage-tally{text-align:right;font-size:11px;color:var(--muted);line-height:1.15}
+.photo-coverage-tally b{font:600 19px/1.1 Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.photo-coverage>summary>svg{width:18px;height:18px;color:var(--rust)}
+.photo-coverage[open]>summary>svg{transform:rotate(90deg)}
+.photo-coverage-body{border-top:1px solid var(--line);padding:18px}
+.photo-coverage-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,24%);gap:16px;align-items:center}
+.photo-coverage-intro p{color:var(--muted);margin:3px 0 0;font-size:13px}
+.photo-coverage meter{width:100%;height:14px;accent-color:var(--rust)}
+.photo-coverage-body h3{margin:18px 0 9px;font:600 18px/1.25 Georgia,serif}
+.photo-coverage-gap-grid,.photo-coverage-countries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:7px;list-style:none;padding:0;margin:0}
+.photo-coverage-gap,.photo-coverage-countries button{width:100%;min-height:44px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;background:var(--bg);border:1px solid var(--line);border-radius:9px;white-space:normal}
+.photo-coverage-gap{min-height:58px}.photo-coverage-gap small{display:block;color:var(--muted);font-size:11px}
+.photo-coverage-gap svg{width:17px;height:17px;flex:none;color:var(--rust)}
+.photo-coverage-countries button b{flex:none;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:620px){
+ .photo-coverage>summary{grid-template-columns:36px minmax(0,1fr) max-content 15px;gap:8px;padding:10px 11px}
+ .photo-coverage-summary-icon{width:36px;height:36px}.photo-coverage-heading .eyebrow{letter-spacing:1px}
+ .photo-coverage-tally span{max-width:70px}.photo-coverage-body{padding:12px}
+ .photo-coverage-intro{grid-template-columns:1fr;gap:6px}
+}

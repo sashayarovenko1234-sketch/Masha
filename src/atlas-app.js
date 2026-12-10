@@ -85,7 +85,7 @@ function guideCoverImage(p,eager=false){
 }
 function atlasPhotoError(img){const source=img.parentElement?.querySelector(':scope > source');if(source){source.remove();return;}const fallback=img.dataset.fallback;if(fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;}else{const parent=img.parentElement;img.remove();if(parent&&parent.classList.contains('viewer-image'))parent.classList.add('photo-unavailable')}}
 function photoCredit(p){return p?'<span class="photo-credit"><a href="'+esc(p.source)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.title)+' · '+esc(p.author)+'</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.license)+'</a> · resized for web · display may crop'+(p.subjectCredit?' · '+esc(p.subjectCredit):'')+'</span>':''}
-function photoSettings(){if(page==='Home'){homeBrief=homeBriefHistory();homeEditionArchiveOpen=$('#homeEditionArchive')?.open===true;}atlasPhotosEnabled=!atlasPhotosEnabled;try{localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off')}catch{}render()}
+function photoSettings(){if(page==='Home'){homeBrief=homeBriefHistory();homeEditionArchiveOpen=$('#homeEditionArchive')?.open===true;homePhotoCoverageOpen=$('#homePhotoCoverage')?.open===true;}atlasPhotosEnabled=!atlasPhotosEnabled;try{localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off')}catch{}render()}
 
 let viewerReturnFocus=null,viewerStartX=null,viewerSoloIndex=null,viewerGridIndex=null,viewerCountryIndices=null;
 function openPhotoViewer(index=galleryIndex, trigger=null, fromGrid=false, countryIndices=null){
@@ -433,6 +433,7 @@ function applyNavigation(route, previous={}, restore=false){
   homeChapterId=restore&&homeChapters.some(x=>x.id===previous.homeChapter?.id)?previous.homeChapter.id:homeChapters[0].id;
   homeBrief=restore?previous.homeChapter?.brief:null;
   homeEditionArchiveOpen=restore&&previous.homeChapter?.editionsOpen===true;
+  homePhotoCoverageOpen=restore&&previous.homeChapter?.photoCoverageOpen===true;
  }
  if(page==='Home'&&restore&&previous.gallery){
   const {region,theme,layout,index}=previous.gallery;
@@ -669,10 +670,10 @@ function homeTripMarkup(){
    <div class="home-trip-submit"><p class="fine">Group estimate for costs inside the destination. Airfare and intercity fares are not included in this search.</p><button id="homeTripSubmit" data-home-chapter-focus="find-trips" type="submit" class="rust">${actionLabel('Find destinations')}</button></div>
   </form></details>`;
 }
-let homeEditionArchiveOpen=false;
+let homeEditionArchiveOpen=false,homePhotoCoverageOpen=false;
 function homeChapterHistory(){
  if(page!=='Home')return null;
- return {id:homeChapterId,focus:document.activeElement?.dataset?.homeChapterFocus,brief:homeBriefHistory(),editionsOpen:$('#homeEditionArchive')?.open===true};
+ return {id:homeChapterId,focus:document.activeElement?.dataset?.homeChapterFocus,brief:homeBriefHistory(),editionsOpen:$('#homeEditionArchive')?.open===true,photoCoverageOpen:$('#homePhotoCoverage')?.open===true};
 }
 function activeHomeChapter(){return homeChapters.find(x=>x.id===homeChapterId)||homeChapters[0];}
 function selectHomeChapter(id,button){
@@ -762,6 +763,18 @@ function homeEditionIndex(){
   ${editions.length>3?`<details id="homeEditionArchive" class="home-edition-archive"${homeEditionArchiveOpen?' open':''}><summary data-home-chapter-focus="atlas-edition-archive"><span class="home-edition-archive-open">Browse ${editions.length-3} more photo editions</span><span class="home-edition-archive-close">Close the photo archive</span></summary><div class="home-editions-grid">${editions.slice(3).map(entry).join('')}</div></details>`:''}
  </section>`;
 }
+function homePhotoCoverage(){
+ const photographed=new Set(ATLAS_PHOTOS.map(photo=>photo.place));
+ const covers=new Set(ATLAS_PHOTOS.map(photo=>photo.country));
+ const rows=DATA.map(country=>({country,count:country.places.filter(place=>photographed.has(place.id)).length,
+  missing:country.places.filter(place=>!photographed.has(place.id))})).sort((a,b)=>a.country.name.localeCompare(b.country.name,'en'));
+ const complete=rows.reduce((n,row)=>n+row.count,0),missing=places.length-complete;
+ return `<details id="homePhotoCoverage" class="photo-coverage"${homePhotoCoverageOpen?' open':''}>
+ <summary data-home-chapter-focus="photo-coverage-summary"><span class="photo-coverage-summary-icon">${atlasIcon('photo-spots')}</span><span class="photo-coverage-heading"><span class="eyebrow">The photo atlas</span><strong>Photography index</strong></span><span class="photo-coverage-tally"><b>${complete} / ${places.length}</b><span>Places photographed</span></span>${atlasActionIcon('right')}</summary>
+ <div class="photo-coverage-body"><div class="photo-coverage-intro"><div><strong>${covers.size} of ${DATA.length} countries with a cover</strong><p>Counts include photographs of the actual place, including labeled archival views. Atlas illustrations do not count.</p></div><meter min="0" max="${places.length}" value="${complete}" aria-label="Places photographed">${complete} of ${places.length}</meter></div>
+ ${missing?`<div class="photo-coverage-missing"><h3>${missing} ${missing===1?'place without a photograph':'places without photographs'}</h3><div class="photo-coverage-gap-grid">${rows.flatMap(({country,missing})=>missing.map(place=>`<button type="button" class="photo-coverage-gap" data-home-chapter-focus="photo-gap-${esc(place.id)}" data-coverage-place="${esc(place.id)}" onclick="openPlace(this.dataset.coveragePlace,this)"><span><small>${esc(country.name)} · ${esc(place.city)}</small><strong>${esc(place.name)}</strong></span>${atlasActionIcon('diagonal')}</button>`)).join('')}</div></div>`:'<p class="photo-coverage-all">Every place has a photograph.</p>'}
+ <h3>By country</h3><ul class="photo-coverage-countries">${rows.map(({country,count})=>`<li><button type="button" data-home-chapter-focus="photo-country-${esc(country.id)}" data-coverage-country="${esc(country.id)}" onclick="openCountry(this.dataset.coverageCountry,this)"><span>${esc(country.name)}</span><b aria-label="${count} of ${country.places.length} places photographed">${count} / ${country.places.length}</b></button></li>`).join('')}</ul></div></details>`;
+}
 function offlineKitMarkup(){
  const {atlasEdition,atlasOfflineBytes,atlasOfflineAssembled}=document.body.dataset;
  if(!atlasEdition)return '';
@@ -779,7 +792,7 @@ function home(){
  const photoDeck=homePhotoDeck();
  $('#app').innerHTML='<section class="hero'+(photoDeck?' home-photo-hero':'')+'"><div class="home-hero-copy"><div class="eyebrow">The independent travel atlas</div><h1>The world is closer <em>than you think.</em></h1><p>Discover extraordinary places, find your season and plan a trip that fits your budget.</p><div class="hero-actions">'+btn('Explore the world →',"go('Explore')",'rust')+btn('Plan a journey',"go('Trip Planner')")+'</div><form class="hero-search" onsubmit="event.preventDefault();homeSearch()"><input id="homeQuery" placeholder="Country, city or hidden gem…" aria-label="Search destinations"><button type="submit">Search →</button></form></div>'+(photoDeck||'<div class="hero-visual"><canvas id="heroGlobe" width="650" height="500" aria-label="Interactive rotating globe"></canvas><div class="globe-note">Interactive atlas · drag to explore</div></div>')+'</section><div class="numbers"><div><b>'+DATA.length+'</b><span class="stat-label">Countries to explore</span></div><div><b>'+places.length+'</b><span class="stat-label">Curated places</span></div><div><b>7</b><span class="stat-label">Travel categories</span></div></div>'+
  homeChaptersMarkup()+homeAtlasEdition()+homeEditionIndex()+
- '<section class="section"><div class="section-heading"><div><div class="eyebrow">Visual journeys</div><h2>Postcards from the world.</h2></div>'+btn(atlasPhotosEnabled?'Use illustrations':'Enable photographs','photoSettings()')+'</div><div id="atlasGallery"></div></section>'+
+ '<section class="section"><div class="section-heading"><div><div class="eyebrow">Visual journeys</div><h2>Postcards from the world.</h2></div>'+btn(atlasPhotosEnabled?'Use illustrations':'Enable photographs','photoSettings()')+'</div>'+homePhotoCoverage()+'<div id="atlasGallery"></div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Your next adventure</div><h2>Make the world your own.</h2></div></div><div class="quick-grid">'+cards+'</div></section>'+offlineKitMarkup()+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Explore by interest</div><h2>Travel your way.</h2></div>'+btn('All places →',"go('Explore')")+'</div><div class="category-grid">'+categories+'</div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Editor’s selection</div><h2>Places to inspire your next journey.</h2></div>'+btn('All destinations →',"go('Explore')")+'</div><div class="grid three" id="homeEditorial">'+[0,25,22,10,24,21].map(i=>countryCard(DATA[i],{deferPhoto:true})).join('')+'</div></section><section class="section notice">* Estimated domestic costs only. '+sourceNote+' The downloadable offline edition includes all credited photos. Other artwork is illustrative.</section>';
@@ -1171,7 +1184,7 @@ const ATLAS_COUNTRY_EDITIONS={
  '11':{
   number:'33',
   title:'Georgia, from the towers of Svaneti to the Black Sea.',
-  intro:'Start with the stone towers of Mestia and the forest trail toward Chalaadi Glacier. Then visit two hilltop landmarks, the bath quarter and flea market of Tbilisi, and the seafront and city square of Batumi. These stops span several regions, not a single itinerary.',
+  intro:'Start with the stone towers of Mestia and the forest trail toward Chalaadi Glacier. Then visit two hilltop landmarks, the bath quarter and markets of Tbilisi, and the seafront and city square of Batumi. These stops span several regions, not a single itinerary.',
   scenes:[
    ['11-6','The stone towers of Mestia','Square stone towers rise above the rooftops. Low clouds hang over the wooded Svaneti slopes behind them.'],
    ['11-7','Through the forest toward Chalaadi Glacier','Sunlight filters through conifers onto a rocky section of the trail. The photograph shows the trail, not the glacier.','https://georgia.travel/svan-glaciers-chalaati','Georgia Travel: Chalaati Glacier'],
@@ -1182,7 +1195,7 @@ const ATLAS_COUNTRY_EDITIONS={
    ['11-2','On a table at Dry Bridge Market','Metal pitchers, old utensils and small objects fill a table at the Tbilisi flea market.'],
    ['11-8','Under the palms on Batumi Boulevard','A palm-lined path runs parallel to the shore and separates the gardens from the beach.'],
    ['11-9','A view over Europe Square','The square opens out between the old façades, with newer towers beyond. This view shows the plaza in its wider city setting.'],
-   ['11-3','Finding Tbilisi’s Dezerter Bazaar','No verified photograph is shown in this guide. Georgia’s tourism board has photographs and visitor information for this market.','https://georgia.travel/markets/deserters-bazaar','Georgia Travel: Dezerter Bazaar']
+   ['11-3','Under canvas at Dezerter Bazaar','Daniela Majzlanová photographed this covered passage in 2016. The archival image shows the market at that time, not today’s layout or opening status.','https://georgia.travel/markets/deserters-bazaar','Georgia Travel: Dezerter Bazaar']
   ]
  },
  '9':{
