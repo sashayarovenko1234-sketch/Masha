@@ -1919,3 +1919,33 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 @media (hover:hover) and (prefers-reduced-motion:no-preference){.home-edition-card:hover .atlas-photo{transform:scale(1.035)}}
 @media (max-width:690px){.home-editions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-editions-grid[aria-label]>:first-child{grid-column:1/-1}.home-editions-head{align-items:start}.home-editions-count{margin-top:3px}}
 @media (prefers-reduced-motion:reduce){.home-edition-image>.atlas-photo{transition:none}}
+
+/* The comparison match card keeps the photograph and decision in one place. */
+.compare-match{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin:18px 0 28px;border-radius:20px;overflow:hidden;background:#18382f;color:#fff4df;box-shadow:0 12px 32px #162c2220;isolation:isolate}
+.compare-match-media{min-height:290px;position:relative;background:#264c40}
+.compare-match-media .atlas-photo,.compare-match-media>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare-match-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 63%,#18382f 100%)}
+.compare-match-copy{position:relative;padding:clamp(18px,3vw,42px);display:flex;flex-direction:column;gap:12px;justify-content:center;min-width:0}
+.compare-match-copy .eyebrow,.compare-match-stamps svg{color:#ffd3a0}
+.compare-match h2{color:#fff7e8;margin:0;font:400 clamp(30px,4vw,55px)/.98 var(--atlas-serif);letter-spacing:-.04em}
+.compare-match-explanation{color:#dfe9dc;margin:0;line-height:1.55;max-width:48ch}
+.compare-match-name{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 18px;padding:13px 0;border-block:1px solid #f6dbac58}
+.compare-match-name>div{display:grid;gap:3px;min-width:0}
+.compare-match-name strong{font:400 clamp(23px,3vw,38px)/1 var(--atlas-serif);overflow-wrap:anywhere}
+.compare-match-name b{font-variant-numeric:tabular-nums;font-size:clamp(18px,2vw,26px)}
+.compare-match-name small{font-size:11px;color:#dfe9dc}
+.compare-match-stamps{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px}
+.compare-match-stamps li{display:flex;align-items:center;gap:7px;font-size:12px;color:#fff3dc}
+.compare-match-stamps svg{width:17px;height:17px;flex:none}
+.compare-match-actions{display:flex;flex-wrap:wrap;gap:8px}
+.compare-match-actions button{min-height:44px}
+.compare-match-actions .compare-match-month{color:#fff4df;background:#ffffff0d;border-color:#ece0c876}
+.compare-match-copy .photo-credit,.compare-match-copy .photo-credit a,.compare-match-copy .compare-match-illustration{color:#dfebdd}
+.compare-match-badge{display:inline-flex;align-items:center;min-height:24px;padding:3px 8px;border-radius:5px;background:#d7e9d8;color:#164a34;font-size:10px;font-weight:750}
+@media(max-width:740px){
+ .compare-match{grid-template-columns:minmax(0,1fr);border-radius:16px}
+ .compare-match-media{min-height:170px;aspect-ratio:16/8}
+ .compare-match-media::after{background:linear-gradient(180deg,transparent 65%,#18382f)}
+ .compare-match-copy{padding:10px 16px 19px}
+}
+@media(max-width:420px){.compare-match-actions>button{width:100%}}
