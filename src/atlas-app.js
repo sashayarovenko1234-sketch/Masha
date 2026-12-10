@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '32':{
+  number:'23',
+  title:'New Zealand, from winter lakes to steaming terraces.',
+  intro:'Start with the snow above Lake Wakatipu. Follow the glacier-fed river through Hooker Valley and see the slopes of Mitre Peak over Piopiotahi, then head north to Wellington, Waitomo and the geothermal terraces of Rotorua. These are separate stops, not a single-day loop.',
+  scenes:[
+   ['32-6','Winter above Lake Wakatipu','Snow remains along the hillside above Queenstown, with blue water and mountains beyond.'],
+   ['32-8','Up the river in Hooker Valley','A rocky river bed leads towards snow-covered slopes beneath the clouds. Check current track conditions before setting out.'],
+   ['32-7','Mitre Peak above Piopiotahi','Steep green slopes rise right out of the fiord. Te Anau is the planning hub, not the location of this photograph.'],
+   ['32-9','Low tide at Tahunanui','At the edge of Nelson, a wide stretch of sand separates the promenade from the water.'],
+   ['32-5','The waterfront at Te Papa','See the national museum from the city side of its waterfront block.'],
+   ['32-4','Outside the Waitomo caves','The photograph shows the entrance and visitor centre, not the interior of the cave. Photography is not permitted inside the Waitomo Glowworm Caves.','https://www.waitomo.com/discover/more/frequently-asked-questions','Discover Waitomo photography rules'],
+   ['32-3','Visiting the Hobbiton Movie Set','No visitor photograph is reproduced here. The operator’s terms limit visitor photographs to personal use.','https://www.hobbitontours.com/terms-and-conditions/','Hobbiton photography terms'],
+   ['32-2','Steam across Te Puia','Steam drifts along the silica terraces beside the walkway in Rotorua.'],
+   ['32-1','Across the lawn to the Auckland Museum','The museum’s colonnade faces the open grass of Auckland Domain.'],
+   ['32-0','Looking straight up at Sky Tower','Seen from the base, the tower narrows to a ring against the clouds.']
+  ]
+ },
  '30':{
   number:'22',
   title:'Australia, from limestone stacks to the reef.',
