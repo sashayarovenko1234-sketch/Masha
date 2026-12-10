@@ -84,7 +84,7 @@ function guideCoverImage(p,eager=false){
  return '<picture><source media="'+compact+'" srcset="'+esc(p.coverUrl)+'">'+image+'</picture>';
 }
 function atlasPhotoError(img){const source=img.parentElement?.querySelector(':scope > source');if(source){source.remove();return;}const fallback=img.dataset.fallback;if(fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;}else{const parent=img.parentElement;img.remove();if(parent&&parent.classList.contains('viewer-image'))parent.classList.add('photo-unavailable')}}
-function photoCredit(p){return p?'<span class="photo-credit"><a href="'+esc(p.source)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.title)+' · '+esc(p.author)+'</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.license)+'</a> · resized for web · display may crop</span>':''}
+function photoCredit(p){return p?'<span class="photo-credit"><a href="'+esc(p.source)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.title)+' · '+esc(p.author)+'</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.license)+'</a> · resized for web · display may crop'+(p.subjectCredit?' · '+esc(p.subjectCredit):'')+'</span>':''}
 function photoSettings(){if(page==='Home'){homeBrief=homeBriefHistory();homeEditionArchiveOpen=$('#homeEditionArchive')?.open===true;}atlasPhotosEnabled=!atlasPhotosEnabled;try{localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off')}catch{}render()}
 
 let viewerReturnFocus=null,viewerStartX=null,viewerSoloIndex=null,viewerGridIndex=null,viewerCountryIndices=null;
@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '37':{
+  number:'20',
+  title:'Croatia, from Plitvice falls to Adriatic harbors.',
+  intro:'Start with water spilling over the cliffs at Plitvice. Follow the coast past Zadar’s Sea Organ and Split’s palace courtyard, then look down on Hvar’s harbor and Dubrovnik’s walls. Zagreb’s Dolac Market brings the journey back inland.',
+  scenes:[
+   ['37-6','Water over the cliffs at Plitvice','Streams fall from sunlit rock into the shadow below.'],
+   ['37-7','At the waterline in Zadar','Nikola Bašić’s Sea Organ is set into stone steps that meet the Adriatic.'],
+   ['37-3','Inside the Peristyle in Split','Pale columns line the courtyard at the heart of Diocletian’s Palace.'],
+   ['37-4','Palms along the Riva','Palms and planted beds line Split’s waterfront promenade.'],
+   ['37-5','Marjan Hill from the waterfront','The wooded ridge of Marjan rises behind the buildings along Split’s harbor.'],
+   ['37-9','Hvar harbor from Fortica','Tiled roofs slope down toward moored boats, with islands just offshore.'],
+   ['37-0','Around Dubrovnik’s old walls','Stone walls enclose a tight cluster of roofs above the coast.'],
+   ['37-1','Looking down Stradun','The main street runs between stone façades toward Dubrovnik’s bell tower.'],
+   ['37-2','The water off Banje Beach','Umbrellas line the pebbled shore, with swimmers in the clear water.'],
+   ['37-8','Under the red umbrellas at Dolac','Stalls of fruit stand beneath the red umbrellas at Zagreb’s market.']
+  ]
+ },
  '34':{
   number:'19',
   title:'Czechia, from castle walls to sandstone towers.',
