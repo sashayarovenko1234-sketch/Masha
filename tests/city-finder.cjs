@@ -28,7 +28,7 @@ const viewportSizes=[[1366,768],[1920,1080],[390,844]];
    assert.equal(await map.getAttribute('aria-pressed'),'true');
    assert.deepEqual(await resultIds(),['1-0']);
    assert.ok(await page.locator('#map').isVisible());
-   assert.match(await page.locator('.country-map-main .fine').innerText(),/not an exact place/);
+   assert.match(await page.locator('.country-map-main .fine').innerText(),/does not locate an individual place/);
    await page.reload({waitUntil:'domcontentloaded'});
    assert.deepEqual(await resultIds(),['1-0']);
    assert.equal(await map.getAttribute('aria-pressed'),'true');

@@ -1609,14 +1609,30 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .atlas-city-result.is-map-selected{outline:2px solid var(--rust);outline-offset:-2px;scroll-margin-top:104px}
 .atlas-visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
 .country-map-other-areas{padding:5px 13px 0}
-.country-map-main .country-map-subjects{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
-.country-map-main .country-map-subjects .eyebrow{grid-column:1/-1}
-@media(min-width:1050px){.country-map-main .country-map-subjects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Keep the accessible picker directly before the selected photo in reading order. */
+.country-map-workspace.is-area-map{row-gap:12px}
+.is-area-map>.country-map-main{grid-column:1;grid-row:1}
+.is-area-map>.country-map-picker{grid-column:1;grid-row:2;min-width:0}
+.is-area-map>.country-map-options{grid-column:1;grid-row:3;min-width:0}
+.is-area-map>.country-map-aside{grid-column:2;grid-row:1/span 3}
+.country-map-picker .country-map-subjects{margin:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
+.country-map-picker-heading{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:3px}
+.country-map-picker-heading small{color:var(--muted)}
+.country-map-subject-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.country-map-choose-again{display:none!important}
+.country-map-empty{margin:8px 12px;padding:12px 14px;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.country-map-empty p{margin:4px 0 8px}
+.country-map-empty button{min-height:44px}
+@media(min-width:771px) and (max-width:1049px){.country-map-subject-list{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:770px){
- .country-map-workspace:has(.country-map-preview){display:flex;flex-direction:column;gap:12px}
- .country-map-workspace:has(.country-map-preview)>.country-map-main{display:contents}
- .country-map-workspace:has(.country-map-preview)>.country-map-aside{order:1;width:100%}
- .country-map-workspace:has(.country-map-preview) .country-map-options{order:2;width:100%}
+ .country-map-workspace.is-area-map>*{grid-column:1;grid-row:auto}
+ .country-map-subject-list{display:flex;gap:8px;overflow-x:auto;padding:3px 4px 7px;scroll-padding-inline:6px;scroll-snap-type:x proximity}
+ .country-map-subject-list button{flex:0 0 min(78vw,230px);scroll-snap-align:start}
+ .country-map-choose-again{display:inline-flex!important}
+ .country-map-aside .country-map-hubs{flex-direction:row;max-height:none;overflow-x:auto;gap:6px;scroll-padding-inline:12px}
+ .country-map-aside .country-map-hub{flex:none;min-height:44px;gap:12px}
+ .country-map-preview{scroll-margin-top:115px}
+ .country-map-preview-image{aspect-ratio:2/1}
 }
 
 /* These are trip picks, separate from hearts/bookmarks and saved itineraries. */
