@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const expectedPhotoCount=151;
+const expectedPhotoCount=160;
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
  try{

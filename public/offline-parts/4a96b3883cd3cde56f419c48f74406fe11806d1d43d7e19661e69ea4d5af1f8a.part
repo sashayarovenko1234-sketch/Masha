@@ -1405,6 +1405,22 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '35':{
+  number:'11',
+  title:'The Netherlands, from garden paths to the North Sea.',
+  intro:'Begin among the tulip beds at Keukenhof, then trade the garden paths for the windmills of Zaanse Schans and the streets of Amsterdam. Rotterdam and The Hague round out the guide with a painted market ceiling and a wide stretch of coast.',
+  scenes:[
+   ['35-5','Tulips beneath the trees','Bands of yellow, red and pink run beneath the trees at Keukenhof in Lisse. This is a photograph of the gardens in bloom, not a calendar of flowering dates.'],
+   ['35-9','A green mill on the water','At Zaanse Schans, green timber and dark sails stand out against the river and sky. Smaller windmills stretch into the distance.'],
+   ['35-0','Across the Rijksmuseum façade','Brick towers and stonework frame the Rijksmuseum’s north façade. The banners reflect the exhibitions at the time of the photograph.'],
+   ['35-1','Across the Prinsengracht','The canal looks towards the Anne Frank House and its neighbours. The photograph shows the street-facing buildings, not the rooms or the entrance route.'],
+   ['35-3','Between the market stalls','Awnings line both sides of Amsterdam’s Albert Cuyp Market. This is the outdoor market, a contrast with Rotterdam’s covered hall.'],
+   ['35-4','The tower at the end of the street','At dusk, the Westerkerk tower rises between houses seen from the Jordaan. The scene looks along a street, not along a canal.'],
+   ['35-6','Look up inside the Markthal','Oversized fruit and flowers colour the vaulted ceiling at Rotterdam’s Markthal. This view is an architectural detail rather than a view of the stalls.'],
+   ['35-7','The museum across the pond','The Mauritshuis and the neighbouring Binnenhof sit across the Hofvijver in The Hague. The water and trees give the museum a wider city setting.'],
+   ['35-8','Wet sand beneath the pier','At Scheveningen, wet sand reflects a cloudy sky beneath the pier and Ferris wheel. This is a view from the beach, not a report on tides.']
+  ]
+ },
  '2':{
   number:'10',
   title:'Thailand, from river light to open sea.',
