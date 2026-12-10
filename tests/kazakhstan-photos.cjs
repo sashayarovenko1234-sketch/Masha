@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
-const ids=Array.from({length:10},(_,i)=>'13-'+i).filter(id=>id!=='13-9');
-const editionOrder=['13-7','13-6','13-3','13-4','13-1','13-2','13-0','13-5','13-8'];
+const ids=Array.from({length:10},(_,i)=>'13-'+i);
+const editionOrder=['13-7','13-6','13-3','13-4','13-1','13-2','13-0','13-5','13-8','13-9'];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
  try{
@@ -34,14 +34,14 @@ const editionOrder=['13-7','13-6','13-3','13-4','13-1','13-2','13-0','13-5','13-
    assert.equal(await viewer.locator('.viewer-photo').getAttribute('data-photo-id'),'13-6');
    await page.keyboard.press('Escape');
    assert.ok(await photo.evaluate(e=>document.activeElement===e));
-   const market=edition.locator('[data-edition-place="13-9"]');
-   assert.equal(await market.locator('img').count(),0);
-   assert.equal(await market.getByRole('link',{name:'National Museum visitor rules'}).getAttribute('href'),'https://www.nmrk.kz/en/press/museum-rules/');
-   assert.match(await market.locator('.country-edition-credit').innerText(),/not a photograph/);
+   const museum=edition.locator('[data-edition-place="13-9"]');
+   assert.equal(await museum.locator('img').getAttribute('data-photo-id'),'13-9');
+   assert.equal(await museum.getByRole('link',{name:'National Museum exhibition halls'}).getAttribute('href'),'https://www.nmrk.kz/en/structure/exhibition-activities/');
+   assert.match(await museum.locator('.country-edition-credit').innerText(),/Muzaffar Turgunov/);
    const deck=edition.locator('[data-edition-place="13-8"]');
    assert.match(await deck.innerText(),/not its exterior/);
    assert.match(await deck.locator('.country-edition-credit').innerText(),/Vyacheslav Bukharov/);
-   assert.match(await market.innerText(),/No verified photograph is shown/);
+   assert.match(await museum.innerText(),/not the museum exterior/);
    const valley=edition.locator('[data-edition-place="13-8"]');
    await lead.getByRole('button',{name:'Shortlist Kolsai Lakes'}).press('Enter');
    await valley.getByRole('button',{name:'Shortlist Baiterek'}).press('Enter');
@@ -52,7 +52,7 @@ const editionOrder=['13-7','13-6','13-3','13-4','13-1','13-2','13-0','13-5','13-
    await page.goBack();
    assert.ok(await plan.evaluate(e=>document.activeElement===e));
    const coverage=await page.evaluate(()=>cBy('13').places.filter(p=>atlasPhoto(cBy('13'),p)?.place===p.id).length);
-   assert.equal(coverage,9);
+   assert.equal(coverage,10);
    for(const id of ids){
     await page.goto(url+'#/place/'+id,{waitUntil:'domcontentloaded'});
     const img=page.locator('.place-hero img');
@@ -61,12 +61,12 @@ const editionOrder=['13-7','13-6','13-3','13-4','13-1','13-2','13-0','13-5','13-
     assert.match(await page.locator('.guide-photo-rail .photo-credit a').first().getAttribute('href'),/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
    }
    await page.goto(url+'#/place/13-9',{waitUntil:'domcontentloaded'});
-   assert.equal(await page.locator('.place-hero img').count(),0);
-   assert.match(await page.locator('.atlas-field-illustration').innerText(),/not a photograph/);
+   assert.match(await page.locator('.place-hero img').getAttribute('alt'),/Taksay gold plaques/);
+   assert.match(await page.locator('.guide-photo-rail .photo-credit').first().innerText(),/CC0 1.0/);
    assert.deepEqual(errors,[]);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await context.close();
   }
  }finally{await browser.close()}
- console.log('Kazakhstan 9/10: precise photographs, edition viewer and separate-city shortlist verified');
+ console.log('Kazakhstan 10/10: precise photographs, edition viewer and separate-city shortlist verified');
 })().catch(err=>{console.error(err);process.exitCode=1});
