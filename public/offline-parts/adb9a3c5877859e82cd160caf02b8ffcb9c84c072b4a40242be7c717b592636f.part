@@ -1423,6 +1423,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '5':{
+  number:'31',
+  title:'China, from the pillars of Zhangjiajie to Shanghai’s waterfront.',
+  intro:'Begin among the sandstone pillars of Hunan, then follow the Li River past the karst peaks in Guangxi. The series also takes in the walls and courtyards near Beijing, a pit of terracotta figures near Xi’an, and historic lanes in Shanghai and Chengdu. These are separate stops across several provinces.',
+  scenes:[
+   ['5-7','Between the sandstone pillars of Zhangjiajie','Forested pillars rise across a deep valley in Zhangjiajie National Forest Park. The blue ridges behind them show how far the landscape extends.'],
+   ['5-8','Karst peaks above the Li River','Near Xingping, steep karst peaks rise straight from the banks of the Li River.'],
+   ['5-1','Along the ridge at Mutianyu','The stone wall follows the wooded ridge from one watchtower to the next.'],
+   ['5-0','Across the Forbidden City courtyard','The Hall of Supreme Harmony stands beyond the long stone courtyard and terraces in Beijing.'],
+   ['5-2','The blue roof of the Temple of Heaven','Overhanging branches frame the Hall of Prayer for Good Harvests in this 2024 photograph.'],
+   ['5-6','Looking down into Pit 1','This 2007 photograph looks down the rows of Terracotta Warriors at the museum near Xi’an.','https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html','Museum visitor information'],
+   ['5-3','The historic side of the Bund','A 2015 street photograph shows the stone façades along Shanghai’s Huangpu riverfront, not the towers across the river in Pudong.'],
+   ['5-4','The Exquisite Jade Rock in Yu Garden','Light falls through the openings in this ornamental stone inside the garden grounds.'],
+   ['5-5','A narrow lane in Tianzifang','Parked scooters line a narrow alley between brick walls and shopfronts.'],
+   ['5-9','Lanterns over Jinli Street','Red lanterns fill the upper frame in this 2009 street photograph from Chengdu.']
+  ]
+ },
  '29':{
   number:'30',
   title:'Brazil, from the spray of Iguaçu to the Rio waterfront.',

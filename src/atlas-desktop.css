@@ -681,6 +681,7 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 /* Keep the summit silhouettes below the dramatic sky in cropped previews. */
 .atlas-photo[data-photo-id="38-8"]:not(.viewer-photo){object-position:58% 58%}
 .atlas-photo[data-photo-id="29-0"]:not(.viewer-photo){object-position:32% 28%}
+.atlas-photo[data-photo-id="5-2"]:not(.viewer-photo){object-position:50% 40%}
 
 /* A contact sheet complements the compact filmstrip without bulk photo downloads. */
 .gallery-layout{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:12px 0 0}
