@@ -2149,3 +2149,22 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  .compare-live-preview{grid-template-columns:minmax(0,1fr)}
  #compareSeeMatch{width:100%;margin:0}
 }
+
+/* City finder: compact filter-to-results handoff and a stable mobile reading anchor. */
+.atlas-city-filter-summary{display:flex;align-items:end;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid var(--line)}
+.atlas-city-filter-summary h3{margin:.16rem 0 .23rem;font:400 clamp(1.45rem,3vw,2.1rem)/1.08 var(--atlas-serif)}
+.atlas-city-filter-summary [role=status]{font-size:.84rem;color:var(--muted)}
+.atlas-city-skip{min-height:44px;font-size:.81rem;font-weight:720}
+.atlas-city-results-heading{gap:.65rem;flex-wrap:wrap;align-items:end}
+.atlas-city-results-heading p{margin:0}
+.atlas-city-results + .atlas-city-photo-desk{margin-top:1.15rem}
+.atlas-city-empty p{margin-top:0}
+:is(#countryFilterTitle,#countryResultsTitle,.country-map-main #map){scroll-margin-block-start:18px}
+@media(max-width:1000px){:is(#countryFilterTitle,#countryResultsTitle,.country-map-main #map){scroll-margin-block-start:122px}}
+.atlas-city-lead .atlas-city-photo-map{background:#234e42;color:#fff4df;border-color:#78998d}
+.atlas-city-lead .atlas-city-photo-map:hover{background:#315f50}
+@media(max-width:365px){
+ .atlas-city-categories button{padding-inline:6px;gap:4px;font-size:.73rem}
+ .atlas-city-categories button svg{width:13px;height:13px}
+ .atlas-city-categories button b{flex:none;padding-inline:2px;min-width:1.45em}
+}

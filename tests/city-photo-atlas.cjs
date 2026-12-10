@@ -44,7 +44,8 @@ const records=[
     await page.getByRole('button',{name:new RegExp('^'+city+' \\d+ places')}).press('Enter');
     const card=page.locator('.atlas-city-edition');
     assert.equal(await card.locator('[data-city-photo]').getAttribute('data-city-photo'),lead);
-    assert.deepEqual(await page.locator('.atlas-city-spread [data-city-photo]').evaluateAll(els=>els.map(e=>e.dataset.cityPhoto)),expected);
+    assert.deepEqual(await page.locator('.atlas-city-edition [data-city-photo], .atlas-city-photo-desk [data-city-photo]').evaluateAll(els=>els.map(e=>e.dataset.cityPhoto)),expected);
+    assert.ok(await page.locator('.atlas-city-photo-desk').evaluate(el=>document.querySelector('#countryPlacesResults').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING),'contact sheet follows the results');
     assert.match(await card.locator('.atlas-city-proof').innerText(),new RegExp(expected.length+' real photographs'));
     if(process.env.ATLAS_SCREENSHOTS)await page.locator('.atlas-city-spread').screenshot({path:'/tmp/atlas-city-spread-'+country+'-'+width+'.png'});
     await page.getByRole('button',{name:'Open city map',exact:true}).press('Enter');

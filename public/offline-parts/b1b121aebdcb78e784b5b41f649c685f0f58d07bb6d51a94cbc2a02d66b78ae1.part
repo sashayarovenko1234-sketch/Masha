@@ -1367,10 +1367,19 @@ function showCountryPlaces(hub='all',category='all',mode='Places'){
  storeNavigation();
 }
 function updateCountryBrowse(keepFocus){
- const scroll=window.scrollY;
+ const source=document.activeElement,origin=source?.getBoundingClientRect().top,scroll=window.scrollY;
  render();
- window.scrollTo({top:scroll,left:0,behavior:'instant'});
- keepFocus?.()?.focus({preventScroll:true});
+ const control=keepFocus?.();
+ if(!control){window.scrollTo({top:scroll,left:0,behavior:'instant'});storeNavigation();return;}
+ // Replacing a city photograph or gallery can change the height before the filter.
+ // Keep the focused control in place rather than restoring an unrelated page offset.
+ const narrow=matchMedia('(max-width:1000px)').matches;
+ const upper=narrow?Math.max(14,Math.ceil($('body > header')?.getBoundingClientRect().bottom||0)+12):14;
+ const mobileNav=$('#mobileNav'),lower=mobileNav?.getClientRects().length?mobileNav.getBoundingClientRect().top:window.innerHeight;
+ const {top,height}=control.getBoundingClientRect();
+ const position=Math.max(upper,Math.min((lower||window.innerHeight)-height-12,Number.isFinite(origin)?origin:upper));
+ window.scrollTo({top:window.scrollY+top-position,left:0,behavior:'instant'});
+ control.focus({preventScroll:true});
  storeNavigation();
 }
 function setCountryGuideFilter(field,value,from){
@@ -1423,7 +1432,6 @@ function citySpread(c,local,featured,photo){
  const filtered=local.filter(p=>cat==='all'||p.category===cat);
  const exact=filtered.filter(p=>ATLAS_SITE_PINS[p.id]).length;
  const photos=atlasPhotosEnabled?filtered.filter(p=>atlasPhoto(c,p)):[];
- const companions=cat==='all'&&profileTab==='Places'?photos.filter(p=>p.id!==featured?.id):[];
  const countWord=(n,w)=>n+' '+w+(n===1?'':'s');
  return `<section class="atlas-city-spread" aria-labelledby="countryPlacesTitle">
  <div class="atlas-city-cover atlas-city-edition ${photo?'has-photo':'is-illustration'}">
@@ -1437,8 +1445,13 @@ function citySpread(c,local,featured,photo){
  </div>
  ${photo?cityPhotoCard(featured,photo,true):'<div class="atlas-city-cover-label">Atlas illustration · regional map</div>'}
  </div>
- ${companions.length?`<div class="atlas-city-photo-desk"><div class="atlas-city-photo-desk-head"><div><div class="eyebrow">On location</div><h3>${esc(city)} in photographs</h3></div><p class="fine">Open a place guide or see its map reference.</p></div><div class="atlas-city-contact-sheet" data-city-photo-count="${companions.length}">${companions.map(p=>cityPhotoCard(p,atlasPhoto(c,p))).join('')}</div></div>`:''}
  </section>`;
+}
+function countryCityPhotoDesk(c,local){
+ if(!atlasPhotosEnabled||city==='all'||cat!=='all'||profileTab!=='Places')return '';
+ const cover=$('.atlas-city-cover [data-city-photo]')?.dataset.cityPhoto;
+ const companions=local.filter(p=>p.id!==cover&&atlasPhoto(c,p));
+ return companions.length?`<section class="atlas-city-photo-desk" aria-labelledby="countryCityPhotoTitle"><div class="atlas-city-photo-desk-head"><div><div class="eyebrow">On location</div><h3 id="countryCityPhotoTitle">${esc(city)} in photographs</h3></div><p class="fine">Open a place guide or see its map reference.</p></div><div class="atlas-city-contact-sheet" data-city-photo-count="${companions.length}">${companions.map(p=>cityPhotoCard(p,atlasPhoto(c,p))).join('')}</div></section>`:'';
 }
 function countryBrowseCover(c,local){
  const editorCover={'Barcelona':'20-1','Lisbon':'21-1','Vladivostok':'1-0'}[city];
@@ -1456,11 +1469,12 @@ function countryBrowseCover(c,local){
   <div class="atlas-city-cover-label">${photo?`<details><summary>${esc(photoLabel)}</summary>${photoCredit(photo)}</details>`:photoLabel}</div>
  </div>`;
 }
-function countryBrowseTools(entries,local){
+function countryBrowseTools(entries,local,count){
  const hubs=countryHubs(entries),totals=new Map();
  local.forEach(p=>totals.set(p.category,(totals.get(p.category)||0)+1));
  const option=(value,label)=>`<option value="${esc(value)}" ${cat===value?'selected':''}>${esc(label)}</option>`;
- return `<section class="atlas-city-controls" aria-label="Filter destinations">
+ return `<section class="atlas-city-controls" aria-labelledby="countryFilterTitle">
+ <div class="atlas-city-filter-summary"><div><span class="eyebrow">Place finder</span><h3 id="countryFilterTitle" tabindex="-1">Filter destinations</h3><span role="status">${count} matching ${count===1?'place':'places'} · ${esc(city==='all'?'All cities / regions':city)}</span></div><button type="button" class="atlas-city-skip" onclick="jumpCountryBrowse('${profileTab==='Map'?'map':'countryResultsTitle'}')">${actionLabel(profileTab==='Map'?'Jump to map':'Jump to results')}</button></div>
  <div class="atlas-city-filterbar"><label for="countryHubFilter">City or region <select id="countryHubFilter" aria-label="Filter by city or region" onchange="setCountryGuideFilter('city',this.value)"><option value="all">All cities / regions</option>${hubs.map(([name])=>`<option value="${esc(name)}" ${city===name?'selected':''}>${esc(name)}</option>`).join('')}</select></label>
  <label for="countryCategoryFilter">Category <select id="countryCategoryFilter" aria-label="Filter by category" onchange="setCountryGuideFilter('category',this.value)">${option('all','All categories')}${allCats.map(x=>option(x,catName(x))).join('')}</select></label>
  <div class="atlas-city-views" aria-label="Destination view" role="group">${[['Places','List'],['Map','Map']].map(([mode,label])=>`<button id="countryView${label}" type="button" aria-pressed="${profileTab===mode}" onclick="setCountryBrowseView('${mode}')">${atlasIcon(mode==='Map'?'map':'sightseeing')} ${label}</button>`).join('')}</div></div>
@@ -1488,8 +1502,10 @@ function countryBrowse(c,entries){
   countryMapSubject=(mapData.verified.find(pictured)||results.find(pictured)||mapData.verified[0]||results[0])?.id||'';
  }
  if(city==='all')countryMapSubject='';
- $('#profile').innerHTML=countryBrowseCover(c,local)+countryBrowseTools(entries,local)+(mapData?countryMapPanel(categoryEntries,results,mapData):'')+
- `<div class="atlas-city-results-heading"><h3 id="countryResultsTitle" tabindex="-1">${esc(scope)}</h3><p class="muted" id="countryPlacesCount" role="status">${results.length} ${results.length===1?'place':'places'}</p></div><div class="atlas-city-results" id="countryPlacesResults">${results.map(cityResultCard).join('')||'<div class="empty atlas-city-empty">No places in this category for the selected area. Try another category or city.</div>'}</div>`;
+ $('#profile').innerHTML=countryBrowseCover(c,local)+countryBrowseTools(entries,local,results.length)+(mapData?countryMapPanel(categoryEntries,results,mapData):'')+
+ `<div class="atlas-city-results-heading"><div><h3 id="countryResultsTitle" tabindex="-1">${esc(scope)}</h3><p class="muted" id="countryPlacesCount">${results.length} ${results.length===1?'place':'places'}</p></div><button type="button" class="atlas-city-skip" onclick="jumpCountryBrowse('countryFilterTitle')">Back to filters ↑</button></div><div class="atlas-city-results" id="countryPlacesResults">${results.map(cityResultCard).join('')||`<div class="empty atlas-city-empty"><p>No places in this category for the selected area. Try another category or city.</p><button type="button" onclick="setCountryGuideFilter('category','all')">Clear category filter</button></div>`}</div>`;
+ const desk=countryCityPhotoDesk(c,local);
+ if(desk)$('#profile').insertAdjacentHTML('beforeend',desk);
  cityDeskObserver=observeDeferredPhotos($('.atlas-city-contact-sheet'));
  if(mapData){
   const canvas=$('#map');
@@ -1504,6 +1520,13 @@ function countryBrowse(c,entries){
   });
   canvas.refreshAtlasSelection=selectMark;
  }
+}
+function jumpCountryBrowse(id){
+ if(page!=='Country'||!['map','countryResultsTitle','countryFilterTitle'].includes(id))return;
+ const target=$('#'+id);
+ target?.focus({preventScroll:true});
+ target?.scrollIntoView({block:'start',inline:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ storeNavigation();
 }
 function countryHubCards(entries){
  const hubs=countryHubs(entries);
