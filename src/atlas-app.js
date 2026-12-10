@@ -1065,6 +1065,22 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '4':{
+  number:'14',
+  title:'Indonesia, from island ridges to stone temples.',
+  intro:'Start with the arc of a bay on Padar Island. On Bali, follow the green curves of the rice terraces into Ubud’s market and the island’s southern shores. The stonework of Borobudur and Prambanan takes the story to Java.',
+  scenes:[
+   ['4-9','A bay beneath Padar’s ridgeline','The last light catches the clouds above a curving bay in Komodo National Park. This is Padar Island, not the harbour at Labuan Bajo.'],
+   ['4-0','Green terraces near Ubud','The rice terraces at Tegalalang step down through trees in a series of bright green curves.'],
+   ['4-1','Two macaques on a branch','Warm light catches a young macaque beside an adult in Ubud’s Sacred Monkey Forest.'],
+   ['4-2','Inside Ubud Market','Goods fill both sides of a narrow market aisle. This photograph captures the stalls rather than a view from the street.'],
+   ['4-4','Evening on Kuta’s shore','Pale surf traces the evening shoreline at Kuta Beach. Buildings are visible beyond the water.'],
+   ['4-5','A street in Seminyak','A daylight street scene shows another side of Seminyak, away from the sand.'],
+   ['4-6','Warm light on Nusa Dua','Soft light falls along the beach at Nusa Dua, where the sandy shore gives way to the water.'],
+   ['4-7','The stone stupas of Borobudur','Bell-shaped stone stupas stand against the hills of central Java. The atlas uses Yogyakarta as a planning hub, not as the temple’s address.'],
+   ['4-8','Prambanan beyond the garden','A path through the grounds leads the eye toward Prambanan’s tall stone towers on Java.']
+  ]
+ },
  '36':{
   number:'13',
   title:'Iceland, from glacier ice to city glass.',
