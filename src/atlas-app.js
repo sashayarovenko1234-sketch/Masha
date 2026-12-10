@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '30':{
+  number:'22',
+  title:'Australia, from limestone stacks to the reef.',
+  intro:'Start where the Southern Ocean meets the cliffs at Port Campbell. From there, see Melbourne’s market and public square, follow the harbor through Sydney, and head north to Brisbane and the Great Barrier Reef. For Uluṟu, the guide links to the park’s photography guidance instead of displaying a photograph.',
+  scenes:[
+   ['30-8','Last light at the Twelve Apostles','Waves curl around the limestone stacks below the cliffs at Port Campbell.'],
+   ['30-4','At the doors of Queen Victoria Market','Across the tram tracks, the market’s ornate street frontage faces Melbourne.'],
+   ['30-5','Across Federation Square','Sharp angles and patterned panels face a wide public plaza.'],
+   ['30-2','Looking along The Rocks','Brick façades line the street with the Harbour Bridge rising behind them.'],
+   ['30-3','The Harbour Bridge from Milsons Point','The steel arch crosses the water below a low bank of cloud.'],
+   ['30-0','The sails of the Opera House','The white roof shells rise over the edge of Sydney Harbour.'],
+   ['30-1','Bondi Beach from above','Surf traces the curve of the sand at Bondi.'],
+   ['30-9','A walk into South Bank Parklands','Footpaths lead between planted beds into the Brisbane parklands.'],
+   ['30-6','Below the surface at Agincourt Reef','Fish drift above coral along an outer reef off Queensland. Cairns is a planning hub, not the location of this underwater photograph.'],
+   ['30-7','Visiting Uluṟu with care','This guide does not reproduce an image of Uluṟu. Consult Parks Australia for public viewpoints and Aṉangu photography guidance.', 'https://uluru.gov.au/things-do/activities/photography/', 'Parks Australia photography guide']
+  ]
+ },
  '10':{
   number:'21',
   title:'Türkiye, from marble libraries to a city on the water.',
