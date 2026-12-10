@@ -2124,3 +2124,12 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  #budgetQuickState{font-size:13px;color:#e5e9d8}
  .budget-quick button{min-height:44px;background:#f4dfb8;color:#193029;border-color:#f4dfb8}
 }
+
+/* Departure desk keeps real progress and a direct path to the checklist. */
+.atlas-prep-hero-progress{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:15px 0 0}
+.atlas-prep-hero-progress span#prepQuickCount{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.atlas-prep-hero-progress button{min-height:44px;background:#f4dfb8;color:#193029;border-color:#f4dfb8}
+#packTitle{scroll-margin-top:114px}
+#packStatus.atlas-pack-volatile{display:block;color:var(--ink);font-weight:620;font-size:13px;overflow-wrap:anywhere}
+.atlas-pack-actions #undoPackedAction:not([hidden]){border-color:var(--rust);min-height:44px}
+.atlas-pack-actions #undoPackedAction[hidden]{display:none}
