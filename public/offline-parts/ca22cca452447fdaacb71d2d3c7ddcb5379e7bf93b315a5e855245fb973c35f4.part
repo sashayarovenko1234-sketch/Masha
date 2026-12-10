@@ -3696,8 +3696,13 @@ function compare(){
  $('#app').innerHTML=`<section class="compare-brief" aria-labelledby="compareTitle"><div class="compare-brief-intro"><div class="eyebrow">01 / Destination studio</div><h1 id="compareTitle">Compare destinations</h1><p>Same trip, different countries. See how far your budget goes before choosing where to travel.</p><div class="compare-brief-seal">${atlasIcon('map')} <span>ATLAS / FIELD EDITION</span></div></div>
   <div class="compare-controls"><span class="eyebrow">The shared trip brief</span><div class="compare-selectors">${['First country','Second country','Third country (optional)'].map((x,i)=>'<label>'+x+'<select id="compare'+i+'" onchange="compareRows()">'+compareOptions(compareIds[i],i===2)+'</select></label>').join('')}</div>
    <div class="fields compare-trip-settings">${num('compareDays','Days',7,1,60)}${num('comparePeople','Travellers',2,1,20)}<label>Travel style<select id="compareTier">${tierSelect()}</select></label><label>Travel month<select id="compareMonth">${opts(MONTHS,MONTHS[compareMonth-1])}</select></label><label class="compare-cap-input">Group budget cap (₽)<input type="number" id="compareLimit" min="0" max="100000000" step="1" placeholder="No limit" aria-describedby="compareAssumptions"></label></div>
-   <p class="fine compare-control-note" id="compareAssumptions">Single-hub estimates in ₽, with two people per room and 10% reserve. Airfare and intercity fares are not included. Month changes seasonal suggestions only. Leave the cap blank for no limit.</p></div></section><div id="compareRows"></div>`;
- compareFields.slice(3).forEach(id=>$('#'+id).addEventListener('change',compareRows));
+   <p class="fine compare-control-note" id="compareAssumptions">Single-hub estimates in ₽, with two people per room and 10% reserve. Airfare and intercity fares are not included. Month changes seasonal suggestions only. Leave the cap blank for no limit.</p>
+   <div class="compare-live-preview"><div id="compareLiveSummary" role="status" aria-atomic="true"></div><button id="compareSeeMatch" type="button" aria-controls="compareMatchTitle" onclick="jumpToComparison('compareMatchTitle')">${actionLabel('See recommendation')}</button></div></div></section><div id="compareRows"></div>`;
+ compareFields.slice(3).forEach(id=>{
+  const field=$('#'+id);
+  // A blur-driven rebuild removes the button tapped immediately after editing.
+  field.addEventListener(field.type==='number'?'input':'change',compareRows);
+ });
  compareRows();
 }
 function comparisonTrip(){
@@ -3714,22 +3719,25 @@ function compareFit(row,activeMonth,limit){
  const seasonal=row.c.months.includes(activeMonth),under=!limit||row.cost.total<=limit;
  return {seasonal,under,match:seasonal&&under,state:seasonal?(under?'match':'above-cap'):(under?'other-month':'both')};
 }
-function comparisonMatch(rows,activeMonth,limit){
+function comparisonDecision(rows,activeMonth,limit){
  const order=(a,b)=>a.cost.total-b.cost.total;
  const matches=rows.filter(row=>compareFit(row,activeMonth,limit).match).sort(order);
  const suggested=rows.filter(row=>compareFit(row,activeMonth,limit).seasonal).sort(order);
  const within=limit?rows.filter(row=>row.cost.total<=limit).sort(order):rows;
  const lead=matches[0]||suggested[0]||within[0]||[...rows].sort(order)[0];
+ return {lead,matchCount:matches.length,suggestedCount:suggested.length,withinCount:within.length};
+}
+function comparisonMatch(rows,activeMonth,limit,{lead,matchCount,suggestedCount,withinCount}){
  const fit=compareFit(lead,activeMonth,limit),{c,cost}=lead,monthName=MONTHS[activeMonth-1];
  const photo=atlasPhotosEnabled&&atlasPhoto(c);
  const seasonLabel=fit.seasonal?monthName+' is suggested':monthName+' is not highlighted';
  const capLabel=!limit?'No group cap set':tripCapLabel(cost.total,limit);
- const headline=matches.length?(limit?'Fits your month and budget':'Suggested for '+monthName):suggested.length?'Suggested, but above your cap':'Try a different month';
- const explanation=matches.length
-  ?matches.length+' of '+rows.length+' destinations '+(limit?'match both settings.':'are suggested for this month.')+' Showing the lowest estimate.'
-  :suggested.length?'None of the suggested destinations is within your cap. This has the smallest gap.'
-  :(limit&&!within.length?'None of the selected destinations is suggested this month, and all are over your cap.':'None of the selected destinations is suggested this month.');
- const label=matches.length?'Plan this trip':'Plan this option';
+ const headline=matchCount?(limit?'Fits your month and budget':'Suggested for '+monthName):suggestedCount?'Suggested, but above your cap':'Try a different month';
+ const explanation=matchCount
+  ?matchCount+' of '+rows.length+' destinations '+(limit?'match both settings.':'are suggested for this month.')+' Showing the lowest estimate.'
+  :suggestedCount?'None of the suggested destinations is within your cap. This has the smallest gap.'
+  :(limit&&!withinCount?'None of the selected destinations is suggested this month, and all are over your cap.':'None of the selected destinations is suggested this month.');
+ const label=matchCount?'Plan this trip':'Plan this option';
  return `<section class="compare-match" data-compare-match="${esc(c.id)}" data-compare-fit="${fit.state}" aria-labelledby="compareMatchTitle">
   <div class="compare-match-media">${atlasCountrySketch(c)}${guideCoverImage(photo)}</div>
   <div class="compare-match-copy"><div class="eyebrow">The decision / Month &amp; budget</div>
@@ -3738,6 +3746,7 @@ function comparisonMatch(rows,activeMonth,limit){
   <ul class="compare-match-stamps"><li>${atlasIcon('calendar')}${esc(seasonLabel)}</li><li>${atlasIcon('wallet')}${esc(capLabel)}</li></ul>
   <div class="compare-match-actions"><button type="button" class="rust" data-compare-action="match-plan-${esc(c.id)}" onclick="startComparisonPlan('${esc(c.id)}',this)">${actionLabel(label)}</button>
   <button type="button" class="compare-match-month" aria-controls="compareSeasonTitle" onclick="jumpToComparison('compareSeasonTitle')">Explore other months</button></div>
+  <button type="button" class="compare-match-back" onclick="jumpToComparison('compareSeeMatch')">Back to trip brief ↑</button>
   ${photo?photoCredit(photo):'<p class="fine compare-match-illustration">Atlas illustration</p>'}</div></section>`;
 }
 function compareOverview(rows,monthIndex){
@@ -3808,10 +3817,10 @@ const comparisonJumps=[
  ['compareDetailsTitle','Country details','sightseeing']
 ];
 function jumpToComparison(id){
- if(page!=='Compare'||!(id==='compareTitle'||comparisonJumps.some(([key])=>key===id)))return;
+ if(page!=='Compare'||!(['compareTitle','compareMatchTitle','compareSeeMatch'].includes(id)||comparisonJumps.some(([key])=>key===id)))return;
  const target=$('#'+id);
  if(!target)return;
- target.setAttribute('tabindex','-1');
+ if(!target.matches('button'))target.setAttribute('tabindex','-1');
  target.focus({preventScroll:true});
  target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
@@ -3838,12 +3847,16 @@ function compareRows(){
  compareIds=[0,1,2].map(i=>$('#compare'+i).value);
  const {days,people,tier,limit}=comparisonTrip();
  const rows=comparisonData(compareIds,days,people,tier),count=rows.length;
+ const decision=comparisonDecision(rows,compareMonth,limit),lead=decision.lead;
+ const summary=limit?(decision.matchCount?decision.matchCount+' '+(decision.matchCount===1?'match':'matches')+' this month and within budget':'No match for both settings'):(decision.matchCount?decision.matchCount+' '+(decision.matchCount===1?'option':'options')+' suggested this month':'No option suggested this month');
+ const live=$('#compareLiveSummary');
+ live.innerHTML=`<span class="eyebrow">Preview · ${esc(MONTHS[compareMonth-1])}</span><strong>${esc(lead.c.name)} · ${rub(lead.cost.total)}</strong><small>${esc(summary)} · domestic group estimate</small>`;
  const best=Math.min(...rows.map(r=>r.cost.total));
  const cards=rows.map((row,i)=>comparisonCard(row,i,best,limit)).join('');
  const legend='<div class="compare-legend">'+rows.map(({c},i)=>'<span><i style="--series:'+chartColors[i]+'"></i>'+esc(c.name)+'</span>').join('')+'</div>';
  const intensity=['Expensiveness · editorial','Tourist popularity · editorial','Crowdedness · editorial','Environmental performance · EPI 2026'].map((label,j)=>'<div class="compare-metric"><strong>'+label+'</strong>'+compareBars(rows,rows.map(r=>r.metrics[j]),j===3?100:10,v=>j===3?v.toFixed(2)+'/100':v+'/10')+'</div>').join('');
  const table=[['Region',...rows.map(r=>r.c.region)],['Currency',...rows.map(r=>r.c.currency)],['Per person',...rows.map(r=>rub(r.cost.perPerson))],['Rooms / nights',...rows.map(r=>r.cost.rooms+' / '+r.cost.nights)],['EPI 2026 rank',...rows.map(r=>'#'+r.c.epi.rank)],...allCats.map(x=>[catName(x)+' (catalog entries)',...rows.map(r=>r.c.places.filter(p=>p.category===x).length)])];
- $('#compareRows').innerHTML='<div class="section" style="margin-top:22px">'+compareJumpLinks()+comparisonMatch(rows,compareMonth,limit)+comparisonShortlist(rows,limit)+'<div class="compare-cards" style="--compare-count:'+count+'">'+cards+'</div>'+(count<compareIds.filter(Boolean).length?'<p class="notice">Duplicate countries are shown only once.</p>':'')+compareOverview(rows,compareMonth)+'<div class="compare-panels"><div class="card pad compare-panel"><h3>Destination intensity</h3>'+legend+intensity+'<p class="fine">Scores describe intensity, not quality. EPI is a national index; it does not measure individual attractions.</p></div>'+comparisonLedger(rows)+'</div>'+comparisonSeasons(rows,compareMonth,limit)+'<div class="card pad tablewrap compare-detail" data-compare-columns="'+count+'"><h3 id="compareDetailsTitle">Detailed comparison</h3><div class="compare-table-scroll" tabindex="0" role="region" aria-label="Detailed comparison table"><table class="compare-table"><thead><tr><th scope="col">Characteristic</th>'+rows.map(r=>'<th scope="col">'+esc(r.c.name)+'</th>').join('')+'</tr></thead><tbody>'+table.map(x=>'<tr>'+'<th scope="row">'+esc(x[0])+'</th>'+x.slice(1).map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="fine">'+days+' days · '+people+' travellers · '+catName(tier)+' · shared room assumptions. '+sourceNote+'</p>'+comparisonBack()+'</div></div>';
+ $('#compareRows').innerHTML='<div class="section" style="margin-top:22px">'+compareJumpLinks()+comparisonMatch(rows,compareMonth,limit,decision)+comparisonShortlist(rows,limit)+'<div class="compare-cards" style="--compare-count:'+count+'">'+cards+'</div>'+(count<compareIds.filter(Boolean).length?'<p class="notice">Duplicate countries are shown only once.</p>':'')+compareOverview(rows,compareMonth)+'<div class="compare-panels"><div class="card pad compare-panel"><h3>Destination intensity</h3>'+legend+intensity+'<p class="fine">Scores describe intensity, not quality. EPI is a national index; it does not measure individual attractions.</p></div>'+comparisonLedger(rows)+'</div>'+comparisonSeasons(rows,compareMonth,limit)+'<div class="card pad tablewrap compare-detail" data-compare-columns="'+count+'"><h3 id="compareDetailsTitle">Detailed comparison</h3><div class="compare-table-scroll" tabindex="0" role="region" aria-label="Detailed comparison table"><table class="compare-table"><thead><tr><th scope="col">Characteristic</th>'+rows.map(r=>'<th scope="col">'+esc(r.c.name)+'</th>').join('')+'</tr></thead><tbody>'+table.map(x=>'<tr>'+'<th scope="row">'+esc(x[0])+'</th>'+x.slice(1).map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="fine">'+days+' days · '+people+' travellers · '+catName(tier)+' · shared room assumptions. '+sourceNote+'</p>'+comparisonBack()+'</div></div>';
  if(!restoringHistory)storeNavigation();
 }
 

@@ -1403,10 +1403,10 @@ html[data-theme="dark"] .compare-cap-chip.over{color:#ffe0b9;background:#463122;
 .compare-jump-links button{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.28;text-align:left;background:var(--paper)}
 .compare-jump-links svg{width:17px;height:17px;flex:none;color:var(--rust)}
 .compare-back-brief{min-height:44px;margin-top:8px}
-:is(#compareTitle,#compareShortlistTitle,#compareLedgerTitle,#compareSeasonTitle,#compareDetailsTitle){scroll-margin-block-start:18px}
-:is(#compareTitle,#compareShortlistTitle,#compareLedgerTitle,#compareSeasonTitle,#compareDetailsTitle):focus-visible{outline:2px solid var(--atlas-focus);outline-offset:3px;border-radius:4px}
+:is(#compareTitle,#compareMatchTitle,#compareSeeMatch,#compareShortlistTitle,#compareLedgerTitle,#compareSeasonTitle,#compareDetailsTitle){scroll-margin-block-start:18px}
+:is(#compareTitle,#compareMatchTitle,#compareSeeMatch,#compareShortlistTitle,#compareLedgerTitle,#compareSeasonTitle,#compareDetailsTitle):focus-visible{outline:2px solid var(--atlas-focus);outline-offset:3px;border-radius:4px}
 @media(max-width:870px){
- :is(#compareTitle,#compareShortlistTitle,#compareLedgerTitle,#compareSeasonTitle,#compareDetailsTitle){scroll-margin-block-start:121px}
+ :is(#compareTitle,#compareMatchTitle,#compareSeeMatch,#compareShortlistTitle,#compareLedgerTitle,#compareSeasonTitle,#compareDetailsTitle){scroll-margin-block-start:121px}
 }
 @media(max-width:650px){
  .compare-jump-links{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2133,3 +2133,19 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 #packStatus.atlas-pack-volatile{display:block;color:var(--ink);font-weight:620;font-size:13px;overflow-wrap:anywhere}
 .atlas-pack-actions #undoPackedAction:not([hidden]){border-color:var(--rust);min-height:44px}
 .atlas-pack-actions #undoPackedAction[hidden]{display:none}
+
+/* Compare: immediate trip brief feedback and a two-way jump to the full photograph. */
+.compare-live-preview{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.7rem;margin-top:1rem;padding:.8rem;border:1px solid var(--line);border-radius:.7rem;background:var(--bg)}
+#compareLiveSummary{display:grid;gap:.14rem;min-width:0}
+#compareLiveSummary strong{font:400 clamp(1.12rem,2vw,1.52rem)/1.15 var(--atlas-serif);overflow-wrap:anywhere}
+#compareLiveSummary small{color:var(--muted);line-height:1.35}
+#compareSeeMatch{min-height:44px;text-align:left;background:var(--paper)}
+.compare-match-back{border:0;background:transparent;text-align:left;padding:.45rem 0;min-height:44px;text-decoration:underline;text-underline-offset:.2em;color:inherit}
+@media(max-width:550px){
+ .compare-brief .compare-brief-intro{padding:18px 16px}
+ .compare-brief .compare-brief-intro h1{font-size:clamp(2rem,8vw,2.7rem);margin:.35rem 0}
+ .compare-brief .compare-brief-intro p{margin:0;line-height:1.4}
+ .compare-brief-seal{display:none}
+ .compare-live-preview{grid-template-columns:minmax(0,1fr)}
+ #compareSeeMatch{width:100%;margin:0}
+}
