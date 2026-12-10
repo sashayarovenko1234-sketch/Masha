@@ -1423,6 +1423,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '39':{
+  number:'26',
+  title:'Sri Lanka, from the hill-country railway to the Indian Ocean.',
+  intro:'Begin with a train crossing the stone arches near Ella. Then look across the highlands, from Little Adam’s Peak to the rock fortress at Sigiriya, before following the coast south past Galle and Mirissa. The cities, hills and national park are separate stops, not a single-day loop.',
+  scenes:[
+   ['39-5','A train on the Nine Arches Bridge','The Denuwara Manike crosses the stone viaduct just above the green valley near Ella.'],
+   ['39-6','Layers of green at Little Adam’s Peak','From the Ravana Cave trail, the ridges of Little Adam’s Peak stand above thick vegetation.'],
+   ['39-2','Across to the rock fortress','The steep sides of Sigiriya rise above the trees, seen from nearby Pidurangala.'],
+   ['39-3','Outside the caves at Dambulla','A white colonnade follows the base of the rock. This is the exterior of the cave temple, not the shrines or paintings inside.','https://ccf.gov.lk/heritage-sites/dambulla-cave-temple/','Central Cultural Fund: Dambulla'],
+   ['39-4','Across Kandy Lake to the temple','The waterfront frames the Temple of the Sacred Tooth Relic. The photograph shows the exterior only.'],
+   ['39-1','A market street in Pettah','An archival street photograph from 2007 shows pedestrians and tuk-tuks between Colombo’s shopfronts.'],
+   ['39-0','Along the sea at Galle Face Green','The lights of Colombo line the Indian Ocean beyond the open waterfront. This is not Galle Fort.'],
+   ['39-7','Galle Fort along the water','An archival photograph from 1992 shows the lighthouse above the sea wall.'],
+   ['39-8','Palm shade at Mirissa','From the shade of the trees, the sand opens up towards the bay.'],
+   ['39-9','A leopard in the shade at Yala','A leopard rests beside low brush. This is one photograph of a sighting, not a guarantee of seeing wildlife.']
+  ]
+ },
  '38':{
   number:'25',
   title:'The Philippines, from limestone lagoons to lantern-lit streets.',
