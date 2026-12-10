@@ -1405,6 +1405,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '24':{
+  number:'17',
+  title:'Switzerland, from turquoise lakes to lantern-lit streets.',
+  intro:'Start with the bright water of Lake Brienz below green ridges. Then see the Matterhorn from Gornergrat and Lucerne’s wooden bridge before following the water into Bern, Geneva and Zurich at dusk.',
+  scenes:[
+   ['24-5','Turquoise beneath the clouds','Lake Brienz catches the light between green ridges and cloud shadows.'],
+   ['24-6','A roof above Interlaken','From above, the red roof at Harder Kulm stands out against the wooded slope.'],
+   ['24-7','The Matterhorn from Gornergrat','The sharp outline of the Matterhorn anchors this view from the Gornergrat above Zermatt.'],
+   ['24-4','Mount Pilatus in the clouds','Cloud curls around the rocky edge of the green ridge on Pilatus.'],
+   ['24-3','Flowers on the Chapel Bridge','Flowers line the covered wooden bridge at Lucerne, leading toward its stone Water Tower.'],
+   ['24-8','Roofs above the Aare','Rows of tile roofs in Bern’s old city sit between the greenery and a bend in the Aare.'],
+   ['24-9','A white plume over Geneva','In this photograph, the Jet d’Eau rises against the blue sky over the lake.'],
+   ['24-0','Blue hour on the Limmat','The lights of Zurich’s old town, including the twin towers of Grossmünster, reflect in the river.'],
+   ['24-2','A street within Niederdorf','Looking down from above street level, the facades frame this narrow old-town lane.'],
+   ['24-1','An orange sky over Lake Zurich','Warm clouds reflect in the lake, with a dark shoreline dividing water from sky.']
+  ]
+ },
  '33':{
   number:'16',
   title:'Austria, from Alpine ridges to Vienna’s courtyards.',
