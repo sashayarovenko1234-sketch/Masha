@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '7':{
+  number:'27',
+  title:'Malaysia, from forest bridges to lantern-lit streets.',
+  intro:'Start with the arc of Langkawi’s Sky Bridge, then look back towards the coast from Cenang Beach. On the mainland and Penang, follow the story through a railway cutting, covered walkways, limestone steps and tables set out after dark.',
+  scenes:[
+   ['7-8','High above the trees on Langkawi','The curved deck of the Sky Bridge spans the forested gap beneath the cable stays.'],
+   ['7-7','Along the shore at Cenang Beach','The beach opens onto the Andaman Sea on the west side of Langkawi.'],
+   ['7-5','On the slope at Penang Hill','The funicular tracks drop away through a green corridor above George Town.'],
+   ['7-4','A story in steel on Stewart Lane','Lefty’s Narrowest Five Foot Way is part of the Marking George Town series. Wire figures flank the window of a covered walkway.','https://www.mbpp.gov.my/en/media/galeri/arca','Penang Island City Council: sculptures'],
+   ['7-6','Shophouses along Chulia Street','Low shopfronts and covered entries line this street in George Town.'],
+   ['7-1','At the steps to Batu Caves','In this 2016 photograph, the stairs rise between limestone walls. The steps have since been repainted.'],
+   ['7-0','Twin towers against the night','The lit towers and their skybridge stand out against the dark sky.'],
+   ['7-3','Lawns and fountains at KLCC Park','Trees and a terraced water feature sit below the city skyline.'],
+   ['7-2','Tables after dark on Jalan Alor','In this street photograph, diners and stalls share the road with cars.'],
+   ['7-9','Into the night market on Jonker Street','Market crowds fill the street between rows of shophouses in Melaka.']
+  ]
+ },
  '39':{
   number:'26',
   title:'Sri Lanka, from the hill-country railway to the Indian Ocean.',
