@@ -1083,6 +1083,23 @@ function countryInterestMarkup(c,entries){
  <button type="button" id="countryInterestPlan" class="rust" onclick="openCountryInterestPlan('${current}')">${atlasIcon('route')} Plan around this</button></div>`;
 }
 const ATLAS_COUNTRY_EDITIONS={
+ '13':{
+  number:'35',
+  title:'Kazakhstan, from the shore at Kolsai to the skyline of Astana.',
+  intro:'Begin beside Middle Kolsai Lake, then see the ravines of Charyn and the snowy slopes above Almaty. The city chapter goes from a mountain viewpoint to the Green Bazaar and pedestrian Panfilov Street. The Astana chapter shows the view from Baiterek. These are separate stops, not a single itinerary.',
+  scenes:[
+   ['13-7','From the northern shore of Middle Kolsai','Fallen trunks line the shore. Beyond them, dark forest and pale cliffs reflect across Middle Kolsai Lake.'],
+   ['13-6','The red walls of Charyn Canyon','Rock towers cast narrow shadows into the canyon, above a winding floor.'],
+   ['13-3','Winter above Medeu’s gorge','Snow outlines the sides of Maloalmatinskoye Gorge from above. This photograph shows the wider Medeu nature park, not a rink session.'],
+   ['13-4','Shymbulak beneath Talgar Pass','A white slope opens beneath the clouds at the head of the ski area. This is a landscape photograph, not a snow report.'],
+   ['13-1','From Kok Tobe toward the mountain range','Trees and the outer city fall away below the snow-lined mountains. The camera looks out from Kok Tobe, not toward the hill.'],
+   ['13-2','The yellow façade of Ascension Cathedral','Painted woodwork and towers frame the central entrance of Almaty’s cathedral.','https://visitalmaty.kz/activity/svyato-voznesenskij-kafedralnyj-sobor/','Visit Almaty: Ascension Cathedral'],
+   ['13-0','Above the aisles of the Green Bazaar','Rows of produce counters fill the market hall, photographed from an upper level.'],
+   ['13-5','Along pedestrian Panfilov Street','Benches, trees and an open walkway show a pedestrian section of the street in Almaty.'],
+   ['13-8','Looking out from Baiterek','Broad avenues and the city’s skyline fill this 2021 view from the observation deck. It shows what you can see from the tower, not its exterior.','https://www.visitastana.kz/en/about-city/what-to-see/monument-astana-bayterek/','Visit Astana: Baiterek'],
+   ['13-9','Planning a visit to the National Museum','No verified photograph is shown in this guide. The museum’s own visitor rules explain when photography requires permission.','https://www.nmrk.kz/en/press/museum-rules/','National Museum visitor rules']
+  ]
+ },
  '12':{
   number:'34',
   title:'Armenia, from the basalt columns of Garni to the forests of Dilijan.',
