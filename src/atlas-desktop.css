@@ -2588,3 +2588,29 @@ html[data-theme="dark"] .atlas-pack-progress .atlas-pack-scope-month{background:
  .discover-result-tools button{padding-inline:7px;font-size:12px}
  .discover-result-tools select{width:100%;padding-inline:5px;font-size:12px}
 }
+
+/* Seasons: the calendar and its month digest are two connected views. */
+.season-calendar-tail{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 14px;margin:12px 0}
+.season-calendar-tail .season-explainer{margin:0;flex:1;min-width:min(100%,245px)}
+.season-calendar-tail button,.season-receipt-actions button{min-height:44px}
+.season-results-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:12px 22px;align-items:start;padding:clamp(14px,2.4vw,27px);margin-bottom:16px;border:1px solid var(--line);border-radius:var(--atlas-radius);background:var(--paper)}
+.season-receipt-lead{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px 16px}
+.season-result-month{display:grid;justify-items:center;gap:1px;min-width:50px;padding:8px 9px;border-radius:8px;background:#1a3b30;color:#fff4df}
+.season-result-month span{font-size:9px;letter-spacing:.08em}
+.season-result-month strong{font:500 clamp(23px,3.8vw,41px)/1 var(--atlas-serif);font-variant-numeric:tabular-nums}
+.season-results-head .season-results-title{margin:5px 0 7px;font:500 clamp(24px,3.45vw,45px)/1.06 var(--atlas-serif);color:var(--ink)}
+.season-results-title:focus-visible,#seasonCalendarTitle:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:3px;border-radius:4px}
+.season-result-scope{display:flex;gap:4px 6px;flex-wrap:wrap}
+.season-result-scope span{padding:3px 7px;border:1px solid var(--line);border-radius:20px;font-size:11px;color:var(--muted)}
+.season-results-head .season-applied{margin:7px 0 0;padding:7px 10px}
+.season-receipt-actions{grid-column:1/-1;display:flex;gap:7px 10px;flex-wrap:wrap;padding-top:9px;border-top:1px solid var(--line)}
+@media(max-width:670px){
+ .season-results-head{grid-template-columns:minmax(0,1fr);gap:8px}
+ .season-result-month{min-width:42px}
+ .season-receipt-lead{gap:9px}
+ .season-receipt-actions button{font-size:12px;padding-inline:8px}
+}
+@media(max-width:390px){
+ .season-receipt-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .season-receipt-actions button{min-width:0;padding-inline:5px;font-size:11px}
+}
