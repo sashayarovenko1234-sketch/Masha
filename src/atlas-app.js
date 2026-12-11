@@ -3250,7 +3250,11 @@ function openSavedTripCollection(){
  collectionScope='';
  navigateAtlas({page:'My Collection'});
  const shelf=$('#collectionTripsTitle');
- if(shelf){shelf.setAttribute('tabindex','-1');shelf.focus({preventScroll:true});shelf.scrollIntoView({block:'start',behavior:'instant'});storeNavigation();}
+ if(shelf){
+  shelf.setAttribute('tabindex','-1');
+  revealAtlasAction(shelf,shelf.closest('.collection-shelf-head')||shelf);
+  storeNavigation();
+ }
 }
 function tripCapLabel(total,limit){
  return limit===0?'No budget cap':total===limit?'Exactly at your budget':total<limit?'Within your budget by '+rub(limit-total):'Over budget by '+rub(total-limit);
@@ -3261,11 +3265,7 @@ function pickReadyItinerary(key){
  $('#routeMode').value=choice.mode;
  $('#tier').value=choice.tier;
  makePlan();
- const h=$('#plan h2');
- h?.setAttribute('tabindex','-1');
- h?.focus({preventScroll:true});
- h?.scrollIntoView({block:'start',behavior:'instant'});
- storeNavigation();
+ jumpToPlannerSection('plan');
 }
 function readyDayBreakdown(count){
  const labels=[['explore','days with stops','day with stops'],['transfer','transfer days','transfer day'],['flexible','flexible days','flexible day']];
@@ -3292,7 +3292,7 @@ function readyItineraries(c,choices,month,d,p,limit,tier,mode){
   const selected=o.tier===tier&&o.mode===mode?' aria-current="true"':'';
   return `<article class="card ready-route" data-choice="${esc(o.id)}" data-fit="${o.fit===null?'uncapped':o.fit?'yes':'no'}"${selected}>
   <div class="ready-route-art" data-photo="${Boolean(photo)}">${profileArt(c,pictured||undefined,false)}${photoImage(photo,'',true)}<span>${i===0?(choices.fits===false?'Lowest estimate':'Suggested option'):o.mode==='single'?'One base':'Rail route'}</span></div>
-  <div class="ready-route-info"><div class="eyebrow">${catName(o.tier)} · ${o.mode==='rail'?'Connected by rail':'Single hub'}</div><h3>${esc(hub.city)}${o.plan.route.stops.length>1?' + '+(o.plan.route.stops.length-1):''}</h3>
+  <div class="ready-route-info"><div class="ready-route-label"><div class="eyebrow">${catName(o.tier)} · ${o.mode==='rail'?'Connected by rail':'Single hub'}</div>${selected?'<span class="ready-route-current">In your plan</span>':''}</div><h3>${esc(hub.city)}${o.plan.route.stops.length>1?' + '+(o.plan.route.stops.length-1):''}</h3>
   <p>${esc(details)}</p>${readyDayBreakdown(o.dayCounts)}${shortlistRouteSummary(c,o.plan.route)}
   ${o.mode==='rail'?'<p class="fine ready-rail-note">Rail links verified. Fares and schedules are not included as live data.</p>':''}<strong class="ready-route-total">${rub(o.total)}</strong>
   <span class="ready-route-fit">${tripCapLabel(o.total,limit)}</span>
@@ -3300,7 +3300,7 @@ function readyItineraries(c,choices,month,d,p,limit,tier,mode){
   <button type="button" class="${i===0?'rust':''}" onclick="pickReadyItinerary('${esc(o.id)}')">${selected?'View this itinerary':'Use this itinerary'} ${atlasActionIcon('diagonal')}</button></div></article>`;
  }).join('');
  const summary=`${d} ${d===1?'day':'days'} · ${p} ${p===1?'traveller':'travellers'}${limit?' · '+rub(limit)+' cap':''}`;
- return `<section class="ready-routes" aria-labelledby="readyRoutesTitle"><div class="ready-routes-head"><div><div class="eyebrow">From budget to route</div><h2 id="readyRoutesTitle">Ready-to-use itineraries</h2></div><div class="ready-routes-scope">${summary}</div></div><div class="ready-season"><span>${atlasIcon('calendar')} ${esc(monthName)} · ${note}</span><p>Broad country guidance, not a local forecast.${seasonalDetail}</p></div><p class="fine" id="readyRouteStatus" role="status">${result} Estimates cover spending inside ${esc(c.name)} only. No airfare. Flexible days have no scheduled atlas stops.</p><div class="ready-routes-grid" data-count="${choices.options.length}">${cards}</div></section>`;
+ return `<section class="ready-routes" aria-labelledby="readyRoutesTitle"><div class="ready-routes-head"><div><div class="eyebrow">02 / Route options</div><h2 id="readyRoutesTitle">Ready-to-use itineraries</h2><p class="ready-routes-scope">${summary}</p></div><button type="button" class="planner-chapter-link" onclick="jumpToPlannerSection('settings')">${actionLabel('Back to trip brief','left')}</button></div><div class="ready-season"><span>${atlasIcon('calendar')} ${esc(monthName)} · ${note}</span><p>Broad country guidance, not a local forecast.${seasonalDetail}</p></div><p class="fine" id="readyRouteStatus" role="status">${result} Estimates cover spending inside ${esc(c.name)} only. No airfare. Flexible days have no scheduled atlas stops.</p><div class="ready-routes-grid" data-count="${choices.options.length}">${cards}</div></section>`;
 }
 
 const journalKind=day=>day.transfer?'transfer':day.items.length?'explore':'flexible';
@@ -3381,11 +3381,12 @@ function plannerHero(c){
  return `<section class="plan-hero card"><div class="plan-hero-copy"><div class="eyebrow">Itinerary studio · ${esc(c.region)}</div><h1>Plan a trip to ${esc(c.name)}</h1><p>Start in one hub or connect several. This itinerary and its budget cover travel within ${esc(c.name)}.</p><div class="row"><span class="plan-hub-count">${count} ${count===1?'hub':'hubs'} in the atlas</span>${btn('← Country guide',`openCountry('${c.id}')`)}</div></div><div class="plan-hero-media"><div aria-hidden="true">${profileArt(c,undefined,true,true)}</div>${atlasPhotosEnabled?photoCredit(atlasPhoto(c)):''}</div></section>`;
 }
 function jumpToPlannerSection(which){
- const target=which==='options'?$('#readyRoutesTitle'):which==='settings'?$('#plannerInputTitle'):which==='budget'?$('#planBudgetTitle'):$('#plan h2');
+ const selectors={options:'#readyRoutesTitle',settings:'#plannerInputTitle',budget:'#planBudgetTitle',plan:'#plannerDayPlanTitle'};
+ const selector=Object.hasOwn(selectors,which)&&selectors[which],target=selector&&$(selector);
  if(!target)return;
+ const context=target.closest('.ready-routes-head,.studio-controls-intro,.planner-budget-head,.planner-day-plan-head');
  target.setAttribute('tabindex','-1');
- target.focus({preventScroll:true});
- target.scrollIntoView({block:'start',behavior:'instant'});
+ revealAtlasAction(target,context||target,0);
  storeNavigation();
 }
 function studioQuote(c,r,limit,monthIndex,hub,focus){
@@ -3458,20 +3459,20 @@ function choosePlanTier(tier){
  if(!['economy','comfort','premium'].includes(tier))return;
  $('#tier').value=tier;
  makePlan();
- $('[data-plan-tier="'+tier+'"]')?.focus({preventScroll:true});
+ revealAtlasAction($('[data-plan-tier="'+tier+'"]'));
  storeNavigation();
 }
 function itineraryBudget(r,limit,tier,alternatives,transferTotal){
  const rows=planExpenseRows(r,transferTotal);
- return `<aside class="result plan-budget" aria-labelledby="planBudgetTitle"><div class="eyebrow">04 / Domestic budget</div>
- <h3 id="planBudgetTitle">What the trip costs</h3><span class="plan-budget-label">Estimated group total</span><strong>${rub(r.total)}</strong>
+ return `<aside class="result plan-budget" aria-labelledby="planBudgetTitle"><div class="planner-budget-head"><div class="eyebrow">04 / Domestic budget</div>
+ <h3 id="planBudgetTitle">What the trip costs</h3></div><span class="plan-budget-label">Estimated group total</span><strong>${rub(r.total)}</strong>
  <p class="plan-budget-fit">${tripCapLabel(r.total,limit)}</p><p class="plan-budget-meta">${rub(r.perPerson)} per person · ${r.nights} ${r.nights===1?'night':'nights'} · ${r.rooms} ${r.rooms===1?'room':'rooms'}</p>
  <div class="plan-budget-stack" aria-hidden="true">${rows.map(([name,value],i)=>value>0?`<i style="--share:${value};--expense:${planCostColors[i]}"></i>`:'').join('')}</div>
  <dl class="plan-budget-rows" aria-label="Estimated expenses">${rows.map(([name,value],i)=>`<div data-plan-expense="${i}" data-amount="${value}"><dt><i style="--expense:${planCostColors[i]}" aria-hidden="true"></i>${name}</dt><dd>${rub(value)}</dd></div>`).join('')}</dl>
  <p class="plan-budget-meta">Domestic estimates only. No airfare. The intercity allowance is already included, not added twice.</p>
  <h4>Compare travel styles</h4><p class="plan-budget-meta">Change the estimate without changing this route.</p>
  <div class="plan-budget-tiers" role="group" aria-label="Compare travel styles">${alternatives.map(({t,total})=>`<button type="button" data-plan-tier="${esc(t)}" aria-pressed="${tier===t}" onclick="choosePlanTier('${esc(t)}')"><span>${catName(t)}<small>${tier===t?'Current travel style':tripCapLabel(total,limit)}</small></span><b>${rub(total)}</b></button>`).join('')}</div>
- <button type="button" class="plan-budget-edit" onclick="jumpToPlannerSection('settings')">Edit trip brief ↑</button></aside>`;
+ <div class="planner-chapter-actions"><button type="button" class="plan-budget-edit" onclick="jumpToPlannerSection('settings')">Edit trip brief ↑</button><button type="button" class="planner-chapter-link" onclick="jumpToPlannerSection('plan')">${actionLabel('Back to day plan','left')}</button></div></aside>`;
 }
 const plannerTiers=['economy','comfort','premium'];
 function plannerTripInput(c,{hub,days,mode,maxHubs,focus,people,month,anchor,peoplePerRoom,reservePercent,transferAllowance,interests=[],mustVisit=[]}){
@@ -3485,7 +3486,7 @@ function chooseComparedItinerary(mode){
  if(page!=='Trip Planner'||!['single','rail'].includes(mode)||!document.querySelector(`[data-compare-route-mode="${mode}"]`))return;
  $('#routeMode').value=mode;
  makePlan();
- $(`[data-compare-route-choice="${mode}"]`)?.focus({preventScroll:true});
+ revealAtlasAction($(`[data-compare-route-choice="${mode}"]`));
  storeNavigation();
 }
 function shortlistRouteSummary(c,route){
@@ -3624,7 +3625,7 @@ function makePlan(){
   ?'<p class="notice">No verified rail connection was found for this start city or duration. This itinerary stays in one hub.</p>':'';
  planJournalDay=Math.min(route.schedule.length,Math.max(1,planJournalDay));
  const daysHtml=route.schedule.map((day,index)=>planDay(c,day,index)).join('');
- $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div>'+plannerInterestCoverage(c,route)+'<div class="plan-overview" aria-label="Itinerary at a glance"><div><strong>'+route.stops.length+'</strong><span>Travel hubs</span></div><div><strong>'+route.schedule.reduce((n,x)=>n+x.items.length,0)+'</strong><span>Planned places</span></div><div><strong>'+route.legs.length+'</strong><span>Transfer days</span></div></div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p>'+routeCheck+planSavePanel()+'<div class="toolbar"><button type="button" id="plannerPrep" onclick="openPlanPreparation()">Prepare for this trip</button></div>'+journalIndex(route.schedule)+'<ol class="plan-timeline" aria-label="Day-by-day itinerary">'+daysHtml+'</ol></div>'+itineraryBudget(r,limit,tier,alternatives,transferTotal)+'</div>';
+ $('#plan').innerHTML='<div class="split"><div><div class="planner-day-plan-head"><div><div class="eyebrow">03 / Day plan</div><h2 id="plannerDayPlanTitle">'+esc(c.name)+' · '+d+' days</h2></div><div class="planner-chapter-actions"><button type="button" class="planner-chapter-link" onclick="jumpToPlannerSection(&quot;options&quot;)">'+actionLabel('Back to route options','left')+'</button><button type="button" class="planner-chapter-link" onclick="jumpToPlannerSection(&quot;budget&quot;)">'+actionLabel('Trip costs')+'</button></div></div><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div>'+plannerInterestCoverage(c,route)+'<div class="plan-overview" aria-label="Itinerary at a glance"><div><strong>'+route.stops.length+'</strong><span>Travel hubs</span></div><div><strong>'+route.schedule.reduce((n,x)=>n+x.items.length,0)+'</strong><span>Planned places</span></div><div><strong>'+route.legs.length+'</strong><span>Transfer days</span></div></div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p>'+routeCheck+planSavePanel()+'<div class="toolbar"><button type="button" id="plannerPrep" onclick="openPlanPreparation()">Prepare for this trip</button></div>'+journalIndex(route.schedule)+'<ol class="plan-timeline" aria-label="Day-by-day itinerary">'+daysHtml+'</ol></div>'+itineraryBudget(r,limit,tier,alternatives,transferTotal)+'</div>';
  syncJournalIndex();
  refreshSavedTripAction();
  if(!restoringHistory)storeNavigation();

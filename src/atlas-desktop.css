@@ -2460,3 +2460,16 @@ html[data-theme="dark"] .atlas-pack-progress .atlas-pack-scope-month{background:
 .country-map-edition-head h3{margin:2px 0 3px;font:500 clamp(24px,3.7vw,43px)/1 var(--atlas-serif);overflow-wrap:anywhere}
 .country-map-edition-head p{margin:0;color:var(--muted);font-size:.83rem}
 .country-map-edition-return{min-height:44px;display:inline-flex;align-items:center;gap:6px;max-width:100%;text-align:left;white-space:normal}
+
+/* Itinerary chapters share a visible path from options to schedule and cost. */
+.ready-routes-head,.planner-day-plan-head{display:flex;align-items:end;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.ready-routes-head{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ready-routes-head .ready-routes-scope{display:inline-block;margin:7px 0 0}
+.planner-day-plan-head{padding:clamp(12px,2.1vw,22px);margin-bottom:10px;border:1px solid var(--line);border-inline-start:4px solid var(--rust);border-radius:13px;background:var(--paper)}
+.planner-day-plan-head h2,#plan .planner-day-plan-head h2{margin:3px 0 0;overflow-wrap:anywhere}
+.planner-budget-head{margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.planner-budget-head h3{margin:4px 0 0}
+.planner-chapter-actions,.ready-route-label{display:flex;align-items:center;gap:6px;max-width:100%;flex-wrap:wrap}
+.planner-chapter-link,.planner-chapter-actions .plan-budget-edit{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;margin:0;text-align:left;white-space:normal}
+.ready-route-current{display:inline-block;padding:3px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:.73rem}
+.ready-route[aria-current="true"]{border-color:var(--rust)}
