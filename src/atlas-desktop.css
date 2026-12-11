@@ -2285,3 +2285,10 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .season-draft-gate p{margin:5px 0 0;color:var(--muted);font-size:.88rem}
 .season-draft-gate button{justify-self:start;min-height:44px}
 @media(max-width:650px){.season-draft-gate:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+
+/* A paused calculator keeps its recovery action above the form on every screen. */
+.budget-quick.budget-quick-paused{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0;padding:13px 15px;border-radius:12px;background:#1a3b30;color:#fff4df}
+.budget-quick-paused .eyebrow{display:block;color:#ecd1a3}
+.budget-quick-paused strong{display:block;margin:4px 0;font:600 clamp(25px,3vw,37px)/1.1 var(--atlas-serif)}
+.budget-quick-paused button:not([hidden]){min-height:44px;background:#f4dfb8;color:#193029;border-color:#f4dfb8;max-width:100%}
+.budget-quick-paused #budgetQuickState{font-size:.84rem;color:#e5e9d8}

@@ -820,6 +820,7 @@ function applyNavigation(route, previous={}, restore=false){
  if(page==='Explore')catalogFiltersOpen=restore&&previous.catalog?.filtersOpen===true;
  if(cBy(previous.selected))selected=previous.selected;
  budgetScope=page==='Budget'&&route.id?route.id:'';
+ budgetEntryRestore=page==='Budget'&&restore?previous.budget?.draft:null;
  if(page==='Country'||['Trip Planner','Essentials','Budget'].includes(page)&&route.id)selected=route.id;
  if(page==='Essentials')prepContext=validPreparation(cBy(selected),previous.preparation);
  if(page==='Place'){currentPlace=route.id;selected=placeBy(currentPlace).countryId}
@@ -915,7 +916,7 @@ function applyNavigation(route, previous={}, restore=false){
  }
  if(page==='Trip Planner'&&restore&&previous.planner?.focusPreparation)$('#plannerPrep')?.focus({preventScroll:true});
  if(page==='Trip Planner'&&restore&&previous.planner?.focusSavedTrips)$('#savedTripCollection:not([hidden])')?.focus({preventScroll:true});
- if(page==='Budget'&&restore&&['budgetPlanAction','budgetGeneralAction','budgetBreakdownTitle'].includes(previous.budget?.focus))document.getElementById(previous.budget.focus)?.focus({preventScroll:true});
+ if(page==='Budget'&&restore&&['budgetPlanAction','budgetGeneralAction','budgetBreakdownTitle','budgetReviewAction',...budgetFields].includes(previous.budget?.focus))document.getElementById(previous.budget.focus)?.focus({preventScroll:true});
  if(page==='Compare'&&restore)restoreCompareFocus(previous.comparison);
  if(page==='My Collection'&&restore)restoreCollectionFocus(previous.collection);
  if(page==='Explore'&&restore){
@@ -954,7 +955,9 @@ function commitNavigation(route, previous={}){
 function restoreNavigation(){
  cancelGuideMotion();
  const route=validRoute(AtlasRouter.decode(location.hash)), hash=AtlasRouter.encode(route);
- const previous=history.state?.atlasKey===hash?history.state:{};
+ const previous=history.state?.atlasKey===hash?{...history.state}:{};
+ // A new document starts with the valid saved budget; Back within it restores its draft.
+ if(!navigationReady&&previous.budget?.draft)previous.budget={...previous.budget,draft:null};
  activeRouteKey=hash;
  if(location.hash&&location.hash!==hash)try{history.replaceState(previous,'',hash)}catch{}
  navigationReady=true;lastHandledHash=location.hash;
@@ -3077,12 +3080,42 @@ function costForm(country){return `<div class="fields">${country?`<input type="h
 const costPalette=['#d9b786','#a2c6af','#8fb8c8','#d68f73','#c2b9d1','#e6e2d0'];
 let budgetScope='',budgetSelected=-1,lastBudget=null,budgetDraft=null;
 const budgetScopedDrafts=new Map();
+let budgetEntryRestore=null;
+const budgetIncompleteFields=new Set();
 const budgetFields=['days','people','room','reserve','lodging','food','localTransport','activities','other','budgetCap'];
 const budgetDraftKey='atlas.budgetDraft.v1';
 const scopedBudgetKey=id=>budgetDraftKey+'.country.'+id;
 function budgetHistory(){
- if(page!=='Budget'||!lastBudget)return null;
- return {part:budgetSelected,focus:document.activeElement?.id};
+ if(page!=='Budget'||!$('#budgetQuick'))return null;
+ const draft=lastBudget?null:{scope:budgetScope,country:$('#country').value,tier:$('#tier').value,
+  values:Object.fromEntries(budgetFields.map(id=>[id,$('#'+id).value])),
+  incomplete:budgetFields.filter(id=>$('#'+id).validity.badInput||budgetIncompleteFields.has(id))};
+ return {part:budgetSelected,focus:document.activeElement?.id,draft};
+}
+function restoreBudgetEntry(){
+ const saved=budgetEntryRestore;
+ budgetEntryRestore=null;
+ budgetIncompleteFields.clear();
+ if(!saved||saved.scope!==budgetScope||!cBy(saved.country)||(budgetScope&&saved.country!==budgetScope)||
+    !['economy','comfort','premium'].includes(saved.tier)||!budgetFields.every(id=>typeof saved.values?.[id]==='string'))return false;
+ $('#country').value=saved.country;
+ $('#tier').value=saved.tier;
+ selected=saved.country;
+ for(const id of budgetFields){
+  const field=$('#'+id);
+  field.value=saved.values[id];
+  // Browser number fields cannot restore a partial number (such as a bare minus).
+  // Keep the unresolved field paused instead of silently treating it as blank/zero.
+  if((Array.isArray(saved.incomplete)&&saved.incomplete.includes(id))||(field.value===''&&saved.values[id]!==''))budgetIncompleteFields.add(id);
+ }
+ return true;
+}
+function reviewBudgetFields(){
+ const first=validateTripNumberFields(budgetFields,budgetIncompleteFields)[0]?.field;
+ if(!first)return;
+ first.focus({preventScroll:true});
+ first.scrollIntoView({block:'center',behavior:'instant'});
+ storeNavigation();
 }
 function jumpBudgetBreakdown(){
  const title=$('#budgetBreakdownTitle');
@@ -3137,11 +3170,12 @@ function budget(){
  const country=cBy(budgetScope);
  budgetSelected=-1;
  $('#app').innerHTML=(country?budgetDestination(country):heading('Budget calculator','Know what to budget','All amounts in Russian rubles. International flights and travel outside the destination are excluded.'))+
- '<div id="budgetQuick" class="budget-quick" aria-label="Budget preview"><div><span class="eyebrow">Group estimate · no airfare</span><strong></strong><span id="budgetQuickState"></span></div><button type="button" onclick="jumpBudgetBreakdown()">'+actionLabel('See expense breakdown')+'</button></div>'+
+ '<div id="budgetQuick" class="budget-quick" aria-label="Budget preview"><div><span class="eyebrow">Group estimate · no airfare</span><strong></strong><span id="budgetQuickState"></span></div><button type="button" id="budgetBreakdownAction" onclick="jumpBudgetBreakdown()">'+actionLabel('See expense breakdown')+'</button><button type="button" id="budgetReviewAction" hidden onclick="reviewBudgetFields()">'+actionLabel('Review marked fields')+'</button></div>'+
  '<div class="budget-workspace"><div class="card pad budget-inputs"><section aria-labelledby="budgetTripTitle" class="budget-trip-inputs"><div class="eyebrow">01 / Your trip</div><h2 id="budgetTripTitle">Set your budget</h2>'+costForm(country)+budgetNumber('budgetCap','Maximum group budget (₽) · 0 or blank = no limit',0,0,100000000)+'</section><section aria-labelledby="budgetRatesTitle" class="budget-trip-inputs"><div class="eyebrow">02 / Domestic expenses</div><h3 id="budgetRatesTitle">Editable rates</h3><p class="fine">Replace estimates with actual quotes. A blank or zero expense adds nothing to the total.</p><div class="fields">'+[['lodging','Room / night'],['food','Food / person / day'],['localTransport','Local transport / person / day'],['activities','Activities / person / day'],['other','Other / person / day']].map(([k,l])=>budgetNumber(k,l,0,0,100000000)).join('')+'</div></section><p id="budgetValidationStatus" class="budget-validation-status" role="status"></p><div class="toolbar">'+btn('Calculate budget','calc(true)','rust')+'</div></div><div id="cost" class="result"></div></div>';
- if(restoreBudgetDraft())calc();else loadRates();budgetFields.forEach(id=>$('#'+id).addEventListener('input',()=>calc()));
+ if(restoreBudgetEntry()||restoreBudgetDraft())calc();else loadRates();
+ for(const id of budgetFields)$('#'+id).addEventListener('input',()=>{budgetIncompleteFields.delete(id);calc();});
 }
-function loadRates(){if(!$('#lodging'))return;let r=tierRates(cBy($('#country').value),$('#tier').value);Object.keys(r).forEach(k=>$('#'+k).value=r[k]);calc()}
+function loadRates(){if(!$('#lodging'))return;let r=tierRates(cBy($('#country').value),$('#tier').value);Object.keys(r).forEach(k=>{$('#'+k).value=r[k];budgetIncompleteFields.delete(k);});calc()}
 function budgetParts(r){return [...Object.entries(r.breakdown).map(([k,v])=>({name:k.replace(/([A-Z])/g,' $1').replace(/^./,x=>x.toUpperCase()),value:v})),{name:'Reserve',value:r.reserve}]}
 function donutGradient(parts,total){if(!total)return '#ffffff20';let pos=0;return 'conic-gradient('+parts.map((p,i)=>{const start=pos;pos+=100*p.value/total;return costPalette[i]+' '+start+'% '+pos+'%'}).join(',')+')'}
 function selectBudgetPart(i){
@@ -3149,16 +3183,16 @@ function selectBudgetPart(i){
  renderBudgetResult();
  $('#cost [data-budget-part="'+i+'"]')?.focus({preventScroll:true});
 }
-function validateTripNumberFields(ids){
+function validateTripNumberFields(ids,incomplete){
  const errors=[];
  for(const id of ids){
   const field=$('#'+id),note=$('#'+id+'-error'),n=field.valueAsNumber,min=Number(field.min),max=Number(field.max);
   const optionalBlank=!field.required&&field.value===''&&!field.validity.badInput;
-  const invalid=!optionalBlank&&(!Number.isInteger(n)||n<min||n>max);
+  const invalid=incomplete?.has(id)||!optionalBlank&&(!Number.isInteger(n)||n<min||n>max);
   note.hidden=!invalid;
   if(invalid){
    const label=field.labels[0].textContent.split(' · ')[0];
-   note.textContent='Enter '+label.toLowerCase()+' as a whole number from '+min.toLocaleString('en-GB')+' to '+max.toLocaleString('en-GB')+'.';
+   note.textContent=(incomplete?.has(id)?'Re-enter ':'Enter ')+label.toLowerCase()+' as a whole number from '+min.toLocaleString('en-GB')+' to '+max.toLocaleString('en-GB')+'.';
    field.setAttribute('aria-invalid','true');
    field.setAttribute('aria-describedby',[field.dataset.numberHint,note.id].filter(Boolean).join(' '));
    errors.push({field,label});
@@ -3171,20 +3205,19 @@ function validateTripNumberFields(ids){
  return errors;
 }
 function calc(focusError=false){
- const errors=validateTripNumberFields(budgetFields),status=$('#budgetValidationStatus'),quick=$('#budgetQuick');
+ const errors=validateTripNumberFields(budgetFields,budgetIncompleteFields),status=$('#budgetValidationStatus'),quick=$('#budgetQuick');
  const message=errors.length?'Check '+errors.length+' '+(errors.length===1?'field: ':'fields: ')+errors.map(e=>e.label).join(', ')+'.':'';
  if(status.textContent!==message)status.textContent=message;
  quick.classList.toggle('budget-quick-paused',errors.length>0);
- quick.querySelector('button').hidden=errors.length>0;
+ $('#budgetBreakdownAction').hidden=errors.length>0;
+ $('#budgetReviewAction').hidden=!errors.length;
  if(errors.length){
   lastBudget=null;
   quick.querySelector('strong').textContent='Estimate paused';
-  $('#budgetQuickState').textContent='Correct the marked fields to see your total.';
-  $('#cost').innerHTML='<div class="budget-paused"><div class="eyebrow">Group estimate · no airfare</div><h3>Estimate paused</h3><p>Correct the marked fields to calculate the total, export it or build an itinerary.</p></div>';
-  if(focusError===true){
-   errors[0].field.focus({preventScroll:true});
-   errors[0].field.scrollIntoView({block:'center',behavior:'instant'});
-  }
+  $('#budgetQuickState').textContent='Your edits stay here while you correct the marked fields.';
+  $('#cost').innerHTML='<div class="budget-paused"><div class="eyebrow">Budget draft · no airfare</div><h3>Estimate paused</h3><p>Correct the marked fields to calculate the total, export it or build an itinerary. Incomplete edits don’t replace a valid budget saved on this device.</p></div>';
+  if(focusError===true)reviewBudgetFields();
+  else if(!restoringHistory)storeNavigation();
   return;
  }
  const value=id=>$('#'+id).valueAsNumber||0;
