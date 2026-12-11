@@ -2945,7 +2945,7 @@ function worldMap(){
    <div class="mapbox"><canvas id="map" data-world-action="canvas" width="1100" height="760"></canvas><span class="world-map-stamp" id="worldMapStamp" aria-hidden="true">ATLAS / WORLD</span></div>
    <div class="world-selected" hidden id="worldSelected"><span><small>Selected gateway</small><strong id="worldSelectedName"></strong></span><button type="button" class="world-reset" data-world-action="postcard-jump" onclick="jumpToWorldPostcard()">View postcard ↓</button></div><p class="world-map-source fine"><span><i></i> Approximate gateway</span><span>Natural Earth · generalized boundaries</span></p>
   </section>
-  <aside class="card map-directory" aria-labelledby="mapDirectoryTitle"><div class="eyebrow">Atlas index</div><h2 id="mapDirectoryTitle">Destinations</h2><p class="fine">Choose a country to highlight its gateway and open its field guide.</p><div class="map-country-list" id="mapCountries"></div></aside>
+  <aside class="card map-directory" aria-labelledby="mapDirectoryTitle"><div class="eyebrow">Atlas index</div><h2 id="mapDirectoryTitle">Destinations</h2><p class="fine">Choose a country to highlight its gateway and see its postcard.</p><div class="map-country-list" id="mapCountries"></div></aside>
   <div id="mapFocusInfo" aria-label="Destination preview"></div><div id="worldEditorial"></div>
  </div></section>`;
  showWorld();
@@ -2976,13 +2976,35 @@ function showMapDirectory(pool){
  const list=[...pool].sort((a,b)=>a.name.localeCompare(b.name));
  const rail=$('#mapCountries'),scroll=rail.scrollTop,focused=rail.contains(document.activeElement)?document.activeElement?.dataset.mapId:undefined;
  $('#mapCountryCount').textContent=list.length+' '+(list.length===1?'country':'countries');
- rail.innerHTML=list.map((c)=>`<button type="button" class="map-country-row map-focus" data-map-id="${c.id}" onclick="focusMapCountry(this.dataset.mapId)" aria-pressed="${mapFocused===c.id}" aria-label="Focus map on ${esc(c.name)}"><span class="world-row-marker" aria-hidden="true"></span><span><strong>${esc(c.name)}</strong><small>${esc(c.region)} · ${c.places.length} places</small></span>${atlasActionIcon('diagonal')}</button>`).join('')||'<p class="fine world-empty">No countries match. Try a different name or region.</p>';
+ rail.innerHTML=list.map(c=>{
+  const selected=mapFocused===c.id,cover=selected&&atlasPhoto(c);
+  const marker=`<button type="button" class="map-country-row map-focus" data-map-id="${c.id}" onclick="focusMapCountry(this.dataset.mapId,true)" aria-controls="worldSelected mapFocusInfo" aria-pressed="${selected}" aria-label="Focus map on ${esc(c.name)}"><span class="world-row-marker" aria-hidden="true"></span><span><strong>${esc(c.name)}</strong><small>${esc(c.region)} · ${c.places.length} places</small></span>${atlasActionIcon('diagonal')}</button>`;
+  if(!selected)return marker;
+  const media=photoImage(cover,'',true)||atlasIcon('map');
+  return `<div class="world-directory-selection">${marker}<button class="world-directory-postcard" type="button" data-world-action="directory-postcard" aria-controls="mapFocusInfo" aria-label="Open ${esc(c.name)} postcard" onclick="openDirectoryPostcard(this)"><span class="world-directory-photo" aria-hidden="true">${media}</span><span><span class="eyebrow">On the map</span><strong>Open country postcard</strong></span>${atlasActionIcon('diagonal')}</button></div>`;
+ }).join('')||'<p class="fine world-empty">No countries match. Try a different name or region.</p>';
  rail.scrollTop=scroll;
  if(focused!==undefined)[...rail.querySelectorAll('[data-map-id]')].find(x=>x.dataset.mapId===focused)?.focus({preventScroll:true});
 }
-function focusMapCountry(id){
+function focusMapCountry(id,fromDirectory=false){
  if(!mapPool().some(c=>c.id===id))return;
  mapFocused=id;showWorld();
+ if(!fromDirectory)return;
+ const rail=$('#mapCountries'),group=rail.querySelector('.world-directory-selection');
+ const marker=group?.querySelector('[data-map-id]');
+ if(!marker)return;
+ const bounds=rail.getBoundingClientRect(), item=group.getBoundingClientRect();
+ const top=item.top-bounds.top,bottom=item.bottom-bounds.bottom;
+ if(top<0||bottom>0)rail.scrollTop+=top<0?top:bottom;
+ revealAtlasAction(marker,group);
+ storeNavigation();
+}
+function openDirectoryPostcard(trigger){
+ const title=$('#worldPostcardTitle');
+ if(!title||!trigger.closest('.world-directory-selection'))return;
+ $('#mapFocusInfo').scrollIntoView({block:'start',behavior:'instant'});
+ revealAtlasAction(title,title.closest('.world-postcard-copy'));
+ storeNavigation();
 }
 function showWorld(){
  if(mapCleanup)mapCleanup();
@@ -4461,9 +4483,9 @@ function prepareCollectionTrip(id,trigger){
  openPreparation(id,'',+f.planMonth,f.focus,stops);
 }
 let removedTrip=null, collectionTripResult=null;
-function revealCollectionTripAction(control,region=control){
+function revealAtlasAction(control,region=control){
  if(!control||!region)return;
- // Keep the action and its status in view between the sticky header and phone shortcuts.
+ // Keep the control and its local context between the sticky header and phone shortcuts.
  const rect=control.getBoundingClientRect();
  const position=(el)=>el?.getBoundingClientRect();
  const header=position(document.querySelector('body > header')), footer=position($('#mobileNav'));
@@ -4484,7 +4506,7 @@ function removeCollectionTrip(id,trigger){
   const status=trigger?.closest('.collection-trip')?.querySelector('[data-trip-action-status]');
   if(status){
    status.textContent='This browser could not remove the saved trip.';
-   revealCollectionTripAction(trigger,trigger.closest('.collection-trip-actions'));
+   revealAtlasAction(trigger,trigger.closest('.collection-trip-actions'));
   }
   return;
  }
@@ -4492,7 +4514,7 @@ function removeCollectionTrip(id,trigger){
  collectionTripResult=null;
  collection();
  const undo=$('#undoCollectionTrip');
- revealCollectionTripAction(undo,undo?.closest('.collection-trip-notice'));
+ revealAtlasAction(undo,undo?.closest('.collection-trip-notice'));
  storeNavigation();
 }
 function undoCollectionTrip(){
@@ -4505,7 +4527,7 @@ function undoCollectionTrip(){
  }catch{
   const status=$('#collectionTripStatus'),undo=$('#undoCollectionTrip');
   if(status)status.textContent='This browser could not restore the saved trip. You can try again.';
-  revealCollectionTripAction(undo,undo?.closest('.collection-trip-notice'));
+  revealAtlasAction(undo,undo?.closest('.collection-trip-notice'));
   return;
  }
  removedTrip=null;
@@ -4513,7 +4535,7 @@ function undoCollectionTrip(){
  collection();
  const status=$('#collectionTripStatus');
  const resume=[...document.querySelectorAll('[data-saved-trip-focus]')].find(el=>el.dataset.savedTripFocus===id);
- revealCollectionTripAction(resume||status,resume?.closest('.collection-trip-actions')||status);
+ revealAtlasAction(resume||status,resume?.closest('.collection-trip-actions')||status);
  storeNavigation();
 }
 function collectionTripNotice(empty){
