@@ -4120,46 +4120,80 @@ function prepareCollectionTrip(id,trigger){
  trigger.focus({preventScroll:true});
  openPreparation(id,'',+f.planMonth,f.focus,stops);
 }
-let removedTrip=null;
-function removeCollectionTrip(id){
+let removedTrip=null, collectionTripResult=null;
+function revealCollectionTripAction(control,region=control){
+ if(!control||!region)return;
+ // Keep the action and its status in view between the sticky header and phone shortcuts.
+ const rect=control.getBoundingClientRect();
+ const position=(el)=>el?.getBoundingClientRect();
+ const header=position(document.querySelector('body > header')), footer=position($('#mobileNav'));
+ const top=header&&header.right>rect.left&&header.left<rect.right?Math.max(0,header.bottom):0;
+ const bottom=footer?.height?Math.min(innerHeight,footer.top):innerHeight;
+ const context=region.getBoundingClientRect(), target=context.height<=bottom-top-16?context:rect;
+ if(target.top<top+8||target.bottom>bottom-8){
+  window.scrollTo({top:window.scrollY+(target.top+target.bottom-top-bottom)/2,behavior:'instant'});
+ }
+ control.focus({preventScroll:true});
+}
+function removeCollectionTrip(id,trigger){
  if(page!=='My Collection')return;
  const saved=readSavedItinerary(id);
  if(!saved)return;
- try{
-  localStorage.removeItem(planStateKey+id);
-  removedTrip=saved;
-  collection();
-  $('#undoCollectionTrip')?.focus({preventScroll:true});
-  storeNavigation();
- }catch{const status=$('#collectionTripStatus');if(status)status.textContent='This browser could not remove the saved trip.';}
+ try{localStorage.removeItem(planStateKey+id);}
+ catch{
+  const status=trigger?.closest('.collection-trip')?.querySelector('[data-trip-action-status]');
+  if(status){
+   status.textContent='This browser could not remove the saved trip.';
+   revealCollectionTripAction(trigger,trigger.closest('.collection-trip-actions'));
+  }
+  return;
+ }
+ removedTrip=saved;
+ collectionTripResult=null;
+ collection();
+ const undo=$('#undoCollectionTrip');
+ revealCollectionTripAction(undo,undo?.closest('.collection-trip-notice'));
+ storeNavigation();
 }
 function undoCollectionTrip(){
  if(page!=='My Collection'||!removedTrip)return;
- const trip=removedTrip,id=trip.country;
+ const trip=removedTrip,id=trip.country,key=planStateKey+id;
+ let conflict;
  try{
-  if(!readSavedItinerary(id))localStorage.setItem(planStateKey+id,JSON.stringify(trip));
-  removedTrip=null;
-  collection();
-  restoreCollectionFocus({focus:id});
-  storeNavigation();
- }catch{const status=$('#collectionTripStatus');if(status)status.textContent='This browser could not restore the saved trip.';}
+  conflict=localStorage.getItem(key)!==null;
+  if(!conflict)localStorage.setItem(key,JSON.stringify(trip));
+ }catch{
+  const status=$('#collectionTripStatus'),undo=$('#undoCollectionTrip');
+  if(status)status.textContent='This browser could not restore the saved trip. You can try again.';
+  revealCollectionTripAction(undo,undo?.closest('.collection-trip-notice'));
+  return;
+ }
+ removedTrip=null;
+ collectionTripResult={id,text:conflict?'A trip for '+cBy(id).name+' is already saved. It was not replaced.':cBy(id).name+' trip restored.'};
+ collection();
+ const status=$('#collectionTripStatus');
+ const resume=[...document.querySelectorAll('[data-saved-trip-focus]')].find(el=>el.dataset.savedTripFocus===id);
+ revealCollectionTripAction(resume||status,resume?.closest('.collection-trip-actions')||status);
+ storeNavigation();
 }
-function collectionTripNotice(){
- const id=removedTrip?.country, c=cBy(id);
- return c?`<div class="collection-trip-notice"><p id="collectionTripStatus" role="status">${esc(c.name)} trip removed from this browser.</p><button id="undoCollectionTrip" type="button" onclick="undoCollectionTrip()">Undo removal</button></div>`:'<p id="collectionTripStatus" role="status"></p>';
+function collectionTripNotice(empty){
+ const c=removedTrip&&cBy(removedTrip.country);
+ if(c)return `<div class="collection-trip-notice"><span class="collection-trip-notice-icon" aria-hidden="true">${atlasIcon('calendar')}</span><div class="collection-trip-notice-copy"><div class="eyebrow">Saved itineraries</div><p id="collectionTripStatus" role="status">${esc(c.name)} trip removed from this browser.</p>${empty?'<small>No other saved itineraries.</small>':''}</div><button id="undoCollectionTrip" type="button" class="rust" aria-describedby="collectionTripStatus" onclick="undoCollectionTrip()">Undo removal</button></div>`;
+ return collectionTripResult?`<p id="collectionTripStatus" class="collection-trip-result" role="status" tabindex="-1">${esc(collectionTripResult.text)}</p>`:'';
 }
 function collectionSavedItineraries(){
  return DATA.map(({id})=>readSavedItinerary(id)).filter(Boolean).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)||cBy(a.country).name.localeCompare(cBy(b.country).name));
 }
 function savedTripsShelf(trips){
- if(!trips.length)return removedTrip?collectionTripNotice():'';
+ if(!trips.length&&!removedTrip&&!collectionTripResult)return '';
+ const resultInCard=trips.some(trip=>trip.country===collectionTripResult?.id);
  const tiles=trips.map(({country,fields,estimate})=>{
   const c=cBy(country), exact=ATLAS_PHOTOS.find(x=>x.country===country&&placeBy(x.place)?.city===fields.hub),photo=atlasPhotosEnabled&&(exact||atlasPhoto(c));
   const media=photo?photoImage(photo,'',trips.length!==1,true):profileArt(c,null,false);
   const title=fields.hub||c.name,timing=MONTHS[+fields.planMonth-1]+' · '+fields.days+' '+(+fields.days===1?'day':'days')+' · '+fields.people+' '+(+fields.people===1?'traveller':'travellers');
-  return `<article class="card collection-trip" data-collection-trip="${esc(country)}"><div class="collection-trip-cover"><div class="collection-trip-image" aria-hidden="true">${media}</div>${photo&&!exact?'<span class="collection-trip-photo-kind">Country photo</span>':''}<div class="collection-trip-destination"><div class="eyebrow">${esc(c.name)} · Saved itinerary</div><h3>${esc(title)}</h3></div></div><div class="collection-trip-content"><div class="collection-trip-timing">${atlasIcon('calendar')}${esc(timing)}</div><p class="fine">${esc(catName(fields.tier))} · ${fields.routeMode==='single'?'Single hub':fields.routeMode==='rail'?'Verified rail links only':'Multiple cities · custom'}</p>${estimate===null?'':`<div class="collection-trip-quote"><small>Group estimate when saved · no airfare</small><strong>${rub(estimate)}</strong></div>`}<div class="collection-trip-actions"><button type="button" class="rust" data-saved-trip-focus="${esc(country)}" aria-label="Resume trip in ${esc(c.name)}" onclick="resumeCollectionTrip('${esc(country)}',this)">${actionLabel('Resume trip')}</button><button type="button" aria-label="Prepare trip in ${esc(c.name)}" data-saved-trip-focus="prepare-${esc(country)}" onclick="prepareCollectionTrip('${esc(country)}',this)">Packing list</button><button type="button" aria-label="Download trip in ${esc(c.name)}" onclick="downloadCollectionTrip('${esc(country)}')">Download</button><button type="button" class="collection-trip-remove" aria-label="Remove trip in ${esc(c.name)}" onclick="removeCollectionTrip('${esc(country)}')">Remove</button></div>${photo?`<div class="collection-trip-credit">${exact?'Base city photograph':'Country photograph · not the base city'}<br>${photoCredit(photo)}</div>`:'<div class="collection-trip-credit">Atlas illustration</div>'}</div></article>`;
+  return `<article class="card collection-trip" data-collection-trip="${esc(country)}"><div class="collection-trip-cover"><div class="collection-trip-image" aria-hidden="true">${media}</div>${photo&&!exact?'<span class="collection-trip-photo-kind">Country photo</span>':''}<div class="collection-trip-destination"><div class="eyebrow">${esc(c.name)} · Saved itinerary</div><h3>${esc(title)}</h3></div></div><div class="collection-trip-content"><div class="collection-trip-timing">${atlasIcon('calendar')}${esc(timing)}</div><p class="fine">${esc(catName(fields.tier))} · ${fields.routeMode==='single'?'Single hub':fields.routeMode==='rail'?'Verified rail links only':'Multiple cities · custom'}</p>${estimate===null?'':`<div class="collection-trip-quote"><small>Group estimate when saved · no airfare</small><strong>${rub(estimate)}</strong></div>`}<div class="collection-trip-actions"><button type="button" class="rust" data-saved-trip-focus="${esc(country)}" aria-label="Resume trip in ${esc(c.name)}" onclick="resumeCollectionTrip('${esc(country)}',this)">${actionLabel('Resume trip')}</button><button type="button" aria-label="Prepare trip in ${esc(c.name)}" data-saved-trip-focus="prepare-${esc(country)}" onclick="prepareCollectionTrip('${esc(country)}',this)">Packing list</button><button type="button" aria-label="Download trip in ${esc(c.name)}" onclick="downloadCollectionTrip('${esc(country)}')">Download</button><button type="button" class="collection-trip-remove" aria-label="Remove trip in ${esc(c.name)}" onclick="removeCollectionTrip('${esc(country)}',this)">Remove</button><p class="collection-trip-result" data-trip-action-status role="status"${collectionTripResult?.id===country?' id="collectionTripStatus"':''}>${collectionTripResult?.id===country?esc(collectionTripResult.text):''}</p></div>${photo?`<div class="collection-trip-credit">${exact?'Base city photograph':'Country photograph · not the base city'}<br>${photoCredit(photo)}</div>`:'<div class="collection-trip-credit">Atlas illustration</div>'}</div></article>`;
  });
- return `<section class="collection-trips section" aria-labelledby="collectionTripsTitle"><div class="collection-trips-head"><div class="eyebrow">01 / Saved itineraries</div><h2 id="collectionTripsTitle">Your planned trips</h2><p>Resume, pack or take an itinerary with you. One trip per country stays in this browser.</p></div>${collectionTripNotice()}<div class="collection-trips-grid" data-count="${trips.length}">${tiles.join('')}</div></section>`;
+ return `<section class="collection-trips section" aria-labelledby="collectionTripsTitle"><div class="collection-trips-head"><div class="eyebrow">01 / Saved itineraries</div><h2 id="collectionTripsTitle">Your planned trips</h2><p>Resume, pack or take an itinerary with you. One trip per country stays in this browser.</p></div>${!resultInCard?collectionTripNotice(!trips.length):''}<div class="collection-trips-grid" data-count="${trips.length}">${tiles.join('')}</div></section>`;
 }
 
 function collectionGroups(){
