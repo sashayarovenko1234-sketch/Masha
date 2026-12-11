@@ -948,34 +948,44 @@ function photoCoverageShelf(rows=photoCoverageRows()){
   <div class="photo-shelf-credit">${photo?photoCredit(photo):'<span class="fine">Atlas illustration, not a photograph.</span>'}</div></article></li>`;
  }).join('');
  const status=filtered.length===1?'1 country':filtered.length?`Countries ${start+1}–${Math.min(start+take,filtered.length)} of ${filtered.length}`:'No countries match these filters';
- return `<p class="photo-shelf-status" role="status">${status}</p>${entries?`<ul class="photo-coverage-countries photo-shelf-grid">${entries}</ul>`:'<div class="photo-shelf-empty"><strong>Nothing in this view yet.</strong><p>Try a country, city or place name, or clear the filters.</p></div>'}
- ${pages>1?`<div class="photo-shelf-pager" aria-label="Photography index pages"><button type="button" data-photo-shelf-page="previous" onclick="pagePhotoCoverage(-1)" ${view.page===0?'disabled':''}>← Previous</button><span>Page ${view.page+1} of ${pages}</span><button type="button" data-photo-shelf-page="next" onclick="pagePhotoCoverage(1)" ${view.page===pages-1?'disabled':''}>Next →</button></div>`:''}`;
+ const context=[search?'“'+view.query.trim()+'”':'',view.region,view.scope==='complete'?'All places photographed':view.scope==='gaps'?'Still missing photos':''].filter(Boolean);
+ const edges={previous:view.page===0,next:view.page===pages-1};
+ const pageLabel=`Page ${view.page+1} of ${pages}`;
+ const topPager=pages>1?`<div class="photo-shelf-top-pager" role="navigation" aria-label="Browse country cover pages"><button type="button" aria-label="Earlier countries" data-photo-shelf-top-page="previous" onclick="pagePhotoCoverage(-1)"${edges.previous?' disabled':''}>${atlasActionIcon('left')} <span>Earlier</span></button><span>${pageLabel}</span><button type="button" aria-label="More countries" data-photo-shelf-top-page="next" onclick="pagePhotoCoverage(1)"${edges.next?' disabled':''}><span>More</span> ${atlasActionIcon('right')}</button></div>`:'';
+ return `<div class="photo-shelf-resultsbar"><div class="photo-shelf-results-copy"><h4 id="photoCoverageShelfTitle" tabindex="-1" aria-describedby="photoCoverageRange" data-home-chapter-focus="photo-coverage-shelf">${context.length?'Matching countries':'Country covers'}</h4>
+ <p class="photo-shelf-status" id="photoCoverageRange">${status}</p>
+ ${context.length?`<ul class="photo-shelf-context" aria-label="Active search and filters">${context.map(label=>`<li title="${esc(label)}">${esc(label)}</li>`).join('')}</ul>`:''}</div>${topPager}</div>
+ ${entries?`<ul class="photo-coverage-countries photo-shelf-grid">${entries}</ul>`:'<div class="photo-shelf-empty"><strong>Nothing in this view yet.</strong><p>Try a country, city or place name, or clear the filters.</p></div>'}
+ ${pages>1?`<div class="photo-shelf-pager" role="navigation" aria-label="Photography index pages after the results"><button type="button" data-photo-shelf-page="previous" onclick="pagePhotoCoverage(-1)" ${edges.previous?'disabled':''}>← Previous</button><span>${pageLabel}</span><button type="button" data-photo-shelf-page="next" onclick="pagePhotoCoverage(1)" ${edges.next?'disabled':''}>Next →</button></div>`:''}`;
 }
-function refreshPhotoCoverage(){
+function refreshPhotoCoverage(announce=false){
  const results=$('#photoCoverageResults');
  if(!results||!$('#homePhotoCoverage')?.open)return;
  homePhotoShelfObserver?.disconnect();homePhotoShelfObserver=null;
  results.innerHTML=photoCoverageShelf();
  homePhotoShelfObserver=observeDeferredPhotos(results);
+ const announcer=$('#photoCoverageAnnouncement'),message=announce?$('#photoCoverageRange').textContent:'';
+ if(announcer&&announcer.textContent!==message)announcer.textContent=message;
 }
 function filterPhotoCoverage(form){
  homePhotoCoverageView={query:form.elements.query.value.slice(0,100),region:form.elements.region.value,scope:form.elements.scope.value,page:0};
- refreshPhotoCoverage();
+ refreshPhotoCoverage(true);
  storeNavigation();
 }
 function resetPhotoCoverage(){
  const form=$('#photoCoverageFilters');
  if(!form)return;
  form.elements.query.value='';form.elements.region.value='';form.elements.scope.value='';
- filterPhotoCoverage(form);form.elements.query.focus({preventScroll:true});
+ filterPhotoCoverage(form);
+ revealAtlasAction(form.elements.query,form);
+ storeNavigation();
 }
 function pagePhotoCoverage(direction){
- const panel=$('#photoCoverageShelfTitle');
- if(!panel)return;
+ if(!$('#photoCoverageShelfTitle')||![-1,1].includes(direction))return;
  homePhotoCoverageView.page+=direction;
  refreshPhotoCoverage();
- panel.focus({preventScroll:true});
- panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ const title=$('#photoCoverageShelfTitle');
+ revealAtlasAction(title,title?.closest('.photo-shelf-resultsbar'),0);
  storeNavigation();
 }
 function homePhotoCoverage(){
@@ -988,14 +998,14 @@ function homePhotoCoverage(){
  <summary data-home-chapter-focus="photo-coverage-summary"><span class="photo-coverage-summary-icon">${atlasIcon('photo-spots')}</span><span class="photo-coverage-heading"><span class="eyebrow">The photo atlas</span><strong>Photography index</strong></span><span class="photo-coverage-tally"><b>${complete} / ${places.length}</b><span>Places photographed</span></span>${atlasActionIcon('right')}</summary>
  <div class="photo-coverage-body"><div class="photo-coverage-intro"><div><strong>${covers.size} of ${DATA.length} countries with a cover</strong><p>Counts include photographs of the actual place, including labeled archival views. Atlas illustrations do not count.</p></div><meter min="0" max="${places.length}" value="${complete}" aria-label="Places photographed">${complete} of ${places.length}</meter></div>
  ${missing?`<div class="photo-coverage-missing"><h3>${missing} ${missing===1?'place without a photograph':'places without photographs'}</h3><div class="photo-coverage-gap-grid">${rows.flatMap(({country,missing})=>missing.map(place=>`<button type="button" class="photo-coverage-gap" data-home-chapter-focus="photo-gap-${esc(place.id)}" data-coverage-place="${esc(place.id)}" onclick="openPlace(this.dataset.coveragePlace,this)"><span><small>${esc(country.name)} · ${esc(place.city)}</small><strong>${esc(place.name)}</strong></span>${atlasActionIcon('diagonal')}</button>`)).join('')}</div></div>`:'<p class="photo-coverage-all">Every place has a photograph.</p>'}
- <section aria-labelledby="photoCoverageShelfTitle" class="photo-shelf"><div class="photo-shelf-head"><div class="eyebrow">From the field / Country covers</div><h3 id="photoCoverageShelfTitle" tabindex="-1" data-home-chapter-focus="photo-coverage-shelf">Find a country guide</h3></div>
+ <section aria-labelledby="photoCoverageSearchTitle" class="photo-shelf"><div class="photo-shelf-head"><div class="eyebrow">From the field / Country covers</div><h3 id="photoCoverageSearchTitle">Find a country guide</h3></div>
  <form id="photoCoverageFilters" class="photo-shelf-filters" onsubmit="event.preventDefault();filterPhotoCoverage(this)" oninput="filterPhotoCoverage(this)">
   <label>Country, city or place<input type="search" name="query" value="${esc(view.query)}" placeholder="e.g. Georgia or Tbilisi" maxlength="100" autocomplete="off"></label>
   <label>Region<select name="region"><option value="">All regions</option>${regions.map(region=>`<option value="${esc(region)}"${view.region===region?' selected':''}>${esc(region)}</option>`).join('')}</select></label>
   <label>Photo coverage<select name="scope"><option value="">All countries</option><option value="complete"${view.scope==='complete'?' selected':''}>All places photographed</option><option value="gaps"${view.scope==='gaps'?' selected':''}>Still missing photos</option></select></label>
   <button type="button" onclick="resetPhotoCoverage()">Clear filters</button>
  </form>
- <div id="photoCoverageResults">${homePhotoCoverageOpen?photoCoverageShelf(rows):''}</div></section></div></details>`;
+ <p id="photoCoverageAnnouncement" class="atlas-visually-hidden" role="status"></p><div id="photoCoverageResults">${homePhotoCoverageOpen?photoCoverageShelf(rows):''}</div></section></div></details>`;
 }
 function offlineKitMarkup(){
  const {atlasEdition,atlasOfflineBytes,atlasOfflineAssembled}=document.body.dataset;
