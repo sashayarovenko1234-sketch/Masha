@@ -2499,3 +2499,9 @@ html[data-theme="dark"] .atlas-pack-progress .atlas-pack-scope-month{background:
 .budget-legend button{min-height:44px}
 .budget-part-value{display:grid;justify-items:end;gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .budget-part-value small{color:inherit;opacity:.85;font-size:.72rem}
+#cost .budget-breakdown-head .eyebrow{color:#f5cca0}
+@media(max-width:520px){
+ #cost .budget-donut-wrap{grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}
+ #cost .budget-donut{width:min(136px,100%);height:auto;aspect-ratio:1}
+ #cost .budget-legend{width:100%}
+}

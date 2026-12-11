@@ -1191,7 +1191,7 @@ function homeTripMarkup(){
   <form id="homeTripForm" novalidate onsubmit="event.preventDefault();submitHomeBrief(this)">
    <div class="home-trip-fields"><label>Travel month<select name="month">${monthSelect()}</select></label>${homeTripNumber('days','Days',7,1,60)}${homeTripNumber('people','Travellers',2,1,20)}${homeTripNumber('limit','Total domestic budget (₽)',120000,0,1e8)}<label>Travel style<select name="tier">${tierSelect()}</select></label></div>
    <p class="home-trip-status" id="homeTripStatus" role="status" aria-atomic="true"></p>
-   <div class="home-trip-submit"><p class="fine">Budget in ₽ for everyone, inside the destination. Zero means no limit. Airfare and intercity fares are not included.</p><div class="home-trip-actions"><button type="button" onclick="closeHomeTripBrief()">${actionLabel('Back to travel themes','left')}</button><button id="homeTripSubmit" data-home-chapter-focus="find-trips" type="submit" class="rust">${actionLabel('Find destinations')}</button></div></div>
+   <div class="home-trip-submit"><p class="fine">Maximum for everyone in ₽, inside the destination. Airfare and intercity fares are not included.</p><div class="home-trip-actions"><button type="button" onclick="closeHomeTripBrief()">${actionLabel('Back to travel themes','left')}</button><button id="homeTripSubmit" data-home-chapter-focus="find-trips" type="submit" class="rust">${actionLabel('Find destinations')}</button></div></div>
   </form></details>`;
 }
 let homeEditionArchiveOpen=false,homePhotoCoverageOpen=false;
