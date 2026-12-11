@@ -941,7 +941,8 @@ function applyNavigation(route, previous={}, restore=false){
   (kind==='regional'?[...document.querySelectorAll('[data-regional-action]')].find(x=>x.dataset.regionalAction===id):kind==='edition'?[...document.querySelectorAll('[data-atlas-edition-focus]')].find(x=>x.dataset.atlasEditionFocus===id):kind==='edition-plan'?$('#countryAtlasEdition [data-shortlist-launch]'):kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-subject'?[...document.querySelectorAll('[data-map-subject]')].find(x=>x.dataset.mapSubject===id):kind==='map-canvas'?$('#map'):kind==='map-preview-title'?$('#countryMapPreviewTitle'):kind==='map-area'?[...document.querySelectorAll('.country-map-hub')].find(x=>x.dataset.hub===id):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='city-plan'?$('#cityPlanAction'):kind==='city-photo'?[...document.querySelectorAll('[data-city-photo]')].find(x=>x.dataset.cityPhoto===id):kind==='city-photo-map'?[...document.querySelectorAll('[data-city-photo-map]')].find(x=>x.dataset.cityPhotoMap===id):kind==='map-place-plan'?$('#countryMapPlacePlan'):kind==='map-shortlist'?$('[data-shortlist-launch]'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
  }
  if(page==='Place'&&restore&&previous.placeFocus){
-  (previous.placeFocus==='shortlist'?$('[data-shortlist-launch]'):[...document.querySelectorAll('[data-place-focus]')].find(el=>el.dataset.placeFocus===previous.placeFocus))?.focus({preventScroll:true});
+  const placeReturn=previous.placeFocus==='shortlist'?$('[data-shortlist-launch]'):[...document.querySelectorAll('[data-place-focus]')].find(el=>el.dataset.placeFocus===previous.placeFocus);
+  revealAtlasAction(placeReturn);
  }
  if(page==='Trip Planner'&&restore&&previous.planner?.focusStop){
   [...document.querySelectorAll('[data-plan-stop]')].find(el=>el.dataset.planStop===previous.planner.focusStop)?.focus({preventScroll:true});
@@ -2705,22 +2706,40 @@ function openPlacePlan(id,visitMonth,trigger){
  planMustVisit=countryShortlist(p.countryId);
  makePlan();
 }
+const placeChapterLinks=[
+ ['01','fieldAccessTitle','Getting there','Arrival advice'],
+ ['02','fieldMapTitle','Map reference','Check location precision'],
+ ['03','fieldNearbyTitle','More to explore','Places in the same area'],
+ ['04','fieldStoryTitle','Photo story','See the place in different seasons'],
+ ['05','fieldPackTitle','What to bring','Checklist and practical tips'],
+ ['06','fieldBudgetTitle','Budget estimate','Daily costs, no flights']
+];
 function jumpPlaceGuide(target){
+ if(page!=='Place'||(target!=='fieldContentsTitle'&&!placeChapterLinks.some(([,id])=>id===target)))return;
  const el=document.getElementById(target);
- if(page!=='Place'||!el?.closest('#app'))return;
- el.focus({preventScroll:true});
- el.scrollIntoView({block:'start',behavior:'instant'});
+ if(!el?.closest('#app'))return;
+ revealAtlasAction(el,el.closest('[data-field-heading]')||el,0);
  storeNavigation();
+}
+function placeContentsReturn(){
+ return `<button type="button" class="atlas-place-contents-back" aria-controls="fieldContentsTitle" onclick="jumpPlaceGuide('fieldContentsTitle')">Back to guide contents <span aria-hidden="true">↑</span></button>`;
+}
+function placeContents(p,pin,hasNearby,hasStory){
+ const available=placeChapterLinks.filter(([,id])=>(id!=='fieldNearbyTitle'||hasNearby)&&(id!=='fieldStoryTitle'||hasStory));
+ return `<nav class="atlas-place-subnav" aria-labelledby="fieldContentsTitle">
+ <div class="atlas-place-contents-head"><div class="atlas-place-contents-copy" data-field-heading><div class="eyebrow">On location / ${esc(catName(p.category))}</div><h2 id="fieldContentsTitle" tabindex="-1" data-place-focus="contents">Field guide contents</h2><p>${esc(p.name)} · ${esc(p.city)}</p></div><div class="atlas-place-map-stamp">${atlasIcon('map')}${pin?'Verified site reference':'Approximate area only'}</div></div>
+ <div class="atlas-place-chapters">${available.map(([number,id,label,detail])=>`<button type="button" aria-controls="${id}" aria-label="${number} ${label}" onclick="jumpPlaceGuide('${id}')"><i>${number}</i><span>${label}<small>${detail}</small></span></button>`).join('')}</div>
+ </nav>`;
 }
 function visitAccessPanel(p,pin){
  const info=PLACE_VISIT_ACCESS[p.id];
  const marker=pin?'Verified site reference':'Approximate area only';
  return `<section class="atlas-place-access card pad section" aria-labelledby="fieldAccessTitle">
- <div class="atlas-place-access-head"><div class="eyebrow">01 / Plan your visit</div><h2 id="fieldAccessTitle" tabindex="-1" data-place-focus="access">Getting there</h2><p>${esc(info?.where||p.city)}</p></div>
+ <div class="atlas-place-access-head"><div data-field-heading><div class="eyebrow">01 / Plan your visit</div><h2 id="fieldAccessTitle" tabindex="-1" data-place-focus="access">Getting there</h2><p>${esc(info?.where||p.city)}</p></div>${placeContentsReturn()}</div>
  <div class="atlas-place-access-grid">
  <div><h3>Approach</h3><p>${esc(info?.getting||(pin?'The atlas shows a checked reference point. Confirm the visitor entrance separately before relying on it.':'This guide does not yet have verified arrival directions. Confirm the exact address and how to get there locally.'))}</p>${info?fieldSource(info.source,info.label):''}</div>
  <div><h3>Before you leave</h3><p>${esc(info?.check||'Confirm opening, access and local conditions for your visit.')}</p>${info?.entry?fieldSource(info.entry,info.entryLabel):''}</div>
- <div class="atlas-place-coordinate"><h3>${marker}</h3><p>${pin?esc(pin.kind):'The map centres on the city or region, not this place.'}</p><button type="button" class="atlas-place-jump" onclick="jumpPlaceGuide('fieldMapTitle')">See the atlas map ${atlasActionIcon('diagonal')}</button></div>
+ <div class="atlas-place-coordinate"><h3>${marker}</h3><p>${pin?esc(pin.kind):'The map centres on the city or region, not this place.'}</p><button type="button" class="atlas-place-jump" aria-controls="fieldMapTitle" onclick="jumpPlaceGuide('fieldMapTitle')">See the atlas map ${atlasActionIcon('diagonal')}</button></div>
  </div></section>`;
 }
 function placeCompanions(p,c){
@@ -2748,7 +2767,7 @@ function placePhotoStory(p,cover){
  if(!cover||!meta||!details.length)return '';
  const lead=ATLAS_PHOTOS.indexOf(cover);
  return `<section class="atlas-place-story section" aria-labelledby="fieldStoryTitle">
- <div class="atlas-story-head"><div><div class="eyebrow">On location / A photo study</div><h2 id="fieldStoryTitle" tabindex="-1" data-place-focus="photo-story">${esc(meta.title)}</h2><p>${esc(meta.intro)}</p></div>
+ <div class="atlas-story-head"><div data-field-heading><div class="eyebrow">04 / A photo study</div><h2 id="fieldStoryTitle" tabindex="-1" data-place-focus="photo-story">${esc(meta.title)}</h2><p>${esc(meta.intro)}</p></div>
  <button type="button" class="atlas-story-view-all" data-place-focus="story-all" aria-haspopup="dialog" onclick="openPlaceStoryPhoto(${lead},this)">${atlasActionIcon('expand')} <span>View all ${details.length+1} photographs</span></button></div>
  <div class="atlas-story-grid">${details.map((photo,i)=>{const index=ATLAS_PHOTOS.indexOf(photo),{season,month,caption}=photo.story;
  return `<article class="atlas-story-card" data-story-asset="${esc(photo.asset)}">
@@ -2756,7 +2775,7 @@ function placePhotoStory(p,cover){
  ${photoImage(photo,'',true,true)}<span class="atlas-story-marker"><b>${String(i+1).padStart(2,'0')}</b> ${esc(season)}</span><span class="atlas-story-expand" aria-hidden="true">${atlasActionIcon('expand')}</span></button>
  <div class="atlas-story-card-copy"><h3>${esc(photo.title)}</h3><p>${esc(caption)}</p>${photoCredit(photo)}
  <button type="button" class="atlas-story-plan" data-place-focus="story-plan-${month}" onclick="openPlacePlan('${esc(p.id)}',${month},this)">${actionLabel('Plan for '+MONTHS[month-1])}</button></div></article>`;}).join('')}</div>
- <p class="atlas-story-note fine">Planning buttons set an example travel month. <a href="${esc(meta.source)}" target="_blank" rel="noopener">${esc(meta.label)}</a>.</p></section>`;
+ <div class="atlas-story-footer"><p class="atlas-story-note fine">Planning buttons set an example travel month. <a href="${esc(meta.source)}" target="_blank" rel="noopener">${esc(meta.label)}</a>.</p>${placeContentsReturn()}</div></section>`;
 }
 function place(){
  const p=placeBy(currentPlace),c=cBy(p.countryId),note=PLACE_FIELD_NOTES[p.id]||{};
@@ -2770,33 +2789,28 @@ function place(){
  ${guidePhotoRail(atlasPhoto(c,p),true)}
  ${photo?'':'<p class="fine atlas-field-illustration">Illustration, not a photograph of this place.</p>'}
  <nav class="atlas-place-context" aria-label="Continue exploring this area"><div><div class="eyebrow">Explore the area</div><strong>${esc(p.city)}</strong></div><div><button type="button" data-place-focus="area-places" onclick="openPlaceCity('${p.id}','Places',this)">${esc(p.city)} places</button><button type="button" data-place-focus="area-map" onclick="openPlaceCity('${p.id}','Map',this)">Open area map</button></div></nav>
- <nav class="atlas-place-subnav" aria-label="In this field guide">
-  <button type="button" onclick="jumpPlaceGuide('fieldAccessTitle')">01 <span>Getting there</span></button>
-  <button type="button" onclick="jumpPlaceGuide('fieldMapTitle')">02 <span>Map reference</span></button>
-  ${nearby.length?`<button type="button" onclick="jumpPlaceGuide('fieldNearbyTitle')">03 <span>More to explore</span></button>`:''}
-  ${photo&&PLACE_PHOTO_STORIES[p.id]&&ATLAS_PHOTOS.some(item=>item.place===p.id&&item.asset)?'<button type="button" onclick="jumpPlaceGuide(\'fieldStoryTitle\')">04 <span>Photo story</span></button>':''}
- </nav>
+ ${placeContents(p,pin,nearby.length>0,Boolean(photo&&PLACE_PHOTO_STORIES[p.id]&&ATLAS_PHOTOS.some(item=>item.place===p.id&&item.asset&&item.story)))}
  ${visitAccessPanel(p,pin)}
  ${placePhotoStory(p,photo)}
  <div class="atlas-field-workspace section"><div class="atlas-field-main">
   <section class="atlas-field-about card pad"><div class="eyebrow">The field guide</div><h2>Visit overview</h2><p>${esc(p.description)}</p><div class="atlas-field-tags"><span>${atlasIcon(p.category)} ${esc(interestLabels[p.category])}</span><span>${atlasIcon('map')} ${esc(p.city)}, ${esc(c.name)}</span></div></section>
-  <section class="atlas-field-pack card pad"><div class="eyebrow">Before you go</div><h2>What to bring</h2><ul>${[...new Set([...(note.pack||fieldPack[p.category]||[]),...(ROUTE_PREPARATION[p.id]?.pack||[])])].map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${esc(note.check||'Check local opening hours, entry rules and conditions before you go.')}</p>${fieldSource(note.source,note.label)}<div class="toolbar"><button type="button" data-place-focus="packing" onclick="this.focus({preventScroll:true});openPreparation('${c.id}','${p.id}')">Open packing checklist</button></div></section>
+  <section class="atlas-field-pack card pad" aria-labelledby="fieldPackTitle"><div data-field-heading><div class="eyebrow">05 / Before you go</div><h2 id="fieldPackTitle" tabindex="-1" data-place-focus="packing-section">What to bring</h2></div><ul>${[...new Set([...(note.pack||fieldPack[p.category]||[]),...(ROUTE_PREPARATION[p.id]?.pack||[])])].map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p>${esc(note.check||'Check local opening hours, entry rules and conditions before you go.')}</p>${fieldSource(note.source,note.label)}<div class="toolbar"><button type="button" data-place-focus="packing" onclick="this.focus({preventScroll:true});openPreparation('${c.id}','${p.id}')">Open packing checklist</button>${placeContentsReturn()}</div></section>
   <section class="atlas-field-season card pad"><div class="eyebrow">When to go</div><h2>Regional travel seasons</h2>${months(c)}<p>${esc(c.seasonNote)}</p><p class="fine">This is broad country guidance; site-specific conditions may differ.</p></section>
  </div><aside class="atlas-field-side">
   ${atlasScalePanel('Place characteristics',placeScaleRows(note),'Each 1–10 scale measures a different trait. Unmeasured traits are left blank.')}
   <section class="atlas-field-budget card pad" aria-labelledby="fieldBudgetTitle">
- <div class="atlas-field-budget-kicker"><span aria-hidden="true">${atlasIcon('wallet')}</span><div class="eyebrow">Budget reference · ${esc(c.name)}</div></div>
- <h2 id="fieldBudgetTitle">${rub(estimate(c,7,2).perPersonPerDay)} <small>per person / day</small></h2>
- <ul aria-label="Estimate assumptions"><li>Comfort</li><li>2 travellers · shared room</li><li>No flights</li></ul>
+ <div data-field-heading><div class="atlas-field-budget-kicker"><span aria-hidden="true">${atlasIcon('wallet')}</span><div class="eyebrow">06 / Budget reference · ${esc(c.name)}</div></div>
+ <h2 id="fieldBudgetTitle" tabindex="-1" data-place-focus="budget-section">${rub(estimate(c,7,2).perPersonPerDay)} <small>per person / day</small></h2></div>
+ <ul aria-label="Estimate assumptions"><li>Comfort</li><li>2 travellers · shared room</li><li>No flights included</li></ul>
  <p>Country-level estimate, not an entry fee or live quote.</p>
  <div class="atlas-field-budget-handoff">
   <div><strong>Start in ${esc(p.city)}</strong><p>The planner starts with this city and includes this place in your route brief.</p></div>
   <button type="button" class="rust" data-place-focus="budget-planner" onclick="openPlacePlan('${p.id}',null,this)">Plan the domestic trip</button>
- </div></section>
+ </div>${placeContentsReturn()}</section>
  </aside></div>
  ${preparationSources(c,p)}
- <section class="atlas-field-map section" aria-labelledby="fieldMapTitle"><div class="eyebrow">On the map</div><h2 id="fieldMapTitle" tabindex="-1" data-place-focus="map">${esc(p.city)}</h2><div class="mapbox"><canvas id="map" width="1000" height="460"></canvas></div><p class="fine">${pin?esc(pin.kind)+' · '+fieldSource(pin.source,pin.credit)+'. Offline reference, not street or trail navigation.':'Approximate city / regional hub, not a precise site location.'} ${pin&&ATLAS_LOCAL_COASTS[p.city]?'Generalized coastline: '+fieldSource('https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/','Natural Earth')+'.':''}</p></section>
- ${nearby.length?`<section class="section atlas-place-companions" aria-labelledby="fieldNearbyTitle"><div class="eyebrow">03 / More to explore</div><h2 id="fieldNearbyTitle" tabindex="-1" data-place-focus="nearby">Also in ${esc(p.city)}</h2><p class="fine">Ideas in the same city or wider area, not walking directions. Check transfers separately.</p><div class="atlas-city-results">${nearby.map(other=>placeCompanionCard(other,c,other.id===pair?.id?pair.label:null)).join('')}</div></section>`:''}`;
+ <section class="atlas-field-map section" aria-labelledby="fieldMapTitle"><div class="atlas-place-map-head"><div data-field-heading><div class="eyebrow">02 / On the map</div><h2 id="fieldMapTitle" tabindex="-1" data-place-focus="map">${esc(p.city)}</h2></div><div class="atlas-place-map-stamp">${atlasIcon('map')}${pin?'Verified site reference':'Approximate area only'}</div>${placeContentsReturn()}</div><div class="mapbox"><canvas id="map" width="1000" height="460"></canvas></div><p class="fine">${pin?esc(pin.kind)+' · '+fieldSource(pin.source,pin.credit)+'. Offline reference, not street or trail navigation.':'Approximate city / regional hub, not a precise site location.'} ${pin&&ATLAS_LOCAL_COASTS[p.city]?'Generalized coastline: '+fieldSource('https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/','Natural Earth')+'.':''}</p></section>
+ ${nearby.length?`<section class="section atlas-place-companions" aria-labelledby="fieldNearbyTitle"><div class="atlas-place-nearby-head"><div data-field-heading><div class="eyebrow">03 / More to explore</div><h2 id="fieldNearbyTitle" tabindex="-1" data-place-focus="nearby">Also in ${esc(p.city)}</h2><p class="fine">Ideas in the same city or wider area, not walking directions. Check transfers separately.</p></div>${placeContentsReturn()}</div><div class="atlas-city-results">${nearby.map(other=>placeCompanionCard(other,c,other.id===pair?.id?pair.label:null)).join('')}</div></section>`:''}`;
  placeStoryObserver=observeDeferredPhotos($('.atlas-place-story'));
  const point=pin?{...p,...pin,pinKind:'site'}:p;
  mountMap($('#map'),false,[point],false,{lon:point.lon,lat:point.lat,zoom:pin?130:4.7},

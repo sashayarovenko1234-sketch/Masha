@@ -1621,14 +1621,34 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 @media(max-width:480px){.atlas-city-contact-sheet{grid-template-columns:minmax(0,1fr)}}
 
 /* Destination dossiers: source-backed access and photo-led next stops. */
-.atlas-place-subnav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
-.atlas-place-subnav button{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-variant-numeric:tabular-nums}
-.atlas-place-subnav span{color:var(--ink);font-weight:650}
+.atlas-place-subnav{display:grid;gap:12px;margin:12px 0 0;padding:clamp(12px,2.4vw,25px);border:1px solid var(--line);border-inline-start:4px solid var(--rust);border-radius:14px;background:var(--paper)}
+.atlas-place-contents-head,.atlas-place-access-head,.atlas-place-nearby-head,.atlas-place-map-head,.atlas-story-footer{display:flex;align-items:end;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.atlas-place-contents-copy{min-width:0}
+.atlas-place-contents-copy h2{margin:2px 0 4px;font:400 clamp(25px,3.8vw,48px)/1.07 var(--atlas-serif);letter-spacing:-.03em}
+.atlas-place-contents-copy p,.atlas-place-access-head p,.atlas-place-nearby-head p{margin:4px 0 0;color:var(--muted);overflow-wrap:anywhere}
+.atlas-place-map-stamp{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:.77rem}
+.atlas-place-map-stamp svg{color:var(--rust);width:15px;height:15px;flex:none}
+.atlas-place-chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.atlas-place-chapters button{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:start;gap:7px;min-height:48px;min-width:0;padding:8px 10px;text-align:left;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:var(--paper);transition:background .16s ease,border-color .16s ease}
+.atlas-place-chapters i{color:var(--rust);font:500 17px/1.05 var(--atlas-serif)}
+.atlas-place-chapters small{display:block;color:var(--muted);font-size:.73rem;font-weight:450;margin-top:3px}
+.atlas-place-chapters button:hover,.atlas-place-chapters button:focus-visible{border-color:var(--rust);background:color-mix(in srgb,var(--rust) 7%,var(--paper))}
+.atlas-place-contents-back{min-height:44px;background:var(--paper);font-size:.8rem}
+.atlas-field-budget>.atlas-place-contents-back{margin-top:8px}
+.atlas-story-footer .atlas-place-contents-back{color:#fff3dd;background:#ffffff13;border-color:#fff4df65}
+.atlas-story-footer{margin-top:12px}
 .atlas-place-access{background:var(--paper);border-top:3px solid var(--rust)}
-.atlas-place-access-head{display:grid;grid-template-columns:1fr minmax(0,1.3fr);column-gap:12px;align-items:end;margin-bottom:16px}
-.atlas-place-access-head .eyebrow{grid-column:1/-1}
+.atlas-place-access-head,.atlas-place-nearby-head,.atlas-place-map-head{margin-bottom:12px}
+.atlas-place-map-head [data-field-heading]{flex:1 1 190px}
 .atlas-place-access-head h2,.atlas-place-companions h2{margin:6px 0 0;font:500 clamp(31px,4.2vw,55px)/1.04 var(--atlas-serif);letter-spacing:-.03em}
-.atlas-place-access-head p{margin:0;text-align:right;color:var(--muted);overflow-wrap:anywhere}
+:is(#fieldContentsTitle,#fieldAccessTitle,#fieldMapTitle,#fieldNearbyTitle,#fieldStoryTitle,#fieldPackTitle,#fieldBudgetTitle):focus-visible{outline:2px solid var(--atlas-focus);outline-offset:3px;border-radius:4px}
+#fieldStoryTitle:focus-visible{outline-color:#f5c99b}
+@media(max-width:680px){
+ .atlas-place-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .atlas-place-chapters button{padding:7px 5px;font-size:.8rem;gap:5px}
+ .atlas-place-chapters small{display:none}
+}
+@media(prefers-reduced-motion:reduce){.atlas-place-chapters button{transition:none}}
 .atlas-place-access-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .atlas-place-access-grid>div{border:1px solid var(--line);border-radius:11px;padding:clamp(12px,1.8vw,22px);background:var(--bg);overflow-wrap:anywhere}
 .atlas-place-access-grid h3{margin:0;font:600 clamp(17px,1.65vw,24px)/1.16 var(--atlas-serif)}
@@ -1646,12 +1666,8 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .atlas-companion-cover>.art{padding:0}
 .atlas-companion-cover .art-index{display:none}
 .atlas-companion-cover>span{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:5px 8px;border-radius:6px;background:#153329ed;color:#fff4df;font-weight:650;font-size:.73rem}
-#fieldAccessTitle,#fieldMapTitle,#fieldNearbyTitle{scroll-margin-top:24px}
-@media(max-width:850px){#fieldAccessTitle,#fieldMapTitle,#fieldNearbyTitle{scroll-margin-top:100px}}
 @media(max-width:680px){
  .atlas-place-access-grid{grid-template-columns:minmax(0,1fr)}
- .atlas-place-access-head{grid-template-columns:minmax(0,1fr)}
- .atlas-place-access-head p{margin-top:7px;text-align:left}
 }
 
 /* Local atlas: selected-place postcard and accessible equivalents to canvas pins. */
@@ -2082,7 +2098,7 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .atlas-place-story{margin:clamp(20px,4vw,48px) 0;padding:clamp(14px,2.4vw,32px);border-radius:20px;background:#1a3b32;color:#fff4df;box-shadow:0 12px 30px #182f2420}
 .atlas-story-head{display:flex;align-items:end;justify-content:space-between;gap:14px;min-width:0;margin-bottom:clamp(12px,2vw,24px)}
 .atlas-story-head .eyebrow{color:#f5c99b}
-.atlas-story-head h2{color:#fff7e6;margin:4px 0 7px;font:400 clamp(30px,5vw,57px)/.98 var(--atlas-serif);letter-spacing:-.04em;scroll-margin-top:85px}
+.atlas-story-head h2{color:#fff7e6;margin:4px 0 7px;font:400 clamp(30px,5vw,57px)/.98 var(--atlas-serif);letter-spacing:-.04em}
 .atlas-story-head p{margin:0;color:#e1e9dc;line-height:1.55;max-width:65ch}
 .atlas-story-head .atlas-story-view-all{display:flex;gap:8px;align-items:center;min-height:44px;background:#ffffff13;color:#fff3dd;border:1px solid #fff4df65;white-space:nowrap}
 .atlas-story-view-all svg,.atlas-story-expand svg{width:17px;height:17px}
