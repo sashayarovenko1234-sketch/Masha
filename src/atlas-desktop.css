@@ -2232,3 +2232,13 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .budget-paused .eyebrow{color:#f3d09d}
 .budget-paused h3{margin:8px 0;color:inherit;font:500 clamp(26px,3vw,41px)/1.08 var(--atlas-serif)}
 .budget-paused p{color:inherit;margin:0}
+
+/* A place-launched map opens at the selected postcard, with a way back to its map. */
+.country-map-preview{scroll-margin-block-start:18px}
+.country-map-preview-image{max-height:min(230px,34svh)}
+.country-map-preview-reference{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0;padding:10px 11px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.country-map-preview-reference .eyebrow{font-size:.64rem;letter-spacing:.11em}
+.country-map-preview-reference p:first-of-type{margin-top:5px;color:var(--ink)}
+.country-map-preview-reference p:last-of-type{margin-bottom:0}
+.country-map-preview-reference .country-map-view-pin{display:inline-flex;align-items:center;justify-content:center;justify-self:start;gap:6px;min-height:44px;background:var(--bg);color:var(--ink)}
+@media(max-width:1000px){.country-map-preview{scroll-margin-block-start:115px}}

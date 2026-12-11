@@ -486,6 +486,12 @@ function applyNavigation(route, previous={}, restore=false){
   regionalMonth=Number.isInteger(previous.regionalMonth)&&previous.regionalMonth>=1&&previous.regionalMonth<=12?previous.regionalMonth:month;
   regionalTrip=validSeasonTrip(previous.regionalTrip);
   if(!restore&&previous.countrySeason===true&&ATLAS_REGIONAL_SEASONS[selected])profileTab='Seasons';
+  const launch=!restore&&placeBy(previous.countryBrowseSeed?.place);
+  if(launch&&launch.countryId===selected&&['Places','Map'].includes(previous.countryBrowseSeed.mode)){
+   city=launch.city;
+   profileTab=previous.countryBrowseSeed.mode;
+   if(profileTab==='Map')countryMapSubject=launch.id;
+  }
  }
  if(page==='Country'&&restore){
   if(typeof previous.profileTab==='string')profileTab=previous.profileTab;
@@ -1078,8 +1084,14 @@ function openPlaceCity(id,mode,trigger){
  const p=placeBy(id);
  if(!p)return;
  trigger?.focus({preventScroll:true});
- navigateAtlas({page:'Country',id:p.countryId});
- showCountryPlaces(p.city,'all',mode);
+ mode=mode==='Map'?'Map':'Places';
+ navigateAtlas({page:'Country',id:p.countryId},{countryBrowseSeed:{place:p.id,mode}});
+ if(mode==='Map')focusCountryMapPreview(true);
+ else{
+  $('#countryPlacesTitle')?.focus({preventScroll:true});
+  $('.atlas-city-cover')?.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ storeNavigation();
 }
 function openCityPlan(){
  if(page!=='Country'||city==='all'||!cBy(selected)?.places.some(p=>p.city===city))return;
@@ -1998,15 +2010,15 @@ function countryMapPreview(p){
  const c=cBy(p.countryId),photo=atlasPhotosEnabled&&atlasPhoto(c,p),pin=ATLAS_SITE_PINS[p.id];
  return `<article class="country-map-feature country-map-preview tile" data-map-preview="${esc(p.id)}">
  <div class="country-map-preview-image ${photo?'has-photo':''}">${photo?photoImage(photo,'',true):profileArt(c,p,false)}<span class="country-map-preview-pill">${pin?'Verified site':'Approximate area only'}</span></div>
- <div class="country-map-feature-copy"><div class="eyebrow">${esc(catName(p.category))} · ${esc(p.city)}</div><h4 id="countryMapPreviewTitle" tabindex="-1">${esc(p.name)}</h4><p>${esc(p.description)}</p><p class="fine">${pin?esc(pin.kind):'This place shares an area marker. Its exact position is not verified.'}</p>
- ${pin?'<p class="fine">'+fieldSource(pin.source,pin.credit)+'</p>':''}${photo?photoCredit(photo):'<p class="fine">Atlas illustration, not a photograph.</p>'}
+ <div class="country-map-feature-copy"><div class="eyebrow">${esc(catName(p.category))} · ${esc(p.city)}</div><h4 id="countryMapPreviewTitle" tabindex="-1">${esc(p.name)}</h4><p>${esc(p.description)}</p>
+ <div class="country-map-preview-reference"><div><div class="eyebrow">On this map</div><p class="fine">${pin?esc(pin.kind):'This place shares an area marker. Its exact position is not verified.'}</p>${pin?'<p class="fine">'+fieldSource(pin.source,pin.credit)+'</p>':''}</div>
+ <button type="button" class="country-map-view-pin" onclick="jumpCountryBrowse('map')">${atlasIcon('map')} View map above</button></div>${photo?photoCredit(photo):'<p class="fine">Atlas illustration, not a photograph.</p>'}
  <div class="country-map-preview-actions"><button type="button" id="countryMapFeaturedGuide" class="rust" onclick="openPlace('${esc(p.id)}',this)">${actionLabel('Open place guide')}</button><button type="button" id="countryMapPlacePlan" aria-label="Plan around ${esc(p.name)}" onclick="this.focus({preventScroll:true});openPlacePlan('${esc(p.id)}')">${atlasIcon('route')} Plan around here</button><button type="button" onclick="focusCountryMapResult('${esc(p.id)}')">Show in list</button>${shortlistToggleMarkup(p)}${shortlistLaunchMarkup(c)}<button type="button" class="country-map-choose-again" onclick="returnToCountryMapPicker()">${actionLabel('Choose another place','left')}</button></div></div></article>`;
 }
 function focusCountryMapPreview(forceScroll=false){
  const title=$('#countryMapPreviewTitle');
  title?.focus({preventScroll:true});
- if(matchMedia('(max-width:770px)').matches)title?.closest('[data-map-preview]')?.scrollIntoView({block:'start',behavior:'instant'});
- else if(forceScroll)title?.scrollIntoView({block:'start',behavior:'instant'});
+ if(forceScroll||matchMedia('(max-width:770px)').matches)title?.closest('[data-map-preview]')?.scrollIntoView({block:'start',behavior:'instant'});
 }
 function returnToCountryMapPicker(){
  const target=[...document.querySelectorAll('[data-map-subject]')].find(b=>b.dataset.mapSubject===countryMapSubject);
