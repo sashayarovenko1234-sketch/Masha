@@ -2215,3 +2215,20 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  .budget-destination figure{grid-template-rows:clamp(65px,20vw,110px) auto}
  .budget-destination-copy{padding:15px 16px}
 }
+
+/* Domestic budget validation: keep the amount honest while a field is invalid. */
+.budget-number{display:grid;align-content:start;gap:5px;min-width:0}
+.budget-number label{font-size:12px;font-weight:650;color:var(--muted)}
+.budget-number input{width:100%;min-width:0;scroll-margin-block:110px 66px}
+.budget-number:has([aria-invalid="true"]){padding:7px;border-radius:10px;background:var(--bg)}
+.budget-number input[aria-invalid="true"]{border:2px solid var(--rust)}
+.budget-number input[aria-invalid="true"]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.budget-field-error{color:var(--ink);font-weight:620;font-size:.81rem;line-height:1.35;overflow-wrap:anywhere}
+.budget-validation-status{margin:0;color:var(--ink);font-weight:650;font-size:.86rem}
+.budget-validation-status:not(:empty){margin:14px 0 0;padding:10px 12px;border-inline-start:3px solid var(--rust);background:var(--bg);border-radius:0 6px 6px 0}
+.budget-quick button[hidden]{display:none}
+.budget-quick-paused,.budget-paused{border-inline-start:4px solid #e6b278}
+.budget-paused{padding:10px 14px}
+.budget-paused .eyebrow{color:#f3d09d}
+.budget-paused h3{margin:8px 0;color:inherit;font:500 clamp(26px,3vw,41px)/1.08 var(--atlas-serif)}
+.budget-paused p{color:inherit;margin:0}
