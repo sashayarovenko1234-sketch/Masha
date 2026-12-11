@@ -3224,6 +3224,7 @@ function exportBudget(){if(!lastBudget)return;let {c,r,cap}=lastBudget;const lin
 let latestPlanText='',latestPlanStops=[],latestPlanTotal=null;
 let planJournalDay=1,planInterests=[],planMustVisit=[],plannerBudgetOrigin=null;
 function validPlanInterests(items){return Array.isArray(items)?allCats.filter(x=>items.includes(x)):[]}
+const plannerNumberFields=['days','people','limit','room','reserve','transfer'];
 const plannerFields=['days','people','tier','room','reserve','limit','hub','routeMode','maxHubs','focus','transfer','planMonth','planAnchor'];
 function plannerHistory(){
  if(page!=='Trip Planner'||!$('#hub'))return null;
@@ -3308,7 +3309,7 @@ function savePlanSnapshot(snapshot,expectedRaw,message){
 }
 function saveReadyItinerary(){
  const current=plannerHistory(),status=$('#planSaveStatus');
- if(!current||!status||pendingPlanReplacement?.dialog.isConnected)return;
+ if(!current||!status||pendingPlanReplacement?.dialog.isConnected||latestPlanTotal===null||validateTripNumberFields(plannerNumberFields).length)return;
  for(const [id,[min,max]] of Object.entries(savedPlanLimits))current.fields[id]=String(readInt(id,min,max));
  const snapshot=validSavedItinerary(current.country,{...current,estimate:latestPlanTotal,savedAt:Date.now()});
  if(!snapshot)return;
@@ -3340,7 +3341,7 @@ function finishPlanReplacement(approved){
  if(pending.dialog.open)pending.dialog.close();
  if(!pending.dialog.isConnected||page!=='Trip Planner'||$('#country')?.value!==pending.snapshot.country)return;
  $('#saveItinerary')?.focus({preventScroll:true});
- if(approved)savePlanSnapshot(pending.snapshot,pending.raw,'Saved itinerary replaced on this device.');
+ if(approved&&!validateTripNumberFields(plannerNumberFields).length)savePlanSnapshot(pending.snapshot,pending.raw,'Saved itinerary replaced on this device.');
  else $('#planSaveStatus').textContent='Your saved itinerary is unchanged.';
 }
 function showSavedItinerary(country){
@@ -3358,9 +3359,9 @@ function refreshSavedTripAction(){
  $('#planSavedSummary').textContent=saved?savedPlanFacts(saved).timing+' · '+saved.fields.hub:'One itinerary per country, stored on this device.';
  $('#planSavedTitle').textContent=saved?'Saved in '+cBy(country).name:'Keep this route';
 }
-function planSavePanel(){
+function planSavePanel(paused=false){
  return `<section class="plan-save-panel" aria-labelledby="planSavedTitle"><div class="plan-save-panel-head"><div class="eyebrow">Your itinerary</div><h3 id="planSavedTitle"></h3><p id="planSavedSummary"></p></div>
- <div class="plan-save-actions"><button type="button" class="rust" id="saveItinerary" onclick="saveReadyItinerary()">Save itinerary</button><button type="button" id="loadReadyItinerary" onclick="loadReadyItinerary()">Load saved</button><button type="button" id="savedTripCollection" hidden onclick="openSavedTripCollection()">View saved trips</button>${btn('Export itinerary','exportPlan()')}</div>
+ <div class="plan-save-actions"><button type="button" class="rust" id="saveItinerary" ${paused?'disabled':''} onclick="saveReadyItinerary()">Save itinerary</button><button type="button" id="loadReadyItinerary" onclick="loadReadyItinerary()">Load saved</button><button type="button" id="savedTripCollection" hidden onclick="openSavedTripCollection()">View saved trips</button><button type="button" ${paused?'disabled':''} onclick="exportPlan()">Export itinerary</button></div>
  <p id="planSaveStatus" class="fine" role="status"></p></section>`;
 }
 function openSavedTripCollection(){
@@ -3501,23 +3502,23 @@ function planner(){
  <fieldset class="studio-input-section"><legend>Where and when</legend><div class="studio-fields studio-fields-destination">
  <label>Country<select id="country">${selectCountry()}</select></label>
  <label>Start city / hub<select id="hub"></select></label>
- <label>Travel month<select id="planMonth">${MONTHS.map((m,i)=>'<option value="'+(i+1)+'" '+(i+1===month?'selected':'')+'>'+esc(m)+'</option>').join('')}</select></label>
- ${num('days','Days',7,1,60)}${num('people','Travellers',2,1,20)}
+ <label class="studio-travel-month">Travel month<select id="planMonth">${MONTHS.map((m,i)=>'<option value="'+(i+1)+'" '+(i+1===month?'selected':'')+'>'+esc(m)+'</option>').join('')}</select></label>
+ ${budgetNumber('days','Days',7,1,60,true)}${budgetNumber('people','Travellers',2,1,20,true)}
  </div><div class="studio-durations" role="group" aria-label="Quick duration"><span>Quick duration</span>${[3,7,14,30].map(n=>`<button type="button" data-studio-duration="${n}" onclick="$('#days').value=${n};makePlan()">${n} days</button>`).join('')}</div></fieldset>
  <fieldset class="studio-input-section"><legend>Route and budget</legend><div class="studio-fields">
  <label>Primary focus<select id="focus"><option value="all">All categories</option>${allCats.map(x=>'<option value="'+x+'">'+catName(x)+'</option>').join('')}</select></label>
  <label>Route style<select id="routeMode"><option value="single">Single hub</option><option value="rail">Verified rail links only</option><option value="multi">Multiple cities · custom</option></select></label>
  <label>Travel style<select id="tier">${tierSelect()}</select></label>
- ${num('limit','Group budget limit (₽)',150000,0)}
- </div><p class="fine">A zero cap means no limit. All prices are domestic estimates.</p></fieldset>
+ ${budgetNumber('limit','Group budget limit (₽)',150000,0,1e8,false,{hint:'plannerLimitHint'})}
+ </div><p class="fine" id="plannerLimitHint">Zero or blank means no budget limit. All prices are domestic estimates.</p></fieldset>
  <fieldset class="studio-input-section studio-interests"><legend>Trip interests</legend><div class="studio-interest-choices">${allCats.map(x=>`<button type="button" data-planner-interest="${x}" aria-pressed="false" onclick="togglePlanInterest('${x}')">${atlasIcon(x)}${catName(x)}</button>`).join('')}</div><p class="fine">The route prioritises these categories where available. A guide may list places outside your planned stops.</p></fieldset>
  <div id="plannerMustVisit"></div>
  <fieldset class="studio-input-section studio-assumptions"><legend>Estimate assumptions</legend><div class="studio-fields">
- ${num('room','People per room',2,1,10)}${num('reserve','Reserve (%)',10,0,100)}
+ ${budgetNumber('room','People per room',2,1,10,true)}${budgetNumber('reserve','Reserve (%)',10,0,100,false,{hint:'plannerOptionalHint'})}
  <label>Maximum hubs<select id="maxHubs"><option>2</option><option selected>3</option><option>4</option></select></label>
- ${num('transfer','Ground allowance / person / leg (₽)',3000,0)}
- </div><p class="fine">A transfer allowance is not a fare quote. Travel days are placeholders, not verified journey times.</p></fieldset>
- <input id="planAnchor" type="hidden" value=""></section>
+ ${budgetNumber('transfer','Ground allowance / person / leg (₽)',3000,0,1e8,false,{hint:'plannerOptionalHint'})}
+ </div><p class="fine" id="plannerOptionalHint">Blank reserve and ground allowance count as zero. A transfer allowance is not a fare quote. Travel days are placeholders, not verified journey times.</p></fieldset>
+ <p id="plannerValidationStatus" class="budget-validation-status" role="status" aria-atomic="true"></p><input id="planAnchor" type="hidden" value=""></section>
  <aside id="studioQuote" class="studio-quote" aria-labelledby="studioQuoteTitle"></aside></div>
  <div id="readyOptions"></div><div id="plan" class="section"></div>${savedPlanDialog()}`;
  $('#planReplaceDialog').addEventListener('cancel',e=>{e.preventDefault();finishPlanReplacement(false)});
@@ -3627,15 +3628,15 @@ function prioritizePlanPlace(id){
 function renderPlannerShortlist(c,route){
  const el=$('#plannerMustVisit');
  if(!el)return;
- const rows=AtlasItinerary.shortlistCoverage(c,route,planMustVisit),count=rows.filter(x=>x.status==='scheduled').length;
+ const rows=route?AtlasItinerary.shortlistCoverage(c,route,planMustVisit):AtlasItinerary.shortlistIds(c,planMustVisit).map(id=>({id,status:'pending'})),count=rows.filter(x=>x.status==='scheduled').length;
  const options=c.places.filter(p=>!planMustVisit.includes(p.id));
  const scores=rows.map(({id,day,status},i)=>{
   const p=placeBy(id),photo=atlasPhotosEnabled&&atlasPhoto(c,p);
-  return `<li data-shortlist-row="${esc(id)}" data-shortlist-state="${status}">${photo?photoImage(photo,'',true):'<span class="shortlist-row-icon">'+atlasIcon(p.category)+'</span>'}<div><strong>${esc(p.name)}</strong><small>${esc(p.city)} · ${status==='scheduled'?'Day '+day:status==='other-hub'?'Not on this route':'No room in this trip'}</small></div><div class="shortlist-row-actions"><button type="button" data-must-visit-priority="${esc(id)}" aria-disabled="${i===0}" aria-label="${i===0?'Top priority: ':'Prioritize '}${esc(p.name)}" onclick="prioritizePlanPlace(this.dataset.mustVisitPriority)">${i===0?'First':'↑ First'}</button><button type="button" aria-label="Remove ${esc(p.name)} from trip" onclick="changePlanShortlist(false,'${esc(id)}')">Remove</button></div></li>`;
+  return `<li data-shortlist-row="${esc(id)}" data-shortlist-state="${status}">${photo?photoImage(photo,'',true):'<span class="shortlist-row-icon">'+atlasIcon(p.category)+'</span>'}<div><strong>${esc(p.name)}</strong><small>${esc(p.city)} · ${status==='pending'?'Awaiting a valid trip brief':status==='scheduled'?'Day '+day:status==='other-hub'?'Not on this route':'No room in this trip'}</small></div><div class="shortlist-row-actions"><button type="button" data-must-visit-priority="${esc(id)}" aria-disabled="${i===0}" aria-label="${i===0?'Top priority: ':'Prioritize '}${esc(p.name)}" onclick="prioritizePlanPlace(this.dataset.mustVisitPriority)">${i===0?'First':'↑ First'}</button><button type="button" aria-label="Remove ${esc(p.name)} from trip" onclick="changePlanShortlist(false,'${esc(id)}')">Remove</button></div></li>`;
  }).join('');
  const canAdd=options.length&&rows.length<AtlasItinerary.SHORTLIST_LIMIT;
  const existing=countryShortlist(c.id).filter(id=>!planMustVisit.includes(id));
- el.innerHTML=`<section class="studio-input-section planner-shortlist" aria-labelledby="plannerShortlistTitle"><div class="eyebrow">Start with the places you picked</div><h3 id="plannerShortlistTitle" tabindex="-1">Must-visit places</h3><p id="plannerShortlistNotice" class="atlas-visually-hidden" role="status"></p><p class="fine">${rows.length?count+' of '+rows.length+' shortlisted places fit this route.':'Add places to put them ahead of suggestions.'} The list sets visit priority within each hub, not travel order between cities.</p>
+ el.innerHTML=`<section class="studio-input-section planner-shortlist" aria-labelledby="plannerShortlistTitle"><div class="eyebrow">Start with the places you picked</div><h3 id="plannerShortlistTitle" tabindex="-1">Must-visit places</h3><p id="plannerShortlistNotice" class="atlas-visually-hidden" role="status"></p><p class="fine">${!route?'Your places stay here while you correct the trip brief.':rows.length?count+' of '+rows.length+' shortlisted places fit this route.':'Add places to put them ahead of suggestions.'} The list sets visit priority within each hub, not travel order between cities.</p>
  ${scores?'<ul class="shortlist-rows">'+scores+'</ul>':''}
  ${canAdd?`<div class="plan-shortlist-add"><label for="addPlanShortlist">Add a place<select id="addPlanShortlist">${options.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.city)}</option>`).join('')}</select></label><button type="button" onclick="changePlanShortlist(true)">Add</button></div>`:''}
  ${existing.length&&rows.length<AtlasItinerary.SHORTLIST_LIMIT?'<button type="button" id="importPlanShortlist" onclick="importPlanShortlist()">Use saved shortlist</button>':''}</section>`;
@@ -3647,13 +3648,44 @@ function importPlanShortlist(){
  makePlan();
  $('#plannerShortlistTitle')?.focus({preventScroll:true});
 }
+function reviewPlannerBrief(){
+ const first=validateTripNumberFields(plannerNumberFields)[0]?.field;
+ if(!first)return;
+ first.focus({preventScroll:true});
+ first.scrollIntoView({block:'center',behavior:'instant'});
+}
+function pausePlanner(c){
+ latestPlanText='';latestPlanTotal=null;latestPlanStops=[];readyPlanChoices=[];
+ const quote=$('#studioQuote'),wasPaused=quote.classList.contains('studio-quote-paused');
+ quote.classList.add('studio-quote-paused');
+ if(!wasPaused){
+  quote.innerHTML=`<div class="studio-quote-inner"><div class="eyebrow">01 / Trip estimate · ${esc(c.name)}</div>
+  <h2 id="studioQuoteTitle">Itinerary paused</h2><p>No route or budget is calculated until your trip brief is valid.</p>
+  <div class="studio-quote-actions"><button type="button" class="rust" onclick="reviewPlannerBrief()">Review trip brief ${atlasActionIcon('diagonal')}</button></div></div>`;
+  $('#readyOptions').replaceChildren();
+  $('#plan').innerHTML=`<div class="card pad planner-paused-shelf"><div class="eyebrow">On this device</div><h2>Saved trips are unchanged</h2><p>Open your last saved itinerary or fix the current brief to save a new one.</p>${planSavePanel(true)}</div>`;
+ }
+ quote.querySelector('.eyebrow').textContent='01 / Trip estimate · '+c.name;
+ renderPlannerShortlist(c,null);
+ refreshSavedTripAction();
+ for(const button of document.querySelectorAll('[data-studio-duration]'))button.setAttribute('aria-pressed',String(+button.dataset.studioDuration===$('#days').valueAsNumber));
+}
 function makePlan(){
  if(pendingPlanReplacement)finishPlanReplacement(false);
+ const errors=validateTripNumberFields(plannerNumberFields),status=$('#plannerValidationStatus');
+ const message=errors.length?'Check '+errors.length+' '+(errors.length===1?'field: ':'fields: ')+errors.map(e=>e.label).join(', ')+'.':'';
+ if(status.textContent!==message)status.textContent=message;
+ for(const button of document.querySelectorAll('[data-planner-interest]'))button.setAttribute('aria-pressed',String(planInterests.includes(button.dataset.plannerInterest)));
+ if(errors.length){
+  pausePlanner(cBy($('#country').value));
+  if(!restoringHistory)storeNavigation();
+  return;
+ }
+ $('#studioQuote').classList.remove('studio-quote-paused');
  const c=cBy($('#country').value),d=readInt('days',1,60),p=readInt('people',1,20),limit=readInt('limit',0,1e8),tier=$('#tier').value,hub=$('#hub').value,focus=$('#focus').value;
  const mode=$('#routeMode').value,planMonth=readInt('planMonth',1,12);
  const input=plannerTripInput(c,{hub,days:d,mode,maxHubs:+$('#maxHubs').value,focus,people:p,month:planMonth,anchor:$('#planAnchor').value,peoplePerRoom:readInt('room',1,10),reservePercent:readInt('reserve',0,100),transferAllowance:readInt('transfer',0,1e8),interests:planInterests,mustVisit:planMustVisit});
  const selectedPlan=AtlasItinerary.planItinerary(input), {route,costs,transferTotal}=selectedPlan;
- for(const button of document.querySelectorAll('[data-planner-interest]'))button.setAttribute('aria-pressed',String(planInterests.includes(button.dataset.plannerInterest)));
  latestPlanStops=itineraryStops(route);
  renderPlannerShortlist(c,route);
  const shortlist=AtlasItinerary.itineraryOptions(input,{tier,limit,selectedPlan});
@@ -3696,7 +3728,7 @@ function formatItinerary(c,route,d,p,planMonth,estimate,transferTotal,interests=
  return ['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers',MONTHS[planMonth-1]+' · domestic spending only, no airfare','Domestic estimate: '+rub(estimate),'Extra intercity allowance: '+rub(transferTotal),'Planning estimates only; confirm actual routes and costs.',...notes,...(picked.length?['Must-visit places:',...picked]:[]),...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)'+(x.transfer.ground?' · '+x.transfer.ground.operator+' · '+x.transfer.ground.url:' · Ground transport not verified'):x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
 }
 function downloadItinerary(text){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='ATLAS-TRAVEL-itinerary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-function exportPlan(){downloadItinerary(latestPlanText)}
+function exportPlan(){if(page==='Trip Planner'&&latestPlanText&&!validateTripNumberFields(plannerNumberFields).length)downloadItinerary(latestPlanText)}
 let seasonFilterRegion='',seasonFilterCategory='all',seasonMonth=month,seasonTrip=null;
 const seasonTripDefaults={days:7,people:2,limit:0,tier:'comfort'};
 function validSeasonTrip(trip){
@@ -4062,6 +4094,7 @@ function openPreparation(id,place='',travelMonth=month,category='nature',tripSto
  navigateAtlas({page:'Essentials',id:c.id},{preparation:{place,month:travelMonth,category,stops:tripStops,itinerary:!place&&tripStops.length>0}});
 }
 function openPlanPreparation(){
+ if(page!=='Trip Planner'||latestPlanTotal===null||validateTripNumberFields(plannerNumberFields).length)return;
  $('#plannerPrep')?.focus({preventScroll:true});
  const c=cBy($('#country')?.value);
  if(!c)return;

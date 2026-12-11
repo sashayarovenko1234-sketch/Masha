@@ -1066,7 +1066,6 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .studio-fields label{display:grid;gap:4px;min-width:0;align-content:start;color:var(--muted);font-size:.76rem;line-height:1.3}
 .studio-fields :is(input,select){width:100%;min-height:44px}
 .studio-fields-destination{grid-template-columns:repeat(3,minmax(0,1fr))}
-.studio-fields-destination label:nth-child(4),.studio-fields-destination label:nth-child(5){max-width:100%}
 .studio-input-section .fine{margin:7px 0 0;line-height:1.4}
 .studio-durations{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
 .studio-durations>span{font-size:.73rem;color:var(--muted);margin-right:4px}
@@ -1091,7 +1090,7 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .studio-quote-actions button:not(.rust){background:#112e26;color:#fff3dd;border-color:#8fafa184}
 #plannerInputTitle,#readyRoutesTitle{scroll-margin:20px 0}
 @media(max-width:850px){.studio-quote{position:static}#plannerInputTitle,#readyRoutesTitle{scroll-margin-top:114px}}
-@media(max-width:690px){.studio-workspace{grid-template-columns:minmax(0,1fr)}.studio-fields-destination{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){.studio-workspace{grid-template-columns:minmax(0,1fr)}.studio-fields-destination{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-travel-month{grid-column:1/-1}}
 
 /* Travel journal index and photographic day spreads. */
 .journal-index{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px 13px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,2.2vw,21px)}
@@ -2271,3 +2270,10 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .compare-reference>.fine{margin:6px 0 12px}
 .compare-estimate-paused{padding:7px 9px;border-radius:6px;background:var(--bg);color:var(--ink);font-weight:620}
 @media(max-width:550px){.compare-live-preview.compare-estimates-paused{grid-template-columns:minmax(0,1fr)}}
+
+/* The studio keeps the brief and on-device trips usable when a quote is paused. */
+.studio-quote-paused{border-inline-start:4px solid #e6b278}
+.studio-quote-paused p{color:#f0e7d4;font-size:.88rem;line-height:1.55;margin:9px 0 0}
+.planner-paused-shelf{border-inline-start:3px solid var(--rust)}
+.planner-paused-shelf>h2{font:500 clamp(24px,3vw,39px)/1.1 var(--atlas-serif);margin:7px 0}
+.planner-paused-shelf>p{color:var(--muted);margin:0}
