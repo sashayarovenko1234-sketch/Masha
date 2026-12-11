@@ -1886,18 +1886,25 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 
 /* A regional seasonal field guide; paired photographs stay put when the month changes. */
 .regional-season-book{margin:18px 0 25px;min-width:0}
-.regional-season-header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:18px;padding:clamp(20px,4vw,47px);border-radius:18px 18px 0 0;background:radial-gradient(ellipse at 93% 0%,#456b5c 0,transparent 58%),#162f28;color:#fff4de}
+.regional-season-header{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(170px,.68fr);align-items:end;gap:clamp(10px,2.1vw,30px);padding:clamp(14px,3vw,34px);border-radius:18px 18px 0 0;background:radial-gradient(ellipse at 93% 0%,#456b5c 0,transparent 58%),#162f28;color:#fff4de}
+.regional-season-intro{min-width:0}
 .regional-season-header .eyebrow{color:#ecd1aa}
-.regional-season-header h2{color:inherit;margin:7px 0 10px;font-size:clamp(28px,4vw,52px);line-height:1.04}
-.regional-season-header p{margin:0;color:#e3e7d9;max-width:65ch}
-.regional-season-stamp{min-width:98px;padding:10px 12px;border:1px solid #fff3db5c;border-radius:11px;display:grid;grid-template-columns:22px 1fr;gap:4px 8px;align-items:center;text-align:center;color:#ecd1aa}
+.regional-season-header h2{color:inherit;margin:5px 0 7px;font-size:clamp(26px,3.8vw,49px);line-height:1.04}
+.regional-season-header h2:focus-visible{outline:2px solid #ffcaab;outline-offset:3px;border-radius:4px}
+.regional-season-header p{margin:0;color:#e3e7d9;max-width:65ch;font-size:clamp(12px,1.2vw,15px);line-height:1.42}
+.regional-season-month{display:grid;gap:7px;min-width:0;padding:10px 12px;border:1px solid #f5dab273;border-radius:12px;background:#102b22c7}
+.regional-season-stamp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:#ffe0aa}
+.regional-season-stamp span{display:inline-flex;align-items:center;gap:5px;border-right:1px solid #f5dab273;padding-right:8px}
 .regional-season-stamp svg,.regional-season-area svg{width:18px;height:18px;flex:none}
-.regional-season-stamp b{font:600 1.65rem Georgia,serif}
-.regional-season-stamp span{grid-column:1/-1;color:#e3e7d9;font-size:.73rem}
-.regional-season-controls{display:flex;align-items:center;gap:18px;padding:12px clamp(14px,3.8vw,40px);margin-bottom:13px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--paper)}
-.regional-season-controls label{display:grid;gap:2px;flex:0 0 140px;font-weight:650;font-size:.78rem}
-.regional-season-controls select{width:100%;font-size:inherit;color:var(--ink);border-color:var(--line)}
-.regional-season-controls p{margin:3px 0}
+.regional-season-stamp b{font:600 1.15rem Georgia,serif;font-variant-numeric:tabular-nums}
+.regional-season-stamp strong{font:400 clamp(18px,2.7vw,27px)/1 var(--atlas-serif);overflow-wrap:anywhere}
+.regional-season-month label{display:grid;gap:3px;font-size:11px;font-weight:650;color:#fff4de}
+.regional-season-month select{margin:0;padding:6px 9px;width:100%;min-width:0;min-height:44px;font-size:16px;color:#f8f2e4;background:#203d31;border:1px solid #8da597;border-radius:8px;color-scheme:dark}
+.regional-season-context{display:flex;gap:7px 18px;flex-wrap:wrap;align-items:stretch;padding:9px clamp(12px,2.5vw,25px);margin-bottom:13px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--paper)}
+.regional-season-context p{margin:3px 0}
+.regional-season-scope{flex:1 1 270px;min-width:0;align-self:center}
+.regional-season-brief{flex:1 1 235px;min-width:0;padding:6px 9px;border-left:3px solid #83a28a;border-radius:4px;background:var(--bg)}
+.regional-season-brief .eyebrow{font-size:9px}
 #regionalSeasonStatus{font-weight:750;color:var(--ink)}
 .regional-season-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .regional-season-card{min-width:0;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
@@ -1923,22 +1930,16 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .regional-season-footer{padding:0 9px;margin:9px 0}
 .regional-season-overview{margin-top:13px}
 @media(max-width:620px){
- .regional-season-grid{grid-template-columns:1fr}
- .regional-season-header{align-items:center}
- .regional-season-stamp{min-width:69px;grid-template-columns:1fr;padding:6px}
+ .regional-season-grid,.regional-season-header{grid-template-columns:1fr}
+ .regional-season-header{gap:9px}
+ .regional-season-month{grid-template-columns:minmax(82px,.85fr) minmax(0,1.15fr);align-items:center;gap:6px 9px;padding:7px 9px}
  .regional-season-stamp svg{display:none}
- .regional-season-controls{gap:9px;flex-wrap:wrap}
- .regional-season-controls label{flex:1 1 105px}
- .regional-season-controls>div{flex:2 1 145px}
- .regional-season-controls select{font-size:16px}
 }
-#regionalSeasonTitle{scroll-margin-top:34px}
 .season-card-actions{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
 .season-card-actions .season-plan-action{margin:0}
 .season-region-action,.country-season-action{display:inline-flex;align-items:center;justify-content:flex-start;gap:7px;min-height:44px;text-align:left}
 .season-region-action>span,.country-season-action>span{flex:1}
 .season-region-action svg,.country-season-action svg{width:16px;height:16px;flex:none}
-@media(max-width:850px){#regionalSeasonTitle{scroll-margin-top:108px}}
 .atlas-city-photo-card figcaption:has(.atlas-city-photo-map){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
 .atlas-city-photo-map{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:44px}
 .atlas-city-photo-map svg,#countryMapPlacePlan svg{width:15px;height:15px;vertical-align:middle}

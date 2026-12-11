@@ -2189,10 +2189,15 @@ function regionalSeasonGuide(c){
  if(!edition)return '';
  const label=MONTHS[regionalMonth-1];
  return `<section id="regionalSeasons" class="regional-season-book" aria-labelledby="regionalSeasonTitle">
-  <div class="regional-season-header"><div><div class="eyebrow">Atlas field guide / ${esc(c.name)}</div><h2 id="regionalSeasonTitle" tabindex="-1">${esc(edition.title)}</h2><p>${esc(edition.contrast)}</p></div>
-  <div class="regional-season-stamp" aria-hidden="true">${atlasIcon('calendar')}<b id="regionalSeasonNumber">${String(regionalMonth).padStart(2,'0')}</b><span id="regionalSeasonLabel">${esc(label)}</span></div></div>
-  <div class="regional-season-controls"><label>Travel month<select id="regionalSeasonMonth" data-regional-action="month" onchange="pickRegionalMonth(this.value)">${MONTHS.map((m,i)=>`<option value="${i+1}"${i+1===regionalMonth?' selected':''}>${esc(m)}</option>`).join('')}</select></label>
-  <div><p class="fine" id="regionalSeasonStatus" role="status">${esc(label)} · ${edition.scenes.length} regions to compare</p><p class="fine">Seasonal patterns, not a live forecast. Photos show the places, not necessarily this month.</p>${regionalTrip?`<p class="fine">Trip brief: ${esc(seasonTripLabel(regionalTrip))} · no flights. The planner recalculates for the chosen base.</p>`:''}</div></div>
+  <div class="regional-season-header">
+   <div class="regional-season-intro"><div class="eyebrow">Atlas field guide / ${esc(c.name)}</div><h2 id="regionalSeasonTitle" tabindex="-1" aria-describedby="regionalSeasonIntro">${esc(edition.title)}</h2><p id="regionalSeasonIntro">${esc(edition.contrast)}</p></div>
+   <div class="regional-season-month"><div class="regional-season-stamp"><span aria-hidden="true">${atlasIcon('calendar')} <b id="regionalSeasonNumber">${String(regionalMonth).padStart(2,'0')}</b></span><strong id="regionalSeasonLabel" data-regional-month-name>${esc(label)}</strong></div>
+   <label for="regionalSeasonMonth">Travel month<select id="regionalSeasonMonth" data-regional-action="month" onchange="pickRegionalMonth(this.value)">${MONTHS.map((m,i)=>`<option value="${i+1}"${i+1===regionalMonth?' selected':''}>${esc(m)}</option>`).join('')}</select></label></div>
+  </div>
+  <div class="regional-season-context">
+   <div class="regional-season-scope"><p class="fine" id="regionalSeasonStatus" role="status">${esc(label)} · ${edition.scenes.length} regions to compare</p><p class="fine">Regional patterns, not a live forecast. Photos show the places, not necessarily this month.</p></div>
+   ${regionalTrip?`<div class="regional-season-brief"><div class="eyebrow">From your season search</div><p class="fine">Trip brief: ${esc(seasonTripLabel(regionalTrip))} · no flights. The planner recalculates for the chosen base.</p></div>`:''}
+  </div>
   <div class="regional-season-grid" id="regionalSeasonRows">${regionalSeasonRows(c)}</div>
   <p class="fine regional-season-footer">Each card starts a route in that area. Separate bases are not presented as a single trip.</p>
  </section>`;
@@ -3753,8 +3758,7 @@ function jumpRegionalGuide(){
  if(page!=='Country'||!ATLAS_REGIONAL_SEASONS[selected])return;
  if(profileTab!=='Seasons'){profileTab='Seasons';render()}
  const title=$('#regionalSeasonTitle');
- title?.focus({preventScroll:true});
- title?.scrollIntoView({block:'start',behavior:'instant'});
+ revealAtlasAction(title,title?.closest('.regional-season-header'),0);
  storeNavigation();
 }
 function seasonPlanButton(c){
