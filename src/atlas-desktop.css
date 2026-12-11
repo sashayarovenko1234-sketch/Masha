@@ -2277,3 +2277,11 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .planner-paused-shelf{border-inline-start:3px solid var(--rust)}
 .planner-paused-shelf>h2{font:500 clamp(24px,3vw,39px)/1.1 var(--atlas-serif);margin:7px 0}
 .planner-paused-shelf>p{color:var(--muted);margin:0}
+
+/* Keep the last applied estimate distinct from the draft above it. */
+.season-trip:has(#seasonDiscardDraft:not([hidden])){border-color:var(--rust)}
+.season-draft-gate:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:17px 0;padding:clamp(13px,2.4vw,25px);border:1px solid var(--line);border-inline-start:4px solid var(--rust);border-radius:14px;background:var(--paper)}
+.season-draft-gate h2{margin:4px 0;font:500 clamp(23px,3vw,38px)/1.08 var(--atlas-serif)}
+.season-draft-gate p{margin:5px 0 0;color:var(--muted);font-size:.88rem}
+.season-draft-gate button{justify-self:start;min-height:44px}
+@media(max-width:650px){.season-draft-gate:not([hidden]){grid-template-columns:minmax(0,1fr)}}
