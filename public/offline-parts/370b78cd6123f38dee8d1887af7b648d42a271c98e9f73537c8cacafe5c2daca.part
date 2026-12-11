@@ -966,10 +966,7 @@ function applyNavigation(route, previous={}, restore=false){
  }
  if(page==='World Map'&&restore)restoreWorldFocus(previous.world);
  if(page==='Seasons'&&restore)restoreSeasonFocus(previous.seasons);
- if(page==='Discover'&&restore&&previous.discover?.focus){
-  const key=previous.discover.focus;
-  [...document.querySelectorAll('#matches [data-discover-action]')].find(el=>el.dataset.discoverAction===key||el.dataset.discoverAction==='guide-'+key)?.focus({preventScroll:true});
- }
+ if(page==='Discover'&&restore)restoreDiscoverFocus(previous.discover);
  if(page==='Home'&&restore&&previous.homeChapter?.focus){
   const target=[...document.querySelectorAll('[data-home-chapter-focus]')].find(x=>x.dataset.homeChapterFocus===previous.homeChapter.focus);
   const focusKey=previous.homeChapter.focus;
@@ -3210,7 +3207,7 @@ function showWorld(){
 const opts=(arr,v)=>arr.map(x=>`<option value="${esc(x)}" ${String(x)===String(v)?'selected':''}>${esc(catName(String(x)))}</option>`).join('');const readInt=(id,min,max)=>Math.max(min,Math.min(max,Math.floor(Number($('#'+id).value)||min)));const monthSelect=()=>MONTHS.map((m,i)=>`<option value="${i+1}" ${i+1===month?'selected':''}>${m}</option>`).join('');const tierSelect=()=>opts(['economy','comfort','premium'],'comfort');function discover(){
  discoverSort='match';
  $('#app').innerHTML=`<section class="discover-brief" aria-labelledby="discoverTitle"><div class="discover-brief-intro"><div class="eyebrow">01 / Personal discovery</div><h1 id="discoverTitle">Find your next journey</h1><p>Set the timing, choose what you love, and see which countries fit your budget.</p><span class="discover-brief-seal">${atlasIcon('map')} ATLAS / 40 COUNTRIES</span></div>
- <form class="card pad discover-brief-form" novalidate onsubmit="event.preventDefault();findTrips()"><div class="eyebrow">The trip brief</div><div class="fields"><label>Travel month<select id="month">${monthSelect()}</select></label>${budgetNumber('days','Days',7,1,60,true)}${budgetNumber('people','Travellers',2,1,20,true)}${budgetNumber('limit','Total domestic budget (₽)',120000,0,1e8,true)}<label>Travel style<select id="tier">${tierSelect()}</select></label></div>
+ <form class="card pad discover-brief-form" novalidate onsubmit="event.preventDefault();findTrips(true)"><div class="eyebrow">The trip brief</div><div class="fields"><label>Travel month<select id="month">${monthSelect()}</select></label>${budgetNumber('days','Days',7,1,60,true)}${budgetNumber('people','Travellers',2,1,20,true)}${budgetNumber('limit','Total domestic budget (₽)',120000,0,1e8,true)}<label>Travel style<select id="tier">${tierSelect()}</select></label></div>
  <fieldset class="discover-interests"><legend>Your interests</legend><div class="chips">${allCats.map(x=>`<label><input type="checkbox" name="interest" value="${x}"><span>${atlasIcon(x)}${catName(x)}</span></label>`).join('')}</div></fieldset><p class="fine">Estimates exclude airfare and intercity fares. The budget is a hard group limit. Leave interests unchecked to keep all categories open.</p><div class="toolbar"><button type="submit" id="discoverSubmit" class="rust">${actionLabel('Find destinations')}</button><span id="discoverDraftBrief" role="status"></span></div></form></section><div id="matches" class="section"></div>`;
  for(const field of document.querySelectorAll("#app input,#app select"))field.addEventListener("input",()=>{updateDiscoverDraft();storeNavigation()});
  findTrips();
@@ -3278,23 +3275,34 @@ function updateDiscoverDraft(){
 }
 function reviewDiscoverBrief(){
  const target=discoverBriefState().errors[0]?.field||$('#discoverSubmit');
- target?.focus({preventScroll:true});
- target?.scrollIntoView({block:'center',behavior:'instant'});
+ revealAtlasAction(target,target?.closest('.budget-number,.toolbar')||target);
  storeNavigation();
 }
 function changeDiscoverSort(value){
  if(!Object.hasOwn(discoverSortOptions,value)||!submittedDiscovery)return;
  discoverSort=value;
  renderDiscoverMatches(submittedDiscovery);
- $('#discoverSort')?.focus({preventScroll:true});
+ revealAtlasAction($('#discoverSort'),$('.discover-results-head'));
  storeNavigation();
 }
 const discoverFields=['month','days','people','limit','tier'];
+const discoverFocusIds=new Set([...discoverFields,'discoverSubmit','discoverSort','discoverResultsTitle','discoverEdit']);
+function restoreDiscoverFocus(snapshot){
+ const key=snapshot?.focus;
+ if(discoverFocusIds.has(key)){
+  const target=document.getElementById(key);
+  revealAtlasAction(target,target?.closest('.discover-results-head,.budget-number')||target);
+ }else if(key){
+  const target=[...document.querySelectorAll('#matches [data-discover-action]')].find(el=>el.dataset.discoverAction===key||el.dataset.discoverAction==='guide-'+key);
+  revealAtlasAction(target,target?.closest('.discover-actions')||target);
+ }
+}
 const checkedDiscoverInterests=()=>[...document.querySelectorAll('#app input[name=interest]:checked')].map(e=>e.value);
 function stopDiscoverThumbs(){discoverThumbObserver?.disconnect();discoverThumbObserver=null}
 function discoverHistory(){
  if(page!=='Discover'||!$('#matches'))return null;
- const focus=document.activeElement?.closest('#matches [data-discover-action]')?.dataset.discoverAction;
+ const element=document.activeElement;
+ const focus=discoverFocusIds.has(element?.id)?element.id:element?.closest('#matches [data-discover-action]')?.dataset.discoverAction;
  return {draft:Object.fromEntries(discoverFields.map(id=>[id,$('#'+id).value])),interests:checkedDiscoverInterests(),submitted:submittedDiscovery,sort:discoverSort,focus};
 }
 function restoreDiscoverHistory(snapshot){
@@ -3315,16 +3323,18 @@ function restoreDiscoverHistory(snapshot){
   renderDiscoverMatches(submittedDiscovery);
  }
 }
-function findTrips(){
+function findTrips(revealResults=false){
  const {draft}=discoverBriefState();
  if(!draft){updateDiscoverDraft();reviewDiscoverBrief();return;}
  submittedDiscovery=draft;
  renderDiscoverMatches(submittedDiscovery);
+ if(revealResults)revealAtlasAction($('#discoverResultsTitle'),$('.discover-results-head'),0);
  if(!restoringHistory)storeNavigation();
 }
 function editDiscoverBrief(){
- const field=$('#limit');field?.focus({preventScroll:true});
- field?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ const field=$('#limit');
+ revealAtlasAction(field,field?.closest('.budget-number'));
+ storeNavigation();
 }
 function renderDiscoverMatches(q){
  const {m,days,people,limit,tier,interests}=q;
@@ -3336,9 +3346,10 @@ function renderDiscoverMatches(q){
  const results=$('#matches');
  const closest=excluded.reduce((best,row)=>!best||row.cost.total<best.cost.total?row:best,null);
  const details=matches.length?`${discoverMatch(matches[0],0,q)}${matches.length>1?`<div class="discover-grid">${matches.slice(1).map((x,i)=>discoverMatch(x,i+1,q)).join('')}</div>`:''}`
-  :`<div class="card pad discover-empty"><div class="eyebrow">The budget stays firm</div><h3>No matches under this limit</h3><p>${closest?`The lowest estimate is ${rub(closest.cost.total)} for ${esc(cBy(closest.id).name)}, ${rub(closest.cost.total-limit)} above your group cap.`:'There are no comparable estimates for this search.'}</p><p class="fine">Try fewer days, a different travel style or a higher budget.</p><button type="button" onclick="editDiscoverBrief()">Edit trip brief ↑</button></div>`;
+  :`<div class="card pad discover-empty"><div class="eyebrow">The budget stays firm</div><h3>No matches under this limit</h3><p>${closest?`The lowest estimate is ${rub(closest.cost.total)} for ${esc(cBy(closest.id).name)}, ${rub(closest.cost.total-limit)} above your group cap.`:'There are no comparable estimates for this search.'}</p><p class="fine">Try fewer days, a different travel style or a higher budget.</p></div>`;
  const order=matches.length>1?`<label class="discover-sort-label">Sort results<select id="discoverSort" onchange="changeDiscoverSort(this.value)">${Object.entries(discoverSortOptions).map(([key,label])=>`<option value="${key}" ${key===discoverSort?'selected':''}>${label}</option>`).join('')}</select></label>`:'';
- results.innerHTML=`<div class="discover-results-head"><div class="discover-results-meta"><div><div class="eyebrow">${esc(MONTHS[m-1])} · ${days} ${days===1?'day':'days'} · ${people} ${people===1?'traveller':'travellers'}</div><h2 aria-live="polite">${matches.length} ${matches.length===1?'match':'matches'}</h2></div>${order}</div><p class="fine">Planning score, not a probability: 55% broad seasonal suitability and 45% interest coverage. Group budget: ${rub(limit)}. Estimates exclude airfare and intercity fares. ${excluded.length?excluded.length+' over budget. ':''}${unknown.length?unknown.length+' with insufficient data.':''}</p></div><section id="discoverDraftGate" class="discover-draft-gate" aria-labelledby="discoverDraftTitle" hidden><div><div class="eyebrow">Search results / Last applied</div><h3 id="discoverDraftTitle">Update your search before planning</h3><p id="discoverDraftResults">Showing results for the last submitted trip brief. You can still browse the guides and photos.</p></div><button type="button" onclick="reviewDiscoverBrief()">${actionLabel('Review trip brief')}</button></section>${details}`;
+ const rejected=[excluded.length?excluded.length+' over budget':'',unknown.length?unknown.length+' with insufficient data':''].filter(Boolean).join(' · ');
+ results.innerHTML=`<section class="discover-results-head" aria-labelledby="discoverResultsTitle"><div class="discover-results-meta"><div><div class="eyebrow">Applied brief / ${esc(MONTHS[m-1])} · ${days} ${days===1?'day':'days'} · ${people} ${people===1?'traveller':'travellers'}</div><h2 id="discoverResultsTitle" tabindex="-1">${matches.length} ${matches.length===1?'match':'matches'}</h2></div><div class="discover-result-cap"><span>Group limit · ${esc(catName(tier))}</span><strong>${rub(limit)}</strong></div></div><div class="discover-result-tools"><button type="button" id="discoverEdit" onclick="editDiscoverBrief()">${actionLabel('Edit trip brief','left')}</button>${order}</div><p class="fine">Estimates exclude airfare and intercity fares.${rejected?' '+esc(rejected)+'.':''}</p><details class="discover-result-method"><summary>About the match score</summary><p class="fine">This planning score is not a probability. It weighs broad seasonal suitability (55%) and interest coverage (45%).</p></details></section><section id="discoverDraftGate" class="discover-draft-gate" aria-labelledby="discoverDraftTitle" hidden><div><div class="eyebrow">Search results / Last applied</div><h3 id="discoverDraftTitle">Update your search before planning</h3><p id="discoverDraftResults">Showing results for the last submitted trip brief. You can still browse the guides and photos.</p></div><button type="button" onclick="reviewDiscoverBrief()">${actionLabel('Review trip brief')}</button></section>${details}`;
  updateDiscoverDraft();
  discoverThumbObserver=observeDeferredPhotos(results);
 }
