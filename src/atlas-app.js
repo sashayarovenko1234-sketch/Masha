@@ -3168,6 +3168,21 @@ function validateTripNumberFields(ids,incomplete){
  }
  return errors;
 }
+// Native number fields expose incomplete keystrokes as badInput and an empty value.
+function noteNumberEdit(pending,field){
+ if(field.validity.badInput)pending.add(field.id);
+ else pending.delete(field.id);
+}
+function pendingNumbers(fields,pending){
+ return fields.filter(id=>$('#'+id).validity.badInput||pending.has(id));
+}
+function restorePendingNumber(pending,field,value,incomplete){
+ if((Array.isArray(incomplete)&&incomplete.includes(field.id))||
+    (typeof value==='string'&&value!==''&&field.value===''))pending.add(field.id);
+}
+function budgetCapRecovery(id,description,action,attrs=''){
+ return `<div id="${id}" class="budget-cap-recovery" hidden><div><strong>Choose what to do with the cap</strong><small>${description}</small></div><button type="button" ${attrs} onclick="${action}">Use no group cap</button></div>`;
+}
 function calc(focusError=false){
  const errors=validateTripNumberFields(budgetFields,budgetIncompleteFields),status=$('#budgetValidationStatus'),quick=$('#budgetQuick');
  const message=errors.length?'Check '+errors.length+' '+(errors.length===1?'field: ':'fields: ')+errors.map(e=>e.label).join(', ')+'.':'';
@@ -3228,8 +3243,7 @@ function plannerNumberErrors(){
  return validateTripNumberFields(plannerNumberFields,plannerIncompleteFields);
 }
 function plannerNumberEdited(field){
- if(field.validity.badInput)plannerIncompleteFields.add(field.id);
- else plannerIncompleteFields.delete(field.id);
+ noteNumberEdit(plannerIncompleteFields,field);
  makePlan();
 }
 function choosePlannerDuration(days){
@@ -3240,7 +3254,7 @@ function choosePlannerDuration(days){
 const plannerFields=['days','people','tier','room','reserve','limit','hub','routeMode','maxHubs','focus','transfer','planMonth','planAnchor'];
 function plannerHistory(){
  if(page!=='Trip Planner'||!$('#hub'))return null;
- return {country:$('#country').value,journalDay:planJournalDay,budgetOrigin:plannerBudgetOrigin,interests:planInterests,mustVisit:planMustVisit,focusStop:document.activeElement?.dataset?.planStop,focusPreparation:document.activeElement?.id==='plannerPrep',focusSavedTrips:document.activeElement?.id==='savedTripCollection',focusInput:plannerNumberFields.includes(document.activeElement?.id)?document.activeElement.id:null,incomplete:plannerNumberFields.filter(id=>$('#'+id).validity.badInput||plannerIncompleteFields.has(id)),fields:Object.fromEntries(plannerFields.map(id=>[id,$('#'+id).value]))};
+ return {country:$('#country').value,journalDay:planJournalDay,budgetOrigin:plannerBudgetOrigin,interests:planInterests,mustVisit:planMustVisit,focusStop:document.activeElement?.dataset?.planStop,focusPreparation:document.activeElement?.id==='plannerPrep',focusSavedTrips:document.activeElement?.id==='savedTripCollection',focusInput:plannerNumberFields.includes(document.activeElement?.id)?document.activeElement.id:null,incomplete:pendingNumbers(plannerNumberFields,plannerIncompleteFields),fields:Object.fromEntries(plannerFields.map(id=>[id,$('#'+id).value]))};
 }
 function restorePlannerHistory(snapshot){
  if(snapshot?.country!==$('#country')?.value||!snapshot?.fields)return;
@@ -3255,7 +3269,7 @@ function restorePlannerHistory(snapshot){
   if(typeof value==='string'&&(field.type!=='select-one'||[...field.options].some(o=>o.value===value)))field.value=value;
   // A native number input cannot replay a partial token such as a bare minus.
   // Keep the unresolved field paused instead of silently turning it into an optional zero.
-  if(plannerNumberFields.includes(id)&&((Array.isArray(snapshot.incomplete)&&snapshot.incomplete.includes(id))||(typeof value==='string'&&value!==''&&field.value==='')))plannerIncompleteFields.add(id);
+  if(plannerNumberFields.includes(id))restorePendingNumber(plannerIncompleteFields,field,value,snapshot.incomplete);
  }
  makePlan();
 }
@@ -3880,6 +3894,7 @@ function exportPlan(){if(page==='Trip Planner'&&latestPlanText&&!plannerNumberEr
 let seasonFilterRegion='',seasonFilterCategory='all',seasonMonth=month,seasonTrip=null,seasonRestore=null;
 const seasonTripDefaults={days:7,people:2,limit:0,tier:'comfort'};
 const seasonNumbers=['seasonDays','seasonPeople','seasonLimit'],seasonBriefFields=[...seasonNumbers,'seasonTier'];
+const seasonIncompleteFields=new Set();
 function validSeasonTrip(trip){
  if(!trip||!Number.isInteger(trip.days)||trip.days<1||trip.days>60||!Number.isInteger(trip.people)||trip.people<1||trip.people>20||!Number.isInteger(trip.limit)||trip.limit<0||trip.limit>1e8||!['economy','comfort','premium'].includes(trip.tier))return null;
  return {days:trip.days,people:trip.people,limit:trip.limit,tier:trip.tier};
@@ -3890,10 +3905,11 @@ function seasonBudgetForm(){
  <div class="season-trip-fields">${budgetNumber('seasonDays','Days',t.days,1,60,true)}${budgetNumber('seasonPeople','Travellers',t.people,1,20,true)}<label>Travel style<select id="seasonTier">${opts(['economy','comfort','premium'],t.tier)}</select></label>${budgetNumber('seasonLimit','Group budget limit (₽)',t.limit,0,1e8,false,{hint:'seasonTripAssumptions'})}</div>
  <p class="fine" id="seasonTripAssumptions">Estimates are for one hub, up to 2 people per room, with a 10% reserve. No airfare or intercity legs. Zero or blank means no budget cap.</p>
  <p id="seasonBriefStatus" class="budget-validation-status" role="status" aria-atomic="true"></p>
+ ${budgetCapRecovery('seasonCapRecovery','This only clears the draft cap. Apply the trip budget to update suggestions.','clearUnfinishedSeasonCap()','data-season-action="clear-cap"')}
  <div class="row"><button type="submit" class="rust" id="seasonSubmit" data-season-action="trip-submit">Apply trip budget</button><button type="button" id="seasonDiscardDraft" onclick="discardSeasonBrief()" hidden>Discard edits</button><button type="button" id="seasonClearTrip" onclick="clearSeasonBudget()" hidden>Remove trip budget</button></div></form></details>`;
 }
 function seasonBriefState(){
- const errors=validateTripNumberFields(seasonNumbers);
+ const errors=validateTripNumberFields(seasonNumbers,seasonIncompleteFields);
  const trip=errors.length?null:validSeasonTrip({days:$('#seasonDays').valueAsNumber,people:$('#seasonPeople').valueAsNumber,limit:$('#seasonLimit').valueAsNumber||0,tier:$('#seasonTier').value});
  const applied=seasonTrip||seasonTripDefaults;
  return {errors,trip,dirty:!trip||Object.keys(applied).some(k=>trip[k]!==applied[k])};
@@ -3904,8 +3920,9 @@ function updateSeasonBrief(){
  if(status.textContent!==message)status.textContent=message;
  $('#seasonTripSummary').textContent=dirty?'Unapplied edits · '+(seasonTrip?'last applied budget below':'no budget applied'):seasonTrip?seasonTripLabel(seasonTrip):'Narrow the calendar by a group estimate in ₽';
  $('#seasonDiscardDraft').hidden=!dirty;
+ $('#seasonCapRecovery').hidden=!errors.some(e=>e.field.id==='seasonLimit');
  gate.hidden=!dirty;
- gate.querySelector('p').textContent=seasonTrip?'Prices and suggestions below use the last applied budget.':'Suggestions below do not use your draft budget.';
+ gate.querySelector('p').textContent=(errors.length?'Some entries need attention. ':'')+(seasonTrip?'Prices and suggestions below use the last applied budget.':'Suggestions below do not use your draft budget.');
  for(const button of $('#seasonResults').querySelectorAll('[data-season-plan]')){
   const label=dirty?'Review trip budget':'Plan '+MONTHS[seasonMonth-1]+' trip';
   button.querySelector('span').textContent=label;
@@ -3939,7 +3956,15 @@ function editSeasonBudget(){
  revealAtlasAction(limit,limit.closest('.budget-number'));
  storeNavigation();
 }
+function clearUnfinishedSeasonCap(){
+ if(!seasonBriefState().errors.some(e=>e.field.id==='seasonLimit'))return;
+ $('#seasonLimit').value='';
+ seasonIncompleteFields.delete('seasonLimit');
+ updateSeasonBrief();
+ reviewSeasonBrief();
+}
 function setSeasonBrief(t){
+ seasonIncompleteFields.clear();
  for(const [id,value] of [['seasonDays',t.days],['seasonPeople',t.people],['seasonLimit',t.limit],['seasonTier',t.tier]])$('#'+id).value=value;
 }
 function discardSeasonBrief(){
@@ -3964,7 +3989,7 @@ function seasonHistory(){
  const current=document.activeElement, card=current?.closest('.season-country-list .tile');
  const guideId=current?.dataset.catalogResult;
  const action=current?.dataset.seasonAction||(seasonBriefFields.includes(current?.id)?current.id:guideId?'guide-'+guideId:card?.querySelector('[data-season-plan]')&&'guide-'+card.querySelector('[data-season-plan]').dataset.seasonPlan);
- return {month:seasonMonth,region:seasonFilterRegion,category:seasonFilterCategory,trip:seasonTrip,draft:Object.fromEntries(seasonBriefFields.map(id=>[id,$('#'+id).value])),panelOpen:$('#seasonTripPanel').open,action,monthFocus:current?.dataset.seasonMonth};
+ return {month:seasonMonth,region:seasonFilterRegion,category:seasonFilterCategory,trip:seasonTrip,incomplete:pendingNumbers(seasonNumbers,seasonIncompleteFields),draft:Object.fromEntries(seasonBriefFields.map(id=>[id,$('#'+id).value])),panelOpen:$('#seasonTripPanel').open,action,monthFocus:current?.dataset.seasonMonth};
 }
 function loadSeasonHistory(snapshot){
  if(Number.isInteger(snapshot.month)&&snapshot.month>=1&&snapshot.month<=12)seasonMonth=snapshot.month;
@@ -3983,6 +4008,7 @@ function restoreSeasonFocus(snapshot){
  revealAtlasAction(target,target?.closest('.season-results-head,.season-control-head,.budget-number,.season-postcard-actions,.season-card-actions')||target);
 }
 function seasonExplorer(){
+ seasonIncompleteFields.clear();
  $('#app').innerHTML=`<section class="season-studio" aria-labelledby="seasonHeroTitle">
   <div class="season-masthead"><div class="season-masthead-photo" id="seasonMastheadPhoto" aria-hidden="true"></div><div class="season-masthead-copy"><div class="eyebrow">The atlas by month</div><h1 id="seasonHeroTitle">Where to go, month by month.</h1><p>Start with when you can travel. Find a destination, then turn the season into an itinerary.</p></div><div class="season-masthead-index" id="seasonMastheadIndex" aria-hidden="true"></div></div>
   <section class="card pad season-workspace" aria-labelledby="seasonCalendarTitle"><div class="season-control-head"><div><div class="eyebrow">01 / Travel window</div><h2 id="seasonCalendarTitle" tabindex="-1" data-season-action="calendar-title">Destination calendar</h2></div><div class="season-filters"><label>Region<select id="seasonRegion" data-season-action="region" onchange="seasonResults()"><option value="">All regions</option>${mapRegions().map(r=>`<option value="${esc(r)}" ${r===seasonFilterRegion?'selected':''}>${esc(r)}</option>`).join('')}</select></label><label>Interest<select id="seasonCat" data-season-action="interest" onchange="seasonResults()"><option value="all">All categories</option>${allCats.map(x=>`<option value="${esc(x)}" ${x===seasonFilterCategory?'selected':''}>${catName(x)}</option>`).join('')}</select></label></div></div><div id="seasonMonthGrid" class="season-month-grid" role="group" aria-label="Travel month"></div><div class="season-calendar-tail"><p class="fine season-explainer">Bars count the countries suggested for each month with these filters. They do not measure weather, demand or prices.</p><button type="button" id="seasonShowResults" data-season-action="show-results" onclick="showSeasonSuggestions()">${actionLabel('View suggestions')}</button></div>${seasonBudgetForm()}</section><section id="seasonDraftGate" class="season-draft-gate" aria-labelledby="seasonDraftTitle" hidden><div><div class="eyebrow">Trip budget / Draft</div><h2 id="seasonDraftTitle">Apply your edits before planning</h2><p></p></div><button type="button" onclick="reviewSeasonBrief()">${actionLabel('Review trip budget')}</button></section><div id="seasonResults" class="section"></div>
@@ -3991,11 +4017,15 @@ function seasonExplorer(){
   for(const id of seasonBriefFields){
    const value=seasonRestore.draft?.[id];
    if(typeof value==='string'&&(id!=='seasonTier'||['economy','comfort','premium'].includes(value)))$('#'+id).value=value;
+   if(seasonNumbers.includes(id))restorePendingNumber(seasonIncompleteFields,$('#'+id),value,seasonRestore.incomplete);
   }
   if(typeof seasonRestore.panelOpen==='boolean')$('#seasonTripPanel').open=seasonRestore.panelOpen;
   seasonRestore=null;
  }
- for(const id of seasonBriefFields)$('#'+id).addEventListener('input',()=>{updateSeasonBrief();storeNavigation()});
+ for(const id of seasonBriefFields)$('#'+id).addEventListener('input',()=>{
+  if(seasonNumbers.includes(id))noteNumberEdit(seasonIncompleteFields,$('#'+id));
+  updateSeasonBrief();storeNavigation();
+ });
  seasonResults();
 }
 function selectSeasonMonth(index){
@@ -4100,19 +4130,26 @@ let compareIds=['0','2','18'];
 let compareMonth=month;
 const chartColors=['#719a83','#bd805e','#7598a8'];
 const compareNumberFields=['compareDays','comparePeople','compareLimit'];
+const compareIncompleteFields=new Set();
 const compareFields=['compare0','compare1','compare2','compareDays','comparePeople','compareTier','compareMonth','compareLimit'];
 function compareOptions(value,optional=false){return (optional?'<option value="">No third country</option>':'')+DATA.map(c=>'<option value="'+c.id+'" '+(c.id===value?'selected':'')+'>'+esc(c.name)+'</option>').join('')}
 function compare(){
+ compareIncompleteFields.clear();
  compareIds[0]=selected;
  $('#app').innerHTML=`<section class="compare-brief" aria-labelledby="compareTitle"><div class="compare-brief-intro"><div class="eyebrow">01 / Destination studio</div><h1 id="compareTitle">Compare destinations</h1><p>Same trip, different countries. See how far your budget goes before choosing where to travel.</p><div class="compare-brief-seal">${atlasIcon('map')} <span>ATLAS / FIELD EDITION</span></div></div>
   <div class="compare-controls"><span class="eyebrow">The shared trip brief</span><div class="compare-selectors">${['First country','Second country','Third country (optional)'].map((x,i)=>'<label>'+x+'<select id="compare'+i+'" onchange="compareRows()">'+compareOptions(compareIds[i],i===2)+'</select></label>').join('')}</div>
    <div class="fields compare-trip-settings" id="compareTripFields">${budgetNumber('compareDays','Days',7,1,60,true)}${budgetNumber('comparePeople','Travellers',2,1,20,true)}<label>Travel style<select id="compareTier">${tierSelect()}</select></label><label>Travel month<select id="compareMonth">${opts(MONTHS,MONTHS[compareMonth-1])}</select></label>${budgetNumber('compareLimit','Group budget cap (₽)','',0,100000000,false,{hint:'compareAssumptions',placeholder:'No limit',extra:'compare-cap-input'})}</div>
    <p class="fine compare-control-note" id="compareAssumptions">Single-hub estimates in ₽, with two people per room and 10% reserve. Airfare and intercity fares are not included. Month changes seasonal suggestions only. Leave the cap blank for no limit.</p>
-   <div class="compare-live-preview"><div id="compareLiveSummary" role="status" aria-atomic="true"></div><button id="compareSeeMatch" type="button" aria-controls="compareMatchTitle" onclick="openComparePreview()">${actionLabel('See recommendation')}</button></div></div></section><div id="compareRows"></div>`;
+   <div class="compare-live-preview"><div id="compareLiveSummary" role="status" aria-atomic="true"></div><button id="compareSeeMatch" type="button" data-compare-action="preview" aria-controls="compareMatchTitle" onclick="openComparePreview()">${actionLabel('See recommendation')}</button></div>
+   ${budgetCapRecovery('compareCapRecovery','A blank cap compares all destinations without a spending limit.','clearUnfinishedCompareCap()','data-compare-action="clear-cap"')}
+  </div></section><div id="compareRows"></div>`;
  compareFields.slice(3).forEach(id=>{
   const field=$('#'+id);
   // A blur-driven rebuild removes the button tapped immediately after editing.
-  field.addEventListener(field.type==='number'?'input':'change',compareRows);
+  field.addEventListener(field.type==='number'?'input':'change',()=>{
+   if(compareNumberFields.includes(id))noteNumberEdit(compareIncompleteFields,field);
+   compareRows();
+  });
  });
  compareRows();
 }
@@ -4123,9 +4160,20 @@ function openComparePreview(){
  const bad=$('.compare-trip-settings [aria-invalid="true"]');
  if(!bad){jumpToComparison('compareMatchTitle');return;}
  revealAtlasAction(bad,bad.closest('.budget-number')||bad);
+ storeNavigation();
+}
+function clearUnfinishedCompareCap(){
+ if(!validateTripNumberFields(compareNumberFields,compareIncompleteFields).some(e=>e.field.id==='compareLimit'))return;
+ $('#compareLimit').value='';
+ compareIncompleteFields.delete('compareLimit');
+ compareRows();
+ const bad=$('.compare-trip-settings [aria-invalid="true"]');
+ if(bad)openComparePreview();
+ else revealAtlasAction($('#compareSeeMatch'),$('.compare-live-preview'));
+ storeNavigation();
 }
 function startComparisonPlan(id,trigger){
- if(page!=='Compare'||!compareIds.includes(id)||!cBy(id)||validateTripNumberFields(compareNumberFields).length)return;
+ if(page!=='Compare'||!compareIds.includes(id)||!cBy(id)||validateTripNumberFields(compareNumberFields,compareIncompleteFields).length)return;
  trigger.focus({preventScroll:true});
  navigateAtlas({page:'Trip Planner',id},{tripSeed:{month:compareMonth,category:'all',trip:comparisonTrip()}});
 }
@@ -4180,18 +4228,23 @@ function compareOverview(rows,monthIndex){
 }
 function comparisonHistory(){
  if(page!=='Compare'||!$('#compare0'))return null;
- return {...Object.fromEntries(compareFields.map(id=>[id,$('#'+id).value])),focus:document.activeElement?.dataset?.compareAction};
+ return {...Object.fromEntries(compareFields.map(id=>[id,$('#'+id).value])),focus:document.activeElement?.dataset?.compareAction,input:compareNumberFields.includes(document.activeElement?.id)?document.activeElement.id:null,incomplete:pendingNumbers(compareNumberFields,compareIncompleteFields)};
 }
 function restoreComparisonHistory(snapshot){
  if(!snapshot)return;
  for(const id of compareFields){
   const field=$('#'+id), value=snapshot[id];
   if(typeof value==='string'&&(field.type!=='select-one'||[...field.options].some(o=>o.value===value)))field.value=value;
+  if(compareNumberFields.includes(id))restorePendingNumber(compareIncompleteFields,field,value,snapshot.incomplete);
  }
  compareRows();
 }
 function restoreCompareFocus(snapshot){
- if(snapshot?.focus)[...document.querySelectorAll('[data-compare-action]')].find(el=>el.dataset.compareAction===snapshot.focus)?.focus({preventScroll:true});
+ const target=compareNumberFields.includes(snapshot?.input)?document.getElementById(snapshot.input):
+  snapshot?.focus?[...document.querySelectorAll('[data-compare-action]')].find(el=>el.dataset.compareAction===snapshot.focus):null;
+ if(target?.id==='compareSeeMatch'||target?.dataset.compareAction==='clear-cap'||compareNumberFields.includes(target?.id))
+  revealAtlasAction(target,target.closest('.budget-number,.budget-cap-recovery,.compare-live-preview')||target);
+ else target?.focus({preventScroll:true});
 }
 function comparisonCard({c,cost,metrics},index,best,limit){
  const photo=atlasPhotosEnabled&&atlasPhoto(c), season=c.months.includes(compareMonth),fitState=cost?compareFit({c,cost},compareMonth,limit).state:'paused';
@@ -4268,7 +4321,8 @@ function comparisonLedger(rows){
 function compareRows(){
  compareMonth=MONTHS.indexOf($('#compareMonth').value)+1;
  compareIds=[0,1,2].map(i=>$('#compare'+i).value);
- const errors=validateTripNumberFields(compareNumberFields),live=$('#compareLiveSummary'),jump=$('#compareSeeMatch');
+ const errors=validateTripNumberFields(compareNumberFields,compareIncompleteFields),live=$('#compareLiveSummary'),jump=$('#compareSeeMatch');
+ $('#compareCapRecovery').hidden=!errors.some(e=>e.field.id==='compareLimit');
  live.closest('.compare-live-preview').classList.toggle('compare-estimates-paused',errors.length>0);
  const jumpLabel=errors.length?'Review trip brief':'See recommendation';
  if(jump.textContent.trim()!==jumpLabel)jump.innerHTML=actionLabel(jumpLabel);

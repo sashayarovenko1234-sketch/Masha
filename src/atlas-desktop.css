@@ -1472,9 +1472,9 @@ html[data-theme="dark"] .compare-cap-chip.over{color:#ffe0b9;background:#463122;
 .compare-ledger tfoot{font-weight:750}
 .compare-ledger tfoot th{position:sticky;left:0;background:var(--paper);text-align:left}
 .compare-ledger .compare-table{min-width:420px}
-.compare-section-index{display:grid;gap:12px;margin:18px 0;padding:clamp(12px,1.8vw,22px);border:1px solid var(--line);border-inline-start:4px solid var(--rust);border-radius:14px;background:var(--paper)}
+.compare-section-index{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:18px 0;padding:clamp(12px,1.8vw,22px);border:1px solid var(--line);border-inline-start:4px solid var(--rust);border-radius:14px;background:var(--paper)}
 .compare-index-head h2{margin:2px 0;font:400 clamp(22px,2.4vw,36px)/1.12 var(--atlas-serif);letter-spacing:-.025em}
-.compare-index-head p{margin:2px 0 0;color:var(--muted);font-size:.84rem}
+.compare-index-head p{margin:2px 0 0;color:var(--muted);font-size:.84rem;white-space:normal;overflow-wrap:anywhere}
 .compare-jump-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .compare-jump-links button{min-height:44px;min-width:0;padding:7px 10px;display:flex;align-items:center;gap:8px;line-height:1.24;text-align:left;background:var(--paper);overflow-wrap:anywhere;transition:background .16s ease,border-color .16s ease}
 .compare-jump-links button:hover,.compare-jump-links button:focus-visible{border-color:var(--rust);background:color-mix(in srgb,var(--rust) 7%,var(--paper))}
@@ -2615,3 +2615,12 @@ html[data-theme="dark"] .atlas-pack-progress .atlas-pack-scope-month{background:
  .season-receipt-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  .season-receipt-actions button{min-width:0;padding-inline:5px;font-size:11px}
 }
+
+
+/* Shared budget recovery: optional does not mean “silently discard an unfinished amount”. */
+.budget-cap-recovery:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.6rem 1rem;margin:.75rem 0;padding:.65rem .8rem;border:1px solid var(--line);border-inline-start:3px solid var(--rust);border-radius:.7rem;background:var(--bg);color:var(--ink)}
+.budget-cap-recovery>div{display:grid;gap:.1rem}
+.budget-cap-recovery strong{font-size:.92rem}
+.budget-cap-recovery small{color:var(--muted);line-height:1.35}
+.budget-cap-recovery button{justify-self:start;min-height:44px;padding:.4rem .7rem;border-radius:.5rem;font-size:.81rem}
+@media(max-width:600px){.budget-cap-recovery:not([hidden]){grid-template-columns:minmax(0,1fr)}}
