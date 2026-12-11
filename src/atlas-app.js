@@ -3206,32 +3206,58 @@ function readyItineraries(c,choices,month,d,p,limit,tier,mode){
 
 const journalKind=day=>day.transfer?'transfer':day.items.length?'explore':'flexible';
 const journalKindLabel={transfer:'Transfer',explore:'Places to visit',flexible:'Flexible'};
-function chooseJournalDay(day){
- const target=$('#journal-day-title-'+day);
- if(!target||!Number.isInteger(day))return;
- planJournalDay=day;
- for(const button of document.querySelectorAll('[data-journal-day]')){
-  if(+button.dataset.journalDay===day)button.setAttribute('aria-current','step');
+function syncJournalIndex(){
+ const rail=$('#atlasJournalIndex .journal-days');
+ if(!rail)return null;
+ const buttons=[...rail.querySelectorAll('[data-journal-day]')];
+ const current=buttons[planJournalDay-1];
+ if(!current)return null;
+ for(const button of buttons){
+  if(button===current)button.setAttribute('aria-current','step');
   else button.removeAttribute('aria-current');
  }
- target.focus({preventScroll:true});
+ $('#journalCurrentPosition').textContent='Day '+planJournalDay+' of '+buttons.length;
+ $('#journalCurrentDetail').textContent=current.dataset.journalDetail;
+ const picker=$('#journalPickDay');
+ if(picker)picker.value=String(planJournalDay);
+ // Restore only the horizontal strip, not the document’s independently restored scroll.
+ const track=rail.getBoundingClientRect(),tab=current.getBoundingClientRect();
+ const left=tab.left-track.left-3,right=tab.right-track.right+3;
+ if(left<0||right>0)rail.scrollTo({left:rail.scrollLeft+(left<0?left:right),behavior:'instant'});
+ return current;
+}
+function chooseJournalDay(day){
+ if(!Number.isInteger(day))return;
+ const target=$('#journal-day-title-'+day);
+ if(!target)return;
+ planJournalDay=day;
+ syncJournalIndex();
  target.scrollIntoView({block:'start',behavior:'instant'});
+ revealAtlasAction(target);
  storeNavigation();
 }
 function returnToJournalIndex(day){
- const tab=$('[data-journal-day="'+day+'"]');
- tab?.focus({preventScroll:true});
- tab?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ planJournalDay=day;
+ const tab=syncJournalIndex();
+ if(!tab)return;
+ const index=tab.closest('.journal-index');
+ index?.scrollIntoView({block:'center',behavior:'instant'});
+ revealAtlasAction(tab);
+ storeNavigation();
 }
 function journalIndex(schedule){
+ const entries=schedule.map((day,i)=>{
+  const n=i+1,kind=journalKind(day);
+  const city=day.transfer?day.transfer.from+' to '+day.transfer.to:day.city;
+  return {n,kind,detail:journalKindLabel[kind]+' · '+city};
+ });
+ const tabs=entries.map(({n,kind,detail})=>`<button type="button" class="is-${kind}" data-journal-day="${n}" data-journal-detail="${esc(detail)}" ${n===planJournalDay?'aria-current="step"':''} aria-label="${esc('Day '+n+': '+detail)}" aria-controls="journal-day-${n}" onclick="chooseJournalDay(${n})">${String(n).padStart(2,'0')}</button>`).join('');
+ const picker=entries.length>7?`<form class="journal-picker" onsubmit="event.preventDefault();chooseJournalDay(Number(this.elements.day.value))"><label for="journalPickDay">Jump to a day<select name="day" id="journalPickDay">${entries.map(({n,detail})=>`<option value="${n}" ${n===planJournalDay?'selected':''}>${esc('Day '+n+' · '+detail)}</option>`).join('')}</select></label><button type="submit">Go to day</button></form>`:'';
  return `<nav id="atlasJournalIndex" class="journal-index" aria-label="Jump to an itinerary day">
  <div class="journal-index-head"><div class="eyebrow">03 / Travel journal</div><h3>Day by day</h3></div>
  <div class="journal-key"><span class="is-explore">Places</span><span class="is-transfer">Transfer</span><span class="is-flexible">Flexible</span></div>
- <div class="journal-days">${schedule.map((day,i)=>{
-  const n=i+1,kind=journalKind(day);
-  const city=day.transfer?day.transfer.from+' to '+day.transfer.to:day.city;
-  return `<button type="button" class="is-${kind}" data-journal-day="${n}" ${n===planJournalDay?'aria-current="step"':''} aria-label="${esc('Day '+n+': '+journalKindLabel[kind]+' · '+city)}" aria-controls="journal-day-${n}" onclick="chooseJournalDay(${n})">${String(n).padStart(2,'0')}</button>`;
- }).join('')}</div></nav>`;
+ <div class="journal-current"><span class="eyebrow">Current day</span><strong id="journalCurrentPosition">${'Day '+planJournalDay+' of '+entries.length}</strong><span id="journalCurrentDetail">${esc(entries[planJournalDay-1]?.detail||'')}</span></div>
+ ${picker}<div class="journal-days">${tabs}</div></nav>`;
 }
 function planDay(c,day,index){
  const n=index+1,label='Day '+n,number=String(n).padStart(2,'0'), titleAttrs='id="journal-day-title-'+n+'" tabindex="-1"';
@@ -3500,6 +3526,7 @@ function makePlan(){
  planJournalDay=Math.min(route.schedule.length,Math.max(1,planJournalDay));
  const daysHtml=route.schedule.map((day,index)=>planDay(c,day,index)).join('');
  $('#plan').innerHTML='<div class="split"><div><h2>'+esc(c.name)+' · '+d+' days</h2><div class="route-track">'+route.stops.map((x,i)=>'<span>'+esc(x.city)+'</span>'+(i<route.stops.length-1?'<b>→</b>':'')).join('')+'</div>'+plannerInterestCoverage(c,route)+'<div class="plan-overview" aria-label="Itinerary at a glance"><div><strong>'+route.stops.length+'</strong><span>Travel hubs</span></div><div><strong>'+route.schedule.reduce((n,x)=>n+x.items.length,0)+'</strong><span>Planned places</span></div><div><strong>'+route.legs.length+'</strong><span>Transfer days</span></div></div><p class="notice">Suggested sequence only. A reserved transfer day does not guarantee that the connection is feasible. Confirm actual transport, accommodation, distances and hours.</p>'+routeCheck+planSavePanel()+'<div class="toolbar"><button type="button" id="plannerPrep" onclick="openPlanPreparation()">Prepare for this trip</button></div>'+journalIndex(route.schedule)+'<ol class="plan-timeline" aria-label="Day-by-day itinerary">'+daysHtml+'</ol></div>'+itineraryBudget(r,limit,tier,alternatives,transferTotal)+'</div>';
+ syncJournalIndex();
  refreshSavedTripAction();
  if(!restoringHistory)storeNavigation();
 }

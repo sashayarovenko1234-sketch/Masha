@@ -1101,6 +1101,15 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .journal-index .is-explore{--journal-color:#75a58a}
 .journal-index .is-transfer{--journal-color:#cf9271}
 .journal-index .is-flexible{--journal-color:#b9b29a}
+.journal-current{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:3px 12px;padding:8px 11px;background:var(--bg);border-inline-start:2px solid var(--rust);border-radius:3px 8px 8px 3px}
+.journal-current .eyebrow{grid-column:1/-1}
+.journal-current strong{font:500 clamp(18px,2.1vw,25px)/1.15 var(--atlas-serif);white-space:nowrap}
+#journalCurrentDetail{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.journal-picker{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;min-width:0}
+.journal-picker label,.journal-picker select{display:block;width:100%;min-width:0}
+.journal-picker select,.journal-picker button{min-height:44px}
+.journal-picker label{font-size:12px;font-weight:650}
+.journal-picker select{margin-top:3px;text-overflow:ellipsis}
 .journal-days{display:flex;gap:5px;grid-column:1/-1;overflow-x:auto;padding:3px 3px 7px;scroll-padding-inline:6px;max-width:100%;min-width:0}
 .journal-days button{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;min-width:44px;min-height:44px;border-bottom:3px solid var(--journal-color);font-variant-numeric:tabular-nums;padding:6px 8px}
 .journal-days button[aria-current=step]{background:#214438;color:#fff4db}
@@ -1114,7 +1123,7 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .journal-day-content.has-photo .plan-stop-list{grid-template-columns:minmax(0,1fr)}
 .journal-day-actions{display:flex;justify-content:end;margin-top:8px}
 .journal-return{min-height:41px;background:transparent;padding:4px 8px;font-size:.73rem}
-@media(max-width:850px){.plan-timeline [tabindex="-1"],.journal-index{scroll-margin-top:114px}}
+@media(max-width:1179px){.plan-timeline [tabindex="-1"],.journal-index{scroll-margin-top:118px}}
 @media(max-width:680px){.journal-day-content.has-photo{grid-template-columns:minmax(0,1fr)}.journal-key{grid-column:1/-1;justify-content:start}}
 
 /* Domestic budget ledger: actual components of the estimate, not extra charges. */
