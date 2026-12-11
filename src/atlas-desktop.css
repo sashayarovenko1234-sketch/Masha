@@ -2453,3 +2453,10 @@ html[data-theme="dark"] .photo-shelf-top-pager button{border-color:#6f8b7b}
 #retryPackSave{min-height:44px;padding:7px 10px;border-color:var(--rust)}
 #packSyncStatus:not(:empty){border-top:1px solid var(--line);padding-top:6px;color:var(--ink)}
 html[data-theme="dark"] .atlas-pack-progress .atlas-pack-scope-month{background:#315447;color:#e3f0e2}
+
+/* The city map is a second view of the same filtered photo guide. */
+.country-map-edition-head{display:flex;align-items:end;justify-content:space-between;gap:8px 15px;flex-wrap:wrap;margin-bottom:8px;padding:clamp(11px,1.8vw,22px);border:1px solid var(--line);border-inline-start:4px solid var(--rust);border-radius:13px;background:var(--paper)}
+.country-map-edition-head>div{min-width:0}
+.country-map-edition-head h3{margin:2px 0 3px;font:500 clamp(24px,3.7vw,43px)/1 var(--atlas-serif);overflow-wrap:anywhere}
+.country-map-edition-head p{margin:0;color:var(--muted);font-size:.83rem}
+.country-map-edition-return{min-height:44px;display:inline-flex;align-items:center;gap:6px;max-width:100%;text-align:left;white-space:normal}
