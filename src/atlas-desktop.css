@@ -2473,3 +2473,10 @@ html[data-theme="dark"] .atlas-pack-progress .atlas-pack-scope-month{background:
 .planner-chapter-link,.planner-chapter-actions .plan-budget-edit{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;margin:0;text-align:left;white-space:normal}
 .ready-route-current{display:inline-block;padding:3px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:.73rem}
 .ready-route[aria-current="true"]{border-color:var(--rust)}
+
+/* Country editorial chapters share their return and cross-reading controls. */
+.country-editorial-links{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px;padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.country-editorial-links button{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;text-align:left;white-space:normal}
+.country-editorial-cross{font-weight:680}
+.country-edition-intro h2,.country-interest-head h2{overflow-wrap:anywhere}
+.country-interest-categories button[aria-pressed="true"]{font-weight:700}

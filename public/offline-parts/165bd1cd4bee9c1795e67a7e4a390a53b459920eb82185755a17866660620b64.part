@@ -938,7 +938,9 @@ function applyNavigation(route, previous={}, restore=false){
   const button=kind==='section-tab'?[...document.querySelectorAll('[data-country-tab]')].find(el=>el.dataset.countryTab===id):kind==='action'?[...document.querySelectorAll('[data-country-action]')].find(el=>el.dataset.countryAction===id):kind==='plan'?$('#guideJourneyPlan'):[...document.querySelectorAll('.country-postcard')].find(card=>card.dataset.guidePlace===id)?.querySelector(kind==='photo'?'.country-postcard-image':'.country-postcard-guide');
   const browse=[...document.querySelectorAll('[data-browse-place]')].find(card=>card.dataset.browsePlace===id);
   const interest=[...document.querySelectorAll('[data-interest-place]')].find(card=>card.dataset.interestPlace===id)?.querySelector('button');
-  (kind==='regional'?[...document.querySelectorAll('[data-regional-action]')].find(x=>x.dataset.regionalAction===id):kind==='edition'?[...document.querySelectorAll('[data-atlas-edition-focus]')].find(x=>x.dataset.atlasEditionFocus===id):kind==='edition-plan'?$('#countryAtlasEdition [data-shortlist-launch]'):kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-subject'?[...document.querySelectorAll('[data-map-subject]')].find(x=>x.dataset.mapSubject===id):kind==='map-canvas'?$('#map'):kind==='map-preview-title'?$('#countryMapPreviewTitle'):kind==='map-area'?[...document.querySelectorAll('.country-map-hub')].find(x=>x.dataset.hub===id):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='city-plan'?$('#cityPlanAction'):kind==='city-photo'?[...document.querySelectorAll('[data-city-photo]')].find(x=>x.dataset.cityPhoto===id):kind==='city-photo-map'?[...document.querySelectorAll('[data-city-photo-map]')].find(x=>x.dataset.cityPhotoMap===id):kind==='map-place-plan'?$('#countryMapPlacePlan'):kind==='map-shortlist'?$('[data-shortlist-launch]'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
+  const returnTarget=(kind==='regional'?[...document.querySelectorAll('[data-regional-action]')].find(x=>x.dataset.regionalAction===id):kind==='edition'?[...document.querySelectorAll('[data-atlas-edition-focus]')].find(x=>x.dataset.atlasEditionFocus===id):kind==='edition-plan'?$('#countryAtlasEdition [data-shortlist-launch]'):kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-subject'?[...document.querySelectorAll('[data-map-subject]')].find(x=>x.dataset.mapSubject===id):kind==='map-canvas'?$('#map'):kind==='map-preview-title'?$('#countryMapPreviewTitle'):kind==='map-area'?[...document.querySelectorAll('.country-map-hub')].find(x=>x.dataset.hub===id):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='city-plan'?$('#cityPlanAction'):kind==='city-photo'?[...document.querySelectorAll('[data-city-photo]')].find(x=>x.dataset.cityPhoto===id):kind==='city-photo-map'?[...document.querySelectorAll('[data-city-photo-map]')].find(x=>x.dataset.cityPhotoMap===id):kind==='map-place-plan'?$('#countryMapPlacePlan'):kind==='map-shortlist'?$('[data-shortlist-launch]'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button);
+  if(['edition','edition-plan','interest-guide','interest-plan'].includes(kind))revealAtlasAction(returnTarget);
+  else returnTarget?.focus({preventScroll:true});
  }
  if(page==='Place'&&restore&&previous.placeFocus){
   const placeReturn=previous.placeFocus==='shortlist'?$('[data-shortlist-launch]'):[...document.querySelectorAll('[data-place-focus]')].find(el=>el.dataset.placeFocus===previous.placeFocus);
@@ -1224,14 +1226,21 @@ function renderHomeChapter(){
  panel.innerHTML=`<article class="home-chapter-spread" data-active-home-chapter="${esc(x.id)}"><div class="home-chapter-copy"><div class="eyebrow">${esc(x.label)}</div><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p><div class="home-chapter-actions"><button type="button" class="rust" aria-controls="homeTripBrief" data-home-chapter-focus="budget" onclick="homeChapterOpen('budget',this)">Find trips by season and budget ${atlasActionIcon('diagonal')}</button><button type="button" data-home-chapter-focus="browse" onclick="homeChapterOpen('browse',this)">${esc(x.browse)}</button></div></div><div class="home-chapter-media">${x.places.map(homeChapterCard).join('')}</div></article>`;
  homeChapterObserver=observeDeferredPhotos(panel);
 }
-function jumpCountryAtlasEdition(){
- if(page!=='Country'||!ATLAS_COUNTRY_EDITIONS[selected])return;
- if(profileTab!=='Overview'){profileTab='Overview';render()}
- const section=$('#countryAtlasEdition'),title=$('#countryAtlasEditionTitle');
- if(!section||!title)return;
- title.focus({preventScroll:true});
- section.scrollIntoView({block:'start',behavior:'instant'});
+function jumpCountryEditorial(kind){
+ if(page!=='Country'||!['collections','edition','sections'].includes(kind))return;
+ if(kind==='edition'&&!ATLAS_COUNTRY_EDITIONS[selected])return;
+ if(kind!=='sections'&&profileTab!=='Overview'){profileTab='Overview';render()}
+ const selector=kind==='edition'?'#countryAtlasEditionTitle':kind==='collections'?'#countryInterestTitle':'#countrySectionsTitle';
+ const title=$(selector);
+ revealAtlasAction(title,title?.closest('.country-edition-intro,.country-interest-head,.country-section-nav-head')||title,0);
  storeNavigation();
+}
+function jumpCountryAtlasEdition(){jumpCountryEditorial('edition')}
+function countryEditorialLinks(c,kind){
+ const cross=kind==='edition'?['collections','Explore themed collections']:ATLAS_COUNTRY_EDITIONS[c.id]?['edition','Browse the photo edition']:null;
+ return `<div class="country-editorial-links" role="group" aria-label="Country editorial navigation">
+ <button type="button" class="country-editorial-return" onclick="jumpCountryEditorial('sections')">${actionLabel('Back to guide sections','left')}</button>
+ ${cross?`<button type="button" class="country-editorial-cross" onclick="jumpCountryEditorial('${cross[0]}')">${actionLabel(cross[1])}</button>`:''}</div>`;
 }
 function openHomeAtlasEdition(id,trigger){
  if(page!=='Home'||!ATLAS_COUNTRY_EDITIONS[id])return;
@@ -1706,16 +1715,12 @@ function countryJourney(c,entries){
 }
 function openCountryInterestPlan(category){
  if(page!=='Country'||!allCats.includes(category))return;
+ $('#countryInterestPlan')?.focus({preventScroll:true});
  navigateAtlas({page:'Trip Planner',id:selected});
  $('#focus').value=category;
  makePlan();
 }
-function showCountryInterest(){
- if(profileTab!=='Overview'){profileTab='Overview';render()}
- $('#countryInterestTitle')?.focus({preventScroll:true});
- $('#countryInterest')?.scrollIntoView({block:'start',behavior:'instant'});
- storeNavigation();
-}
+function showCountryInterest(){jumpCountryEditorial('collections')}
 function chooseCountryInterest(category){
  if(page!=='Country'||!allCats.includes(category))return;
  const entries=places.filter(p=>p.countryId===selected);
@@ -1723,7 +1728,7 @@ function chooseCountryInterest(category){
  countryInterest=category;
  const section=$('#countryInterest');
  section.innerHTML=countryInterestMarkup(cBy(selected),entries);
- section.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+ revealAtlasAction(section.querySelector('[data-interest-cat][aria-pressed="true"]'));
  storeNavigation();
 }
 function countryInterestMarkup(c,entries){
@@ -1738,6 +1743,7 @@ function countryInterestMarkup(c,entries){
  const photo=atlasPhotosEnabled&&atlasPhoto(c,lead);
  const more=items.filter(p=>p.id!==lead.id);
  return `<div class="country-interest-head"><div><div class="eyebrow">The atlas collection / ${esc(c.name)}</div><h2 id="countryInterestTitle" tabindex="-1">Follow your interests.</h2></div><p>Browse places by theme. These are editorial collections, not a popularity ranking.</p></div>
+ ${countryEditorialLinks(c,'collections')}
  <div class="country-interest-categories" role="group" aria-label="Country collections">${[...groups].map(([key,list])=>`<button type="button" data-interest-cat="${key}" aria-pressed="${key===current}" ${list.length?'':'disabled title="Not yet in the atlas"'} onclick="chooseCountryInterest(this.dataset.interestCat)">${atlasIcon(key)}<span>${esc(catName(key))}</span><b>${list.length}</b></button>`).join('')}</div>
  <div class="country-interest-body">
  <article class="country-interest-lead" data-interest-place="${esc(lead.id)}">
@@ -2385,6 +2391,7 @@ function countryAtlasEdition(c){
  const edition=ATLAS_COUNTRY_EDITIONS[c.id];
  if(!edition)return '';
  return `<section class="country-atlas-edition" id="countryAtlasEdition" aria-labelledby="countryAtlasEditionTitle"><div class="country-edition-intro"><div><div class="eyebrow">Atlas photo edition / ${esc(edition.number)}</div><h2 id="countryAtlasEditionTitle" tabindex="-1">${esc(edition.title)}</h2></div><p>${esc(edition.intro)}</p></div>
+ ${countryEditorialLinks(c,'edition')}
  <div class="country-edition-grid">${edition.scenes.map(([id,title,copy,source,sourceLabel],i)=>{
   const p=placeBy(id),photo=atlasPhotosEnabled?atlasPhoto(c,p):null;
   const image=photo?`<button type="button" class="country-edition-zoom" data-atlas-edition-focus="photo-${id}" aria-label="View photograph: ${esc(photo.title)}" aria-haspopup="dialog" onclick="editionPhoto(${ATLAS_PHOTOS.indexOf(photo)},this)">${profileArt(c,p,false)}${photoImage(photo,'',i!==0,true)}<span>${atlasActionIcon('expand')}</span></button>`:`<div class="country-edition-zoom">${profileArt(c,p,false)}</div>`;
@@ -2591,7 +2598,7 @@ function startRegionalPlan(id,trigger){
 const countryTabs=['Overview','Places','Seasons','Statistics','Map'];
 function countrySectionNav(c){
  return `<nav class="tabs country-section-nav" aria-label="Country guide sections">
- <div class="country-section-nav-head"><div class="eyebrow">In this country guide</div><div class="country-section-shortcuts">${btn('Collections ↓','showCountryInterest()')}${ATLAS_COUNTRY_EDITIONS[c.id]?btn('Photo edition ↓','jumpCountryAtlasEdition()'):''}</div></div>
+ <div class="country-section-nav-head"><div id="countrySectionsTitle" class="eyebrow" tabindex="-1">In this country guide</div><div class="country-section-shortcuts">${btn('Collections ↓','showCountryInterest()')}${ATLAS_COUNTRY_EDITIONS[c.id]?btn('Photo edition ↓','jumpCountryAtlasEdition()'):''}</div></div>
  <div class="country-section-choices">${countryTabs.map((t,i)=>`<button type="button" data-country-tab="${t}" aria-pressed="${profileTab===t}" aria-controls="profile" onclick="selectCountryTab(this.dataset.countryTab,this)"><span aria-hidden="true">${String(i+1).padStart(2,'0')}</span>${t}</button>`).join('')}</div>
  </nav>`;
 }
