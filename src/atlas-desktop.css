@@ -2300,3 +2300,28 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .discover-draft-gate button{justify-self:start;min-height:44px}
 .discover-brief-form:has([aria-invalid="true"]) #discoverDraftBrief{color:var(--ink);font-weight:700}
 @media(max-width:650px){.discover-draft-gate:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+
+/* Access every section without having to discover the horizontal navigation rail. */
+.atlas-section-toggle{display:none}
+@media(max-width:1179px){
+ .atlas-section-toggle{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-inline-start:auto;padding:6px 10px;border-radius:20px;white-space:nowrap;font-size:.81rem;font-weight:720}
+ .atlas-section-toggle svg{width:17px;height:17px;flex:none}
+ body>header .brand-row{gap:7px}
+}
+@media(min-width:1101px) and (max-width:1179px){body>header #nav{justify-content:flex-start}}
+.atlas-section-menu{padding:0;width:min(470px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 26px);border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--paper);box-shadow:0 20px 70px #112c2777;overscroll-behavior:contain}
+.atlas-section-menu::backdrop{background:#10241db3}
+.atlas-section-menu-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px clamp(13px,4vw,25px);background:#193b30;color:#fff4dd}
+.atlas-section-menu-head .eyebrow{color:#eac79e}
+.atlas-section-menu-head h2{margin:4px 0 0;font:500 clamp(27px,6vw,43px)/1.07 var(--atlas-serif)}
+.atlas-section-menu-head button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border-color:#94af9d;background:#284e40;color:#fff4dd;font-size:19px}
+.atlas-section-menu-head button:focus-visible{outline:2px solid #fff4dd;outline-offset:2px}
+.atlas-section-items{padding:9px clamp(13px,4vw,25px) 17px}
+.atlas-section-group+ .atlas-section-group{border-top:1px solid var(--line);margin-top:10px;padding-top:5px}
+.atlas-section-group h3{margin:8px 0 6px;font-size:.71rem;text-transform:uppercase;letter-spacing:.11em;color:var(--muted)}
+.atlas-section-group>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.atlas-section-group button{display:flex;align-items:center;text-align:left;gap:7px;min-width:0;min-height:44px;padding:6px 8px;font-size:.8rem;font-weight:650;line-height:1.2}
+.atlas-section-group button .nav-icon{display:inline-grid;place-items:center;flex:none}
+.atlas-section-group button svg{width:16px;height:16px}
+.atlas-section-group button[aria-current="page"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+body:has(.atlas-section-menu[open]){overflow:hidden}
