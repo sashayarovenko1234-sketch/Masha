@@ -85,12 +85,13 @@ const url = process.env.ATLAS_URL || require('./offline-fixture.cjs').offlineURL
    assert.match(await lead.locator('.discover-kicker').innerText(),/Lowest estimate/i);
    assert.ok(await sorting.evaluate(el=>document.activeElement===el));
    const chosen=full.first(),id=await chosen.getAttribute('data-country-id');
-   const plan=chosen.getByRole('button',{name:'Plan this trip'});
+   const plan=chosen.getByRole('button',{name:'Plan last search'});
    const briefTotal=await chosen.locator('.discover-cost strong').innerText();
    assert.match(await chosen.locator('.discover-reasons').innerText(),/September/);
    assert.match(await chosen.locator('.discover-reasons').innerText(),/group limit/);
-   // Draft changes must not change the last submitted trip or its planner handoff.
+   // For valid unapplied edits, the explicitly labelled previous search can still be planned.
    await page.locator('#days').fill('5');
+   assert.match(await page.locator('#discoverDraftResults').innerText(),/uses those settings, not your edits/);
    await plan.press('Enter');
    await page.waitForURL(new RegExp('#/planner/'+id+'$'));
    assert.equal(await page.locator('#days').inputValue(),'7');

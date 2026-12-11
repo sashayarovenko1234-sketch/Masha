@@ -55,7 +55,7 @@ const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
    assert.ok(await root.isVisible());
    await field('limit').fill('0');
    await find.press('Enter');
-   assert.match(await page.locator('#matches h3').innerText(),/No matches under this limit/);
+   assert.match(await page.locator('#matches .discover-empty h3').innerText(),/No matches under this limit/);
    await page.goBack();
    assert.equal(await find.evaluate(e=>e===document.activeElement),true);
    await field('limit').fill('180000');

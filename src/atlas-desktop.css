@@ -2292,3 +2292,11 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .budget-quick-paused strong{display:block;margin:4px 0;font:600 clamp(25px,3vw,37px)/1.1 var(--atlas-serif)}
 .budget-quick-paused button:not([hidden]){min-height:44px;background:#f4dfb8;color:#193029;border-color:#f4dfb8;max-width:100%}
 .budget-quick-paused #budgetQuickState{font-size:.84rem;color:#e5e9d8}
+
+/* Search results remain useful while the source trip brief is edited. */
+.discover-draft-gate:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:0 0 17px;padding:clamp(13px,2.4vw,25px);border:1px solid var(--line);border-inline-start:4px solid var(--rust);border-radius:14px;background:var(--paper)}
+.discover-draft-gate h3{margin:4px 0;font:500 clamp(23px,3vw,34px)/1.1 var(--atlas-serif)}
+.discover-draft-gate p{margin:5px 0 0;color:var(--muted);font-size:.88rem}
+.discover-draft-gate button{justify-self:start;min-height:44px}
+.discover-brief-form:has([aria-invalid="true"]) #discoverDraftBrief{color:var(--ink);font-weight:700}
+@media(max-width:650px){.discover-draft-gate:not([hidden]){grid-template-columns:minmax(0,1fr)}}
