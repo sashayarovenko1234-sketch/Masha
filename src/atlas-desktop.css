@@ -1111,7 +1111,8 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .studio-quote-actions button{display:flex;justify-content:space-between;align-items:center;min-height:44px;text-align:left}
 .studio-quote-actions button:not(.rust){background:#112e26;color:#fff3dd;border-color:#8fafa184}
 #plannerInputTitle,#readyRoutesTitle{scroll-margin:20px 0}
-@media(max-width:850px){.studio-quote{position:static}#plannerInputTitle,#readyRoutesTitle{scroll-margin-top:114px}}
+@media(max-width:1179px){.studio-quote{position:static}}
+@media(max-width:850px){#plannerInputTitle,#readyRoutesTitle{scroll-margin-top:114px}}
 @media(max-width:690px){.studio-workspace{grid-template-columns:minmax(0,1fr)}.studio-fields-destination{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-travel-month{grid-column:1/-1}}
 
 /* Travel journal index and photographic day spreads. */

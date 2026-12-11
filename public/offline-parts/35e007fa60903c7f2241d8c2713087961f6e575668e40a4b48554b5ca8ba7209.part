@@ -952,7 +952,8 @@ function applyNavigation(route, previous={}, restore=false){
   [...document.querySelectorAll('[data-plan-stop]')].find(el=>el.dataset.planStop===previous.planner.focusStop)?.focus({preventScroll:true});
  }
  if(page==='Trip Planner'&&restore&&previous.planner?.focusPreparation)$('#plannerPrep')?.focus({preventScroll:true});
- if(page==='Trip Planner'&&restore&&previous.planner?.focusSavedTrips)$('#savedTripCollection:not([hidden])')?.focus({preventScroll:true});
+ if(page==='Trip Planner'&&restore&&previous.planner?.focusSavedTrips)revealAtlasAction($('#savedTripCollection:not([hidden])'));
+ if(page==='Trip Planner'&&restore&&plannerNumberFields.includes(previous.planner?.focusInput))revealAtlasAction(document.getElementById(previous.planner.focusInput));
  if(page==='Budget'&&restore){
   const context=previous.budget;
   if(Number.isInteger(context?.focusPart)&&context.focusPart>=0&&context.focusPart<costPalette.length)revealAtlasAction(budgetPartControl(context.focusPart));
@@ -3562,13 +3563,28 @@ let latestPlanText='',latestPlanStops=[],latestPlanTotal=null;
 let planJournalDay=1,planInterests=[],planMustVisit=[],plannerBudgetOrigin=null;
 function validPlanInterests(items){return Array.isArray(items)?allCats.filter(x=>items.includes(x)):[]}
 const plannerNumberFields=['days','people','limit','room','reserve','transfer'];
+const plannerIncompleteFields=new Set();
+function plannerNumberErrors(){
+ return validateTripNumberFields(plannerNumberFields,plannerIncompleteFields);
+}
+function plannerNumberEdited(field){
+ if(field.validity.badInput)plannerIncompleteFields.add(field.id);
+ else plannerIncompleteFields.delete(field.id);
+ makePlan();
+}
+function choosePlannerDuration(days){
+ $('#days').value=String(days);
+ plannerNumberEdited($('#days'));
+}
+
 const plannerFields=['days','people','tier','room','reserve','limit','hub','routeMode','maxHubs','focus','transfer','planMonth','planAnchor'];
 function plannerHistory(){
  if(page!=='Trip Planner'||!$('#hub'))return null;
- return {country:$('#country').value,journalDay:planJournalDay,budgetOrigin:plannerBudgetOrigin,interests:planInterests,mustVisit:planMustVisit,focusStop:document.activeElement?.dataset?.planStop,focusPreparation:document.activeElement?.id==='plannerPrep',focusSavedTrips:document.activeElement?.id==='savedTripCollection',fields:Object.fromEntries(plannerFields.map(id=>[id,$('#'+id).value]))};
+ return {country:$('#country').value,journalDay:planJournalDay,budgetOrigin:plannerBudgetOrigin,interests:planInterests,mustVisit:planMustVisit,focusStop:document.activeElement?.dataset?.planStop,focusPreparation:document.activeElement?.id==='plannerPrep',focusSavedTrips:document.activeElement?.id==='savedTripCollection',focusInput:plannerNumberFields.includes(document.activeElement?.id)?document.activeElement.id:null,incomplete:plannerNumberFields.filter(id=>$('#'+id).validity.badInput||plannerIncompleteFields.has(id)),fields:Object.fromEntries(plannerFields.map(id=>[id,$('#'+id).value]))};
 }
 function restorePlannerHistory(snapshot){
  if(snapshot?.country!==$('#country')?.value||!snapshot?.fields)return;
+ plannerIncompleteFields.clear();
  planJournalDay=Number.isInteger(snapshot.journalDay)?snapshot.journalDay:1;
  plannerBudgetOrigin=typeof snapshot.budgetOrigin==='boolean'?snapshot.budgetOrigin:null;
  refreshPlannerBudgetSource();
@@ -3577,6 +3593,9 @@ function restorePlannerHistory(snapshot){
  for(const id of plannerFields){
   const field=$('#'+id), value=snapshot.fields[id];
   if(typeof value==='string'&&(field.type!=='select-one'||[...field.options].some(o=>o.value===value)))field.value=value;
+  // A native number input cannot replay a partial token such as a bare minus.
+  // Keep the unresolved field paused instead of silently turning it into an optional zero.
+  if(plannerNumberFields.includes(id)&&((Array.isArray(snapshot.incomplete)&&snapshot.incomplete.includes(id))||(typeof value==='string'&&value!==''&&field.value==='')))plannerIncompleteFields.add(id);
  }
  makePlan();
 }
@@ -3649,7 +3668,7 @@ function savedPlannerFields(fields){
 }
 function saveReadyItinerary(){
  const current=plannerHistory(),status=$('#planSaveStatus');
- if(!current||!status||pendingPlanReplacement?.dialog.isConnected||latestPlanTotal===null||validateTripNumberFields(plannerNumberFields).length)return;
+ if(!current||!status||pendingPlanReplacement?.dialog.isConnected||latestPlanTotal===null||plannerNumberErrors().length)return;
  const snapshot=validSavedItinerary(current.country,{...current,fields:savedPlannerFields(current.fields),estimate:latestPlanTotal,savedAt:Date.now()});
  if(!snapshot)return;
  let raw,existing=null;
@@ -3680,7 +3699,7 @@ function finishPlanReplacement(approved){
  if(pending.dialog.open)pending.dialog.close();
  if(!pending.dialog.isConnected||page!=='Trip Planner'||$('#country')?.value!==pending.snapshot.country)return;
  $('#saveItinerary')?.focus({preventScroll:true});
- if(approved&&!validateTripNumberFields(plannerNumberFields).length)savePlanSnapshot(pending.snapshot,pending.raw,'Saved itinerary replaced on this device.');
+ if(approved&&!plannerNumberErrors().length)savePlanSnapshot(pending.snapshot,pending.raw,'Saved itinerary replaced on this device.');
  else $('#planSaveStatus').textContent='Your saved itinerary is unchanged.';
 }
 let pendingPlanLoad=null;
@@ -3714,7 +3733,7 @@ function loadReadyItinerary(){
   reportPlanLoad('No saved itinerary for this country.');
   return;
  }
- const invalid=validateTripNumberFields(plannerNumberFields).length>0;
+ const invalid=plannerNumberErrors().length>0;
  const normalized=invalid?null:validSavedItinerary(country,{...current,fields:savedPlannerFields(current.fields)});
  const preferences=plan=>JSON.stringify([plan.fields,plan.interests,plan.mustVisit]);
  if(normalized&&preferences(normalized)===preferences(saved)){
@@ -3920,6 +3939,7 @@ function studioQuote(c,r,limit,monthIndex,hub,focus){
 }
 function planner(){
  pendingPlanReplacement=null;
+ plannerIncompleteFields.clear();
  planJournalDay=1;planInterests=[];planMustVisit=[];plannerBudgetOrigin=null;
  $('#app').innerHTML=`<div id="plannerHero">${plannerHero(cBy(selected))}</div>
  <div class="studio-workspace"><section class="card studio-controls ready-route-controls" aria-labelledby="plannerInputTitle">
@@ -3929,7 +3949,7 @@ function planner(){
  <label>Start city / hub<select id="hub"></select></label>
  <label class="studio-travel-month">Travel month<select id="planMonth">${MONTHS.map((m,i)=>'<option value="'+(i+1)+'" '+(i+1===month?'selected':'')+'>'+esc(m)+'</option>').join('')}</select></label>
  ${budgetNumber('days','Days',7,1,60,true)}${budgetNumber('people','Travellers',2,1,20,true)}
- </div><div class="studio-durations" role="group" aria-label="Quick duration"><span>Quick duration</span>${[3,7,14,30].map(n=>`<button type="button" data-studio-duration="${n}" onclick="$('#days').value=${n};makePlan()">${n} days</button>`).join('')}</div></fieldset>
+ </div><div class="studio-durations" role="group" aria-label="Quick duration"><span>Quick duration</span>${[3,7,14,30].map(n=>`<button type="button" data-studio-duration="${n}" onclick="choosePlannerDuration(${n})">${n} days</button>`).join('')}</div></fieldset>
  <fieldset class="studio-input-section"><legend>Route and budget</legend><div class="studio-fields">
  <label>Primary focus<select id="focus"><option value="all">All categories</option>${allCats.map(x=>'<option value="'+x+'">'+catName(x)+'</option>').join('')}</select></label>
  <label>Route style<select id="routeMode"><option value="single">Single hub</option><option value="rail">Verified rail links only</option><option value="multi">Multiple cities · custom</option></select></label>
@@ -3959,7 +3979,7 @@ function planner(){
  };
  for(const field of plannerFields){
   const control=$('#'+field);
-  if(control.type==='number')control.oninput=makePlan;
+  if(control.type==='number')control.oninput=()=>plannerNumberEdited(control);
   else if(control.type==='select-one')control.onchange=makePlan;
  }
  hubs();makePlan();
@@ -4091,22 +4111,45 @@ function importPlanShortlist(){
  makePlan();
  reportPlannerShortlistEdit($('#plannerShortlistTitle'),added+' '+(added===1?'place':'places')+' added from your saved shortlist.');
 }
-function reviewPlannerBrief(){
- const first=validateTripNumberFields(plannerNumberFields)[0]?.field;
- if(!first)return;
- first.focus({preventScroll:true});
- first.scrollIntoView({block:'center',behavior:'instant'});
+function reviewPlannerBrief(id){
+ const errors=plannerNumberErrors(),issue=id?errors.find(e=>e.field.id===id):errors[0];
+ if(!issue)return;
+ const field=issue.field;
+ revealAtlasAction(field,field.closest('.budget-number')||field);
+ storeNavigation();
 }
-function pausePlanner(c){
+const plannerBlankLabels={limit:'Continue without a cap',reserve:'Use no reserve',transfer:'Use zero allowance'};
+function clearPlannerIssue(id){
+ if(!Object.hasOwn(plannerBlankLabels,id)||!plannerNumberErrors().some(e=>e.field.id===id))return;
+ const field=document.getElementById(id);
+ field.value='';
+ plannerNumberEdited(field);
+ const remaining=plannerNumberErrors();
+ if(remaining.length)reviewPlannerBrief(remaining[0].field.id);
+ else{
+  const title=$('#studioQuoteTitle');
+  title.setAttribute('tabindex','-1');
+  revealAtlasAction(title,title.closest('.studio-quote-inner'));
+ }
+ storeNavigation();
+}
+function pausePlanner(c,errors){
  latestPlanText='';latestPlanTotal=null;latestPlanStops=[];readyPlanChoices=[];
  const quote=$('#studioQuote'),wasPaused=quote.classList.contains('studio-quote-paused');
  quote.classList.add('studio-quote-paused');
  if(!wasPaused){
-  quote.innerHTML=`<div class="studio-quote-inner"><div class="eyebrow">01 / Trip estimate · ${esc(c.name)}</div>
+  quote.innerHTML=`<div class="studio-quote-inner"><div class="eyebrow"></div>
   <h2 id="studioQuoteTitle">Itinerary paused</h2><p>No route or budget is calculated until your trip brief is valid.</p>
+  <div class="planner-recovery"><div class="planner-recovery-head"><strong id="plannerRecoveryTitle"></strong><small>Correct the entries or explicitly clear an optional amount.</small></div><ul id="plannerRecoveryList" aria-labelledby="plannerRecoveryTitle"></ul></div>
   <div class="studio-quote-actions"><button type="button" class="rust" onclick="reviewPlannerBrief()">Review trip brief ${atlasActionIcon('diagonal')}</button></div></div>`;
   $('#readyOptions').replaceChildren();
   $('#plan').innerHTML=`<div class="card pad planner-paused-shelf"><div class="eyebrow">On this device</div><h2>Saved trips are unchanged</h2><p>Open your last saved itinerary or fix the current brief to save a new one.</p>${planSavePanel(true)}</div>`;
+ }
+ const list=$('#plannerRecoveryList'),key=errors.map(({field})=>field.id+':'+document.getElementById(field.id+'-error').textContent).join('|');
+ if(list.dataset.issueKey!==key){
+  $('#plannerRecoveryTitle').textContent=errors.length+(errors.length===1?' entry to review':' entries to review');
+  list.innerHTML=errors.map(({field,label})=>`<li><div><b>${esc(label)}</b><small>${esc(document.getElementById(field.id+'-error').textContent)}</small></div><div class="planner-recovery-actions"><button type="button" data-planner-review="${field.id}" aria-label="Edit ${esc(label)}" onclick="reviewPlannerBrief('${field.id}')">${actionLabel('Edit')}</button>${Object.hasOwn(plannerBlankLabels,field.id)?`<button type="button" data-planner-empty="${field.id}" onclick="clearPlannerIssue('${field.id}')">${plannerBlankLabels[field.id]}</button>`:''}</div></li>`).join('');
+  list.dataset.issueKey=key;
  }
  quote.querySelector('.eyebrow').textContent='01 / Trip estimate · '+c.name;
  renderPlannerShortlist(c,null);
@@ -4116,12 +4159,12 @@ function pausePlanner(c){
 function makePlan(){
  if(pendingPlanReplacement)finishPlanReplacement(false);
  if(pendingPlanLoad)finishPlanLoad(false);
- const errors=validateTripNumberFields(plannerNumberFields),status=$('#plannerValidationStatus');
+ const errors=plannerNumberErrors(),status=$('#plannerValidationStatus');
  const message=errors.length?'Check '+errors.length+' '+(errors.length===1?'field: ':'fields: ')+errors.map(e=>e.label).join(', ')+'.':'';
  if(status.textContent!==message)status.textContent=message;
  for(const button of document.querySelectorAll('[data-planner-interest]'))button.setAttribute('aria-pressed',String(planInterests.includes(button.dataset.plannerInterest)));
  if(errors.length){
-  pausePlanner(cBy($('#country').value));
+  pausePlanner(cBy($('#country').value),errors);
   if(!restoringHistory)storeNavigation();
   return;
  }
@@ -4173,7 +4216,7 @@ function formatItinerary(c,route,d,p,planMonth,estimate,transferTotal,interests=
  return ['ATLAS TRAVEL | '+c.name,name,d+' days / '+p+' travellers',MONTHS[planMonth-1]+' · domestic spending only, no airfare','Domestic estimate: '+rub(estimate),'Extra intercity allowance: '+rub(transferTotal),'Planning estimates only; confirm actual routes and costs.',...notes,...(picked.length?['Must-visit places:',...picked]:[]),...route.schedule.map((x,i)=>'Day '+(i+1)+' · '+x.city+': '+(x.transfer?'Transfer from '+x.transfer.from+' (approx. '+x.transfer.km+' km straight-line)'+(x.transfer.ground?' · '+x.transfer.ground.operator+' · '+x.transfer.ground.url:' · Ground transport not verified'):x.items.map(y=>y.name).join(', ')||'Flexible day'))].join('\n');
 }
 function downloadItinerary(text){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.href=url;a.download='ATLAS-TRAVEL-itinerary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-function exportPlan(){if(page==='Trip Planner'&&latestPlanText&&!validateTripNumberFields(plannerNumberFields).length)downloadItinerary(latestPlanText)}
+function exportPlan(){if(page==='Trip Planner'&&latestPlanText&&!plannerNumberErrors().length)downloadItinerary(latestPlanText)}
 let seasonFilterRegion='',seasonFilterCategory='all',seasonMonth=month,seasonTrip=null,seasonRestore=null;
 const seasonTripDefaults={days:7,people:2,limit:0,tier:'comfort'};
 const seasonNumbers=['seasonDays','seasonPeople','seasonLimit'],seasonBriefFields=[...seasonNumbers,'seasonTier'];
@@ -4611,7 +4654,7 @@ function openPreparation(id,place='',travelMonth=month,category='nature',tripSto
  navigateAtlas({page:'Essentials',id:c.id},{preparation:{place,month:travelMonth,category,stops:tripStops,itinerary:!place&&tripStops.length>0}});
 }
 function openPlanPreparation(){
- if(page!=='Trip Planner'||latestPlanTotal===null||validateTripNumberFields(plannerNumberFields).length)return;
+ if(page!=='Trip Planner'||latestPlanTotal===null||plannerNumberErrors().length)return;
  $('#plannerPrep')?.focus({preventScroll:true});
  const c=cBy($('#country')?.value);
  if(!c)return;
