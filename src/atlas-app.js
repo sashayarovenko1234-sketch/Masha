@@ -4105,12 +4105,22 @@ function persistPacking(){
  try{localStorage.setItem(prepKey,JSON.stringify(prepared));prepStorageFailed=false;}
  catch{prepStorageFailed=true;}
 }
+function packingResetMessage(verb,count){
+ const detail=verb+' '+count+' '+(count===1?'checkmark':'checkmarks')+'.';
+ return prepStorageFailed?detail+' This change was not saved in this browser.':detail;
+}
+function showPackingResetStatus(message){
+ const status=$('#packResetStatus'),recovery=$('#packRecovery');
+ if(!status||!recovery)return;
+ recovery.hidden=!message;
+ status.textContent=message;
+}
 function markPacked(input){
  const key=scopedPackingKey(),set=new Set(Array.isArray(prepared[key])?prepared[key]:[]);
  if(input.checked)set.add(input.value);else set.delete(input.value);
  prepared[key]=[...set];
  if(prepUndo?.key===key)prepUndo=null;
- persistPacking();updatePackedCount();
+ persistPacking();updatePackedCount();showPackingResetStatus('');
 }
 function updatePackedCount(){
  const inputs=[...document.querySelectorAll('#packing input[type="checkbox"]')],done=inputs.filter(i=>i.checked).length;
@@ -4126,21 +4136,31 @@ function updatePackedCount(){
 function resetPacked(){
  const key=scopedPackingKey(),inputs=[...document.querySelectorAll('#packing input[type="checkbox"]')];
  const values=inputs.filter(input=>input.checked).map(input=>input.value);
- if(!values.length)return;
+ if(!values.length){
+  if(prepUndo?.key===key){revealAtlasAction($('#undoPackedAction'),$('#packRecovery'));return;}
+  showPackingResetStatus('No checkmarks to clear.');
+  revealAtlasAction($('#resetPackedAction'),$('#packActions'));
+  return;
+ }
  prepUndo={key,values};
  delete prepared[key];
  for(const input of inputs)input.checked=false;
  persistPacking();updatePackedCount();
- $('#undoPackedAction').focus({preventScroll:true});
+ showPackingResetStatus(packingResetMessage('Cleared',values.length));
+ revealAtlasAction($('#undoPackedAction'),$('#packRecovery'));
+ storeNavigation();
 }
 function undoPacked(){
  const key=scopedPackingKey();
  if(prepUndo?.key!==key)return;
+ const count=prepUndo.values.length;
  prepared[key]=prepUndo.values.slice();
  for(const input of document.querySelectorAll('#packing input[type="checkbox"]'))input.checked=prepared[key].includes(input.value);
  prepUndo=null;
  persistPacking();updatePackedCount();
- $('#resetPackedAction').focus({preventScroll:true});
+ showPackingResetStatus(packingResetMessage('Restored',count));
+ revealAtlasAction($('#resetPackedAction'),$('#packActions'));
+ storeNavigation();
 }
 function pack(){
  const c=cBy(selected),{month,category,place}=prepContext,p=placeBy(place);
@@ -4150,12 +4170,13 @@ function pack(){
  const group=(title,items)=>`<fieldset class="atlas-pack-group"><legend>${title}</legend>${items.map(item=>`<label><input type="checkbox" value="${esc(item)}" ${checked.includes(item)?'checked':''} onchange="markPacked(this)"><span>${esc(item)}</span></label>`).join('')}</fieldset>`;
  $('#packing').innerHTML=`<div class="atlas-prep-workspace"><section class="atlas-prep-check card pad" aria-labelledby="packTitle"><div class="eyebrow">02 / Pack your bag</div><h2 id="packTitle" tabindex="-1">${esc(prepContext.itinerary?'Whole itinerary':p?.name||(category==='all'?'Any activity':catName(category)))}</h2><div class="atlas-pack-progress"><div><p aria-live="polite" id="packCount" class="atlas-prep-count"></p><span id="packStatus" role="status"></span></div><progress id="packProgress" value="0" max="1" aria-label="Packing progress"></progress></div>
  <div class="atlas-prep-items">${gear.length?group(prepContext.itinerary?'For your scheduled stops':'For this destination',gear):''}${group('Trip basics',prepBasics)}</div>
- <div class="atlas-pack-actions"><button type="button" onclick="exportPackingList()">Download packing list</button><button type="button" id="resetPackedAction" onclick="resetPacked()">Reset this list</button><button type="button" id="undoPackedAction" onclick="undoPacked()" hidden>Undo reset</button></div></section>
+ <div id="packActions" class="atlas-pack-actions"><div class="eyebrow">Checklist tools</div><div class="atlas-pack-actions-buttons"><button type="button" onclick="exportPackingList()">Download packing list</button><button type="button" id="resetPackedAction" onclick="resetPacked()">Reset this list</button></div><div class="atlas-pack-recovery" id="packRecovery" hidden><p id="packResetStatus" role="status"></p><button type="button" id="undoPackedAction" class="rust" aria-describedby="packResetStatus" onclick="undoPacked()" hidden>Undo reset</button></div></div></section>
  <section class="atlas-prep-season card pad" aria-labelledby="prepSeasonTitle"><div class="eyebrow">03 / ${esc(c.name)} field notes</div><h2 id="prepSeasonTitle">${esc(MONTHS[month-1])}</h2>
  <p class="atlas-prep-season-status">${c.months.includes(month)?'Within the broadly suggested months':'Outside the broadly suggested months'}</p><p>${esc(c.seasonNote)}</p><p class="fine">Not a site forecast. Check local conditions and opening times close to departure.</p>
  ${local?.check?`<div class="atlas-prep-local"><p><b>${esc(p.name)}:</b> ${esc(local.check)}</p>${fieldSource(local.source,local.label)}</div>`:''}
  ${route?`<div class="atlas-prep-local"><p>${esc(route.note)}</p></div>`:''}</section></div>${preparationSources(c,p,false)}`;
  updatePackedCount();
+ if(prepUndo?.key===scopedPackingKey())showPackingResetStatus(packingResetMessage('Cleared',prepUndo.values.length));
 }
 
 let collectionScope='';
