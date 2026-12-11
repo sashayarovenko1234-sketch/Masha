@@ -787,6 +787,7 @@ let countryInterest='',countryMapSubject='',regionalMonth=month,regionalTrip=nul
 function countryGuideFocus(){
  if(page!=='Country')return null;
  const node=document.activeElement,card=node?.closest('.country-postcard');
+ if(node?.dataset?.countryTab)return [node.dataset.countryTab,'section-tab'];
  if(node?.dataset?.countryAction)return [node.dataset.countryAction,'action'];
  if(node?.dataset?.regionalAction)return [node.dataset.regionalAction,'regional'];
  if(node?.dataset?.atlasEditionFocus)return [node.dataset.atlasEditionFocus,'edition'];
@@ -901,7 +902,7 @@ function applyNavigation(route, previous={}, restore=false){
  window.scrollTo({top:restore&&Number.isFinite(previous.scroll)?previous.scroll:0,left:0,behavior:'instant'});
  if(page==='Country'&&restore&&previous.countryFocus){
   const [id,kind]=previous.countryFocus;
-  const button=kind==='action'?[...document.querySelectorAll('[data-country-action]')].find(el=>el.dataset.countryAction===id):kind==='plan'?$('#guideJourneyPlan'):[...document.querySelectorAll('.country-postcard')].find(card=>card.dataset.guidePlace===id)?.querySelector(kind==='photo'?'.country-postcard-image':'.country-postcard-guide');
+  const button=kind==='section-tab'?[...document.querySelectorAll('[data-country-tab]')].find(el=>el.dataset.countryTab===id):kind==='action'?[...document.querySelectorAll('[data-country-action]')].find(el=>el.dataset.countryAction===id):kind==='plan'?$('#guideJourneyPlan'):[...document.querySelectorAll('.country-postcard')].find(card=>card.dataset.guidePlace===id)?.querySelector(kind==='photo'?'.country-postcard-image':'.country-postcard-guide');
   const browse=[...document.querySelectorAll('[data-browse-place]')].find(card=>card.dataset.browsePlace===id);
   const interest=[...document.querySelectorAll('[data-interest-place]')].find(card=>card.dataset.interestPlace===id)?.querySelector('button');
   (kind==='regional'?[...document.querySelectorAll('[data-regional-action]')].find(x=>x.dataset.regionalAction===id):kind==='edition'?[...document.querySelectorAll('[data-atlas-edition-focus]')].find(x=>x.dataset.atlasEditionFocus===id):kind==='edition-plan'?$('#countryAtlasEdition [data-shortlist-launch]'):kind==='site-pin'?[...document.querySelectorAll('[data-site-pin]')].find(x=>x.dataset.sitePin===id):kind==='map-subject'?[...document.querySelectorAll('[data-map-subject]')].find(x=>x.dataset.mapSubject===id):kind==='map-canvas'?$('#map'):kind==='map-preview-title'?$('#countryMapPreviewTitle'):kind==='map-area'?[...document.querySelectorAll('.country-map-hub')].find(x=>x.dataset.hub===id):kind==='interest-guide'?interest:kind==='interest-plan'?$('#countryInterestPlan'):kind==='city-plan'?$('#cityPlanAction'):kind==='city-photo'?[...document.querySelectorAll('[data-city-photo]')].find(x=>x.dataset.cityPhoto===id):kind==='city-photo-map'?[...document.querySelectorAll('[data-city-photo-map]')].find(x=>x.dataset.cityPhotoMap===id):kind==='map-place-plan'?$('#countryMapPlacePlan'):kind==='map-shortlist'?$('[data-shortlist-launch]'):kind==='map-guide'?$('#countryMapFeaturedGuide'):kind==='browse-photo'?browse?.querySelector('.catalog-photo-open'):kind==='browse-guide'?browse?.querySelector('.catalog-guide-open'):button)?.focus({preventScroll:true});
@@ -1396,13 +1397,13 @@ function showCountryPlaces(hub='all',category='all',mode='Places'){
  $('.atlas-city-cover')?.scrollIntoView({block:'start',behavior:'instant'});
  storeNavigation();
 }
-function updateCountryBrowse(keepFocus){
- const source=document.activeElement,origin=source?.getBoundingClientRect().top,scroll=window.scrollY;
+function renderCountryKeepingControl(keepFocus,source=document.activeElement){
+ const origin=source?.getBoundingClientRect().top,scroll=window.scrollY;
  render();
  const control=keepFocus?.();
  if(!control){window.scrollTo({top:scroll,left:0,behavior:'instant'});storeNavigation();return;}
- // Replacing a city photograph or gallery can change the height before the filter.
- // Keep the focused control in place rather than restoring an unrelated page offset.
+ // The full country hero and the compact city hero have different heights.
+ // Anchor the initiating control in the viewport, not at an unrelated page offset.
  const narrow=matchMedia('(max-width:1000px)').matches;
  const upper=narrow?Math.max(14,Math.ceil($('body > header')?.getBoundingClientRect().bottom||0)+12):14;
  const mobileNav=$('#mobileNav'),lower=mobileNav?.getClientRects().length?mobileNav.getBoundingClientRect().top:window.innerHeight;
@@ -1414,11 +1415,11 @@ function updateCountryBrowse(keepFocus){
 }
 function setCountryGuideFilter(field,value,from){
  if(field==='city')city=value;else cat=value;
- updateCountryBrowse(()=>from==='chip'?[...document.querySelectorAll('[data-guide-category]')].find(b=>b.dataset.guideCategory===value):$(field==='city'?'#countryHubFilter':'#countryCategoryFilter'));
+ renderCountryKeepingControl(()=>from==='chip'?[...document.querySelectorAll('[data-guide-category]')].find(b=>b.dataset.guideCategory===value):$(field==='city'?'#countryHubFilter':'#countryCategoryFilter'));
 }
 function setCountryBrowseView(mode){
  profileTab=mode==='Map'?'Map':'Places';
- updateCountryBrowse(()=>$(profileTab==='Map'?'#countryViewMap':'#countryViewList'));
+ renderCountryKeepingControl(()=>$(profileTab==='Map'?'#countryViewMap':'#countryViewList'));
 }
 function openPlaceCity(id,mode,trigger){
  const p=placeBy(id);
@@ -2469,8 +2470,22 @@ function startRegionalPlan(id,trigger){
  trigger.focus({preventScroll:true});
  navigateAtlas({page:'Trip Planner',id:p.countryId}, {tripSeed:{month:regionalMonth,category:p.category,anchor:p.id,trip:regionalTrip}});
 }
-function selectCountryTab(tab){
- profileTab=tab;render();$('[data-country-tab="'+tab+'"]')?.focus({preventScroll:true});storeNavigation();
+const countryTabs=['Overview','Places','Seasons','Statistics','Map'];
+function countrySectionNav(c){
+ return `<nav class="tabs country-section-nav" aria-label="Country guide sections">
+ <div class="country-section-nav-head"><div class="eyebrow">In this country guide</div><div class="country-section-shortcuts">${btn('Collections ↓','showCountryInterest()')}${ATLAS_COUNTRY_EDITIONS[c.id]?btn('Photo edition ↓','jumpCountryAtlasEdition()'):''}</div></div>
+ <div class="country-section-choices">${countryTabs.map((t,i)=>`<button type="button" data-country-tab="${t}" aria-pressed="${profileTab===t}" aria-controls="profile" onclick="selectCountryTab(this.dataset.countryTab,this)"><span aria-hidden="true">${String(i+1).padStart(2,'0')}</span>${t}</button>`).join('')}</div>
+ </nav>`;
+}
+function selectCountryTab(tab,trigger){
+ if(page!=='Country'||!countryTabs.includes(tab))return;
+ if(profileTab===tab){
+  trigger?.focus({preventScroll:true});
+  storeNavigation();
+  return;
+ }
+ profileTab=tab;
+ renderCountryKeepingControl(()=>[...document.querySelectorAll('[data-country-tab]')].find(button=>button.dataset.countryTab===tab),trigger);
 }
 function openCountryGuideAction(destination,trigger){
  if(page!=='Country'||!['Trip Planner','Budget'].includes(destination))return;
@@ -2480,7 +2495,7 @@ function openCountryGuideAction(destination,trigger){
 function country(){const c=cBy(selected),entries=places.filter(p=>p.countryId===c.id);
  const browsing=['Places','Map'].includes(profileTab);
  $('#app').classList.toggle('atlas-city-browsing',browsing);
- $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><span class="guide-illustration-note">Atlas illustration · regional map</span><div class="row"><button type="button" class="rust" data-country-action="plan" onclick="openCountryGuideAction('Trip Planner',this)">Plan this trip</button><button type="button" data-country-action="budget" onclick="openCountryGuideAction('Budget',this)">Budget</button>${bookmarkButton(c.id,c.name)}</div></div></div>${countryFacts(c)}${guidePhotoRail(atlasPhoto(c))}<div class="tabs">${['Overview','Places','Seasons','Statistics','Map'].map(t=>`<button type="button" data-country-tab="${t}" aria-pressed="${profileTab===t}" class="${profileTab===t?'active':''}" onclick="selectCountryTab(this.dataset.countryTab)">${t}</button>`).join('')}${btn('Collections ↓','showCountryInterest()')}${ATLAS_COUNTRY_EDITIONS[c.id]?btn('Photo edition ↓','jumpCountryAtlasEdition()'):''}</div><div id="profile"></div>`;let el=$('#profile');
+ $('#app').innerHTML=`${btn('← Explore',"go('Explore')")}<div class="profile-head country-hero section" style="margin-top:14px"><div class="profile-art" aria-hidden="true">${profileArt(c)}</div><div class="profile-copy"><div class="profile-index">ATLAS / ${String(Number(c.id)+1).padStart(2,'0')}</div><div class="eyebrow">${esc(c.region)} / Country guide</div><h1>${esc(c.name)}</h1><p>${esc(c.description)}</p><span class="guide-illustration-note">Atlas illustration · regional map</span><div class="row"><button type="button" class="rust" data-country-action="plan" onclick="openCountryGuideAction('Trip Planner',this)">Plan this trip</button><button type="button" data-country-action="budget" onclick="openCountryGuideAction('Budget',this)">Budget</button>${bookmarkButton(c.id,c.name)}</div></div></div>${countryFacts(c)}${guidePhotoRail(atlasPhoto(c))}${countrySectionNav(c)}<div id="profile"></div>`;let el=$('#profile');
  if(profileTab==='Overview'){el.innerHTML=countryVisualPlaces(c,entries)+`<div class="split"><div class="card pad"><h2>About ${esc(c.name)}</h2><p>${esc(c.description)}</p><p><b>Best for:</b> ${allCats.filter(key=>entries.some(p=>p.category===key)).map(key=>esc(interestLabels[key])).join(' · ')}</p><p><b>Local currency:</b> ${c.currency}</p>${c.guideSource?`<p class="fine"><a href="${esc(c.guideSource)}" target="_blank" rel="noopener">Tourism guide · external reference</a></p>`:''}<h3>Best months to explore</h3>${months(c)}<p class="fine">${esc(c.seasonNote)}</p>${ATLAS_REGIONAL_SEASONS[c.id]?`<button type="button" class="country-season-action" onclick="jumpRegionalGuide()">${atlasIcon('calendar')}${actionLabel('Compare regional seasons')}</button>`:''}<h3>Estimated domestic budget</h3><div class="numbers">${['economy','comfort','premium'].map(t=>`<div><b style="font-size:23px">${rub(estimate(c,7,2,t).perPersonPerDay)}</b>${catName(t)}</div>`).join('')}</div><p class="fine">Per person per day, 2 travellers, 7 days, shared room, includes reserve; excludes international travel.</p></div>${atlasScalePanel('Country characteristics',countryMetrics(c),sourceNote)}</div>${preparationSources(c)}`;
  if($('#countryAtlasEdition'))countryEditionObserver=observeDeferredPhotos($('#countryAtlasEdition'));
 }else if(profileTab==='Places'||profileTab==='Map'){countryBrowse(c,entries);

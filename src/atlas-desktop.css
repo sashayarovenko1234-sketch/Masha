@@ -2242,3 +2242,24 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .country-map-preview-reference p:last-of-type{margin-bottom:0}
 .country-map-preview-reference .country-map-view-pin{display:inline-flex;align-items:center;justify-content:center;justify-self:start;gap:6px;min-height:44px;background:var(--bg);color:var(--ink)}
 @media(max-width:1000px){.country-map-preview{scroll-margin-block-start:115px}}
+
+/* Country guide: compact section navigator across the full and local layouts. */
+.tabs.country-section-nav{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;overflow:visible;gap:8px;margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.country-section-nav-head{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.country-section-shortcuts{display:flex;gap:6px;flex-wrap:wrap}
+.country-section-shortcuts button{min-height:44px;background:transparent;color:var(--ink);font-size:.77rem}
+.country-section-choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.country-section-choices button{min-height:46px;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 5px;background:var(--bg);color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+.country-section-choices button span{font-size:.67rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.country-section-choices [aria-pressed=true]{background:#193b31;color:#fff4df;border-color:#487362}
+.country-section-choices [aria-pressed=true] span{color:#f6cb98}
+.country-section-choices button:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+@media(max-width:550px){
+ .tabs.country-section-nav{padding:9px}
+ .country-section-nav-head{align-items:flex-start}
+ .country-section-nav-head>.eyebrow{padding-block:5px}
+ .country-section-choices{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .country-section-choices button{grid-column:span 2;font-size:.81rem}
+ .country-section-choices button:nth-child(n+4){grid-column:span 3}
+}
+@media(max-width:360px){.country-section-choices button{gap:4px;padding-inline:3px}}
