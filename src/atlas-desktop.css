@@ -2624,3 +2624,12 @@ html[data-theme="dark"] .atlas-pack-progress .atlas-pack-scope-month{background:
 .budget-cap-recovery small{color:var(--muted);line-height:1.35}
 .budget-cap-recovery button{justify-self:start;min-height:44px;padding:.4rem .7rem;border-radius:.5rem;font-size:.81rem}
 @media(max-width:600px){.budget-cap-recovery:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+
+
+/* Route handoff: show the scheduled scope separately from a generic activity or place. */
+.atlas-prep-route-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:.45rem 1rem;margin-bottom:.3rem}
+.atlas-prep-route-facts{display:flex;flex-wrap:wrap;gap:.3rem}
+.atlas-prep-route-facts span{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .48rem;border:1px solid var(--line);border-radius:1rem;background:var(--bg);color:var(--muted);font-size:.77rem}
+.atlas-prep-route-facts svg{width:.9rem;height:.9rem;color:var(--rust)}
+.atlas-prep-route-stops .atlas-prep-route-all{border-color:var(--green)}
+@media(max-width:550px){.atlas-prep-route-stops .atlas-prep-route-all{grid-column:1/-1}}

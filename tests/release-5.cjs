@@ -74,6 +74,9 @@ const cases = [
     assert.equal(await page.locator('#planMonth').inputValue(), '8');
     await checkScreen();
     await page.locator('#plannerPrep').press('Enter');
+    assert.equal(await page.locator('#packTitle').innerText(), 'Whole itinerary');
+    const scheduled=page.locator('[data-prep-route]:not([data-prep-route=""])').filter({hasText:place});
+    await scheduled.press('Enter');
     assert.equal(await page.locator('#packTitle').innerText(), place);
     assert.equal(await page.locator('#month').inputValue(), '8');
     await checkScreen();
