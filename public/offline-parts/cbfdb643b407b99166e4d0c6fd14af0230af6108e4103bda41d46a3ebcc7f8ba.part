@@ -4658,7 +4658,7 @@ function collectionHistory(){
 }
 function restoreCollectionFocus(snapshot){
  const el=snapshot?.focus&&[...document.querySelectorAll('[data-saved-trip-focus]')].find(x=>x.dataset.savedTripFocus===snapshot.focus);
- el?.focus?.({preventScroll:true});
+ revealAtlasAction(el);
  return Boolean(el&&document.activeElement===el);
 }
 function reorderCollectionStart(id){
@@ -4673,7 +4673,7 @@ function reorderCollectionStart(id){
  tripShortlist=next;collection();
  window.scrollTo({top,behavior:'instant'});
  const button=[...document.querySelectorAll('[data-saved-trip-focus]')].find(el=>el.dataset.savedTripFocus==='shortlist-guide-'+id);
- button?.focus({preventScroll:true});
+ revealAtlasAction(button,button?.closest('li'));
  setShortlistMessage($('#shortlistStatus'),p.name+' is the starting stop. The planner will begin in '+p.city+'.');
  storeNavigation();
 }
@@ -4769,8 +4769,46 @@ function collectionTripNotice(empty){
 function collectionSavedItineraries(){
  return DATA.map(({id})=>readSavedItinerary(id)).filter(Boolean).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)||cBy(a.country).name.localeCompare(cBy(b.country).name));
 }
+function collectionShelfHeading(id,title,kicker,description,summary=''){
+ const section=id==='collectionShortlistTitle'?'shortlist':id==='collectionTripsTitle'?'trips':'bookmarks';
+ return `<div class="collection-${section}-head collection-shelf-heading"><div class="collection-heading-copy"><div class="eyebrow">${kicker}</div><h2 id="${id}" tabindex="-1" data-saved-trip-focus="shelf-${section}">${title}</h2><p class="fine">${description}</p></div><div class="collection-shelf-tools">${summary?'<span class="collection-shortlist-summary">'+summary+'</span>':''}<button type="button" class="collection-overview-return" aria-controls="collectionTitle" onclick="jumpCollectionShelf('collectionTitle')">Collection overview <span aria-hidden="true">↑</span></button></div></div>`;
+}
+function collectionEmpty(icon,title,text,id,label,destination){
+ return `<div class="card collection-empty"><div class="collection-empty-icon" aria-hidden="true">${atlasIcon(icon)}</div><div><h3>${title}</h3><p>${text}</p></div><button id="${id}" data-saved-trip-focus="${id}" type="button" class="rust" onclick="this.focus({preventScroll:true});go('${destination}')">${actionLabel(label)}</button></div>`;
+}
+function collectionFeature(groups,trips){
+ if(!atlasPhotosEnabled)return null;
+ for(const id of tripShortlist){
+  const p=placeBy(id),photo=p&&atlasPhoto(cBy(p.countryId),p);
+  if(photo)return {photo,caption:p.name,source:'On your shortlist'};
+ }
+ for(const group of groups){
+  for(const p of group.places){
+   const photo=atlasPhoto(group.country,p);
+   if(photo)return {photo,caption:p.name,source:'Your bookmarks'};
+  }
+  if(group.guide){
+   const photo=atlasPhoto(group.country);
+   if(photo)return {photo,caption:group.country.name,source:'Your bookmarked guide · Country photograph'};
+  }
+ }
+ for(const trip of trips){
+  const c=cBy(trip.country),photo=atlasPhoto(c);
+  if(photo)return {photo,caption:c.name,source:'Your saved itinerary · Country photograph'};
+ }
+ return null;
+}
+function collectionOverview(groups,trips,guideCount,placeCount){
+ const feature=collectionFeature(groups,trips);
+ const index=[
+  ['Shortlisted stops',tripShortlist.length,'Shortlist places for your next route','route','collectionShortlistTitle'],
+  ['Saved itineraries',trips.length,'Pack, resume or export your trips','calendar','collectionTripsTitle'],
+  ['Bookmarks',guideCount+placeCount,'Revisit your places and guides','photo-spots','collectionBookmarksTitle']
+ ];
+ const nav=index.map(([label,count,copy,icon,id])=>`<button type="button" aria-controls="${id}" onclick="jumpCollectionShelf('${id}')">${atlasIcon(icon)}<strong>${count}</strong><span>${label}</span><small>${copy}</small></button>`).join('');
+ return `<section class="collection-hero${feature?' has-collection-photo':''}" aria-labelledby="collectionTitle"><div class="collection-overview-copy"><div class="eyebrow">Atlas / Personal travel notebook</div><h1 id="collectionTitle" tabindex="-1" data-saved-trip-focus="overview">My Collection</h1><p>Keep places for later and turn your shortlist into a trip.</p><span class="collection-local-note">${atlasIcon('culture')} Saved in this browser</span></div>${feature?`<figure class="collection-overview-photo">${photoImage(feature.photo,'',true,false,true)}<figcaption><span class="eyebrow">${esc(feature.source)}</span><strong>${esc(feature.caption)}</strong>${photoCredit(feature.photo)}</figcaption></figure>`:''}<nav class="collection-totals" aria-label="Collection sections">${nav}</nav></section>`;
+}
 function savedTripsShelf(trips){
- if(!trips.length&&!removedTrip&&!collectionTripResult)return '';
  const resultInCard=trips.some(trip=>trip.country===collectionTripResult?.id);
  const tiles=trips.map(({country,fields,estimate})=>{
   const c=cBy(country), exact=ATLAS_PHOTOS.find(x=>x.country===country&&placeBy(x.place)?.city===fields.hub),photo=atlasPhotosEnabled&&(exact||atlasPhoto(c));
@@ -4778,7 +4816,7 @@ function savedTripsShelf(trips){
   const title=fields.hub||c.name,timing=MONTHS[+fields.planMonth-1]+' · '+fields.days+' '+(+fields.days===1?'day':'days')+' · '+fields.people+' '+(+fields.people===1?'traveller':'travellers');
   return `<article class="card collection-trip" data-collection-trip="${esc(country)}"><div class="collection-trip-cover"><div class="collection-trip-image" aria-hidden="true">${media}</div>${photo&&!exact?'<span class="collection-trip-photo-kind">Country photo</span>':''}<div class="collection-trip-destination"><div class="eyebrow">${esc(c.name)} · Saved itinerary</div><h3>${esc(title)}</h3></div></div><div class="collection-trip-content"><div class="collection-trip-timing">${atlasIcon('calendar')}${esc(timing)}</div><p class="fine">${esc(catName(fields.tier))} · ${fields.routeMode==='single'?'Single hub':fields.routeMode==='rail'?'Verified rail links only':'Multiple cities · custom'}</p>${estimate===null?'':`<div class="collection-trip-quote"><small>Group estimate when saved · no airfare</small><strong>${rub(estimate)}</strong></div>`}<div class="collection-trip-actions"><button type="button" class="rust" data-saved-trip-focus="${esc(country)}" aria-label="Resume trip in ${esc(c.name)}" onclick="resumeCollectionTrip('${esc(country)}',this)">${actionLabel('Resume trip')}</button><button type="button" aria-label="Prepare trip in ${esc(c.name)}" data-saved-trip-focus="prepare-${esc(country)}" onclick="prepareCollectionTrip('${esc(country)}',this)">Packing list</button><button type="button" aria-label="Download trip in ${esc(c.name)}" onclick="downloadCollectionTrip('${esc(country)}')">Download</button><button type="button" class="collection-trip-remove" aria-label="Remove trip in ${esc(c.name)}" onclick="removeCollectionTrip('${esc(country)}',this)">Remove</button><p class="collection-trip-result" data-trip-action-status role="status"${collectionTripResult?.id===country?' id="collectionTripStatus"':''}>${collectionTripResult?.id===country?esc(collectionTripResult.text):''}</p></div>${photo?`<div class="collection-trip-credit">${exact?'Base city photograph':'Country photograph · not the base city'}<br>${photoCredit(photo)}</div>`:'<div class="collection-trip-credit">Atlas illustration</div>'}</div></article>`;
  });
- return `<section class="collection-trips section" aria-labelledby="collectionTripsTitle"><div class="collection-trips-head"><div class="eyebrow">01 / Saved itineraries</div><h2 id="collectionTripsTitle">Your planned trips</h2><p>Resume, pack or take an itinerary with you. One trip per country stays in this browser.</p></div>${!resultInCard?collectionTripNotice(!trips.length):''}<div class="collection-trips-grid" data-count="${trips.length}">${tiles.join('')}</div></section>`;
+ return `<section class="collection-trips section" aria-labelledby="collectionTripsTitle">${collectionShelfHeading('collectionTripsTitle','Your planned trips','02 / Saved itineraries','Resume a trip, open its packing list or export it. You can save one trip per country in this browser.')}${!resultInCard?collectionTripNotice(!trips.length):''}<div class="collection-trips-grid" data-count="${trips.length}">${tiles.join('')}</div>${!trips.length&&!removedTrip?collectionEmpty('calendar','No saved itineraries yet','Create a route and select Save itinerary when it’s ready.','collectionEmptyPlanner','Start a trip plan','Trip Planner'):''}</section>`;
 }
 
 function collectionGroups(){
@@ -4794,7 +4832,7 @@ function collectionGroups(){
 }
 function selectCollectionCountry(id){
  collectionScope=id;collection();
- $('#collectionCountry')?.focus({preventScroll:true});storeNavigation();
+ revealAtlasAction($('#collectionCountry'),$('.collection-tools'));storeNavigation();
 }
 function refreshCollectionAfterSave(id){
  const buttons=[...document.querySelectorAll('.collection-group [data-save]')];
@@ -4803,7 +4841,7 @@ function refreshCollectionAfterSave(id){
  collection();
  if(wasFocused){
   const remaining=[...document.querySelectorAll('.collection-group [data-save]')];
-  (remaining[Math.min(Math.max(0,prev),remaining.length-1)]||$('#collectionCountry')||$('#collectionExplore'))?.focus({preventScroll:true});
+  revealAtlasAction(remaining[Math.min(Math.max(0,prev),remaining.length-1)]||$('#collectionCountry')||$('#collectionExplore'));
  }
 }
 let collectionThumbObserver=null;
@@ -4819,7 +4857,7 @@ function collectionPostcard(c,p=null,usePhoto=true){
   ${art(c,p,usePhoto,true,true)}
   <div class="collection-postcard-caption">
    <div class="eyebrow">${type} · ${esc(p?catName(p.category):c.region)}</div>
-   <h3><button class="catalog-guide-open" type="button" aria-label="Explore ${esc(item.name)}" onclick="${action}('${item.id}',this)">${esc(item.name)}</button></h3>
+   <h3><button class="catalog-guide-open" type="button" aria-label="Explore ${esc(item.name)}" data-saved-trip-focus="bookmark-guide-${esc(item.id)}" onclick="${action}('${item.id}',this)">${esc(item.name)}</button></h3>
    <p>${esc(p?p.city+' · '+c.name:c.places.length+' places in the guide')}</p>
    ${p?shortlistToggleMarkup(p,'data-saved-trip-focus="bookmark-save-'+p.id+'"'):''}
    ${atlasPhotosEnabled&&photo?photoCredit(photo):''}
@@ -4828,9 +4866,11 @@ function collectionPostcard(c,p=null,usePhoto=true){
 }
 function collectionShortlistShelf(){
  const groups=DATA.map(c=>({c,ids:countryShortlist(c.id)})).filter(g=>g.ids.length);
- if(!groups.length)return '';
  const total=groups.reduce((n,g)=>n+g.ids.length,0);
- return `<section class="section collection-shortlists" aria-labelledby="collectionShortlistTitle"><div class="collection-shortlist-heading"><div><div class="eyebrow">From saved places to your next trip</div><h2 id="collectionShortlistTitle" tabindex="-1">Trip shortlists</h2><p class="fine">Choose the first stop to set the starting city. This won’t change a saved itinerary.</p></div><p class="collection-shortlist-summary">${total} ${total===1?'stop':'stops'} · ${groups.length} ${groups.length===1?'country':'countries'}</p></div><div class="collection-shortlist-grid">${groups.map(({c,ids})=>{
+ const description='Choose the first stop to set the starting city. This won’t change a saved itinerary.';
+ const head=collectionShelfHeading('collectionShortlistTitle','Trip shortlists','01 / Saved stops',description,`${total} ${total===1?'stop':'stops'} · ${groups.length} ${groups.length===1?'country':'countries'}`);
+ const empty=collectionEmpty('route','No stops shortlisted yet','Open a place and choose Add to shortlist to keep it for a future route.','collectionEmptyStops','Find places to shortlist','Explore');
+ return `<section class="section collection-shortlists" aria-labelledby="collectionShortlistTitle">${head}${groups.length?'':empty}<div class="collection-shortlist-grid">${groups.map(({c,ids})=>{
   const stop=placeBy(ids[0]),photos=atlasPhotosEnabled?ids.map(id=>atlasPhoto(c,placeBy(id))).filter(Boolean):[],photo=photos[0];
   const cityCount=new Set(ids.map(id=>placeBy(id).city)).size;
   return `<article class="card collection-shortlist-card" data-shortlist-board="${esc(c.id)}"><div class="collection-shortlist-art"><div class="collection-board-image" aria-hidden="true">${photo?photoImage(photo,'',false,true):profileArt(c,stop,false)}</div><div class="collection-board-label"><div class="eyebrow">${esc(c.region)} / ${ids.length} ${ids.length===1?'stop':'stops'}</div><h3>${esc(c.name)}</h3><div>${esc(stop.city)} start · ${cityCount} ${cityCount===1?'city':'cities'}</div></div></div><div class="collection-board-body"><ol>${ids.map((id,index)=>{
@@ -4840,12 +4880,10 @@ function collectionShortlistShelf(){
  }).join('')}</div></section>`;
 }
 function jumpCollectionShelf(id){
- if(page!=='My Collection'||!['collectionShortlistTitle','collectionTripsTitle','collectionBookmarksTitle'].includes(id))return;
+ if(page!=='My Collection'||!['collectionTitle','collectionShortlistTitle','collectionTripsTitle','collectionBookmarksTitle'].includes(id))return;
  const title=$('#'+id);
  if(!title)return;
- title.setAttribute('tabindex','-1');
- title.focus({preventScroll:true});
- title.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ revealAtlasAction(title,title.closest('.collection-heading-copy,.collection-overview-copy')||title,0);
  storeNavigation();
 }
 function collection(){
@@ -4854,12 +4892,11 @@ function collection(){
  if(collectionScope&&!groups.some(g=>g.country.id===collectionScope))collectionScope='';
  const shown=collectionScope?groups.filter(g=>g.country.id===collectionScope):groups;
  const guideCount=groups.filter(g=>g.guide).length,placeCount=groups.reduce((n,g)=>n+g.places.length,0),trips=collectionSavedItineraries();
- const total=(n,label,id)=>`<button type="button" aria-controls="${id}" onclick="jumpCollectionShelf('${id}')" ${n||id==='collectionBookmarksTitle'?'':'disabled'}><strong>${n}</strong><span>${label}</span></button>`;
- const intro=`<section class="collection-hero"><div><div class="eyebrow">Personal travel notebook</div><h1>My Collection</h1><p>Keep your photo shortlists, saved itineraries and bookmarked guides. They stay in this browser.</p></div><div class="collection-totals" role="group" aria-label="Collection totals">${total(tripShortlist.length,'Shortlisted stops','collectionShortlistTitle')}${total(trips.length,'Saved itineraries','collectionTripsTitle')}${total(guideCount+placeCount,'Bookmarks','collectionBookmarksTitle')}</div></section>`;
+ const intro=collectionOverview(groups,trips,guideCount,placeCount);
  const tripShelf=savedTripsShelf(trips);
- const bookmarks=`<div class="collection-bookmarks-head"><div class="eyebrow">Photo notes / Places and guides</div><h2 id="collectionBookmarksTitle" tabindex="-1">Bookmarks</h2><p class="fine">${guideCount} ${guideCount===1?'guide':'guides'} · ${placeCount} ${placeCount===1?'place':'places'}</p></div>`;
- const empty=`<div class="card collection-empty"><div class="collection-empty-icon" aria-hidden="true">${atlasIcon('photo-spots')}</div><h3>No bookmarks yet</h3><p>Use the heart on a country or place card to save it here. Trip shortlists and itineraries stay separate.</p><button id="collectionExplore" class="rust" onclick="go('Explore')">${actionLabel('Explore destinations')}</button></div>`;
- $('#app').innerHTML=intro+shortlistStatusMarkup()+collectionShortlistShelf()+tripShelf+bookmarks+(!groups.length?empty:`<div class="collection-tools"><label>Show country<select id="collectionCountry" onchange="selectCollectionCountry(this.value)"><option value="">All countries</option>${groups.map(g=>`<option value="${g.country.id}" ${g.country.id===collectionScope?'selected':''}>${esc(g.country.name)}</option>`).join('')}</select></label><p class="fine" role="status">Showing ${shown.length} of ${groups.length} ${groups.length===1?'country':'countries'}</p></div>`+shown.map(g=>{
+ const bookmarks=collectionShelfHeading('collectionBookmarksTitle','Bookmarks','03 / Photo notes',guideCount+' '+(guideCount===1?'guide':'guides')+' · '+placeCount+' '+(placeCount===1?'place':'places'));
+ const empty=collectionEmpty('photo-spots','No bookmarks yet','Use the heart on a country or place card to save it here.','collectionExplore','Explore destinations','Explore');
+ $('#app').innerHTML=intro+shortlistStatusMarkup()+collectionShortlistShelf()+tripShelf+bookmarks+(!groups.length?empty:`<div class="collection-tools"><label>Show country<select id="collectionCountry" data-saved-trip-focus="bookmark-filter" onchange="selectCollectionCountry(this.value)"><option value="">All countries</option>${groups.map(g=>`<option value="${g.country.id}" ${g.country.id===collectionScope?'selected':''}>${esc(g.country.name)}</option>`).join('')}</select></label><p class="fine" role="status">Showing ${shown.length} of ${groups.length} ${groups.length===1?'country':'countries'}</p></div>`+shown.map(g=>{
   const c=g.country,count=g.places.length;
   return `<section class="collection-group" aria-labelledby="collection-${c.id}"><div class="collection-group-head"><div><div class="eyebrow">${esc(c.region)} · ${count} saved ${count===1?'place':'places'}${g.guide?' · Guide saved':''}</div><h2 id="collection-${c.id}">${esc(c.name)}</h2></div><div class="collection-group-actions">${btn('Country guide',`openCountry('${c.id}')`)}${btn('Plan this trip',`navigateAtlas({page:'Trip Planner',id:'${c.id}'})`,'rust')}</div></div><div class="collection-grid">${(g.guide?collectionPostcard(c,null,!g.places.some(p=>p.id===atlasPhoto(c)?.place)):'')+g.places.map(p=>collectionPostcard(c,p)).join('')}</div></section>`;
  }).join(''));
