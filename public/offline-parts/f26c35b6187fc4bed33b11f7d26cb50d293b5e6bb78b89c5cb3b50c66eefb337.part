@@ -951,7 +951,11 @@ function applyNavigation(route, previous={}, restore=false){
  }
  if(page==='Trip Planner'&&restore&&previous.planner?.focusPreparation)$('#plannerPrep')?.focus({preventScroll:true});
  if(page==='Trip Planner'&&restore&&previous.planner?.focusSavedTrips)$('#savedTripCollection:not([hidden])')?.focus({preventScroll:true});
- if(page==='Budget'&&restore&&['budgetPlanAction','budgetGeneralAction','budgetBreakdownTitle','budgetReviewAction',...budgetFields].includes(previous.budget?.focus))document.getElementById(previous.budget.focus)?.focus({preventScroll:true});
+ if(page==='Budget'&&restore){
+  const context=previous.budget;
+  if(Number.isInteger(context?.focusPart)&&context.focusPart>=0&&context.focusPart<costPalette.length)revealAtlasAction(budgetPartControl(context.focusPart));
+  else if(['budgetPlanAction','budgetGeneralAction','budgetBreakdownTitle','budgetTripTitle','budgetReviewAction',...budgetFields].includes(context?.focus))revealAtlasAction(document.getElementById(context.focus));
+ };
  if(page==='Compare'&&restore)restoreCompareFocus(previous.comparison);
  if(page==='My Collection'&&restore)restoreCollectionFocus(previous.collection);
  if(page==='Explore'&&restore){
@@ -3312,7 +3316,8 @@ function budgetHistory(){
  const draft=lastBudget?null:{scope:budgetScope,country:$('#country').value,tier:$('#tier').value,
   values:Object.fromEntries(budgetFields.map(id=>[id,$('#'+id).value])),
   incomplete:budgetFields.filter(id=>$('#'+id).validity.badInput||budgetIncompleteFields.has(id))};
- return {part:budgetSelected,focus:document.activeElement?.id,draft};
+ const node=document.activeElement,focusPart=node?.matches('#cost [data-budget-part]')?Number(node.dataset.budgetPart):null;
+ return {part:budgetSelected,focus:node?.id,focusPart,draft};
 }
 function restoreBudgetEntry(){
  const saved=budgetEntryRestore;
@@ -3341,8 +3346,12 @@ function reviewBudgetFields(){
 }
 function jumpBudgetBreakdown(){
  const title=$('#budgetBreakdownTitle');
- title?.focus({preventScroll:true});
- title?.scrollIntoView({block:'start',behavior:'instant'});
+ revealAtlasAction(title,title?.closest('.budget-breakdown-head'),0);
+ storeNavigation();
+}
+function jumpBudgetInputs(){
+ const title=$('#budgetTripTitle');
+ revealAtlasAction(title,title?.parentElement,0);
  storeNavigation();
 }
 function planFromBudget(trigger){
@@ -3393,17 +3402,35 @@ function budget(){
  budgetSelected=-1;
  $('#app').innerHTML=(country?budgetDestination(country):heading('Budget calculator','Know what to budget','All amounts in Russian rubles. International flights and travel outside the destination are excluded.'))+
  '<div id="budgetQuick" class="budget-quick" aria-label="Budget preview"><div><span class="eyebrow">Group estimate · no airfare</span><strong></strong><span id="budgetQuickState"></span></div><button type="button" id="budgetBreakdownAction" onclick="jumpBudgetBreakdown()">'+actionLabel('See expense breakdown')+'</button><button type="button" id="budgetReviewAction" hidden onclick="reviewBudgetFields()">'+actionLabel('Review marked fields')+'</button></div>'+
- '<div class="budget-workspace"><div class="card pad budget-inputs"><section aria-labelledby="budgetTripTitle" class="budget-trip-inputs"><div class="eyebrow">01 / Your trip</div><h2 id="budgetTripTitle">Set your budget</h2>'+costForm(country)+budgetNumber('budgetCap','Maximum group budget (₽) · 0 or blank = no limit',0,0,100000000)+'</section><section aria-labelledby="budgetRatesTitle" class="budget-trip-inputs"><div class="eyebrow">02 / Domestic expenses</div><h3 id="budgetRatesTitle">Editable rates</h3><p class="fine">Replace estimates with actual quotes. A blank or zero expense adds nothing to the total.</p><div class="fields">'+[['lodging','Room / night'],['food','Food / person / day'],['localTransport','Local transport / person / day'],['activities','Activities / person / day'],['other','Other / person / day']].map(([k,l])=>budgetNumber(k,l,0,0,100000000)).join('')+'</div></section><p id="budgetValidationStatus" class="budget-validation-status" role="status"></p><div class="toolbar">'+btn('Calculate budget','calc(true)','rust')+'</div></div><div id="cost" class="result"></div></div>';
+ '<div class="budget-workspace"><div class="card pad budget-inputs"><section aria-labelledby="budgetTripTitle" class="budget-trip-inputs"><div class="eyebrow">01 / Your trip</div><h2 id="budgetTripTitle" tabindex="-1">Set your budget</h2>'+costForm(country)+budgetNumber('budgetCap','Maximum group budget (₽) · 0 or blank = no limit',0,0,100000000)+'</section><section aria-labelledby="budgetRatesTitle" class="budget-trip-inputs"><div class="eyebrow">02 / Domestic expenses</div><h3 id="budgetRatesTitle">Editable rates</h3><p class="fine">Replace estimates with actual quotes. A blank or zero expense adds nothing to the total.</p><div class="fields">'+[['lodging','Room / night'],['food','Food / person / day'],['localTransport','Local transport / person / day'],['activities','Activities / person / day'],['other','Other / person / day']].map(([k,l])=>budgetNumber(k,l,0,0,100000000)).join('')+'</div></section><p id="budgetValidationStatus" class="budget-validation-status" role="status"></p><div class="toolbar">'+btn('Calculate budget','calc(true)','rust')+'</div></div><div id="cost" class="result"></div></div>';
  if(restoreBudgetEntry()||restoreBudgetDraft())calc();else loadRates();
  for(const id of budgetFields)$('#'+id).addEventListener('input',()=>{budgetIncompleteFields.delete(id);calc();});
 }
 function loadRates(){if(!$('#lodging'))return;let r=tierRates(cBy($('#country').value),$('#tier').value);Object.keys(r).forEach(k=>{$('#'+k).value=r[k];budgetIncompleteFields.delete(k);});calc()}
 function budgetParts(r){return [...Object.entries(r.breakdown).map(([k,v])=>({name:k.replace(/([A-Z])/g,' $1').replace(/^./,x=>x.toUpperCase()),value:v})),{name:'Reserve',value:r.reserve}]}
 function donutGradient(parts,total){if(!total)return '#ffffff20';let pos=0;return 'conic-gradient('+parts.map((p,i)=>{const start=pos;pos+=100*p.value/total;return costPalette[i]+' '+start+'% '+pos+'%'}).join(',')+')'}
+function budgetPartControl(i){return $('#cost [data-budget-part="'+i+'"]')}
 function selectBudgetPart(i){
+ if(!lastBudget||!budgetPartControl(i))return;
  budgetSelected=budgetSelected===i?-1:i;
- renderBudgetResult();
- $('#cost [data-budget-part="'+i+'"]')?.focus({preventScroll:true});
+ syncBudgetPart();
+ revealAtlasAction(budgetPartControl(i));
+ storeNavigation();
+}
+function budgetPartShare(amount,total){return total?Math.round(amount/total*100):0}
+function syncBudgetPart(){
+ if(!lastBudget)return;
+ const {r}=lastBudget,part=budgetParts(r)[budgetSelected];
+ const share=part?.name||'Total budget',percent=budgetPartShare(part?.value??r.total,r.total);
+ for(const button of document.querySelectorAll('#cost [data-budget-part]')){
+  const active=+button.dataset.budgetPart===budgetSelected;
+  button.classList.toggle('is-active',active);
+  button.setAttribute('aria-pressed',String(active));
+ }
+ $('#cost .budget-donut').setAttribute('aria-label',share+': '+percent+'% of estimated group total');
+ $('#cost .budget-donut-center b').textContent=percent+'%';
+ $('#cost .budget-donut-center span').textContent=share;
+ $('#budgetShareStatus').textContent=r.total?(part?share+': '+percent+'% of the group total.':'Showing the full group total.'):'No expenses entered.';
 }
 function validateTripNumberFields(ids,incomplete){
  const errors=[];
@@ -3462,17 +3489,18 @@ function budgetCapPanel(total,cap){
 }
 function renderBudgetResult(){
  if(!lastBudget)return;
- const {r,c,cap}=lastBudget,parts=budgetParts(r),focus=parts[budgetSelected],percent=r.total?(focus?Math.round(focus.value/r.total*100):100):0;
- const share=focus?focus.name:'Total budget';
+ const {r,c,cap}=lastBudget,parts=budgetParts(r);
  $('#budgetQuick strong').textContent=rub(r.total);
  $('#budgetQuickState').textContent=cap?(r.total>cap?'Over limit by '+rub(r.total-cap):r.total===cap?'At your limit':rub(cap-r.total)+' remaining'):'No limit set';
  $('#cost').innerHTML=`<div class="budget-total-label">Estimated group total · ${esc(c.name)}</div><strong>${rub(r.total)}</strong><p>${r.days} days · ${r.people} travellers · ${r.rooms} room(s) · ${r.nights} nights</p>
   <div class="budget-summary-grid"><div><small>Per person</small><b>${rub(r.perPerson)}</b></div><div><small>Per person / day</small><b>${rub(r.perPersonPerDay)}</b></div></div>
   ${budgetCapPanel(r.total,cap)}
-  <h3 class="budget-breakdown-title" id="budgetBreakdownTitle" tabindex="-1">Expense breakdown</h3>
-  <div class="budget-donut-wrap"><div class="budget-donut" role="img" aria-label="${esc(share)}: ${percent}% of estimated group total" style="background:${donutGradient(parts,r.total)}"><div class="budget-donut-center"><b>${percent}%</b><span>${esc(share)}</span></div></div>
-  <div class="budget-legend">${parts.map((p,i)=>`<button type="button" class="${budgetSelected===i?'is-active':''}" data-budget-part="${i}" aria-pressed="${budgetSelected===i}" onclick="selectBudgetPart(${i})"><i aria-hidden="true" style="--series:${costPalette[i]}"></i><span>${esc(p.name)}</span><b>${rub(p.value)}</b></button>`).join('')}</div></div>
+  <div class="budget-breakdown-head"><div><div class="eyebrow">02 / Domestic costs</div><h3 class="budget-breakdown-title" id="budgetBreakdownTitle" tabindex="-1">Expense breakdown</h3></div><button type="button" onclick="jumpBudgetInputs()">${actionLabel('Back to budget inputs','left')}</button></div>
+  <p class="fine budget-breakdown-note">${r.total?'Select a category to see its share. Percentages are rounded.':'No expenses entered. Add a rate to see the breakdown.'}</p>
+  <div class="budget-donut-wrap"><div class="budget-donut" role="img" style="background:${donutGradient(parts,r.total)}"><div class="budget-donut-center"><b></b><span></span></div></div>
+  <div class="budget-legend">${parts.map((p,i)=>`<button type="button" data-budget-part="${i}" aria-pressed="false" onclick="selectBudgetPart(${i})"><i aria-hidden="true" style="--series:${costPalette[i]}"></i><span>${esc(p.name)}</span><span class="budget-part-value"><b>${rub(p.value)}</b><small>${budgetPartShare(p.value,r.total)}% of total</small></span></button>`).join('')}</div></div><p class="atlas-visually-hidden" id="budgetShareStatus" role="status" aria-atomic="true"></p>
   <div class="budget-actions">${btn('Export budget','exportBudget()')}<button type="button" id="budgetPlanAction" onclick="planFromBudget(this)">${actionLabel('Build itinerary')}</button></div><p class="fine">The planner carries over your trip and group cap, but uses its own estimated rates.</p>`;
+ syncBudgetPart();
 }
 function exportBudget(){if(!lastBudget)return;let {c,r,cap}=lastBudget;const lines=['ATLAS TRAVEL | '+c.name,r.days+' days · '+r.people+' travellers','Domestic costs only · estimates',...budgetParts(r).map(x=>x.name+': '+rub(x.value)),'Total: '+rub(r.total),'Per person: '+rub(r.perPerson),...(cap?['Group limit: '+rub(cap)]:[])];const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='ATLAS-TRAVEL-budget.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 

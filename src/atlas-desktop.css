@@ -2490,3 +2490,12 @@ html[data-theme="dark"] .atlas-pack-progress .atlas-pack-scope-month{background:
 .home-trip-status{margin:0;padding:7px 10px;border-inline-start:3px solid var(--rust);background:var(--bg);color:var(--ink);font-size:.85rem}
 .home-trip-status:empty{display:none}
 .home-trip-fields input[aria-invalid="true"]{outline:2px solid var(--rust);outline-offset:-2px}
+
+/* The expense breakdown pairs each amount with its share of the same total. */
+.budget-breakdown-head{display:flex;align-items:end;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;margin:15px 0 6px;padding:12px 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#cost .budget-breakdown-head .budget-breakdown-title{margin:3px 0 0}
+.budget-breakdown-head button{min-height:44px;display:inline-flex;align-items:center;gap:6px;max-width:100%;text-align:left;white-space:normal}
+.budget-breakdown-note{margin-top:0}
+.budget-legend button{min-height:44px}
+.budget-part-value{display:grid;justify-items:end;gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.budget-part-value small{color:inherit;opacity:.85;font-size:.72rem}
