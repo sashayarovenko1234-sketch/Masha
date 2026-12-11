@@ -38,7 +38,7 @@ const visible=el=>{
   await page.reload({waitUntil:'domcontentloaded'});
   assert.equal(await check.isChecked(),true);
   if(width===320){
-   await page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='atlas.prepared.v1')throw Error('refused test write');return set.call(this,key,value);};});
+   await page.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.startsWith('atlas.packed.v2:'))throw Error('refused test write');return set.call(this,key,value);};});
    await reset.press('Enter');
    assert.ok(await undo.evaluate(visible));
    assert.match(await note.innerText(),/not saved in this browser/i);

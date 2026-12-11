@@ -4002,9 +4002,9 @@ function compareRows(){
  if(!restoringHistory)storeNavigation();
 }
 
-const prepKey='atlas.prepared.v1';
-let prepContext={month:1,category:'nature',place:''},prepared={},prepUndo=null,prepStorageFailed=false;
-try{const stored=JSON.parse(localStorage.getItem(prepKey)||'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))prepared=stored}catch{prepStorageFailed=true}
+const prepKey='atlas.prepared.v1',packedItemPrefix='atlas.packed.v2:';
+const packingKnown=new Map(),packingPending=new Map();
+let prepContext={month:1,category:'nature',place:''},prepUndo=null,prepStorageFailed=false;
 function validPreparation(c,value={}){
  const p=placeBy(value?.place),valid=p?.countryId===c.id;
  const ids=new Set(),stops=[];
@@ -4139,6 +4139,7 @@ function currentPackingItems(p,category){
  return [...new Set(prepContext.stops.flatMap(({id})=>{const place=placeBy(id);return preparationItems(place,place.category)}))];
 }
 function exportPackingList(){
+ syncPackingControls();
  const c=cBy(selected),p=placeBy(prepContext.place),states=[...document.querySelectorAll('#packing input[type="checkbox"]')];
  const heading=prepContext.itinerary?'Whole itinerary':p?p.name:prepContext.category==='all'?'Any activity':catName(prepContext.category);
  const text=['ATLAS TRAVEL | Packing list',c.name+' · '+heading+' · '+MONTHS[prepContext.month-1],
@@ -4152,10 +4153,77 @@ function openPackingChecklist(){
  revealAtlasAction(title);
  storeNavigation();
 }
-function persistPacking(){
- try{localStorage.setItem(prepKey,JSON.stringify(prepared));prepStorageFailed=false;}
- catch{prepStorageFailed=true;}
+function packingScopePrefix(scope){return packedItemPrefix+encodeURIComponent(scope)+'|'}
+function packingItemKey(scope,item){return packingScopePrefix(scope)+encodeURIComponent(item)}
+function pendingPackingScope(scope){
+ const prefix=packingScopePrefix(scope);
+ return [...packingPending].filter(([key])=>key.startsWith(prefix));
 }
+function readPacking(scope,items){
+ let savedReadable=true;
+ try{
+  // Keep the old data as a read-only fallback. Each changed item has its own key;
+  // independent items can be saved by different tabs without rewriting a shared map.
+  const storedLegacy=localStorage.getItem(prepKey);
+  let legacy=null;
+  if(storedLegacy)try{legacy=JSON.parse(storedLegacy)}catch{}
+  const defaults=new Set(Array.isArray(legacy?.[scope])?legacy[scope]:[]);
+  for(const item of items){
+   const key=packingItemKey(scope,item),saved=localStorage.getItem(key);
+   packingKnown.set(key,saved==='1'||(saved!=='0'&&defaults.has(item)));
+  }
+ }catch{savedReadable=false}
+ prepStorageFailed=!savedReadable;
+ const checked=new Set();
+ for(const item of items){
+  const key=packingItemKey(scope,item);
+  if(packingPending.has(key))prepStorageFailed=true;
+  if((packingPending.get(key)??packingKnown.get(key))===true)checked.add(item);
+ }
+ return checked;
+}
+function writePackingItem(key,value){
+ try{
+  localStorage.setItem(key,value?'1':'0');
+  packingPending.delete(key);
+  packingKnown.set(key,value);
+ }catch{packingPending.set(key,value)}
+}
+function editPacking(scope,values,checked){
+ for(const item of values)writePackingItem(packingItemKey(scope,item),checked);
+}
+function packingInputs(){return [...document.querySelectorAll('#packing input[type="checkbox"]')]}
+function syncPackingControls(){
+ const inputs=packingInputs(),checked=readPacking(scopedPackingKey(),inputs.map(input=>input.value));
+ let changed=false;
+ for(const input of inputs){
+  const next=checked.has(input.value);
+  if(next!==input.checked){input.checked=next;changed=true}
+ }
+ updatePackedCount();
+ return changed;
+}
+function setPackingSync(message){
+ const status=$('#packSyncStatus');
+ if(status&&status.textContent!==message)status.textContent=message;
+}
+function retryPackingSave(){
+ const retry=$('#retryPackSave'),focused=retry===document.activeElement;
+ for(const [key,value] of pendingPackingScope(scopedPackingKey()))writePackingItem(key,value);
+ syncPackingControls();
+ if(prepStorageFailed){
+  setPackingSync('Could not save this list yet. Your edits are still in this tab.');
+ }else{
+  setPackingSync('These changes are now saved in this browser.');
+  if(focused)revealAtlasAction($('#packCount'),$('#packSaveCard'));
+ }
+}
+window.addEventListener('storage',event=>{
+ if(page!=='Essentials'||!$('#packCount'))return;
+ const key=event.key;
+ if(key!==null&&key!==prepKey&&!key.startsWith(packingScopePrefix(scopedPackingKey())))return;
+ if(syncPackingControls())setPackingSync('Updated from another tab.');
+});
 function packingResetMessage(verb,count){
  const detail=verb+' '+count+' '+(count===1?'checkmark':'checkmarks')+'.';
  return prepStorageFailed?detail+' This change was not saved in this browser.':detail;
@@ -4167,36 +4235,42 @@ function showPackingResetStatus(message){
  status.textContent=message;
 }
 function markPacked(input){
- const key=scopedPackingKey(),set=new Set(Array.isArray(prepared[key])?prepared[key]:[]);
- if(input.checked)set.add(input.value);else set.delete(input.value);
- prepared[key]=[...set];
+ const key=scopedPackingKey();
+ editPacking(key,[input.value],input.checked);
  if(prepUndo?.key===key)prepUndo=null;
- persistPacking();updatePackedCount();showPackingResetStatus('');
+ syncPackingControls();
+ showPackingResetStatus('');
+ setPackingSync('');
 }
 function updatePackedCount(){
- const inputs=[...document.querySelectorAll('#packing input[type="checkbox"]')],done=inputs.filter(i=>i.checked).length;
+ const inputs=packingInputs(),done=inputs.filter(i=>i.checked).length;
  const count=done+' / '+inputs.length+' packed',complete=done===inputs.length;
- $('#packCount').textContent=count;
- $('#prepQuickCount').textContent=count;
+ const status=prepStorageFailed?'Not saved in this browser. Download the packing list to keep a copy.':complete?'Packing list complete':done?'Saved on this device':'No items checked yet';
+ // Avoid re-announcing unchanged text when a background tab checks another item.
+ for(const id of ['packCount','prepQuickCount'])if($('#'+id).textContent!==count)$('#'+id).textContent=count;
  $('#packProgress').max=Math.max(inputs.length,1);$('#packProgress').value=done;
  $('#packing').classList.toggle('atlas-pack-complete',complete);
- $('#packStatus').textContent=prepStorageFailed?'Not saved in this browser. Download the packing list to keep a copy.':complete?'Packing list complete':done?'Saved on this device':'No items checked yet';
+ if($('#packStatus').textContent!==status)$('#packStatus').textContent=status;
  $('#packStatus').classList.toggle('atlas-pack-volatile',prepStorageFailed);
  $('#undoPackedAction').hidden=prepUndo?.key!==scopedPackingKey();
+ $('#retryPackSave').hidden=!pendingPackingScope(scopedPackingKey()).length;
 }
 function resetPacked(){
- const key=scopedPackingKey(),inputs=[...document.querySelectorAll('#packing input[type="checkbox"]')];
- const values=inputs.filter(input=>input.checked).map(input=>input.value);
+ const key=scopedPackingKey(),inputs=packingInputs();
+ const shown=inputs.filter(input=>input.checked).map(input=>input.value);
+ const saved=readPacking(key,inputs.map(input=>input.value));
+ const values=shown.filter(item=>saved.has(item));
  if(!values.length){
+  syncPackingControls();
   if(prepUndo?.key===key){revealAtlasAction($('#undoPackedAction'),$('#packRecovery'));return;}
-  showPackingResetStatus('No checkmarks to clear.');
+  showPackingResetStatus(saved.size?'This list changed in another tab. Review the current checkmarks.':'No checkmarks to clear.');
   revealAtlasAction($('#resetPackedAction'),$('#packActions'));
   return;
  }
  prepUndo={key,values};
- delete prepared[key];
- for(const input of inputs)input.checked=false;
- persistPacking();updatePackedCount();
+ editPacking(key,values,false);
+ syncPackingControls();
+ setPackingSync('');
  showPackingResetStatus(packingResetMessage('Cleared',values.length));
  revealAtlasAction($('#undoPackedAction'),$('#packRecovery'));
  storeNavigation();
@@ -4204,22 +4278,24 @@ function resetPacked(){
 function undoPacked(){
  const key=scopedPackingKey();
  if(prepUndo?.key!==key)return;
- const count=prepUndo.values.length;
- prepared[key]=prepUndo.values.slice();
- for(const input of document.querySelectorAll('#packing input[type="checkbox"]'))input.checked=prepared[key].includes(input.value);
+ const checked=readPacking(key,packingInputs().map(input=>input.value));
+ const values=prepUndo.values.filter(item=>!checked.has(item));
  prepUndo=null;
- persistPacking();updatePackedCount();
- showPackingResetStatus(packingResetMessage('Restored',count));
+ editPacking(key,values,true);
+ syncPackingControls();
+ setPackingSync('');
+ showPackingResetStatus(values.length?packingResetMessage('Restored',values.length):'These checkmarks are already on this list.');
  revealAtlasAction($('#resetPackedAction'),$('#packActions'));
  storeNavigation();
 }
 function pack(){
  const c=cBy(selected),{month,category,place}=prepContext,p=placeBy(place);
- const scoped=prepared[scopedPackingKey()],checked=Array.isArray(scoped)?scoped:[];
  const local=PLACE_FIELD_NOTES[p?.id],route=ROUTE_PREPARATION[p?.id];
  const gear=currentPackingItems(p,category).filter(item=>!prepBasics.includes(item));
- const group=(title,items)=>`<fieldset class="atlas-pack-group"><legend>${title}</legend>${items.map(item=>`<label><input type="checkbox" value="${esc(item)}" ${checked.includes(item)?'checked':''} onchange="markPacked(this)"><span>${esc(item)}</span></label>`).join('')}</fieldset>`;
- $('#packing').innerHTML=`<div class="atlas-prep-workspace"><section class="atlas-prep-check card pad" aria-labelledby="packTitle"><div class="eyebrow">02 / Pack your bag</div><h2 id="packTitle" tabindex="-1">${esc(prepContext.itinerary?'Whole itinerary':p?.name||(category==='all'?'Any activity':catName(category)))}</h2><div class="atlas-pack-progress"><div><p aria-live="polite" id="packCount" class="atlas-prep-count"></p><span id="packStatus" role="status"></span></div><progress id="packProgress" value="0" max="1" aria-label="Packing progress"></progress></div>
+ const checked=readPacking(scopedPackingKey(),[...gear,...prepBasics]);
+ const group=(title,items)=>`<fieldset class="atlas-pack-group"><legend>${title}</legend>${items.map(item=>`<label><input type="checkbox" value="${esc(item)}" ${checked.has(item)?'checked':''} onchange="markPacked(this)"><span>${esc(item)}</span></label>`).join('')}</fieldset>`;
+ $('#packing').innerHTML=`<div class="atlas-prep-workspace"><section class="atlas-prep-check card pad" aria-labelledby="packTitle"><div class="eyebrow">02 / Pack your bag</div><h2 id="packTitle" tabindex="-1">${esc(prepContext.itinerary?'Whole itinerary':p?.name||(category==='all'?'Any activity':catName(category)))}</h2><div class="atlas-pack-progress" id="packSaveCard"><div><p aria-live="polite" id="packCount" tabindex="-1" class="atlas-prep-count"></p><span class="atlas-pack-scope-month">${esc(MONTHS[month-1])}</span></div><progress id="packProgress" value="0" max="1" aria-label="Packing progress"></progress>
+ <div class="atlas-pack-save-line"><span id="packStatus" role="status"></span><button type="button" id="retryPackSave" onclick="retryPackingSave()" hidden>Retry saving</button></div><span id="packSyncStatus" role="status"></span></div>
  <div class="atlas-prep-items">${gear.length?group(prepContext.itinerary?'For your scheduled stops':'For this destination',gear):''}${group('Trip basics',prepBasics)}</div>
  <div id="packActions" class="atlas-pack-actions"><div class="eyebrow">Checklist tools</div><div class="atlas-pack-actions-buttons"><button type="button" onclick="exportPackingList()">Download packing list</button><button type="button" id="resetPackedAction" onclick="resetPacked()">Reset this list</button></div><div class="atlas-pack-recovery" id="packRecovery" hidden><p id="packResetStatus" role="status"></p><button type="button" id="undoPackedAction" class="rust" aria-describedby="packResetStatus" onclick="undoPacked()" hidden>Undo reset</button></div></div></section>
  <section class="atlas-prep-season card pad" aria-labelledby="prepSeasonTitle"><div class="eyebrow">03 / ${esc(c.name)} field notes</div><h2 id="prepSeasonTitle">${esc(MONTHS[month-1])}</h2>

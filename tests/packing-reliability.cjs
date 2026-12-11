@@ -7,7 +7,7 @@ const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
  try{
  for(const [width,height] of [[390,844],[320,568],[1366,768],[1920,1080]]){
   const page=await browser.newPage({viewport:{width,height},offline:!process.env.ATLAS_URL,reducedMotion:'reduce',acceptDownloads:true});
-  await page.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='atlas.prepared.v1')throw new DOMException('Storage blocked for checklist test','QuotaExceededError');return original.call(this,key,value);};});
+  await page.addInitScript(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key.startsWith('atlas.packed.v2:'))throw new DOMException('Storage blocked for checklist test','QuotaExceededError');return original.call(this,key,value);};});
   const faults=[];page.on('pageerror',err=>faults.push(String(err)));
   await page.goto(url+'#/essentials/1',{waitUntil:'domcontentloaded'});
   const check=page.locator('#packing input[type="checkbox"]').first();

@@ -2395,3 +2395,11 @@ html[data-theme="dark"] .photo-shelf-top-pager button{border-color:#6f8b7b}
  .photo-shelf-resultsbar{gap:9px}
  .photo-shelf-results-copy,.photo-shelf-top-pager{flex:1 0 100%}
 }
+
+/* Per-list progress and device-local saving feedback. */
+.atlas-pack-progress .atlas-pack-scope-month{border-radius:999px;background:#dfe9df;padding:3px 8px;color:#365445;font-weight:700}
+.atlas-pack-progress .atlas-pack-save-line{align-items:center}
+.atlas-pack-progress .atlas-pack-save-line #packStatus{flex:1 1 124px}
+#retryPackSave{min-height:44px;padding:7px 10px;border-color:var(--rust)}
+#packSyncStatus:not(:empty){border-top:1px solid var(--line);padding-top:6px;color:var(--ink)}
+html[data-theme="dark"] .atlas-pack-progress .atlas-pack-scope-month{background:#315447;color:#e3f0e2}
