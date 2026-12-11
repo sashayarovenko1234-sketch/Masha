@@ -3978,20 +3978,40 @@ function openPlanPreparation(){
  const onRoute=anchor?.city===$('#hub')?.value&&anchor?.countryId===c.id&&latestPlanStops.some(x=>x.id===anchor.id);
  openPreparation(c.id,onRoute?anchor.id:'',readInt('planMonth',1,12),$('#focus')?.value,latestPlanStops);
 }
-function changePrepRouteScope(id,trigger){
- if(id&&!prepContext.stops?.some(x=>x.id===id))return;
+function renderPrepRoute(){
+ const area=$('#prepRoute');
+ const scroll=area.querySelector('.atlas-prep-route-stops')?.scrollTop||0;
+ area.innerHTML=preparationRoute();
+ const rail=area.querySelector('.atlas-prep-route-stops');
+ if(!rail)return null;
+ rail.scrollTop=scroll;
+ const active=rail.querySelector('button[aria-pressed="true"]');
+ if(!active)return null;
+ // Restore the inner scroller without changing the saved document position.
+ const bounds=rail.getBoundingClientRect(),tab=active.getBoundingClientRect();
+ const top=tab.top-bounds.top-3,bottom=tab.bottom-bounds.bottom+3;
+ if(top<0||bottom>0)rail.scrollTo({top:rail.scrollTop+(top<0?top:bottom),behavior:'instant'});
+ return active;
+}
+function changePrepRouteScope(id){
+ if(page!=='Essentials'||(id&&!prepContext.stops?.some(x=>x.id===id)))return;
  prepContext=validPreparation(cBy(selected),{...prepContext,place:id,itinerary:!id});
- refreshPreparation();
- [...document.querySelectorAll('[data-prep-route]')].find(x=>x.dataset.prepRoute===id)?.focus({preventScroll:true});
+ const active=refreshPreparation();
+ revealAtlasAction(active);
  storeNavigation();
 }
 function preparationRoute(){
- const {stops,place,itinerary}=prepContext;
+ const {stops,place,itinerary,month:travelMonth,category}=prepContext;
  if(!stops?.length)return '';
- return `<section class="atlas-prep-route card pad" aria-labelledby="prepRouteTitle"><div class="eyebrow">From your planner</div><h2 id="prepRouteTitle">Pack for these stops</h2><p class="fine">Only scheduled places are included. Transfer and flexible days do not add items.</p><div class="atlas-prep-route-stops" role="group" aria-label="Packing scope"><button type="button" class="atlas-prep-route-all" data-prep-route="" aria-pressed="${itinerary}" onclick="changePrepRouteScope('',this)"><span>Entire route</span><small>${stops.length} ${stops.length===1?'stop':'stops'}</small></button>${stops.map(({id,day})=>{
+ const picked=placeBy(place),stop=stops.find(x=>x.id===place);
+ const name=itinerary?'Entire route':picked?.name||(category==='all'?'Country checklist':catName(category)+' checklist');
+ const count=stops.length+' '+(stops.length===1?'stop':'stops');
+ const detail=(itinerary?count+' scheduled':picked?(stop?'Day '+stop.day+' · ':'')+picked.city:cBy(selected).name)+' · '+MONTHS[travelMonth-1];
+ const summary=`<div id="prepScopeSummary" class="atlas-prep-scope-summary"><div><div class="eyebrow">Selected checklist</div><strong>${esc(name)}</strong><small>${esc(detail)}</small></div><button type="button" class="rust" aria-controls="packing" onclick="openPackingChecklist()">Open selected checklist ${atlasActionIcon('diagonal')}</button></div>`;
+ return `<section class="atlas-prep-route card pad" aria-labelledby="prepRouteTitle"><div class="eyebrow">From your planner</div><h2 id="prepRouteTitle">Pack for these stops</h2><p class="fine">Choose the whole route or one stop. Checkmarks are kept separately for each scope and travel month. Only scheduled stops add items.</p><div class="atlas-prep-route-stops" role="group" aria-label="Packing scope"><button type="button" class="atlas-prep-route-all" data-prep-route="" aria-pressed="${itinerary}" onclick="changePrepRouteScope('')"><span>Entire route</span><small>${count}</small></button>${stops.map(({id,day})=>{
   const p=placeBy(id);
-  return `<button type="button" data-prep-route="${esc(id)}" aria-pressed="${place===id}" onclick="changePrepRouteScope(this.dataset.prepRoute,this)"><span>${esc(p.name)}</span><small>Day ${day} · ${esc(p.city)}</small></button>`;
- }).join('')}</div></section>`;
+  return `<button type="button" data-prep-route="${esc(id)}" aria-pressed="${place===id}" onclick="changePrepRouteScope(this.dataset.prepRoute)"><span>${esc(p.name)}</span><small>Day ${day} · ${esc(p.city)}</small></button>`;
+ }).join('')}</div>${summary}</section>`;
 }
 
 function preparationSources(c,p,withButton=true){
@@ -4023,7 +4043,7 @@ function essentials(){
  <label>Activity<select id="activity" onchange="changePreparation('category',this.value)">${opts(['all',...allCats],prepContext.category).replace('>All</option>','>Any activity</option>')}</select></label>
  <label>Specific place <select id="prepPlace" onchange="changePreparation('place',this.value)"></select></label>
  </div></section><div id="prepRoute"></div><div id="packing" class="section"></div>${offlineKitMarkup()}`;
- updatePreparationPlaces(c);$('#prepRoute').innerHTML=preparationRoute();pack();
+ updatePreparationPlaces(c);renderPrepRoute();pack();
 }
 
 function updatePreparationPlaces(c){
@@ -4048,7 +4068,10 @@ function changePreparation(field,value){
 function refreshPreparation(){
  const c=cBy(selected);
  $('#prepHero').innerHTML=prepHero(c);
- updatePreparationPlaces(c);$('#prepRoute').innerHTML=preparationRoute();pack();
+ updatePreparationPlaces(c);
+ const active=renderPrepRoute();
+ pack();
+ return active;
 }
 function scopedPackingKey(){
  const scope=prepContext.itinerary?'route='+prepContext.stops.map(x=>x.id).sort().join(','):prepContext.place||prepContext.category;
@@ -4074,8 +4097,8 @@ function exportPackingList(){
 }
 function openPackingChecklist(){
  const title=$('#packTitle');
- title?.focus({preventScroll:true});
  title?.scrollIntoView({block:'start',behavior:'instant'});
+ revealAtlasAction(title);
  storeNavigation();
 }
 function persistPacking(){
