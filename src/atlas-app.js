@@ -108,7 +108,35 @@ function guideCoverImage(p,eager=false){
 }
 function atlasPhotoError(img){const source=img.parentElement?.querySelector(':scope > source');if(source){source.remove();return;}const fallback=img.dataset.fallback;if(fallback&&!img.dataset.retried){img.dataset.retried='1';img.src=fallback;}else{const parent=img.parentElement;img.remove();if(parent&&parent.classList.contains('viewer-image'))parent.classList.add('photo-unavailable')}}
 function photoCredit(p){return p?'<span class="photo-credit"><a href="'+esc(p.source)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.title)+' · '+esc(p.author)+'</a> · <a href="'+esc(p.licenseUrl)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+esc(p.license)+'</a> · resized for web · display may crop'+(p.subjectCredit?' · '+esc(p.subjectCredit):'')+'</span>':''}
-function photoSettings(){if(page==='Home'){homeBrief=homeBriefHistory();homeEditionArchiveOpen=$('#homeEditionArchive')?.open===true;homePhotoCoverageOpen=$('#homePhotoCoverage')?.open===true;}atlasPhotosEnabled=!atlasPhotosEnabled;try{localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off')}catch{}render()}
+let homePhotoCreditsOpen=false,photoPreferenceSaved=true;
+function photoSettings(trigger=null){
+ const homeMode=page==='Home'&&trigger?.id==='homeMediaToggle';
+ const anchor=homeMode?trigger.getBoundingClientRect().top:null;
+ const query=homeMode?$('#homeQuery')?.value:null;
+ const strip=homeMode?$('#atlasGallery .gallery-strip')?.scrollLeft:null;
+ if(page==='Home'){
+  homeBrief=homeBriefHistory();
+  homeEditionArchiveOpen=$('#homeEditionArchive')?.open===true;
+  homePhotoCoverageOpen=$('#homePhotoCoverage')?.open===true;
+  const credits=$('.home-photo-credits');
+  if(credits)homePhotoCreditsOpen=credits.open;
+ }
+ atlasPhotosEnabled=!atlasPhotosEnabled;
+ try{
+  localStorage.setItem('atlas.photos',atlasPhotosEnabled?'on':'off');
+  photoPreferenceSaved=true;
+ }catch{photoPreferenceSaved=false}
+ // Swapping the entire media edition must not animate the anchor out of place.
+ render(!homeMode);
+ if(homeMode){
+  if(query!==null&&query!==undefined)$('#homeQuery').value=query;
+  const rail=$('#atlasGallery .gallery-strip');
+  if(rail&&strip!==null&&strip!==undefined)rail.scrollLeft=strip;
+  const toggle=$('#homeMediaToggle');
+  revealAtlasAction(toggle,toggle.closest('.home-media-control'),anchor);
+  storeNavigation();
+ }
+}
 
 let viewerReturnFocus=null,viewerStartX=null,viewerSoloIndex=null,viewerGridIndex=null,viewerCountryIndices=null;
 function openPhotoViewer(index=galleryIndex, trigger=null, fromGrid=false, countryIndices=null){
@@ -739,7 +767,7 @@ function chooseAtlasSection(target){
  go(target);
 }
 
-function render(){saveNotice();placeStoryObserver?.disconnect();placeStoryObserver=null;homePhotoShelfObserver?.disconnect();homePhotoShelfObserver=null;cityDeskObserver?.disconnect();cityDeskObserver=null;regionalObserver?.disconnect();regionalObserver=null;homeEditionObserver?.disconnect();homeEditionObserver=null;homeEditionIndexObserver?.disconnect();homeEditionIndexObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();showActiveAtlasRail();let app=$('#app');app.className='wrap';void app.offsetWidth;app.classList.add('fade');let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
+function render(animate=true){saveNotice();placeStoryObserver?.disconnect();placeStoryObserver=null;homePhotoShelfObserver?.disconnect();homePhotoShelfObserver=null;cityDeskObserver?.disconnect();cityDeskObserver=null;regionalObserver?.disconnect();regionalObserver=null;homeEditionObserver?.disconnect();homeEditionObserver=null;homeEditionIndexObserver?.disconnect();homeEditionIndexObserver=null;countryEditionObserver?.disconnect();countryEditionObserver=null;homeChapterObserver?.disconnect();homeChapterObserver=null;homeEditorialObserver?.disconnect();homeEditorialObserver=null;stopGalleryThumbs();stopCatalogThumbs();stopDiscoverThumbs();stopCollectionThumbs();stopSeasonThumbs();if(mapCleanup){mapCleanup();mapCleanup=null}$('#nav').innerHTML=navMarkup();showActiveAtlasRail();let app=$('#app');app.className='wrap';if(animate){void app.offsetWidth;app.classList.add('fade')}let fn={Home:home,Explore:explore,Country:country,Place:place,'World Map':worldMap,Discover:discover,Seasons:seasonExplorer,'Trip Planner':planner,Budget:budget,Compare:compare,Essentials:essentials,'My Collection':collection}[page];fn();revealAtlasCards();updateMobileNav();}
 
 function homeSearch(){navigateAtlas({page:'Explore'},{catalog:{search:$('#homeQuery').value.trim(),cat:'all'}})}
 function homeCategory(category){navigateAtlas({page:'Explore'},{catalog:{search:'',cat:category}})}
@@ -754,7 +782,7 @@ function homePhotoDeck(){
    <span class="home-photo-caption"><span><small>${esc(country.name)}</small><strong>${esc(place.id==='22-3'?'Oia, Santorini':place.name)}</strong></span>${atlasActionIcon('diagonal')}</span>
   </button>`;
  }).join('');
- return `<section class="home-photo-deck" aria-label="Featured destinations"><div class="home-photo-heading"><span>Postcards from the atlas</span><span>01 — 03</span></div><div class="home-photo-mosaic">${cards}</div><details class="home-photo-credits"><summary>Photo credits</summary>${photos.map(photoCredit).join('')}</details></section>`;
+ return `<section class="home-photo-deck" aria-label="Featured destinations"><div class="home-photo-heading"><span>Postcards from the atlas</span><span>01 — 03</span></div><div class="home-photo-mosaic">${cards}</div><details class="home-photo-credits"${homePhotoCreditsOpen?' open':''}><summary>Photo credits</summary>${photos.map(photoCredit).join('')}</details></section>`;
 }
 const homeChapters=[
  {id:'nature',category:'nature',browse:'Browse nature spots',label:'Wild landscapes',title:'Go where the land opens up.',text:'Start with a canyon walk or a wildlife reserve. Open a place guide for the details, or see what fits your travel month and budget.',places:['13-6','17-9']},
@@ -979,6 +1007,15 @@ function offlineKitMarkup(){
  ${local?'<span class="atlas-offline-ready">✓ No download needed</span>':`<div class="atlas-offline-download"><a href="./offline.html"${atlasOfflineAssembled?'':' download="ATLAS-TRAVEL.html"'}>${actionLabel('Save the atlas for offline use','right')}</a><span>${size}One HTML file</span></div>`}</div>
  <div class="atlas-offline-pass"><div class="atlas-offline-pass-grid"><span>${atlasIcon('map')} <strong>${DATA.length} countries</strong></span><span>${atlasIcon('sightseeing')} <strong>${places.length} places</strong></span><span>${atlasIcon('photo-spots')} <strong>${ATLAS_PHOTOS.length} photographs</strong></span><span>${atlasIcon('route')} <strong>Maps &amp; planner</strong></span></div><div class="atlas-offline-notes"><p>External links, tickets and bookings still need internet.</p><p>Saved trips on the website and in this file do not sync.</p></div></div></section>`;
 }
+function homeGalleryHeader(){
+ const mode=atlasPhotosEnabled?'Destination photographs':'Atlas illustrations';
+ const hint=atlasPhotosEnabled?'Real places with photographer credits.':'Browse with illustrated artwork instead of photos.';
+ return `<div class="section-heading home-gallery-heading"><div><div class="eyebrow">Visual journeys</div><h2 id="homeGalleryTitle">Postcards from the world.</h2></div>
+ <div class="home-media-control" data-home-media="${atlasPhotosEnabled?'photos':'illustrations'}"><span class="home-media-icon" aria-hidden="true">${atlasIcon(atlasPhotosEnabled?'photo-spots':'map')}</span>
+ <div class="home-media-copy"><span class="eyebrow">Atlas display</span><strong>${mode}</strong><p id="homeMediaDescription">${hint}</p></div>
+ <button type="button" id="homeMediaToggle" data-home-chapter-focus="media-mode" aria-describedby="homeMediaDescription${photoPreferenceSaved?'':' homeMediaWarning'}" onclick="photoSettings(this)">${atlasPhotosEnabled?'Use illustrations':'Enable photographs'}</button>
+ ${photoPreferenceSaved?'':'<p class="home-media-warning" id="homeMediaWarning">Changed for this visit only. This browser could not save your preference.</p>'}</div></div>`;
+}
 function home(){
  const quick=[['map','World Map','World atlas','Rotate the globe and find a destination.'],['calendar','Seasons','Find your season','Explore the best months for every country.'],['route','Trip Planner','Build an itinerary','Design a single or multi-city journey.'],['wallet','Budget','Calculate a budget','Plan domestic costs for your group.']];
  const cards=quick.map(([ic,target,label,desc])=>'<button class="quick-card" onclick="go(\''+target+'\')">'+atlasIcon(ic)+'<strong>'+label+'</strong><small>'+desc+'</small></button>').join('');
@@ -986,7 +1023,7 @@ function home(){
  const photoDeck=homePhotoDeck();
  $('#app').innerHTML='<section class="hero'+(photoDeck?' home-photo-hero':'')+'"><div class="home-hero-copy"><div class="eyebrow">The independent travel atlas</div><h1>The world is closer <em>than you think.</em></h1><p>Discover extraordinary places, find your season and plan a trip that fits your budget.</p><div class="hero-actions">'+btn('Explore the world →',"go('Explore')",'rust')+btn('Plan a journey',"go('Trip Planner')")+'</div><form class="hero-search" onsubmit="event.preventDefault();homeSearch()"><input id="homeQuery" placeholder="Country, city or hidden gem…" aria-label="Search destinations"><button type="submit">Search →</button></form></div>'+(photoDeck||'<div class="hero-visual"><canvas id="heroGlobe" width="650" height="500" aria-label="Interactive rotating globe"></canvas><div class="globe-note">Interactive atlas · drag to explore</div></div>')+'</section><div class="numbers"><div><b>'+DATA.length+'</b><span class="stat-label">Countries to explore</span></div><div><b>'+places.length+'</b><span class="stat-label">Curated places</span></div><div><b>7</b><span class="stat-label">Travel categories</span></div></div>'+
  homeChaptersMarkup()+homeAtlasEdition()+homeEditionIndex()+
- '<section class="section"><div class="section-heading"><div><div class="eyebrow">Visual journeys</div><h2>Postcards from the world.</h2></div>'+btn(atlasPhotosEnabled?'Use illustrations':'Enable photographs','photoSettings()')+'</div>'+homePhotoCoverage()+'<div id="atlasGallery"></div></section>'+
+ '<section class="section" aria-labelledby="homeGalleryTitle">'+homeGalleryHeader()+homePhotoCoverage()+'<div id="atlasGallery"></div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Your next adventure</div><h2>Make the world your own.</h2></div></div><div class="quick-grid">'+cards+'</div></section>'+offlineKitMarkup()+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Explore by interest</div><h2>Travel your way.</h2></div>'+btn('All places →',"go('Explore')")+'</div><div class="category-grid">'+categories+'</div></section>'+
  '<section class="section"><div class="section-heading"><div><div class="eyebrow">Editor’s selection</div><h2>Places to inspire your next journey.</h2></div>'+btn('All destinations →',"go('Explore')")+'</div><div class="grid three" id="homeEditorial">'+[0,25,22,10,24,21].map(i=>countryCard(DATA[i],{deferPhoto:true})).join('')+'</div></section><section class="section notice">* Estimated domestic costs only. '+sourceNote+' The downloadable offline edition includes all credited photos. Other artwork is illustrative.</section>';
@@ -4231,7 +4268,7 @@ function prepareCollectionTrip(id,trigger){
  openPreparation(id,'',+f.planMonth,f.focus,stops);
 }
 let removedTrip=null, collectionTripResult=null;
-function revealAtlasAction(control,region=control){
+function revealAtlasAction(control,region=control,anchorTop=null){
  if(!control||!region)return;
  // Keep the control and its local context between the sticky header and phone shortcuts.
  const rect=control.getBoundingClientRect();
@@ -4240,7 +4277,10 @@ function revealAtlasAction(control,region=control){
  const top=header&&header.right>rect.left&&header.left<rect.right?Math.max(0,header.bottom):0;
  const bottom=footer?.height?Math.min(innerHeight,footer.top):innerHeight;
  const context=region.getBoundingClientRect(), target=context.height<=bottom-top-16?context:rect;
- if(target.top<top+8||target.bottom>bottom-8){
+ if(Number.isFinite(anchorTop)&&rect.height+16<=bottom-top){
+  const destination=Math.max(top+8+rect.top-target.top,Math.min(anchorTop,bottom-8+rect.top-target.bottom));
+  if(Math.abs(rect.top-destination)>0.5)window.scrollTo({top:window.scrollY+rect.top-destination,behavior:'instant'});
+ }else if(target.top<top+8||target.bottom>bottom-8){
   window.scrollTo({top:window.scrollY+(target.top+target.bottom-top-bottom)/2,behavior:'instant'});
  }
  control.focus({preventScroll:true});

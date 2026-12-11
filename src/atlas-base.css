@@ -228,3 +228,29 @@ html[data-theme="dark"] .atlas-map-main .mapbox{background:radial-gradient(ellip
 #planReplaceNote{margin:.7rem 0 0}
 .plan-replace-actions{justify-content:flex-end}
 @media(max-width:370px){.plan-replace-comparison{grid-template-columns:1fr}.plan-replace-actions button{flex:1 1 7rem}}
+
+/* Home's gallery edition switch keeps an actionable label beside the current mode. */
+.home-gallery-heading{align-items:flex-end;gap:18px;flex-wrap:wrap}
+.home-media-control{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:8px 11px;width:min(100%,520px);border:1px solid #d5dacd;border-radius:16px;padding:12px;background:#eff1e8}
+.home-media-control[data-home-media="illustrations"]{border-color:#e1d3c4;background:#f5ebe1}
+.home-media-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;color:#294a3d;background:#dce7dc}
+.home-media-control[data-home-media="illustrations"] .home-media-icon{background:#eadbc9;color:#654435}
+.home-media-icon svg{width:20px;height:20px}
+.home-media-copy .eyebrow{display:block;color:#546156;font-size:9px;letter-spacing:.13em}
+.home-media-copy strong{display:block;font-size:14px;line-height:1.28;margin-top:3px}
+.home-media-copy p,.home-media-warning{margin:3px 0 0;color:#46584d;font-size:12px;line-height:1.38}
+.home-media-control button{min-height:44px;background:var(--paper);border-color:#bac8b8;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap;padding:9px 13px}
+.home-media-control button:focus-visible{outline:2px solid #2d5849;outline-offset:3px}
+.home-media-warning{grid-column:2/-1;color:#713d2d}
+@media(max-width:550px){
+ .home-gallery-heading{align-items:stretch;gap:12px}
+ .home-media-control{grid-template-columns:36px minmax(0,1fr);padding:11px;gap:8px 10px}
+ .home-media-control button{grid-column:1/-1;width:100%}
+ .home-media-warning{grid-column:1/-1}
+}
+html[data-theme="dark"] .home-media-control{background:#233e34;border-color:#587568}
+html[data-theme="dark"] .home-media-control[data-home-media="illustrations"]{background:#392e25;border-color:#80644d}
+html[data-theme="dark"] .home-media-copy :is(.eyebrow,p){color:#c1d1c4}
+html[data-theme="dark"] .home-media-warning{color:#ffd2af}
+html[data-theme="dark"] .home-media-control button{border-color:#7b9788}
+html[data-theme="dark"] .home-media-control button:focus-visible{outline-color:#ffcaab}
