@@ -1219,9 +1219,22 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .world-directory-postcard .eyebrow::before{display:none}
 .world-directory-postcard strong{display:block;font:400 clamp(15px,1.3vw,19px)/1.1 var(--atlas-serif)}
 .world-stage #mapFocusInfo{grid-area:preview;min-width:0}
-.world-stage .world-postcard{margin:0;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);overflow:hidden}
-.world-stage .world-postcard-media{min-height:270px}
-.world-stage .world-postcard-copy{gap:4px}
+.world-stage .world-postcard{margin:0;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.world-postcard-header{grid-column:1/-1;display:flex;align-items:end;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;padding:clamp(12px,2.1vw,24px);border-bottom:1px solid var(--line)}
+.world-postcard-heading{min-width:0}
+.world-postcard-heading h3{margin:3px 0 5px;color:var(--ink);font:400 clamp(29px,4vw,55px)/1.07 var(--atlas-serif);letter-spacing:-.03em;overflow-wrap:anywhere}
+#worldPostcardTitle:focus-visible{outline:2px solid var(--atlas-focus);outline-offset:3px;border-radius:4px}
+.world-postcard-gateway{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.77rem;line-height:1.28}
+.world-postcard-gateway svg{width:15px;height:15px;flex:none;color:var(--rust)}
+.world-postcard-nav{display:flex;flex-wrap:wrap;gap:5px}
+.world-postcard-nav button{min-height:44px;background:var(--paper);font-size:.78rem;padding:6px 9px}
+.world-postcard-photo{margin:0;min-width:0;border-inline-end:1px solid var(--line);display:grid;grid-template-rows:minmax(0,1fr) auto}
+.world-postcard-photo figcaption{padding:8px 12px;background:var(--bg);overflow-wrap:anywhere}
+.world-postcard-photo figcaption strong{display:block;color:var(--ink);font:500 clamp(16px,1.7vw,23px)/1.2 var(--atlas-serif)}
+.world-postcard-photo figcaption .photo-credit{margin:2px 0 0}
+.world-stage .world-postcard-media{min-height:235px}
+.world-stage .world-postcard-media .compare-photo-button{min-width:44px;min-height:44px}
+.world-stage .world-postcard-copy{align-content:start;gap:7px}
 .world-stage .world-postcard-cost{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .world-stage .world-postcard-copy button{min-height:44px}
 .world-await{display:flex;gap:10px;align-items:center;padding:11px 15px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px}
@@ -1242,6 +1255,8 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
  #mapCountryCount{grid-column:1/-1;text-align:left}
  .world-stage .world-postcard{grid-template-columns:minmax(0,1fr)}
  .world-stage .world-postcard-media{min-height:0;aspect-ratio:16/9}
+ .world-postcard-photo{border-inline-end:0;border-bottom:1px solid var(--line)}
+ .world-postcard-nav button{font-size:.75rem;padding-inline:6px}
  .world-stage .map-tools button{width:40px;height:40px}
 }
 .world-selected:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 13px;background:#22473b;color:var(--map-cream)}
@@ -1250,8 +1265,6 @@ button:has(>span+.atlas-action-icon),.viewer-actions button,.gallery-controls bu
 .world-selected strong{font:19px/1.1 Georgia,serif}
 .world-selected button.world-reset{border:1px solid #e8cf9f88;flex:none;min-height:44px}
 .world-postcard-media>div>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.world-stage #mapFocusInfo{scroll-margin-top:118px}
-@media(min-width:1051px){.world-stage #mapFocusInfo{scroll-margin-top:14px}}
 .world-stage .atlas-map-workspace{grid-template-areas:"filters filters" "map index" "preview preview" "editorial editorial"}
 #worldEditorial{grid-area:editorial;min-width:0}
 #worldEditorial:empty{display:none}
