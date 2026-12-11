@@ -965,7 +965,9 @@ function applyNavigation(route, previous={}, restore=false){
   [...document.querySelectorAll('#matches [data-discover-action]')].find(el=>el.dataset.discoverAction===key||el.dataset.discoverAction==='guide-'+key)?.focus({preventScroll:true});
  }
  if(page==='Home'&&restore&&previous.homeChapter?.focus){
-  [...document.querySelectorAll('[data-home-chapter-focus]')].find(x=>x.dataset.homeChapterFocus===previous.homeChapter.focus)?.focus({preventScroll:true});
+  const target=[...document.querySelectorAll('[data-home-chapter-focus]')].find(x=>x.dataset.homeChapterFocus===previous.homeChapter.focus);
+  if(['trip-brief','find-trips'].includes(previous.homeChapter.focus))revealAtlasAction(target,target?.closest('summary,.home-trip-submit')||target);
+  else target?.focus({preventScroll:true});
  }
  if(page==='Home'&&restore&&previous.gallery?.action){
   [...document.querySelectorAll('#atlasGallery [data-gallery-return]')].find(x=>x.dataset.galleryReturn===previous.gallery.action)?.focus({preventScroll:true});
@@ -1150,23 +1152,42 @@ function restoreHomeBrief(){
    if(typeof value==='string'&&(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===value)))el.value=value;
   }
  }
- form.addEventListener('input',storeNavigation);
+ form.addEventListener('input',()=>{
+  if(form.dataset.reviewed)reviewHomeBrief(form);
+  storeNavigation();
+ });
  $('#homeTripBrief').addEventListener('toggle',()=>{if(page==='Home'&&form.isConnected)storeNavigation()});
 }
+function reviewHomeBrief(form,move=false){
+ const fields=homeBriefFields.map(k=>form.elements[k]).filter(el=>el.type==='number');
+ const invalid=fields.filter(el=>!el.validity.valid);
+ for(const el of fields){
+  if(invalid.includes(el))el.setAttribute('aria-invalid','true');
+  else el.removeAttribute('aria-invalid');
+ }
+ const first=invalid[0],status=$('#homeTripStatus');
+ const message=first?'Enter '+first.dataset.quantity+' as a whole number from '+Number(first.min).toLocaleString('en-GB')+' to '+Number(first.max).toLocaleString('en-GB')+'.':'';
+ if(status.textContent!==message)status.textContent=message;
+ if(first&&move)revealAtlasAction(first,first.closest('label'));
+ return !first;
+}
 function submitHomeBrief(form){
- if(page!=='Home'||!form.reportValidity())return;
+ if(page!=='Home')return;
+ form.dataset.reviewed='true';
+ if(!reviewHomeBrief(form,true)){storeNavigation();return}
  const [month,days,people,limit,tier]=homeBriefFields.map(k=>form.elements[k].value);
  $('#homeTripSubmit').focus({preventScroll:true});
  navigateAtlas({page:'Discover'},{discoverInterest:activeHomeChapter().category,homeTrip:{month:+month,days:+days,people:+people,limit:+limit,tier}});
 }
 function homeTripNumber(name,label,value,min,max){
- return `<label>${label}<input type="number" name="${name}" value="${value}" min="${min}" max="${max}" step="1" required></label>`;
+ return `<label>${label}<input type="number" name="${name}" data-quantity="${esc(label.toLowerCase())}" aria-describedby="homeTripStatus" value="${value}" min="${min}" max="${max}" step="1" required></label>`;
 }
 function homeTripMarkup(){
- return `<details id="homeTripBrief" class="home-trip-brief"><summary data-home-chapter-focus="trip-brief"><span><small>02 / Make it yours</small><strong>Set your trip brief</strong></span><span id="homeTripInterest" class="home-trip-interest"></span></summary>
-  <form id="homeTripForm" onsubmit="event.preventDefault();submitHomeBrief(this)">
+ return `<details id="homeTripBrief" class="home-trip-brief"><summary data-home-chapter-focus="trip-brief"><span><small>02 / Make it yours</small><strong>Set your trip brief</strong></span><span class="home-trip-interest"><small>Selected interest</small><span id="homeTripInterest"></span></span></summary>
+  <form id="homeTripForm" novalidate onsubmit="event.preventDefault();submitHomeBrief(this)">
    <div class="home-trip-fields"><label>Travel month<select name="month">${monthSelect()}</select></label>${homeTripNumber('days','Days',7,1,60)}${homeTripNumber('people','Travellers',2,1,20)}${homeTripNumber('limit','Total domestic budget (₽)',120000,0,1e8)}<label>Travel style<select name="tier">${tierSelect()}</select></label></div>
-   <div class="home-trip-submit"><p class="fine">Group estimate for costs inside the destination. Airfare and intercity fares are not included in this search.</p><button id="homeTripSubmit" data-home-chapter-focus="find-trips" type="submit" class="rust">${actionLabel('Find destinations')}</button></div>
+   <p class="home-trip-status" id="homeTripStatus" role="status" aria-atomic="true"></p>
+   <div class="home-trip-submit"><p class="fine">Budget in ₽ for everyone, inside the destination. Zero means no limit. Airfare and intercity fares are not included.</p><div class="home-trip-actions"><button type="button" onclick="closeHomeTripBrief()">${actionLabel('Back to travel themes','left')}</button><button id="homeTripSubmit" data-home-chapter-focus="find-trips" type="submit" class="rust">${actionLabel('Find destinations')}</button></div></div>
   </form></details>`;
 }
 let homeEditionArchiveOpen=false,homePhotoCoverageOpen=false;
@@ -1190,13 +1211,19 @@ function homeChapterOpen(kind,button){
   const brief=$('#homeTripBrief');
   brief.open=true;
   const summary=brief.querySelector('summary');
-  summary.focus({preventScroll:true});
-  summary.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  revealAtlasAction(summary,summary,0);
   storeNavigation();
  }else{
   button.focus({preventScroll:true});
   homeCategory(category);
  }
+}
+function closeHomeTripBrief(){
+ if(page!=='Home')return;
+ const control=$('#homeChapterPanel [data-home-chapter-focus="budget"]');
+ $('#homeTripBrief').open=false;
+ revealAtlasAction(control,control?.closest('.home-chapter-actions'));
+ storeNavigation();
 }
 function homeChapterCard(id,index){
  const p=placeBy(id),c=cBy(p?.countryId);

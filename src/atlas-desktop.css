@@ -2480,3 +2480,13 @@ html[data-theme="dark"] .atlas-pack-progress .atlas-pack-scope-month{background:
 .country-editorial-cross{font-weight:680}
 .country-edition-intro h2,.country-interest-head h2{overflow-wrap:anywhere}
 .country-interest-categories button[aria-pressed="true"]{font-weight:700}
+
+/* The home trip brief makes the active theme and budget scope visible. */
+.home-trip-brief .home-trip-interest{display:grid;gap:2px;text-align:right}
+.home-trip-interest small{font-size:.65rem;letter-spacing:.05em;text-transform:uppercase}
+.home-trip-brief form{border-top:1px solid var(--line)}
+.home-trip-actions{display:flex;align-items:stretch;gap:7px;flex-wrap:wrap}
+.home-trip-actions button{min-height:44px;display:inline-flex;align-items:center;gap:6px;max-width:100%;text-align:left;white-space:normal}
+.home-trip-status{margin:0;padding:7px 10px;border-inline-start:3px solid var(--rust);background:var(--bg);color:var(--ink);font-size:.85rem}
+.home-trip-status:empty{display:none}
+.home-trip-fields input[aria-invalid="true"]{outline:2px solid var(--rust);outline-offset:-2px}
