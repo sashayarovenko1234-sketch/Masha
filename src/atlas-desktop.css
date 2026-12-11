@@ -2263,3 +2263,11 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
  .country-section-choices button:nth-child(n+4){grid-column:span 3}
 }
 @media(max-width:360px){.country-section-choices button{gap:4px;padding-inline:3px}}
+
+/* Comparison can remain a photo and season reference without an invalid estimate. */
+.compare-live-preview.compare-estimates-paused{grid-template-columns:minmax(0,1fr) auto;border-inline-start:4px solid var(--rust)}
+.compare-trip-settings .budget-number:has([aria-invalid="true"]){padding:6px;border:1px solid var(--line);background:var(--paper)}
+.compare-reference h2{margin:5px 0;font:500 clamp(26px,4vw,47px)/1.08 var(--atlas-serif)}
+.compare-reference>.fine{margin:6px 0 12px}
+.compare-estimate-paused{padding:7px 9px;border-radius:6px;background:var(--bg);color:var(--ink);font-weight:620}
+@media(max-width:550px){.compare-live-preview.compare-estimates-paused{grid-template-columns:minmax(0,1fr)}}
