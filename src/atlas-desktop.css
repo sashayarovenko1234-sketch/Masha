@@ -1671,15 +1671,24 @@ html[data-theme="dark"] .route-mode-cap.is-over{background:#463122;color:#ffe0b9
 .trip-shortlist-status:empty{display:none}
 .country-map-aside>.trip-shortlist-status{margin:0 12px 8px}
 .planner-shortlist h3{margin:5px 0 7px;font:500 clamp(24px,3vw,34px)/1.1 var(--atlas-serif)}
-.planner-shortlist ul{margin:10px 0;padding:0;list-style:none}
-.shortlist-rows li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line)}
+.planner-shortlist-summary{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 10px;border-inline-start:2px solid var(--rust);background:var(--bg);font-size:12px}
+.planner-shortlist-summary strong{font-variant-numeric:tabular-nums}
+.planner-shortlist-head>.fine{margin:8px 0}
+.planner-shortlist ul{display:grid;gap:6px;margin:10px 0;padding:0;list-style:none}
+.shortlist-rows li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:7px 9px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.shortlist-rows li:first-child{border-inline-start:3px solid var(--rust)}
 .shortlist-rows li>.atlas-photo,.shortlist-row-icon{width:52px;height:40px;border-radius:5px;object-fit:cover}
 .shortlist-row-icon{display:grid;place-items:center;background:var(--bg);color:var(--ink)}
 .shortlist-row-icon svg{width:19px;height:19px}
-.shortlist-rows li strong,.shortlist-rows li small{display:block;overflow-wrap:anywhere}
+.shortlist-rows li strong,.shortlist-rows li small{overflow-wrap:anywhere}
+.shortlist-row-details>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin-top:3px}
+.shortlist-row-number{display:inline-block;margin-inline-end:6px;color:var(--rust);font-size:10px;font-variant-numeric:tabular-nums}
 .shortlist-rows li small{color:var(--muted)}
-.shortlist-rows li[data-shortlist-state="scheduled"] small{font-weight:650;color:var(--ink)}
+.shortlist-row-state{padding:1px 5px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:10px;overflow-wrap:anywhere}
+.shortlist-rows li[data-shortlist-state="scheduled"] .shortlist-row-state{border-color:var(--ink);color:var(--ink);font-weight:650}
 .shortlist-rows li button{padding:5px 8px}
+.planner-shortlist-feedback{grid-column:1/-1;width:100%;margin:0;padding:5px 8px;border-inline-start:2px solid var(--rust);font-size:12px}
+.planner-shortlist-feedback:empty{display:none}
 .plan-shortlist-add{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px;margin:9px 0}
 .plan-shortlist-add label,.plan-shortlist-add select{display:block;max-width:100%;width:100%;min-width:0}
 .plan-shortlist-add select{min-height:44px}

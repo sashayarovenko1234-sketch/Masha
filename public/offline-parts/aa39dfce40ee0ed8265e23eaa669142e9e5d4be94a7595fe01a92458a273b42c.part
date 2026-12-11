@@ -3730,22 +3730,37 @@ function compareItineraryModes(c,cases,monthIndex,days,people,limit,tier,mode){
  const difference=rail.total-single.total;
  return `<section class="route-mode-compare" aria-labelledby="routeModeCompareTitle"><div class="route-mode-heading"><div class="eyebrow">02 / Same trip, different route</div><h2 id="routeModeCompareTitle">One base or travel by rail?</h2><p>${esc(MONTHS[monthIndex-1])} · ${days} ${days===1?'day':'days'} · ${people} ${people===1?'traveller':'travellers'} · ${catName(tier)}${limit?' · '+rub(limit)+' cap':''} · No airfare</p><p class="fine">${difference>0?rub(difference)+' more for the rail option, including the reserve on the allowance.':'Same estimated group total at the current allowance.'}</p></div><div class="route-mode-grid">${columns}</div></section>`;
 }
+function plannerShortlistRow(id){
+ return [...document.querySelectorAll('#plannerMustVisit [data-shortlist-row]')].find(row=>row.dataset.shortlistRow===id);
+}
+function reportPlannerShortlistEdit(target,message){
+ const notice=$('#plannerShortlistNotice');
+ if(notice)notice.textContent=message;
+ const context=target?.closest('[data-shortlist-row],.plan-shortlist-add,.planner-shortlist-head');
+ const feedback=context?.querySelector('[data-shortlist-feedback]');
+ if(feedback)feedback.textContent=message;
+ revealAtlasAction(target,context||target);
+ storeNavigation();
+}
 function changePlanShortlist(add,id){
  if(page!=='Trip Planner')return;
  const c=cBy($('#country').value),select=$('#addPlanShortlist');
- const next=add?[...planMustVisit,select?.value]:planMustVisit.filter(x=>x!==id);
+ const placeId=add?select?.value:id, index=planMustVisit.indexOf(placeId);
+ const place=placeBy(placeId);
+ if(!place||(add?index>=0:index<0))return;
+ const next=add?[...planMustVisit,placeId]:planMustVisit.filter(x=>x!==placeId);
  planMustVisit=AtlasItinerary.shortlistIds(c,next);
  makePlan();
- ($('#addPlanShortlist')||$('#plannerShortlistTitle'))?.focus({preventScroll:true});
+ const neighbor=plannerShortlistRow(planMustVisit[Math.min(index,planMustVisit.length-1)]);
+ const target=add?$('#addPlanShortlist')||plannerShortlistRow(placeId)?.querySelector('[data-must-visit-remove]'):neighbor?.querySelector('[data-must-visit-remove]')||$('#addPlanShortlist');
+ reportPlannerShortlistEdit(target||$('#plannerShortlistTitle'),place.name+(add?' added to this trip.':' removed from this trip.'));
 }
 function prioritizePlanPlace(id){
  if(page!=='Trip Planner'||!planMustVisit.includes(id)||planMustVisit[0]===id)return;
  planMustVisit=[id,...planMustVisit.filter(x=>x!==id)];
  makePlan();
- const control=[...document.querySelectorAll('[data-must-visit-priority]')].find(x=>x.dataset.mustVisitPriority===id);
- control?.focus({preventScroll:true});
- $('#plannerShortlistNotice').textContent=placeBy(id).name+' moved to the top of your trip shortlist.';
- storeNavigation();
+ const control=plannerShortlistRow(id)?.querySelector('[data-must-visit-priority]');
+ reportPlannerShortlistEdit(control,placeBy(id).name+' moved to first in your shortlist.');
 }
 function renderPlannerShortlist(c,route){
  const el=$('#plannerMustVisit');
@@ -3754,21 +3769,23 @@ function renderPlannerShortlist(c,route){
  const options=c.places.filter(p=>!planMustVisit.includes(p.id));
  const scores=rows.map(({id,day,status},i)=>{
   const p=placeBy(id),photo=atlasPhotosEnabled&&atlasPhoto(c,p);
-  return `<li data-shortlist-row="${esc(id)}" data-shortlist-state="${status}">${photo?photoImage(photo,'',true):'<span class="shortlist-row-icon">'+atlasIcon(p.category)+'</span>'}<div><strong>${esc(p.name)}</strong><small>${esc(p.city)} · ${status==='pending'?'Awaiting a valid trip brief':status==='scheduled'?'Day '+day:status==='other-hub'?'Not on this route':'No room in this trip'}</small></div><div class="shortlist-row-actions"><button type="button" data-must-visit-priority="${esc(id)}" aria-disabled="${i===0}" aria-label="${i===0?'Top priority: ':'Prioritize '}${esc(p.name)}" onclick="prioritizePlanPlace(this.dataset.mustVisitPriority)">${i===0?'First':'↑ First'}</button><button type="button" aria-label="Remove ${esc(p.name)} from trip" onclick="changePlanShortlist(false,'${esc(id)}')">Remove</button></div></li>`;
+  return `<li data-shortlist-row="${esc(id)}" data-shortlist-state="${status}">${photo?photoImage(photo,'',true):'<span class="shortlist-row-icon">'+atlasIcon(p.category)+'</span>'}<div class="shortlist-row-details"><strong><span class="shortlist-row-number" aria-hidden="true">${String(i+1).padStart(2,'0')}</span>${esc(p.name)}</strong><div><small>${esc(p.city)}</small><span class="shortlist-row-state">${status==='pending'?'Awaiting a valid trip brief':status==='scheduled'?'Day '+day:status==='other-hub'?'Not on this route':'No room in this trip'}</span></div></div><div class="shortlist-row-actions"><button type="button" data-must-visit-priority="${esc(id)}" aria-disabled="${i===0}" aria-label="${i===0?'Top priority: ':'Prioritize '}${esc(p.name)}" onclick="prioritizePlanPlace(this.dataset.mustVisitPriority)">${i===0?'First':'↑ First'}</button><button type="button" data-must-visit-remove aria-label="Remove ${esc(p.name)} from trip" onclick="changePlanShortlist(false,'${esc(id)}')">Remove</button></div><p class="planner-shortlist-feedback" data-shortlist-feedback aria-hidden="true"></p></li>`;
  }).join('');
  const canAdd=options.length&&rows.length<AtlasItinerary.SHORTLIST_LIMIT;
  const existing=countryShortlist(c.id).filter(id=>!planMustVisit.includes(id));
- el.innerHTML=`<section class="studio-input-section planner-shortlist" aria-labelledby="plannerShortlistTitle"><div class="eyebrow">Start with the places you picked</div><h3 id="plannerShortlistTitle" tabindex="-1">Must-visit places</h3><p id="plannerShortlistNotice" class="atlas-visually-hidden" role="status"></p><p class="fine">${!route?'Your places stay here while you correct the trip brief.':rows.length?count+' of '+rows.length+' shortlisted places fit this route.':'Add places to put them ahead of suggestions.'} The list sets visit priority within each hub, not travel order between cities.</p>
+ el.innerHTML=`<section class="studio-input-section planner-shortlist" aria-labelledby="plannerShortlistTitle"><div class="planner-shortlist-head"><div class="eyebrow">Start with the places you picked</div><h3 id="plannerShortlistTitle" tabindex="-1">Must-visit places</h3><div class="planner-shortlist-summary"><span><strong>${rows.length}/${AtlasItinerary.SHORTLIST_LIMIT}</strong> places selected</span><span>${route?'<strong>'+count+'</strong> scheduled':'Schedule paused'}</span></div><p class="fine">${!route?'Your places stay here while you correct the trip brief. ':''}The list sets visit priority within each hub, not travel order between cities.</p><p class="planner-shortlist-feedback" data-shortlist-feedback aria-hidden="true"></p></div><p id="plannerShortlistNotice" class="atlas-visually-hidden" role="status"></p>
  ${scores?'<ul class="shortlist-rows">'+scores+'</ul>':''}
- ${canAdd?`<div class="plan-shortlist-add"><label for="addPlanShortlist">Add a place<select id="addPlanShortlist">${options.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.city)}</option>`).join('')}</select></label><button type="button" onclick="changePlanShortlist(true)">Add</button></div>`:''}
+ ${canAdd?`<div class="plan-shortlist-add"><label for="addPlanShortlist">Add a place<select id="addPlanShortlist">${options.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.city)}</option>`).join('')}</select></label><button type="button" onclick="changePlanShortlist(true)">Add</button><p class="planner-shortlist-feedback" data-shortlist-feedback aria-hidden="true"></p></div>`:''}
  ${existing.length&&rows.length<AtlasItinerary.SHORTLIST_LIMIT?'<button type="button" id="importPlanShortlist" onclick="importPlanShortlist()">Use saved shortlist</button>':''}</section>`;
 }
 function importPlanShortlist(){
  if(page!=='Trip Planner')return;
  const c=cBy($('#country').value);
+ const previous=planMustVisit.length;
  planMustVisit=AtlasItinerary.shortlistIds(c,[...planMustVisit,...countryShortlist(c.id)]);
+ const added=planMustVisit.length-previous;
  makePlan();
- $('#plannerShortlistTitle')?.focus({preventScroll:true});
+ reportPlannerShortlistEdit($('#plannerShortlistTitle'),added+' '+(added===1?'place':'places')+' added from your saved shortlist.');
 }
 function reviewPlannerBrief(){
  const first=validateTripNumberFields(plannerNumberFields)[0]?.field;
