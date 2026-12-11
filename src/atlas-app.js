@@ -3304,11 +3304,13 @@ function savePlanSnapshot(snapshot,expectedRaw,message){
   status.textContent=message;
  }catch{status.textContent=savedPlanUnavailable;}
 }
+function savedPlannerFields(fields){
+ return {...fields,...Object.fromEntries(Object.entries(savedPlanLimits).map(([id,[min,max]])=>[id,String(readInt(id,min,max))]))};
+}
 function saveReadyItinerary(){
  const current=plannerHistory(),status=$('#planSaveStatus');
  if(!current||!status||pendingPlanReplacement?.dialog.isConnected||latestPlanTotal===null||validateTripNumberFields(plannerNumberFields).length)return;
- for(const [id,[min,max]] of Object.entries(savedPlanLimits))current.fields[id]=String(readInt(id,min,max));
- const snapshot=validSavedItinerary(current.country,{...current,estimate:latestPlanTotal,savedAt:Date.now()});
+ const snapshot=validSavedItinerary(current.country,{...current,fields:savedPlannerFields(current.fields),estimate:latestPlanTotal,savedAt:Date.now()});
  if(!snapshot)return;
  let raw,existing=null;
  try{raw=localStorage.getItem(planStateKey+snapshot.country);}catch{status.textContent=savedPlanUnavailable;return;}
@@ -3341,6 +3343,15 @@ function finishPlanReplacement(approved){
  if(approved&&!validateTripNumberFields(plannerNumberFields).length)savePlanSnapshot(pending.snapshot,pending.raw,'Saved itinerary replaced on this device.');
  else $('#planSaveStatus').textContent='Your saved itinerary is unchanged.';
 }
+let pendingPlanLoad=null;
+function savedLoadDialog(){
+ return `<dialog id="planLoadDialog" class="plan-replace-dialog plan-load-dialog" aria-labelledby="planLoadTitle" aria-describedby="planLoadIntro">
+ <div class="eyebrow">Saved itineraries / Restore a copy</div><h2 id="planLoadTitle">Load saved itinerary?</h2>
+ <p id="planLoadIntro">This will replace the open draft, not the itinerary stored in this browser.</p>
+ <div id="planLoadComparison" class="plan-replace-comparison"></div>
+ <div class="plan-replace-actions"><button type="button" id="planLoadCancel" autofocus onclick="finishPlanLoad(false)">Keep editing</button><button type="button" class="rust" onclick="finishPlanLoad(true)">Load saved itinerary</button></div>
+ </dialog>`;
+}
 function showSavedItinerary(country){
  const snapshot=country===$('#country')?.value&&readSavedItinerary(country);
  if(snapshot){
@@ -3348,18 +3359,68 @@ function showSavedItinerary(country){
   $('#planSaveStatus').textContent='Saved itinerary restored.';
  }else if($('#planSaveStatus'))$('#planSaveStatus').textContent='No saved itinerary for this country.';
 }
-function loadReadyItinerary(){showSavedItinerary($('#country').value);$('#loadReadyItinerary').focus({preventScroll:true});}
+function reportPlanLoad(message){
+ const status=$('#planSaveStatus'),button=$('#loadReadyItinerary');
+ if(!status||!button)return;
+ status.textContent=message;
+ // The paused-to-valid transition inserts route options above this newly rendered panel.
+ revealAtlasAction(button.disabled?status:button,$('#planSavePanel'));
+}
+function loadReadyItinerary(){
+ if(page!=='Trip Planner'||pendingPlanLoad?.dialog.isConnected)return;
+ const country=$('#country').value,saved=readSavedItinerary(country),current=plannerHistory(),dialog=$('#planLoadDialog');
+ if(!saved||!current){
+  refreshSavedTripAction();
+  reportPlanLoad('No saved itinerary for this country.');
+  return;
+ }
+ const invalid=validateTripNumberFields(plannerNumberFields).length>0;
+ const normalized=invalid?null:validSavedItinerary(country,{...current,fields:savedPlannerFields(current.fields)});
+ const preferences=plan=>JSON.stringify([plan.fields,plan.interests,plan.mustVisit]);
+ if(normalized&&preferences(normalized)===preferences(saved)){
+  planJournalDay=saved.journalDay;syncJournalIndex();storeNavigation();
+  reportPlanLoad('The open brief already matches the saved itinerary.');
+  return;
+ }
+ const card=(label,title,detail,extra='')=>`<div class="plan-replace-card"><span>${label}</span><strong>${esc(title)}</strong><small>${esc(detail)}</small>${extra?'<small>'+esc(extra)+'</small>':''}</div>`;
+ const {timing,details}=savedPlanFacts(saved);
+ const packageText=saved.estimate===null?'':'Group estimate when saved: '+rub(saved.estimate);
+ const openTitle=invalid?'Needs review':MONTHS[+current.fields.planMonth-1]+' · '+current.fields.days+(current.fields.days==='1'?' day':' days');
+ const openDetails=invalid?'Invalid inputs are kept if you keep editing.':savedPlanFacts(normalized).details;
+ $('#planLoadComparison').innerHTML=card('Open draft',openTitle,openDetails)+card('Saved in '+esc(cBy(country).name),timing,details,packageText);
+ pendingPlanLoad={dialog,country,saved};
+ try{dialog.showModal();$('#planLoadCancel').focus();}
+ catch{pendingPlanLoad=null;reportPlanLoad('Could not open the confirmation. Your draft is unchanged.');}
+}
+function finishPlanLoad(approved){
+ const pending=pendingPlanLoad;
+ pendingPlanLoad=null;
+ if(!pending)return;
+ if(pending.dialog.open)pending.dialog.close();
+ if(!pending.dialog.isConnected||page!=='Trip Planner'||$('#country')?.value!==pending.country)return;
+ if(!approved){reportPlanLoad('Your open draft is unchanged.');return;}
+ const currentSaved=readSavedItinerary(pending.country);
+ if(JSON.stringify(currentSaved)!==JSON.stringify(pending.saved)){
+  refreshSavedTripAction();
+  reportPlanLoad('The saved itinerary changed. Review it before trying again.');
+  return;
+ }
+ restorePlannerHistory(currentSaved);
+ reportPlanLoad('Saved itinerary restored. The stored copy is unchanged.');
+ storeNavigation();
+}
 function refreshSavedTripAction(){
- const country=$('#country').value,saved=readSavedItinerary(country);
+ const country=$('#country').value,saved=readSavedItinerary(country),facts=saved?savedPlanFacts(saved):null;
  $('#loadReadyItinerary').disabled=!saved;
  $('#savedTripCollection').hidden=!saved;
- $('#planSavedSummary').textContent=saved?savedPlanFacts(saved).timing+' · '+saved.fields.hub:'One itinerary per country, stored on this device.';
+ $('#planSavedSummary').textContent=facts?facts.timing+' · '+facts.details:'One itinerary per country, stored in this browser.';
+ $('#planSavedEstimate').textContent=saved?.estimate!=null?'Group estimate when saved · '+rub(saved.estimate):'';
  $('#planSavedTitle').textContent=saved?'Saved in '+cBy(country).name:'Keep this route';
 }
 function planSavePanel(paused=false){
- return `<section class="plan-save-panel" aria-labelledby="planSavedTitle"><div class="plan-save-panel-head"><div class="eyebrow">Your itinerary</div><h3 id="planSavedTitle"></h3><p id="planSavedSummary"></p></div>
- <div class="plan-save-actions"><button type="button" class="rust" id="saveItinerary" ${paused?'disabled':''} onclick="saveReadyItinerary()">Save itinerary</button><button type="button" id="loadReadyItinerary" onclick="loadReadyItinerary()">Load saved</button><button type="button" id="savedTripCollection" hidden onclick="openSavedTripCollection()">View saved trips</button><button type="button" ${paused?'disabled':''} onclick="exportPlan()">Export itinerary</button></div>
- <p id="planSaveStatus" class="fine" role="status"></p></section>`;
+ return `<section class="plan-save-panel" id="planSavePanel" aria-labelledby="planSavedTitle"><div class="plan-save-panel-head"><div class="plan-save-stamp" aria-hidden="true">${atlasIcon('calendar')}</div><div><div class="eyebrow">Your itinerary / In this browser</div><h3 id="planSavedTitle"></h3><p id="planSavedSummary"></p><p id="planSavedEstimate" class="fine"></p></div></div>
+ <div class="plan-save-actions"><button type="button" class="rust" id="saveItinerary" ${paused?'disabled':''} onclick="saveReadyItinerary()">Save itinerary</button><button type="button" id="loadReadyItinerary" aria-haspopup="dialog" onclick="loadReadyItinerary()">Load saved</button><button type="button" id="savedTripCollection" hidden onclick="openSavedTripCollection()">View saved trips</button><button type="button" ${paused?'disabled':''} onclick="exportPlan()">Export itinerary</button></div>
+ <p id="planSaveStatus" class="fine" role="status" tabindex="-1"></p></section>`;
 }
 function openSavedTripCollection(){
  $('#savedTripCollection')?.focus({preventScroll:true});
@@ -3544,8 +3605,9 @@ function planner(){
  </div><p class="fine" id="plannerOptionalHint">Blank reserve and ground allowance count as zero. A transfer allowance is not a fare quote. Travel days are placeholders, not verified journey times.</p></fieldset>
  <p id="plannerValidationStatus" class="budget-validation-status" role="status" aria-atomic="true"></p><input id="planAnchor" type="hidden" value=""></section>
  <aside id="studioQuote" class="studio-quote" aria-labelledby="studioQuoteTitle"></aside></div>
- <div id="readyOptions"></div><div id="plan" class="section"></div>${savedPlanDialog()}`;
+ <div id="readyOptions"></div><div id="plan" class="section"></div>${savedPlanDialog()}${savedLoadDialog()}`;
  $('#planReplaceDialog').addEventListener('cancel',e=>{e.preventDefault();finishPlanReplacement(false)});
+ $('#planLoadDialog').addEventListener('cancel',e=>{e.preventDefault();finishPlanLoad(false)});
  $('#country').onchange=()=>{
   selected=$('#country').value;
   const hash=AtlasRouter.encode({page:'Trip Planner',id:selected});
@@ -3713,6 +3775,7 @@ function pausePlanner(c){
 }
 function makePlan(){
  if(pendingPlanReplacement)finishPlanReplacement(false);
+ if(pendingPlanLoad)finishPlanLoad(false);
  const errors=validateTripNumberFields(plannerNumberFields),status=$('#plannerValidationStatus');
  const message=errors.length?'Check '+errors.length+' '+(errors.length===1?'field: ':'fields: ')+errors.map(e=>e.label).join(', ')+'.':'';
  if(status.textContent!==message)status.textContent=message;

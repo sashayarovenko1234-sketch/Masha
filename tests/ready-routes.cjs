@@ -34,6 +34,7 @@ const digits=x=>Number(x.replace(/[^0-9]/g,''));
    assert.match(await status.innerText(),/No suggested option fits/);
    assert.equal(await first.getAttribute('data-fit'),'no');
    await page.getByRole('button',{name:'Load saved',exact:true}).click();
+   await page.getByRole('button',{name:'Load saved itinerary',exact:true}).press('Enter');
    assert.equal(await budget.inputValue(),String(economy));
    await page.reload({waitUntil:'domcontentloaded'});
    assert.equal(await budget.inputValue(),String(economy));

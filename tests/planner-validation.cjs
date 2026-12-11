@@ -49,6 +49,7 @@ const url=process.env.ATLAS_URL||require('./offline-fixture.cjs').offlineURL();
    await quote.screenshot({path:'/tmp/atlas583-pause-'+width+'.png'});
   }
   await f('loadReadyItinerary').press('Enter');
+  await page.getByRole('button',{name:'Load saved itinerary',exact:true}).press('Enter');
   assert.equal(await f('days').inputValue(),'7');
   assert.equal(await f('people').inputValue(),'2');
   await f('room').fill('');

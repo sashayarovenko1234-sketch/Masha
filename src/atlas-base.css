@@ -209,17 +209,21 @@ html[data-theme="dark"] .atlas-map-main .mapbox{background:radial-gradient(ellip
 
 /* Saved itinerary: separate the durable copy from the live draft. */
 .plan-save-panel{margin:1rem 0;padding:clamp(.85rem,2.4vw,1.4rem);border:1px solid var(--line);border-radius:1rem;background:var(--paper);box-shadow:var(--shadow)}
-.plan-save-panel-head{padding-bottom:.75rem;border-bottom:1px solid var(--line)}
+.plan-save-panel-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:.75rem;padding-bottom:.85rem;border-bottom:1px solid var(--line)}
+.plan-save-stamp{display:grid;place-items:center;inline-size:2.5rem;aspect-ratio:1;border:1px solid var(--line);border-radius:.7rem;background:var(--bg);color:var(--rust)}
+.plan-save-stamp svg{width:1.15rem;height:1.15rem}
 .plan-save-panel h3{margin:.35rem 0 .25rem}
-#planSavedSummary,#planSaveStatus{margin:0;color:var(--muted)}
+#planSavedSummary,#planSavedEstimate,#planSaveStatus{margin:0;color:var(--muted)}
+#planSavedEstimate:not(:empty){margin-top:.3rem;font-variant-numeric:tabular-nums}
 .plan-save-actions,.plan-replace-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.85rem}
 .plan-save-actions button,.plan-replace-actions button{min-height:44px}
-#planSaveStatus:not(:empty){margin-top:.65rem}
+#planSaveStatus:not(:empty){margin-top:.65rem;padding:.45rem .6rem;border-inline-start:2px solid var(--line);background:var(--bg);border-radius:.3rem}
 .plan-save-actions button:disabled{opacity:.55;cursor:not-allowed}
 .plan-replace-dialog{width:min(36rem,calc(100% - 1.5rem));max-height:calc(100% - 1.5rem);overflow:auto;padding:clamp(1rem,4vw,1.9rem);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:1rem;box-shadow:0 18px 70px #11241d66}
 .plan-replace-dialog::backdrop{background:#11241db3}
 .plan-replace-dialog h2{margin:.45rem 0 .65rem;font-size:clamp(1.7rem,5vw,2.45rem)}
-#planReplaceIntro{margin:.55rem 0 .95rem}
+#planReplaceIntro,#planLoadIntro{margin:.55rem 0 .95rem}
+.plan-load-dialog .plan-replace-card:last-child{background:var(--paper);border-color:var(--muted)}
 .plan-replace-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
 .plan-replace-card{display:grid;gap:.2rem;padding:.75rem;border:1px solid var(--line);border-radius:.65rem;background:var(--bg);overflow-wrap:anywhere}
 .plan-replace-card span{font-size:.77rem;font-weight:750;color:var(--muted)}

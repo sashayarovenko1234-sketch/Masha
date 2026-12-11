@@ -37,6 +37,7 @@ const digits=x=>Number(x.replace(/[^0-9]/g,''));
    await page.getByRole('button',{name:'Save itinerary',exact:true}).click();
    await mode.selectOption('multi');
    await page.getByRole('button',{name:'Load saved',exact:true}).click();
+   await page.getByRole('button',{name:'Load saved itinerary',exact:true}).press('Enter');
    assert.equal(await mode.inputValue(),'rail');
    await page.reload({waitUntil:'domcontentloaded'});
    assert.equal(await mode.inputValue(),'rail');
