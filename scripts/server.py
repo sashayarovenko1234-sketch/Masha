@@ -71,6 +71,7 @@ class Server(SimpleHTTPRequestHandler):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
+    parser.add_argument('--open', action='store_true', help='Open the site in the default browser')
     parser.add_argument('--port',type=int,default=3000)
     parser.add_argument('--import-offers',type=Path)
     args=parser.parse_args()
@@ -81,5 +82,8 @@ if __name__=='__main__':
         with database(): pass
         server=ThreadingHTTPServer(('127.0.0.1',args.port),partial(Server,directory=str(ROOT/'dist')))
         print(f'ATLAS TRAVEL: http://127.0.0.1:{args.port}',flush=True)
+        if args.open:
+            import webbrowser
+            webbrowser.open(f'http://127.0.0.1:{args.port}')
         server.serve_forever()
 
