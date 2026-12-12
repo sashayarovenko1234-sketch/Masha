@@ -1514,3 +1514,22 @@ main[data-country="CH"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 10px 0;
 }
+
+.field-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.field-note a:first-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+.field-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}

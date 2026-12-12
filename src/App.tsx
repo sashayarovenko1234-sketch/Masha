@@ -1,64 +1,61 @@
+import { useQueryPreference, usePreference } from "./preferences";
+import { originKey, originLabel } from "./airports";
+import Countries from "./Countries";
 import { SearchDialog } from "./SearchDialog";
 import { useTransport } from "./transport";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Icon } from "./Icon";
 import {
   cities,
   monthFor,
-  countLabel,
   defaults,
   nav,
   photo,
   read,
-  save,
-  tiers,
   costs,
   type Place,
   type Query,
 } from "./model";
 import { Collections } from "./Collections";
 import { Budget, Compare, Guide, Planner } from "./Travel";
+const CityExplorer = lazy(() => import("./CityExplorer"));
+const CountryGuide = lazy(() => import("./CountryGuide"));
 const World = lazy(() => import("./World"));
 const themes = [
   {
-    name: "Япония",
-    site: "Пагода Тюрэйто",
+    name: "Japan",
+    site: "Chureito Pagoda",
     img: "/media/japan.webp",
-    coord: "35°30′ с. ш.  ·  138°48′ в. д.",
+    coord: "35°30′ N  ·  138°48′ E",
     id: "japan",
-    scene: "Фудзиёсида",
+    scene: "Fujiyoshida",
   },
   {
-    name: "Италия",
-    site: "Озеро Комо",
+    name: "Italy",
+    site: "Lake Como",
     img: "/media/Lake_Como.webp",
     video: "/media/como-panorama.mp4",
-    coord: "46°00′ с. ш.  ·  9°16′ в. д.",
+    coord: "46°00′ N  ·  9°16′ E",
     id: "italy",
-    scene: "Ломбардия",
+    scene: "Lombardy",
   },
   {
-    name: "Норвегия",
-    site: "Гейрангер-фьорд",
+    name: "Norway",
+    site: "Geirangerfjord",
     img: "/media/Geirangerfjord.webp",
-    coord: "62°06′ с. ш.  ·  7°12′ в. д.",
+    coord: "62°06′ N  ·  7°12′ E",
     id: "norway",
-    scene: "Гейрангер",
+    scene: "Geiranger",
   },
 ];
-function usePref<T>(key: string, initial: T) {
-  const [v, set] = useState<T>(() => read(key, initial));
-  useEffect(() => save(key, v), [key, v]);
-  return [v, set] as const;
-}
-const path = () => location.hash.slice(1).split("?")[0] || "home";
+const path = () => location.hash.slice(1) || "home";
 export function App({ places }: { places: Place[] }) {
   const [route, setRoute] = useState(path),
-    [query, setQuery] = usePref<Query>("search", defaults),
-    [favs, fav] = usePref<string[]>("favorites", []),
-    [ids, compare] = usePref<string[]>("comparison", []),
-    [dark, setDark] = usePref("dark", false),
-    [reduce, motion] = usePref(
+    [query, setQuery] = useQueryPreference(),
+    [favs, fav] = usePreference<string[]>("favorites", []),
+    [ids, compare] = usePreference<string[]>("comparison", []),
+    [dark, setDark] = usePreference<boolean>("dark", false),
+    [reduce, motion] = usePreference(
       "reducedMotion",
       matchMedia("(prefers-reduced-motion: reduce)").matches,
     ),
@@ -67,9 +64,9 @@ export function App({ places }: { places: Place[] }) {
     [filter, showFilter] = useState(false),
     [slide, slideTo] = useState(0),
     [paused, pause] = useState(false),
-    [collection, setCollection] = useState("Все направления"),
-    [sort, sortBy] = useState("По названию"),
-    [history, setHistory] = usePref<string[]>("history", []);
+    [collection, setCollection] = useState("All destinations"),
+    [sort, sortBy] = useState("Name"),
+    [history, setHistory] = usePreference<string[]>("history", []);
 
   useEffect(() => {
     const update = () => {
@@ -96,7 +93,7 @@ export function App({ places }: { places: Place[] }) {
     const id = setInterval(() => slideTo((i) => (i + 1) % 3), 10000);
     return () => clearInterval(id);
   }, [route, reduce, paused]);
-  const [page, param] = route.split("/");
+  const [page, param] = route.split("?")[0].split("/");
   const place = places.find((p) => p.id === param);
   useEffect(() => {
     if (page === "place" && place)
@@ -107,15 +104,18 @@ export function App({ places }: { places: Place[] }) {
       (place?.name ||
         (
           {
-            home: "Мир ближе, чем кажется",
-            catalog: "Направления",
-            map: "Карта мира",
-            compare: "Сравнение",
-            saved: "Мои поездки",
-            budget: "Бюджет поездки",
+            home: "The world is closer than you think",
+            countries: "Countries",
+            country:
+              places.find((p) => p.iso === param)?.country || "Country guide",
+            catalog: "Destinations",
+            map: "World map",
+            compare: "Compare",
+            saved: "My trips",
+            budget: "Trip budget",
           } as Record<string, string>
         )[page] ||
-        "Путешествия") + " — ATLAS TRAVEL";
+        "Travel") + " — ATLAS TRAVEL";
   }, [route]);
   function toggleFav(id: string) {
     fav((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
@@ -123,7 +123,7 @@ export function App({ places }: { places: Place[] }) {
   function toggleCompare(id: string) {
     if (ids.includes(id)) compare(ids.filter((x) => x !== id));
     else if (ids.length < 6) compare([...ids, id]);
-    else status("Можно сравнить до шести направлений");
+    else status("You can compare up to six destinations");
   }
   const isHome = page === "home",
     theme = themes[slide];
@@ -131,25 +131,13 @@ export function App({ places }: { places: Place[] }) {
     setQuery((q) => ({ ...q, [k]: v }));
   function find() {
     showFilter(false);
-    setCollection("Все направления");
+    setCollection("All destinations");
     nav("catalog");
   }
-  const labels = ["Все направления", "Природа", "Море", "Города", "По России"];
+  const labels = ["All destinations", "Nature", "Coast", "Cities", "Russia"];
   const matches = (p: Place, label: string) =>
-    label === "Все направления" ||
-    (label === "По России"
-      ? p.iso.toUpperCase() === "RU"
-      : label === "Природа"
-        ? /природ|гор[ыа]|озер|фьорд|парк/i.test(
-            p.tags.join(" ") + " " + p.description,
-          )
-        : label === "Море"
-          ? /пляж|море|побереж|остров/i.test(
-              p.tags.join(" ") + " " + p.description,
-            )
-          : /город|архитектур|культур/i.test(
-              p.tags.join(" ") + " " + p.description,
-            ));
+    label === "All destinations" ||
+    (label === "Russia" ? p.iso === "RU" : p.tags.includes(label));
   const allowed = (p: Place) =>
     !query.budget ||
     (() => {
@@ -185,7 +173,7 @@ export function App({ places }: { places: Place[] }) {
           .includes(query.where.toLocaleLowerCase().trim())) &&
       matches(p, collection) &&
       (!query.type || p.tags.includes(query.type)) &&
-      (!query.visaFree || p.visa === "Без визы" || p.iso === "RU") &&
+      (!query.visaFree || p.visa === "Visa-free" || p.iso === "RU") &&
       (!query.temp ||
         (!!p.climate &&
           Math.abs(p.climate.months[monthFor(query)] - Number(query.temp)) <=
@@ -193,9 +181,8 @@ export function App({ places }: { places: Place[] }) {
       (!requiresRoute || routeIds.has(p.id)) &&
       allowed(p),
   );
-  if (sort === "По названию")
-    found.sort((a, b) => a.name.localeCompare(b.name, "ru"));
-  if (sort === "По близости к температуре")
+  if (sort === "Name") found.sort((a, b) => a.name.localeCompare(b.name, "en"));
+  if (sort === "Closest temperature")
     found.sort(
       (a, b) =>
         Math.abs(
@@ -207,7 +194,7 @@ export function App({ places }: { places: Place[] }) {
             Number(query.temp || 22),
         ),
     );
-  if (sort === "По бюджету")
+  if (sort === "Lowest budget")
     found.sort((a, b) => {
       const sum = (p: Place) => {
         const ar = costs(p.id, query.tier, query);
@@ -250,7 +237,7 @@ export function App({ places }: { places: Place[] }) {
         </a>
         <button
           className={"heart " + (favs.includes(p.id) ? "on" : "")}
-          aria-label={"Избранное: " + p.name}
+          aria-label={"Favourite: " + p.name}
           aria-pressed={favs.includes(p.id)}
           onClick={() => toggleFav(p.id)}
         >
@@ -263,10 +250,10 @@ export function App({ places }: { places: Place[] }) {
             </a>
             <small>{p.tags.slice(0, 2).join(" · ")}</small>
             {page === "catalog" &&
-              (query.temp || sort === "По близости к температуре") &&
+              (query.temp || sort === "Closest temperature") &&
               p.climate && (
                 <small className="match-reason">
-                  В выбранном месяце около{" "}
+                  Monthly average{" "}
                   {Math.round(p.climate.months[monthFor(query)])} °C
                 </small>
               )}
@@ -276,7 +263,7 @@ export function App({ places }: { places: Place[] }) {
           </div>
           <a
             className="round"
-            aria-label={"Открыть " + p.name}
+            aria-label={"Open " + p.name}
             href={"#place/" + p.id}
           >
             <Icon name="arrow" />
@@ -303,16 +290,17 @@ export function App({ places }: { places: Place[] }) {
   return (
     <>
       <header className={isHome ? "over" : ""}>
-        <a className="brand" href="#home" aria-label="ATLAS TRAVEL — главная">
+        <a className="brand" href="#home" aria-label="ATLAS TRAVEL — home">
           <Icon name="compass" size={32} />
           ATLAS<span>TRAVEL</span>
         </a>
         <nav className={menu ? "open" : ""}>
           {[
-            ["home", "Главная"],
-            ["catalog", "Направления"],
-            ["map", "Карта мира"],
-            ["compare", "Сравнение"],
+            ["home", "Home"],
+            ["catalog", "Destinations"],
+            ["countries", "Countries"],
+            ["map", "World map"],
+            ["compare", "Compare"],
           ].map(([key, l]) => (
             <a
               className={page === key ? "current" : ""}
@@ -327,19 +315,19 @@ export function App({ places }: { places: Place[] }) {
         <div className="header-end">
           <button
             className="iconbtn"
-            aria-label="Переключить тему"
+            aria-label="Switch theme"
             onClick={() => setDark(!dark)}
           >
             <Icon name={dark ? "moon" : "sun"} />
           </button>
           <a className="saved-link" href="#saved">
             <Icon name="heart" size={17} />
-            <span>Мои поездки</span>
+            <span>My trips</span>
           </a>
           <button
             className="iconbtn hamburger"
             onClick={() => toggleMenu(!menu)}
-            aria-label="Меню"
+            aria-label="Menu"
           >
             <Icon name="menu" />
           </button>
@@ -357,7 +345,15 @@ export function App({ places }: { places: Place[] }) {
                     style={{ backgroundImage: 'url("' + th.img + '")' }}
                   >
                     {th.video && i === slide && !reduce && !paused && (
-                      <video autoPlay loop muted playsInline aria-hidden="true" poster={th.img} src={th.video} />
+                      <video
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        aria-hidden="true"
+                        poster={th.img}
+                        src={th.video}
+                      />
                     )}
                   </div>
                 ))}
@@ -366,12 +362,12 @@ export function App({ places }: { places: Place[] }) {
               <div className="hero-body">
                 <div className="eyebrow">
                   <i />
-                  АТЛАС ПУТЕШЕСТВИЙ
+                  World travel atlas
                 </div>
                 <h1>
-                  Мир ближе,
+                  The world is closer
                   <br />
-                  <em>чем кажется.</em>
+                  <em>than you think.</em>
                 </h1>
                 <a href={"#place/" + theme.id} className="location">
                   <Icon name="pin" size={17} />
@@ -387,21 +383,19 @@ export function App({ places }: { places: Place[] }) {
                 <span className="coords">{theme.coord}</span>
                 <div className="controls">
                   <button
-                    aria-label="Предыдущая панорама"
+                    aria-label="Previous panorama"
                     onClick={() => slideTo((slide + 2) % 3)}
                   >
                     <Icon name="back" size={16} />
                   </button>
                   <button
-                    aria-label={
-                      paused ? "Продолжить показ" : "Остановить показ"
-                    }
+                    aria-label={paused ? "Resume slideshow" : "Pause slideshow"}
                     onClick={() => pause(!paused)}
                   >
                     <Icon name={paused ? "play" : "pause"} size={13} />
                   </button>
                   <button
-                    aria-label="Следующая панорама"
+                    aria-label="Next panorama"
                     onClick={() => slideTo((slide + 1) % 3)}
                   >
                     <Icon name="chev" size={16} />
@@ -420,21 +414,23 @@ export function App({ places }: { places: Place[] }) {
                 <label>
                   <Icon name="plane" />
                   <span>
-                    ОТКУДА
+                    FROM
                     <input
                       list="origins"
                       required
-                      value={query.origin}
-                      onChange={(e) => change("origin", e.target.value)}
+                      value={originLabel(query.origin)}
+                      onChange={(e) =>
+                        change("origin", originKey(e.target.value))
+                      }
                     />
                   </span>
                 </label>
                 <label>
                   <Icon name="world" />
                   <span>
-                    КУДА
+                    TO
                     <input
-                      placeholder="Куда угодно"
+                      placeholder="Anywhere"
                       value={query.where}
                       onChange={(e) => change("where", e.target.value)}
                     />
@@ -443,16 +439,16 @@ export function App({ places }: { places: Place[] }) {
                 <label>
                   <Icon name="calendar" />
                   <span className="date-proxy">
-                    ДАТА ВЫЕЗДА
+                    DEPARTURE
                     <input
                       className={query.date ? "" : "no-date"}
-                      aria-label="Дата выезда"
+                      aria-label="Departure date"
                       type="date"
                       value={query.date}
                       onChange={(e) => change("date", e.target.value)}
                     />
                     {!query.date && (
-                      <span className="date-hint">Выбрать дату</span>
+                      <span className="date-hint">Choose dates</span>
                     )}
                   </span>
                 </label>
@@ -463,34 +459,37 @@ export function App({ places }: { places: Place[] }) {
                 >
                   <Icon name="users" />
                   <span>
-                    ПАРАМЕТРЫ
+                    TRIP DETAILS
                     <strong>
-                      {countLabel(
-                        query.guests,
-                        "турист",
-                        "туриста",
-                        "туристов",
-                      )}{" "}
-                      · {countLabel(query.nights, "ночь", "ночи", "ночей")}
+                      {query.guests} {query.guests === 1 ? "guest" : "guests"} ·{" "}
+                      {query.nights} {query.nights === 1 ? "night" : "nights"}
                     </strong>
                   </span>
                 </button>
                 <button className="primary search-go">
                   <Icon name="search" size={18} />
-                  Найти
+                  Search
                 </button>
               </form>
+              <div className="field-note">
+                <a href="#country/RU">Russia</a>
+                <span>/</span>
+                <a href="#city/vladivostok">
+                  Explore Vladivostok’s coast, culture and city life{" "}
+                  <Icon name="arrow" size={16} />
+                </a>
+              </div>
               <section className="curated">
                 <div className="section-title">
                   <div>
                     <span className="eyebrow">
                       <i />
-                      ВЫБОР РЕДАКЦИИ
+                      The editors’ selection
                     </span>
-                    <h2>Направления для вдохновения</h2>
+                    <h2>Places to go next</h2>
                   </div>
                   <a className="under" href="#catalog">
-                    Все направления <Icon name="arrow" size={18} />
+                    All destinations <Icon name="arrow" size={18} />
                   </a>
                 </div>
                 <div className="grid">
@@ -501,14 +500,14 @@ export function App({ places }: { places: Place[] }) {
                 <div>
                   <span className="eyebrow">
                     <i />
-                    ИНТЕРАКТИВНАЯ КАРТА
+                    Interactive world map
                   </span>
-                  <h2>Исследовать мир</h2>
+                  <h2>Explore the globe</h2>
                   <span className="under">
-                    Открыть глобус <Icon name="arrow" />
+                    Open globe <Icon name="arrow" />
                   </span>
                 </div>
-                <img src="/media/orbit-japan.webp" alt="Рельеф Земли" />
+                <img src="/media/orbit-japan.webp" alt="Earth relief" />
               </a>
               <Collections
                 places={places}
@@ -522,30 +521,30 @@ export function App({ places }: { places: Place[] }) {
           </>
         ) : page === "catalog" ? (
           <section className="wrap interior">
-            {section("АТЛАС", "Каталог направлений")}
+            {section("ATLAS", "Destination directory")}
             <div className="toolbar">
               <label className="quick">
                 <Icon name="search" />
                 <input
-                  aria-label="Поиск по каталогу"
-                  placeholder="Город, страна или достопримечательность"
+                  aria-label="Search destinations"
+                  placeholder="City, country or sight"
                   value={query.where}
                   onChange={(e) => change("where", e.target.value)}
                 />
               </label>
               <button onClick={() => showFilter(true)}>
                 <Icon name="filter" />
-                Параметры
+                Filters
               </button>
               <select
-                aria-label="Сортировка"
+                aria-label="Sort destinations"
                 value={sort}
                 onChange={(e) => sortBy(e.target.value)}
               >
-                <option>По названию</option>
-                <option>По бюджету</option>
-                <option>Выбор редакции</option>
-                <option>По близости к температуре</option>
+                <option>Name</option>
+                <option>Lowest budget</option>
+                <option>Editor's picks</option>
+                <option>Closest temperature</option>
               </select>
             </div>
             <div className="chips">
@@ -560,28 +559,24 @@ export function App({ places }: { places: Place[] }) {
               ))}
             </div>
             <p className="sub">
-              {countLabel(
-                found.length,
-                "направление",
-                "направления",
-                "направлений",
-              )}{" "}
-              · из города {query.origin}
+              {found.length}{" "}
+              {found.length === 1 ? "destination" : "destinations"} · from{" "}
+              {originLabel(query.origin)}
               {query.budget
-                ? " · с полным расчётом до " + query.budget + " ₽"
+                ? " · complete in-country budget up to " + query.budget + " ₽"
                 : ""}
             </p>
             {found.length ? (
               <div className="grid">{found.map(card)}</div>
             ) : (
               <div className="empty">
-                <h3>Совпадений пока нет</h3>
+                <h3>No destinations match</h3>
                 <p>
                   {requiresRoute
-                    ? "Для ограничений по времени и пересадкам нужны проверенные предложения на указанные даты."
+                    ? "These flight filters require a verified offer for your dates."
                     : query.budget
-                      ? "Для фильтра по бюджету нужен заполненный расчёт."
-                      : "Попробуйте другое название, тип отдыха или месяц поездки."}
+                      ? "This budget filter requires a complete in-country estimate."
+                      : "Try another name, trip style or month."}
                 </p>
                 <button
                   onClick={() => {
@@ -589,11 +584,21 @@ export function App({ places }: { places: Place[] }) {
                     setCollection(labels[0]);
                   }}
                 >
-                  Сбросить параметры
+                  Reset filters
                 </button>
               </div>
             )}
           </section>
+        ) : page === "countries" ? (
+          <Countries places={places} />
+        ) : page === "country" && places.some((p) => p.iso === param) ? (
+          <Suspense fallback={<p className="wrap">Opening country guide…</p>}>
+            <CountryGuide places={places} iso={param} q={query} />
+          </Suspense>
+        ) : page === "city" && param === "vladivostok" ? (
+          <Suspense fallback={<p className="wrap">Opening city guide…</p>}>
+            <CityExplorer q={query} />
+          </Suspense>
         ) : page === "place" && place ? (
           <Guide
             p={place}
@@ -605,11 +610,11 @@ export function App({ places }: { places: Place[] }) {
             compare={() => toggleCompare(place.id)}
           />
         ) : page === "map" ? (
-          <Suspense fallback={<p className="wrap">Загружаем карту…</p>}>
+          <Suspense fallback={<p className="wrap">Loading map…</p>}>
             <World places={places} q={query} />
           </Suspense>
-        ) : page === "budget" ? (
-          <Budget p={place || places[0]} q={query} setQ={setQuery} />
+        ) : page === "budget" && place ? (
+          <Budget p={place} q={query} setQ={setQuery} />
         ) : page === "compare" ? (
           <Compare
             places={places}
@@ -619,15 +624,15 @@ export function App({ places }: { places: Place[] }) {
             setQ={setQuery}
             toast={status}
           />
-        ) : page === "plan" ? (
-          <Planner p={place || places[0]} q={query} />
+        ) : page === "plan" && place ? (
+          <Planner p={place} q={query} />
         ) : page === "saved" ? (
           <section className="wrap interior">
-            {section("ЛИЧНАЯ КОЛЛЕКЦИЯ", "Мои поездки")}
+            {section("Personal collection", "My trips")}
             <div className="section-title">
-              <h3>Избранное</h3>
+              <h3>Favourites</h3>
               <a href="#catalog" className="under">
-                Открыть каталог →
+                Open directory →
               </a>
             </div>
             {favs.length ? (
@@ -636,10 +641,10 @@ export function App({ places }: { places: Place[] }) {
               </div>
             ) : (
               <p className="empty">
-                Сохраняйте направления сердечком на фотографии.
+                Select the heart on a destination to save it here.
               </p>
             )}
-            <h3>Желаемые страны</h3>
+            <h3>Countries on your list</h3>
             <div className="chips">
               {[
                 ...new Set(
@@ -662,7 +667,7 @@ export function App({ places }: { places: Place[] }) {
                 </button>
               ))}
             </div>
-            <h3>Сохранённые маршруты</h3>
+            <h3>Saved itineraries</h3>
             {places
               .filter((p) => read("plan/" + p.id, false))
               .map((p) => (
@@ -671,9 +676,9 @@ export function App({ places }: { places: Place[] }) {
                 </a>
               ))}
             {!places.some((p) => read("plan/" + p.id, false)) && (
-              <p>Откройте путеводитель и выберите «План поездки».</p>
+              <p>Open a destination and choose its trip planner.</p>
             )}
-            <h3>Недавно просмотренные</h3>
+            <h3>Recently viewed</h3>
             <div className="chips">
               {history
                 .map((id) => places.find((p) => p.id === id))
@@ -687,8 +692,8 @@ export function App({ places }: { places: Place[] }) {
           </section>
         ) : (
           <section className="wrap interior">
-            <h2>Страница не найдена</h2>
-            <a href="#home">Вернуться на главную</a>
+            <h2>Page not found</h2>
+            <a href="#home">Return home</a>
           </section>
         )}
       </main>
@@ -698,9 +703,9 @@ export function App({ places }: { places: Place[] }) {
           ATLAS <span>TRAVEL</span>
         </a>
         <button onClick={() => motion(!reduce)}>
-          Анимации: {reduce ? "выключены" : "включены"}
+          Motion: {reduce ? "off" : "on"}
         </button>
-        <a href="/credits.html">Фотографии и источники ↗</a>
+        <a href="/credits.html">Photography and sources ↗</a>
       </footer>
       <datalist id="origins">
         {cities.map((c) => (

@@ -5,7 +5,7 @@ import type { Place } from "./model";
 const root = createRoot(document.getElementById("root")!);
 async function start() {
   try {
-    const response = await fetch("/data/destinations.json");
+    const response = await fetch("/data/destinations-en.json");
     if (!response.ok) throw Error();
     const places = await response.json();
     if (!Array.isArray(places) || !places.length) throw Error();
@@ -17,7 +17,7 @@ async function start() {
       }
     };
     const [climate, entry, fx, stays] = await Promise.all(
-      ["climate", "entry", "rates", "stays"].map(optional),
+      ["climate", "entry-en", "rates", "stays"].map(optional),
     );
     for (const p of places as Place[]) {
       p.stays = stays[p.id] || [];
@@ -32,8 +32,8 @@ async function start() {
   } catch {
     root.render(
       <main className="wrap interior">
-        <h1>Каталог временно недоступен</h1>
-        <button onClick={start}>Повторить загрузку</button>
+        <h1>Destinations are temporarily unavailable</h1>
+        <button onClick={start}>Try again</button>
       </main>,
     );
   }
